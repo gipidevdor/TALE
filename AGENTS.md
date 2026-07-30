@@ -14,12 +14,8 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
    Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
    TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa).
-   VM seedbc: [`PNT-0007`](docs/normativa/proposte/PNT-0007-seed-vm.md) (Accettata).
-   Concorrenza (Bozza): [`PNT-0011`](docs/normativa/proposte/PNT-0011-concorrenza-strutturata.md) —
-   [`playbook-concorrenza.md`](docs/agentic/playbook-concorrenza.md).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
-   Agentic: [`docs/agentic/`](docs/agentic/README.md) —
-   [`mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) / skill `orizzonte`.
+   Agentic: [`docs/agentic/`](docs/agentic/README.md).
    Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
 4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
@@ -35,7 +31,7 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B/C oracolo).
 8. **Freeze onde parallele:** non modificare senza sync
    `src/seed/**`, `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,
-   `docs/normativa/proposte/PNT-0011*`. Mappa owner e path consentiti (binari A–D):
+   `docs/normativa/proposte/PNT-0007*`. Mappa owner e path consentiti (binari A–D):
    [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
    Terminologia: **piattaforma**, non «bersaglio».
 

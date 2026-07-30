@@ -11,6 +11,7 @@ Ultimo aggiornamento: 2026-07-30.
 | 0004 | Generazione Mach-O minima e punto d’ingresso | Accettata | [PNT-0004-mach-o-minimo.md](proposte/PNT-0004-mach-o-minimo.md) |
 | 0005 | Strumenti della catena scritti in TALE | Accettata | [PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) |
 | 0006 | TALE-Seed — nucleo minimo per bootstrap | Accettata | [PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) |
+| 0010 | Onda C — runtime Seed (interprete host verificabile) | Accettata | [PNT-0010-onda-c-runtime-seed.md](proposte/PNT-0010-onda-c-runtime-seed.md) |
 
 ## Stati ammessi
 
@@ -27,4 +28,7 @@ In PNT-0002, i campi di rilocazione usano **destinazione** (`indice_sezione_dest
 
 Golden documentali: [`vettori/`](vettori/LEGGIMI.md).  
 Oracolo host Mach-O 42 (script di supporto, non `taleld`):
-[`../../strumenti/macho42-ref.py`](../../strumenti/macho42-ref.py).
+[`../../strumenti/macho42-ref.py`](../../strumenti/macho42-ref.py).  
+Interprete Seed exit42 (oracolo Onda C / PNT-0010, non `taleas`/`taleld`):
+[`../../strumenti/seed-interprete.py`](../../strumenti/seed-interprete.py) —
+`make verifica-onda-c`.
