@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-hex-e2 verifica-abbassa-host seed-run-taleas seed-run-taleld
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleas-catalogo prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-hex-e2 verifica-abbassa-host seed-run-taleas seed-run-taleld
 
 # Contratto smoke ↔ seed-vm (C3b VMmacho; stile path fissi come writer-* in nucleo):
 #   VM pre-firma:  src/bootstrap/nucleo/seed-vm.macho.pre.bin
@@ -32,6 +32,7 @@ help:
 	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
 	@echo "  make seed-run-taleld   — VM + taleld.seedbc → cmp macho pre + run 42 (macOS arm64)"
 	@echo "  make prova-taleas-exit42 — ramo taleas → exit42.talo.bin (oracolo)"
+	@echo "  make prova-taleas-catalogo — encode MOVK/RET/MOVZ-P3 in taleas.seed (Slice 3; oracolo)"
 	@echo "  make prova-taleld-exit42 — Taleld Seed su TALO golden ≡ Mach-O pre (Binario F)"
 	@echo "  make prova-exit42-run  — firma ad hoc + run su Mach-O pre (golden/Seed; macOS arm64)"
 	@echo "  make exit42-ref        — oracolo Mach-O genera+firma+run exit 42 (macOS arm64)"
@@ -177,6 +178,18 @@ prova-taleas-exit42:
 		exit 1; \
 	}
 	python3 strumenti/prova-taleas-exit42.py
+
+# Encode catalogo oltre exit42 in Seed (host). NON prodotto; NON bump C2.
+prova-taleas-catalogo:
+	@test -f strumenti/prova-taleas-catalogo.py || { \
+		echo "FAIL: manca strumenti/prova-taleas-catalogo.py (Slice 3)"; \
+		exit 1; \
+	}
+	@test -f strumenti/seed-interprete.py || { \
+		echo "FAIL: manca strumenti/seed-interprete.py (PNT-0010)"; \
+		exit 1; \
+	}
+	python3 strumenti/prova-taleas-catalogo.py
 
 prova-taleld-exit42:
 	@test -f strumenti/prova-taleld-exit42.py || { \

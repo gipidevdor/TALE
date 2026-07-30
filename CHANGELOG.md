@@ -10,6 +10,10 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Slice 3 (pre-compilatore): encode catalogo A64 oltre exit42 in
+  `taleas.seed` (`EncodeMovk64`, `EncodeRet`, verifiche MOVZ-P3/MOVK/RET);
+  `make prova-taleas-catalogo` (host). Nessun bump golden C2 / `TaleasExit42`
+  invariato. Tracking: https://github.com/gpicchiarelli/TALE/issues/21
 - Onda E4/E5 (parziale): `abbassa.seedbc.*` strutturato (PNT-0012 Bozza WIP) +
   `make verifica-seed-lower-prodotto` = abbassa su seed-vm ≡ golden taleas;
   oracolo `seed-emit-strutturato.py`; hex E2 → `verifica-seed-lower-hex-e2`.

@@ -333,5 +333,10 @@ artefatto di default.
 | `docs/normativa/vettori/exit42.talo.bin` | **oracolo byte-identico** di questa SPEC |
 | `docs/normativa/vettori/catalogo-a64-minimo.yml` | encode |
 
+Oltre il profilo exit42 (Slice 3): in `src/seed/taleas.seed` sono presenti
+`EncodeMovk64` / `EncodeRet` e prove host `make prova-taleas-catalogo` sui
+vettori catalogo `MOVZ-P3`, `MOVK-P1`/`P2`, `RET-P1`. Non estendono ancora il
+writer TALO oltre i 177 byte del canone 42.
+
 Copia di lavoro sotto `src/bootstrap/*.hex` / `exit42.a64.txt`: allineata al
 canone; in divergenza vincono i file in `docs/normativa/vettori/`.

@@ -14,7 +14,7 @@ Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
 | --- | --- |
 | [`abbassa.seed`](abbassa.seed) | Lower reale Seed (Passo 1–3 + emit flattened `taleas`) |
 | [`abbassa.seedbc.bin`](abbassa.seedbc.bin) / [`.hex`](abbassa.seedbc.hex) | Golden strutturato WIP (PNT-0012 Bozza); eseguito su seed-vm |
-| [`taleas.seed`](taleas.seed) | Assemblatore Seed, profilo exit42 → TALO v1 |
+| [`taleas.seed`](taleas.seed) | Assemblatore Seed: profilo exit42 + encode catalogo (MOVK/RET/MOVZ-P3) |
 | [`taleas.seedbc.bin`](taleas.seedbc.bin) / [`.hex`](taleas.seedbc.hex) | Abbassamento seedbc v1 di `TaleasExit42` (artefatto; non sostituisce `.seed`) |
 | [`taleld.seed`](taleld.seed) | Collegatore Seed, profilo exit42 → Mach-O pre-firma |
 | [`taleld.LEGGIMI.md`](taleld.LEGGIMI.md) | Sezione satellite: dettaglio `taleld` |
@@ -77,16 +77,29 @@ python3 strumenti/seed-interprete.py --seed src/seed/abbassa.seed --call EmettiS
 
 ## `taleas` (questo file / `taleas.seed`)
 
-Sorgente ufficiale di `taleas` per il caso unico exit42. Implementa la pipeline
-di [`SPEC-assemblatore.md`](../bootstrap/SPEC-assemblatore.md):
+Sorgente ufficiale di `taleas`: profilo **exit42** (TALO 177 byte) più encode
+del catalogo A64 **oltre** exit42 (Slice 3). Pipeline SPEC:
 
 ```text
 testo UTF-8 → Lexer → Analizzatore → Encode catalogo → Writer TALO v1
 ```
 
-Uscita logica byte-identica a
+Uscita profilo 42 byte-identica a
 [`exit42.talo.bin`](../../docs/normativa/vettori/exit42.talo.bin) (177 byte,
-CRC-32 `0x891900BB`).
+CRC-32 `0x891900BB`). **Nessun bump** dei golden C2 flattened: `TaleasExit42`
+resta invariato.
+
+### Oltre exit42 (Slice 3)
+
+Formule `EncodeMovk64` / `EncodeRet` + verifiche catalogo
+(`MOVZ-P3`, `MOVK-P1`/`P2`, `RET-P1`). Prove host:
+
+```bash
+make prova-taleas-catalogo
+```
+
+Non è ancora un assemblatore generico (lexer ancora ancorato al canone 42);
+è il primo passo oltre il solo encode `movz`/`svc` del profilo exit42.
 
 ### Procedure principali
 
@@ -94,7 +107,9 @@ CRC-32 `0x891900BB`).
 | --- | --- |
 | `Taleas(ingresso: Elenco[Byte]) -> Elenco[Byte]` | Punto d’ingresso: A64 testo → TALO, oppure `[]` se rifiuto |
 | `TaleasExit42() -> Elenco[Byte]` | Convenienza: assembla il canone `exit42.a64.txt` incorporato |
-| `Passo1Lexer` … `Passo4WriterTalo` | Passi SPEC 1–4 |
+| `Passo1Lexer` … `Passo4WriterTalo` | Passi SPEC 1–4 (profilo 42) |
+| `EncodeMovk64` / `EncodeRet` | Encode catalogo oltre exit42 |
+| `VerificaEncodeCatalogoOltreExit42` | Aggregato prove catalogo (host) |
 | `TestoCanoneA64` | Byte UTF-8 del canone vettori (171 byte) |
 
 Ingresso atteso (traguardo 42): buffer byte-identico a
@@ -106,11 +121,11 @@ Ingresso atteso (traguardo 42): buffer byte-identico a
 | --- | --- |
 | 1 Lexer A64 minimo | `Passo1Lexer`, `TokenExit42`, `TestoCanoneA64` |
 | 2 Analizzatore LL(1) | `Passo2Analizzatore` |
-| 3 Encode catalogo v1 | `EncodeMovz64`, `EncodeSvc`, `Passo3Encode` |
+| 3 Encode catalogo v1 | `EncodeMovz64`, `EncodeSvc`, `EncodeMovk64`, `EncodeRet`, `Passo3Encode` |
 | 4 Writer TALO v1 | `Passo4WriterTalo`, descrittori, `VerificaTaloExit42` |
 
-Profilo congelato: tre istruzioni (`movz X0, #42`; `movz X16, #1`; `svc #0x80`);
-simbolo `_inizio` iniettato dal writer (non letto dal testo).
+Profilo congelato exit42: tre istruzioni (`movz X0, #42`; `movz X16, #1`;
+`svc #0x80`); simbolo `_inizio` iniettato dal writer (non letto dal testo).
 
 ### Convenzioni Seed
 

@@ -183,3 +183,38 @@ procedura Taleas(ingresso: Elenco[Byte]) restituisce Elenco[Byte].
 
 procedura TaleasExit42() restituisce Elenco[Byte].
   restituisce Taleas(TestoCanoneA64()).
+
+# --- Oltre exit42: encode catalogo A64 minimo (PNT-0003 / catalogo-a64-minimo.yml) ---
+# Non altera TaleasExit42 né i golden C2 flattened. Solo formule chiuse + prove host.
+
+procedura EncodeMovk64(rd: Naturale64, imm16: Naturale64, hw: Naturale64) restituisce Naturale64.
+  restituisce 4068474880 più (((hw per 2097152) più (imm16 per 32)) più rd).
+
+procedura EncodeRet(xn: Naturale64) restituisce Naturale64.
+  restituisce 3596550144 più (xn per 32).
+
+# Catalogo MOVZ-P3: movz X1, #0xABCD, lsl #16 → 0xD2B579A1
+procedura VerificaEncodeMovzP3() restituisce Naturale64.
+  se EncodeMovz64(1, 43981, 1) diverso 3535108513; allora restituisce 0.; altrimenti restituisce 1.
+
+# Catalogo MOVK-P1: movk X0, #0 → 0xF2800000
+procedura VerificaEncodeMovkP1() restituisce Naturale64.
+  se EncodeMovk64(0, 0, 0) diverso 4068474880; allora restituisce 0.; altrimenti restituisce 1.
+
+# Catalogo MOVK-P2: movk X2, #0xFFFF, lsl #32 → 0xF2DFFFE2
+procedura VerificaEncodeMovkP2() restituisce Naturale64.
+  se EncodeMovk64(2, 65535, 2) diverso 4074766306; allora restituisce 0.; altrimenti restituisce 1.
+
+# Catalogo RET-P1: ret X30 → 0xD65F03C0
+procedura VerificaEncodeRetP1() restituisce Naturale64.
+  se EncodeRet(30) diverso 3596551104; allora restituisce 0.; altrimenti restituisce 1.
+
+# Aggregato host: 1 se tutti i vettori catalogo sopra passano.
+procedura VerificaEncodeCatalogoOltreExit42() restituisce Naturale64.
+  se VerificaEncodeMovzP3() uguale 0; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se VerificaEncodeMovkP1() uguale 0; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se VerificaEncodeMovkP2() uguale 0; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se VerificaEncodeRetP1() uguale 0; allora restituisce 0.; altrimenti restituisce 1.
