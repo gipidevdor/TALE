@@ -20,6 +20,7 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Cambiato
 
+- Terminologia normativa: «bersaglio» sostituito da «piattaforma» (PNT-0001 e documenti correlati); in PNT-0002 i campi di rilocazione usano «destinazione».
 - Licenza del repository: da proprietaria a **BSD 3-Clause** (BSD-3-Clause).
 - `src/` riservato a prodotto TALE / bootstrap macchina (PNT-0005); niente toolchain C parallela.
 

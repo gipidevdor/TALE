@@ -11,7 +11,7 @@ alwaysApply: false
 - **Solo TALE** (PNT-0005): vietato C/Zig/Rust/C++ come implementazione degli strumenti.
 - Bootstrap ammesso: codice macchina / hex documentato → TALE-Seed (PNT-0001 §35).
 - Catena proprietaria: nessun LLVM/Clang/GCC obbligatorio per il prodotto.
-- Bersaglio: AArch64 / Mach-O; traguardo **42** via `taleas` + `taleld` in TALE.
+- Piattaforma: AArch64 / Mach-O; traguardo **42** via `taleas` + `taleld` in TALE.
 - Correttezza e determinismo prima delle ottimizzazioni.
 
 ## CI

@@ -25,7 +25,7 @@ niente runtime, VM o GC obbligatori.
 TALE  →  TALE-0  →  RI  →  AArch64  →  TALO  →  Mach-O
 ```
 
-Primo bersaglio: **Apple Silicon** · eseguibili **Mach-O**.
+Prima piattaforma: **Apple Silicon** · eseguibili **Mach-O**.
 
 ---
 

@@ -63,13 +63,13 @@ L’obiettivo è costruire un ecosistema indipendente composto da:
 * librerie facoltative;
 * strumenti di verifica e diagnosi.
 
-TALE deve generare direttamente codice macchina per l’architettura bersaglio.
+TALE deve generare direttamente codice macchina per l’architettura della piattaforma.
 
-La prima architettura bersaglio è:
+La prima architettura della piattaforma è:
 
 AArch64 su Apple Silicon.
 
-Il primo formato eseguibile bersaglio è:
+Il primo formato eseguibile della piattaforma è:
 
 Mach-O per macOS.
 
@@ -787,7 +787,7 @@ devono essere fornite come moduli ordinari, facoltativi e sostituibili.
 Il programma finale deve contenere soltanto:
 
 * codice derivato dal programma;
-* adattatori strettamente richiesti dal bersaglio;
+* adattatori strettamente richiesti dalla piattaforma;
 * moduli effettivamente utilizzati;
 * dati dichiarati;
 * controlli dinamici non eliminabili;
@@ -1776,7 +1776,7 @@ Le seguenti decisioni devono essere considerate attualmente approvate:
 18. TALE genera direttamente codice macchina.
 19. TALE non possiede un ambiente di esecuzione obbligatorio.
 20. Le librerie di servizio sono facoltative.
-21. Il primo bersaglio è AArch64 su Apple Silicon.
+21. La prima piattaforma è AArch64 su Apple Silicon.
 22. Il primo formato eseguibile è Mach-O.
 23. La catena non dipende da LLVM, Clang, GCC, assemblatori o collegatori esterni.
 24. TALE possiede un proprio formato oggetto.

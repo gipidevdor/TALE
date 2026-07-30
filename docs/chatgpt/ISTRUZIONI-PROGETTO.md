@@ -24,7 +24,7 @@ TALE è un linguaggio nativo, staticamente tipizzato e sicuro rispetto alla memo
 
 Linguaggio + nucleo TALE-0 + compilatore, assemblatore, collegatore, formato oggetto, archiviatore, disassemblatore, ispettore, verificatore statico, sistema di costruzione, librerie facoltative, strumenti di verifica. Generazione diretta di codice macchina.
 
-- **Primo bersaglio:** AArch64 su Apple Silicon  
+- **Prima piattaforma:** AArch64 su Apple Silicon  
 - **Primo eseguibile:** Mach-O per macOS  
 - Separare sempre: linguaggio, semantica, RI, architettura, formato oggetto, formato eseguibile, SO
 
@@ -55,7 +55,7 @@ Elenco normativo completo nella sezione 49 di PNT-0001. In sintesi:
 - Una frase valida ↔ una sola forma TALE-0; grammatica deterministica; parser predittivo (prevalentemente LL(1)); espressioni con Pratt
 - Tipo esplicitato nei sintagmi operativi non già dichiarati; tipi distinti (es. Cliente ≠ Riga[Clienti] ≠ Elenco[Cliente])
 - Generazione diretta di macchina; no runtime obbligatorio; librerie facoltative
-- Bersaglio iniziale AArch64 / Mach-O; formato oggetto e collegatore propri; catena senza toolchain C/LLVM esterne
+- Piattaforma iniziale AArch64 / Mach-O; formato oggetto e collegatore propri; catena senza toolchain C/LLVM esterne
 - Orientamento a compiti critici; trasformazioni ispezionabili/verificabili; compilatore finale in TALE
 - **PNT-0002/0003/0004 (Accettate):** TALO minimo, sottoinsieme AArch64 (exit 42), Mach-O minimo
 - **PNT-0005 (Bozza):** strumenti ufficiali in TALE; ospite solo come oracolo/diagnostica

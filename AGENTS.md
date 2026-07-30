@@ -1,7 +1,7 @@
 # AGENTS.md — guida per agent Cursor
 
 Questo repository è **TALE**: linguaggio di programmazione nativo italiano e
-toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
+toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
 
 ## Prima di modificare
 

@@ -46,7 +46,7 @@ PNT-0001 (§33, §36, §50.21–22) richiede Mach-O generato dalla catena TALE e
 
 ### 3.2 Perché nel linguaggio o nella catena degli strumenti
 
-Mach-O è il formato **eseguibile** del bersaglio iniziale, distinto da TALO (formato **oggetto**). Appartiene al collegatore e alla specifica di piattaforma, non al linguaggio utente. La terminazione tramite chiamata di sistema evita di collegare `libSystem` nel traguardo minimo.
+Mach-O è il formato **eseguibile** della piattaforma iniziale, distinto da TALO (formato **oggetto**). Appartiene al collegatore e alla specifica di piattaforma, non al linguaggio utente. La terminazione tramite chiamata di sistema evita di collegare `libSystem` nel traguardo minimo.
 
 ## 4. Alternative considerate
 
@@ -80,7 +80,7 @@ Mach-O è il formato **eseguibile** del bersaglio iniziale, distinto da TALO (fo
 
 ### 5.3 Intestazione Mach-O 64-bit (minima)
 
-Campi obbligatori (valori per il bersaglio iniziale):
+Campi obbligatori (valori per la piattaforma iniziale):
 
 | Campo | Valore normativo iniziale |
 | --- | --- |

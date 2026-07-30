@@ -18,6 +18,11 @@ Bozza · In discussione · Accettata · Respinta · Sostituita · Ritirata
 
 Vedi [PNT-0000](proposte/PNT-0000-processo.md) per le transizioni.
 
+## Nota terminologica
+
+Dal 2026-07-30 il lessico ufficiale usa **piattaforma** (non «bersaglio») per architettura e formato eseguibile.
+In PNT-0002, i campi di rilocazione usano **destinazione** (`indice_sezione_destinazione`).
+
 ## Vettori di prova
 
 Golden documentali: [`vettori/`](vettori/LEGGIMI.md).  

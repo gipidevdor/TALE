@@ -153,12 +153,12 @@ Per il traguardo 42 è sufficiente un simbolo globale di tipo funzione (punto d�
 
 ### 5.7 Tabella rilocazioni
 
-Record di 16 byte, ordinati per `(indice_sezione_bersaglio, offset)`:
+Record di 16 byte, ordinati per `(indice_sezione_destinazione, offset)`:
 
 | Offset | Dim. | Campo | Significato |
 | ---: | ---: | --- | --- |
-| 0 | 4 | `indice_sezione_bersaglio` | Sezione il cui contenuto è modificato |
-| 4 | 4 | `offset` | Offset nel payload della sezione bersaglio |
+| 0 | 4 | `indice_sezione_destinazione` | Sezione il cui contenuto è modificato |
+| 4 | 4 | `offset` | Offset nel payload della sezione di destinazione |
 | 8 | 4 | `indice_simbolo` | Indice 0-based nella tabella `SIMBOLI` |
 | 12 | 4 | `tipo_rilocazione` | Vedi sotto |
 

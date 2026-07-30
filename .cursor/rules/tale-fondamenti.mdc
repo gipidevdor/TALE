@@ -13,7 +13,7 @@ Istruzioni ChatGPT: `docs/chatgpt/ISTRUZIONI-PROGETTO.md`.
 
 Linguaggio nativo, compilato, staticamente tipizzato, memory-safe, su **italiano tecnico normato**. Lessico chiuso; ogni frase TALE ↔ una sola forma **TALE-0**.
 
-Catena: `TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`. Primo bersaglio: Apple Silicon / Mach-O. Nessun LLVM/Clang/GCC obbligatorio; nessun runtime/VM/GC obbligatorio.
+Catena: `TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`. Prima piattaforma: Apple Silicon / Mach-O. Nessun LLVM/Clang/GCC obbligatorio; nessun runtime/VM/GC obbligatorio.
 
 **Strumenti in TALE** (PNT-0005 Accettata): vietato C/Zig/Rust per `taleas`/`taleld`/…. Bootstrap: `src/bootstrap/` (hex) → TALE-Seed (PNT-0006) → TALE.
 
