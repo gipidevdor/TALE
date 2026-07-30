@@ -14,8 +14,8 @@ attendere il merge della loro onda.
 | --- | --- |
 | `docs/normativa/proposte/PNT-0008*` | **Onda D1** — grammatica LL(1) Seed (Bozza → Accettata) |
 | `docs/normativa/proposte/PNT-0009*` | **Onda D2** — forma moduli Seed (dopo 0008) |
-| `src/bootstrap/SPEC-seed-lower.md` | **Onda D3** — specifica lower `.seed`→seedbc (futuro) |
-| `strumenti/seed-lower*` | **Onda D4** — oracolo lower (non prodotto) |
+| `src/bootstrap/SPEC-seed-lower.md` | **Onda D3** — specifica lower `.seed`→seedbc (merge) |
+| `strumenti/seed-lower*` | **Onda D4** — oracolo lower (non prodotto; owner D4) |
 | Body `src/seed/*.seed` (scrittura) | Solo **owner Onda D**; lettura ok per smoke/oracoli |
 | `docs/normativa/proposte/PNT-0007*` | Accettata — non riscrivere il body |
 | `docs/assets/tale-hero.*` | Asset hero — ownership dedicata |
