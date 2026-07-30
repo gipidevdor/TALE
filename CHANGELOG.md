@@ -10,6 +10,9 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Onda F0 (norma): PNT-0013 Bozza — perimetro primo `talec` / Fase 6;
+  discussione https://github.com/gpicchiarelli/TALE/issues/33 (nessun codice
+  compilatore).
 - Slice 3 (pre-compilatore): encode catalogo A64 oltre exit42 in
   `taleas.seed` (`EncodeMovk64`, `EncodeRet`, verifiche MOVZ-P3/MOVK/RET);
   `make prova-taleas-catalogo` (host). Nessun bump golden C2 / `TaleasExit42`

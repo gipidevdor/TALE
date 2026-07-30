@@ -96,7 +96,7 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    | --- | --- | --- |
    | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
    | **E** | **Aperta / WIP** (#21); E4/E5 parziale | `abbassa`@VM; hex E2 deprecato; PNT-0012 Bozza; gap taleld via abbassa |
-   | **F** | Orizzonte | Fase 6 roadmap: TALE oltre Seed (`talec` / §50 residue) — solo norma, non codice qui |
+   | **F** | **Aperta (norma)** | PNT-0013 Bozza (`talec` / Fase 6) — [#33](https://github.com/gpicchiarelli/TALE/issues/33); solo norma, non codice `talec` |
 
    Catena e2e dimostrata (D5):
    `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.
