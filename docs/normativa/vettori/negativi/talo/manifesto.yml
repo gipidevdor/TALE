@@ -1,6 +1,7 @@
-# Corpus negativo TALO v1 — riuso Binario B (PNT-0002 §7).
+# Corpus negativo TALO v1 — path canonico (PNT-0002 §7).
 # Path: docs/normativa/vettori/negativi/talo/ (NON talo-negativi/).
-# Validati anche da make verifica-negativi; Binario B può puntare qui con verifica-talo.
+# Validati da make verifica-talo e make verifica-negativi.
+# Unione Binario C (base) + casi strutturali da Binario B.
 golden_positivo: ../../exit42.talo.bin
 
 casi:
@@ -48,3 +49,23 @@ casi:
     file: offset-fuori-limiti.bin
     errore_atteso: TALE-E-TALO-0003
     motivo: "offset sezione oltre fine file"
+  - id: TALO-N-senza-inizio
+    file: senza-simboli-inizio.bin
+    errore_atteso: TALE-E-TALO-0006
+    motivo: "solo CODICE, senza _inizio"
+  - id: TALO-N-sezione-dup
+    file: sezione-duplicata.bin
+    errore_atteso: TALE-E-TALO-0005
+    motivo: "due sezioni di tipo CODICE"
+  - id: TALO-N-codice-align
+    file: codice-non-allineato.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "payload CODICE non multiplo di 4"
+  - id: TALO-N-overlap
+    file: overlap-sezioni.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "payload sezioni sovrapposti"
+  - id: TALO-N-simbolo
+    file: simbolo-inizio-assente.bin
+    errore_atteso: TALE-E-TALO-0006
+    motivo: "stringa simbolo diversa da _inizio"

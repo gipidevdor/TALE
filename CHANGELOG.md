@@ -20,9 +20,15 @@ quando saranno rilasciati artefatti di toolchain.
 - Onda B (Seed + nuclei macchina): sorgenti `src/seed/` (`.seed`), nuclei writer/encode in `src/bootstrap/nucleo/`, lessico/verifica Seed (`make verifica-seed`) — senza `TOOLCHAIN_READY`.
 - Onda C (PNT-0010 Accettata): interprete Seed host `strumenti/seed-interprete.py` + `make verifica-onda-c` (oracolo; byte-identico ai golden TALO/Mach-O pre); `TOOLCHAIN_READY` ancora non attivato.
 - Binario A: `make verifica-decode` — encode↔decode A64 minimo (catalogo + exit42), CI.
+- Binario B: `make verifica-talo` — validatore TALO v1 + corpus `negativi/talo/`.
+- Binario C: `make verifica-negativi` — corpus negativo A64/TALO/Mach-O.
+- Binario D: bozze PNT-0008 (grammatica LL(1) Seed) e PNT-0009 (forma moduli Seed).
+- Binario E/F: `make prova-taleas-exit42` / `make prova-taleld-exit42` (oracoli Onda C vs golden).
+- Binario G: `make prova-exit42-run` — firma ad hoc + run Mach-O pre (solo Darwin arm64).
 
 ### Cambiato
 
+- Corpus TALO negativo unificato sotto `docs/normativa/vettori/negativi/talo/` (rimosso `talo-negativi/`).
 - Nota Onda C precedente («prossimo passo») sostituita dall’implementazione oracolo sopra.
 - Terminologia normativa: «bersaglio» sostituito da «piattaforma» (PNT-0001 e documenti correlati); in PNT-0002 i campi di rilocazione usano «destinazione».
 - Licenza del repository: da proprietaria a **BSD 3-Clause** (BSD-3-Clause).
