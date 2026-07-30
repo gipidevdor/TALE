@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc
 
 help:
 	@echo "Target disponibili:"
@@ -10,6 +10,7 @@ help:
 	@echo "  make verifica-talo     — validatore TALO v1 + corpus negativo (PNT-0002)"
 	@echo "  make verifica-negativi — corpus negativo A64/TALO/Mach-O"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
+	@echo "  make verifica-seedbc   — formato seedbc header/opcode (non esegue VM)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make prova-taleas-exit42 — ramo taleas → exit42.talo.bin (oracolo)"
 	@echo "  make prova-taleld-exit42 — Taleld Seed su TALO golden ≡ Mach-O pre (Binario F)"
@@ -53,6 +54,14 @@ verifica-seed:
 		exit 1; \
 	}
 	python3 strumenti/verifica-seed.py
+
+verifica-seedbc:
+	@test -f strumenti/verifica-seedbc.py || { \
+		echo "FAIL: manca strumenti/verifica-seedbc.py (atteso da C2d VerificaSeedbc)"; \
+		exit 1; \
+	}
+	python3 strumenti/verifica-seedbc.py
+
 
 verifica-onda-c:
 	@test -f strumenti/seed-interprete.py || { \

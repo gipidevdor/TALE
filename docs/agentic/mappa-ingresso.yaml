@@ -1,0 +1,90 @@
+# Mappa routing agentic TALE — macchina-leggibile
+# Canone normativo: solo PNT-0001 (+ PNT Accettate). Non duplicare fondativo.
+schema: tale.agentic.routing/v1
+aggiornata: 2026-07-30
+
+entrypoint:
+  - AGENTS.md
+  - docs/agentic/mappa-ingresso.md
+  - docs/agentic/README.md
+
+percorso_30s:
+  - AGENTS.md
+  - docs/agentic/mappa-ingresso.md
+  - make agent-check
+
+percorso_profondo:
+  - docs/normativa/proposte/PNT-0000-processo.md
+  - docs/normativa/proposte/PNT-0001-documento-fondativo.md
+  - docs/normativa/INDICE.md
+  - docs/agentic/definition-of-done.md
+  - docs/agentic/coordinamento-onde.md
+  - docs/agentic/policy-evidenze.md
+
+routing:
+  - id: onboarding
+    quando: ["prima sessione", "nuovo clone", "orientamento"]
+    leggi: [docs/agentic/onboarding-agent.md]
+    skill: [orizzonte]
+  - id: pnt
+    quando: ["nuova PNT", "aggiorna PNT", "decisione normativa"]
+    leggi: [docs/agentic/playbook-pnt.md]
+    skill: [pnt]
+  - id: concorrenza
+    quando: ["concorrenza", "compiti strutturati", "§50.15"]
+    leggi: [docs/agentic/playbook-concorrenza.md]
+    skill: [pnt]
+    nota: "Bozza ≠ canone; verificare INDICE e file *concorrenza* se presenti"
+  - id: bootstrap
+    quando: ["taleas", "taleld", "Mach-O", "eseguibile 42", "TALO", "Seed", "Onda C"]
+    leggi: [docs/agentic/playbook-investigazione.md]
+    skill: [primo-traguardo]
+  - id: docs
+    quando: ["Markdown", "link", "INDICE", "docs-check"]
+    leggi: [docs/agentic/playbook-ci.md]
+    skill: [tale-docs]
+  - id: review
+    quando: ["review PR", "diff", "code review"]
+    leggi: [docs/agentic/playbook-review.md]
+  - id: ci
+    quando: ["CI", "GitHub Actions", "workflow"]
+    leggi: [docs/agentic/playbook-ci.md]
+  - id: investigazione
+    quando: ["gap", "stato repo", "causa", "roadmap"]
+    leggi: [docs/agentic/playbook-investigazione.md]
+  - id: subagent
+    quando: ["Task", "subagent", "brief"]
+    leggi: [docs/agentic/template-brief-subagent.md]
+  - id: freeze
+    quando: ["onde parallele", "path caldi", "sync owner"]
+    leggi: [docs/agentic/coordinamento-onde.md]
+
+skill_progetto:
+  - id: orizzonte
+    path: .cursor/skills/orizzonte/SKILL.md
+  - id: pnt
+    path: .cursor/skills/pnt/SKILL.md
+  - id: tale-docs
+    path: .cursor/skills/tale-docs/SKILL.md
+  - id: primo-traguardo
+    path: .cursor/skills/primo-traguardo/SKILL.md
+
+playbook_obbligatori:
+  - docs/agentic/README.md
+  - docs/agentic/onboarding-agent.md
+  - docs/agentic/mappa-ingresso.md
+  - docs/agentic/mappa-ingresso.yaml
+  - docs/agentic/definition-of-done.md
+  - docs/agentic/template-brief-subagent.md
+  - docs/agentic/playbook-pnt.md
+  - docs/agentic/playbook-concorrenza.md
+  - docs/agentic/playbook-ci.md
+  - docs/agentic/playbook-review.md
+  - docs/agentic/playbook-investigazione.md
+  - docs/agentic/policy-evidenze.md
+  - docs/agentic/mcp.md
+  - docs/agentic/coordinamento-onde.md
+
+comandi:
+  docs_check: make docs-check
+  agent_check: make agent-check
