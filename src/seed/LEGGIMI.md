@@ -12,6 +12,7 @@ Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
 
 | File | Ruolo |
 | --- | --- |
+| [`abbassa.seed`](abbassa.seed) | Lower reale Seed (Passo 1–3 + emit flattened `taleas`); host di sviluppo |
 | [`taleas.seed`](taleas.seed) | Assemblatore Seed, profilo exit42 → TALO v1 |
 | [`taleas.seedbc.bin`](taleas.seedbc.bin) / [`.hex`](taleas.seedbc.hex) | Abbassamento seedbc v1 di `TaleasExit42` (artefatto; non sostituisce `.seed`) |
 | [`taleld.seed`](taleld.seed) | Collegatore Seed, profilo exit42 → Mach-O pre-firma |
@@ -19,6 +20,59 @@ Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
 
 Lessico machine-readable: [`lessico-seed-v1.yml`](../../docs/normativa/vettori/lessico-seed-v1.yml).
 Verifica (non esegue Seed): `make verifica-seed`.
+
+## `abbassa` (`abbassa.seed`)
+
+Lower **algoritmico** in Seed (Onda E3 / slice 1B): legge un modulo `.seed` come
+`Elenco[Byte]`, esegue Passo 1–3 di
+[`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md) (lexer / parser ridotto /
+controllo modulo PNT-0009) e, per profilo `taleas` (punto d’ingresso
+`TaleasExit42`), emette seedbc **flattened** byte-identico a
+`taleas.seedbc.bin`.
+
+- **Host di sviluppo:** eseguibile via
+  [`seed-interprete.py`](../../strumenti/seed-interprete.py) (analogia Onda C).
+- **Non** è ancora un golden `abbassa.seedbc.*` né il path prodotto su seed-vm
+  (quello è slice 2 / E5). Non bumpare i `*.seedbc.*` di `taleas`/`taleld`.
+- **Non** è `taleas`/`taleld` (PNT-0005). Diagnosi documentali:
+  `TALE-E-SEEDLOW-*` (il Seed restituisce `[]` su rifiuto).
+
+### Procedure principali
+
+| Procedura | Ruolo |
+| --- | --- |
+| `Abbassa(ingresso, n)` | Pipeline completa: UTF-8 + lunghezza → seedbc flattened o `[]` |
+| `Passo1Lexer` / `Passo2Parser` / `Passo3ControlloModulo` | Passi SPEC 1–3 |
+| `EmettiSeedbcTaleasCanone` | Solo emit flattened dal TALO canone (177 byte) |
+| `AbbassaFixture` / `ProvaPassiFixture` | Smoke host senza passare i byte di `taleas.seed` |
+
+Seed v1 non espone un operatore lunghezza: il chiamante passa `n` = numero di
+byte UTF-8 di `ingresso`.
+
+### Interfaccia attesa per il ponte host (traccia C)
+
+```text
+load abbassa.seed
+ingresso ← byte di src/seed/taleas.seed
+uscita  ← Abbassa(ingresso, len(ingresso))
+cmp uscita ≡ src/seed/taleas.seedbc.bin
+```
+
+Smoke locale senza ponte C:
+
+```bash
+python3 strumenti/seed-interprete.py --seed src/seed/abbassa.seed --call AbbassaFixture
+python3 strumenti/seed-interprete.py --seed src/seed/abbassa.seed --call EmettiSeedbcTaleasCanone
+```
+
+### Mappa sui passi SPEC
+
+| Passo SPEC | Procedura Seed |
+| --- | --- |
+| 1 Lexer | `Passo1Lexer` (rifiuta `routine` / `->`; tabella nomi `procedura`) |
+| 2 Parser | `Passo2Parser` (valida tabella) |
+| 3 Controllo modulo | `Passo3ControlloModulo` (univocità + `TaleasExit42`) |
+| 4 Emissione flattened taleas | `EmettiSeedbcFlattenedTaleas` / `EmettiSeedbcTaleasCanone` |
 
 ## `taleas` (questo file / `taleas.seed`)
 
