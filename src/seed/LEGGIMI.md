@@ -1,56 +1,77 @@
-# Sorgenti TALE-Seed (`src/seed/`)
+# `src/seed/` — sorgenti TALE-Seed
 
-Sorgenti ufficiali **algoritmiche** degli strumenti della catena in
-[TALE-Seed](../../docs/normativa/proposte/PNT-0006-tale-seed.md) (PNT-0006
-Accettata). Estensione: **`.seed`**.
+Sorgenti ufficiali **algoritmiche** degli strumenti della catena, in lessico
+[PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) §5.2.1.
+Estensione file: **`.seed`**.
 
-Lessico chiuso §5.2.1; unica struttura composta `Elenco[Byte]` (§5.2.2).
 Non sono eseguibili finché non esiste interprete/compilatore Seed (Onda C).
-Non sono implementazioni ospite (vietato C/Zig/Rust/Python — PNT-0005).
+Non sono implementazioni ospite (PNT-0005).
+
+## Indice
 
 | File | Ruolo |
 | --- | --- |
-| [`taleas.seed`](taleas.seed) | Assemblatore minimo: testo A64 → TALO v1 (exit42) |
-| [`taleld.seed`](taleld.seed) | Collegatore minimo: TALO → Mach-O pre-firma (exit42) |
-| [`taleld.LEGGIMI.md`](taleld.LEGGIMI.md) | Sezione satellite `taleld` (B2) |
+| [`taleas.seed`](taleas.seed) | Assemblatore Seed, profilo exit42 → TALO v1 |
+| [`taleld.seed`](taleld.seed) | Collegatore Seed, profilo exit42 → Mach-O pre-firma |
+| [`taleld.LEGGIMI.md`](taleld.LEGGIMI.md) | Sezione satellite: dettaglio `taleld` |
 
-Verifica lessicale (non esegue Seed): `make verifica-seed`.
+Lessico machine-readable: [`lessico-seed-v1.yml`](../../docs/normativa/vettori/lessico-seed-v1.yml).
+Verifica (non esegue Seed): `make verifica-seed`.
 
-## `taleas` — pipeline SPEC-assemblatore
+## `taleas` (questo file / `taleas.seed`)
 
-Implementa
-[`SPEC-assemblatore.md`](../bootstrap/SPEC-assemblatore.md) sul caso unico
-exit42. Uscita logica byte-identica a
-[`exit42.talo.bin`](../../docs/normativa/vettori/exit42.talo.bin).
+Sorgente ufficiale di `taleas` per il caso unico exit42. Implementa la pipeline
+di [`SPEC-assemblatore.md`](../bootstrap/SPEC-assemblatore.md):
+
+```text
+testo UTF-8 → Lexer → Analizzatore → Encode catalogo → Writer TALO v1
+```
+
+Uscita logica byte-identica a
+[`exit42.talo.bin`](../../docs/normativa/vettori/exit42.talo.bin) (177 byte,
+CRC-32 `0x891900BB`).
+
+### Routine principali
+
+| Routine | Ruolo |
+| --- | --- |
+| `Taleas(ingresso: Elenco[Byte]) -> Elenco[Byte]` | Punto d’ingresso: A64 testo → TALO, oppure `[]` se rifiuto |
+| `TaleasExit42() -> Elenco[Byte]` | Convenienza: assembla il canone `exit42.a64.txt` incorporato |
+| `Passo1Lexer` … `Passo4WriterTalo` | Passi SPEC 1–4 |
+| `TestoCanoneA64` | Byte UTF-8 del canone vettori (171 byte) |
+
+Ingresso atteso (traguardo 42): buffer byte-identico a
+`docs/normativa/vettori/exit42.a64.txt`.
+
+### Mappa sui passi SPEC
 
 | Passo SPEC | Routine Seed |
 | --- | --- |
 | 1 Lexer A64 minimo | `Passo1Lexer`, `TokenExit42`, `TestoCanoneA64` |
-| 2 Analizzatore (AST lineare) | `Passo2Analizzatore` |
-| 3 Encode catalogo v1 | `Passo3Encode`, `EncodeMovz64`, `EncodeSvc` |
-| 4 Writer TALO v1 | `Passo4WriterTalo`, descrittori, `IntestazioneTalo` |
-| Ingresso | `Taleas(ingresso)` · `TaleasExit42()` |
+| 2 Analizzatore LL(1) | `Passo2Analizzatore` |
+| 3 Encode catalogo v1 | `EncodeMovz64`, `EncodeSvc`, `Passo3Encode` |
+| 4 Writer TALO v1 | `Passo4WriterTalo`, descrittori, `VerificaTaloExit42` |
 
-Ingresso atteso: UTF-8 di `docs/normativa/vettori/exit42.a64.txt` (171 byte),
-incluso come `TestoCanoneA64`, oppure lo stesso buffer passato a `Taleas`.
+Profilo congelato: tre istruzioni (`movz X0, #42`; `movz X16, #1`; `svc #0x80`);
+simbolo `_inizio` iniettato dal writer (non letto dal testo).
 
-Registri nel canone: forma `Xn` (PNT-0003); il lexer Seed del profilo exit42
-accetta il testo canone così com’è.
+### Convenzioni Seed
 
-### Convenzioni Seed (condivise con `taleld`)
+Lessico chiuso PNT-0006 §5.2.1; unica struttura composta `Elenco[Byte]`.
 
 - letterale `Elenco[Byte]`: `[…]` / `[]`;
 - indice: `e[i]` → `Byte`;
 - `più` tra due `Elenco[Byte]`: concatenazione (`Unisci`);
-- interi LE: `Pack16` / `Pack32`;
-- commenti documentali `# …` (tolti da `verifica-seed`, non sono parole Seed).
+- interi little-endian: `Pack16` / `Pack32`.
 
-Impronta CRC-32 (SPEC §5.6): Seed v1 non ha operatori bit a bit; il writer
-inserisce il valore normativo del golden (`0x891900BB`) e verifica
-l’identità col canone TALO.
+Impronta CRC-32 (SPEC §5.6): Seed v1 non ha operatori bit a bit; si usa il
+valore normativo del golden (`0x891900BB`). Un CRC bit-a-bit completo richiederà
+estensione normativa oltre il lessico congelato.
 
-## Riferimenti
+### Riferimenti
 
 - SPEC: `src/bootstrap/SPEC-assemblatore.md`
-- Canone: `docs/normativa/vettori/exit42.a64.txt`, `exit42.talo.bin`, `catalogo-a64-minimo.yml`
+- Canone: `docs/normativa/vettori/exit42.a64.txt`, `exit42.talo.bin`
+- Catalogo: `docs/normativa/vettori/catalogo-a64-minimo.yml`
+- Collegatore Seed: [`taleld.LEGGIMI.md`](taleld.LEGGIMI.md)
 - PNT-0002, PNT-0003, PNT-0005, PNT-0006
