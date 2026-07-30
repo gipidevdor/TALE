@@ -16,6 +16,7 @@ Ultimo aggiornamento: 2026-07-30.
 | 0009 | Forma dei moduli TALE-Seed v1 | Accettata | [PNT-0009-forma-moduli-seed.md](proposte/PNT-0009-forma-moduli-seed.md) |
 | 0010 | Onda C — runtime Seed (interprete host verificabile) | Accettata | [PNT-0010-onda-c-runtime-seed.md](proposte/PNT-0010-onda-c-runtime-seed.md) |
 | 0011 | Concorrenza strutturata di compiti con determinismo osservabile | Bozza | [PNT-0011-concorrenza-strutturata.md](proposte/PNT-0011-concorrenza-strutturata.md) |
+| 0012 | Emissione seedbc strutturata per strumenti Seed | Bozza | [PNT-0012-seedbc-strutturato.md](proposte/PNT-0012-seedbc-strutturato.md) |
 
 ## Stati ammessi
 
