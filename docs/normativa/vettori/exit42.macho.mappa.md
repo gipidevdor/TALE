@@ -29,6 +29,13 @@ Oracolo: [`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py
 ## Verifica
 
 ```bash
-make exit42-ref          # exit status 42
-make verifica-vettori    # coerenza golden TALO / A64 / payload
+make exit42-ref            # exit status 42 (oracolo macho42-ref)
+make verifica-vettori      # coerenza golden TALO / A64 / payload
+make prova-taleld-exit42   # Taleld Seed su TALO golden ≡ pre.bin (Binario F)
+```
+
+SHA-256 canone `exit42.macho.pre.bin` (20480 byte):
+
+```text
+46c8ec584e935aa0ffdf97e32061591bd7cab22285339e24552dbb858aaa4679
 ```

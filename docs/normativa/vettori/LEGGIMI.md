@@ -39,3 +39,11 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-onda-c` | [`seed-interprete.py`](../../../strumenti/seed-interprete.py) | Seed exit42 vs golden TALO/Mach-O |
 
 Nessuno di questi script è `taleas` o `taleld`.
+Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
+[`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
+(`make verifica-vettori`).
+
+Binario F — `Taleld` Seed sul golden TALO ≡ Mach-O pre-firma + mappa:
+`make prova-taleld-exit42`
+([`prova-taleld-exit42.py`](../../../strumenti/prova-taleld-exit42.py);
+oracolo Onda C, non prodotto `taleld`).

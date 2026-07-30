@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42
 
 help:
 	@echo "Target disponibili:"
@@ -12,6 +12,7 @@ help:
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make prova-taleas-exit42 — ramo taleas → exit42.talo.bin (oracolo)"
+	@echo "  make prova-taleld-exit42 — Taleld Seed su TALO golden ≡ Mach-O pre (Binario F)"
 	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64; ≠ taleld)"
 	@echo "  make help              — mostra questo messaggio"
 
@@ -45,7 +46,6 @@ verifica-negativi:
 	@chmod +x strumenti/verifica-negativi.py
 	python3 strumenti/verifica-negativi.py
 
-# B3 fornisce strumenti/verifica-seed.py; qui solo il target CI.
 verifica-seed:
 	@test -f strumenti/verifica-seed.py || { \
 		echo "FAIL: manca strumenti/verifica-seed.py (atteso da B3 LessicoVerifica)"; \
@@ -53,7 +53,6 @@ verifica-seed:
 	}
 	python3 strumenti/verifica-seed.py
 
-# Onda C / PNT-0010: interprete Seed host = oracolo (NON taleas/taleld).
 verifica-onda-c:
 	@test -f strumenti/seed-interprete.py || { \
 		echo "FAIL: manca strumenti/seed-interprete.py (PNT-0010)"; \
@@ -61,7 +60,6 @@ verifica-onda-c:
 	}
 	python3 strumenti/seed-interprete.py
 
-# Binario E (post–Onda C): solo ramo taleas → exit42.talo.bin (oracolo ≠ prodotto).
 prova-taleas-exit42:
 	@test -f strumenti/prova-taleas-exit42.py || { \
 		echo "FAIL: manca strumenti/prova-taleas-exit42.py"; \
@@ -72,6 +70,13 @@ prova-taleas-exit42:
 		exit 1; \
 	}
 	python3 strumenti/prova-taleas-exit42.py
+
+prova-taleld-exit42:
+	@test -f strumenti/prova-taleld-exit42.py || { \
+		echo "FAIL: manca strumenti/prova-taleld-exit42.py (Binario F)"; \
+		exit 1; \
+	}
+	python3 strumenti/prova-taleld-exit42.py
 
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py
