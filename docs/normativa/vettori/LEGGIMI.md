@@ -52,3 +52,17 @@ Firma ad hoc + esecuzione del pre-firma (stadio separato, **non** `taleld`):
 [`firma-e-run-exit42.md`](firma-e-run-exit42.md) · `make prova-exit42-run`
 (solo Darwin arm64; su Linux lo script SKIP / CI con
 `if: runner.os == 'macOS' && runner.arch == 'ARM64'`).
+## Prova taleas exit42 (oracolo Onda C)
+
+Percorso documentato Binario E: sorgente A64 → `taleas.seed` via interprete
+host → confronto bit-identico con `exit42.talo.bin`.
+
+```bash
+make prova-taleas-exit42
+```
+
+Dettaglio e SHA-256: [`../../../prove/taleas-exit42.md`](../../../prove/taleas-exit42.md).
+
+**Classificazione:** oracolo Onda C (PNT-0010), **non** prodotto `taleas` in
+TALE; **non** attiva `TOOLCHAIN_READY`. Per TALO+Mach-O insieme resta
+`make verifica-onda-c`.

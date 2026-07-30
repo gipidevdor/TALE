@@ -40,4 +40,11 @@ file in `docs/normativa/vettori/`.
    (oracolo; non certificazione).
 3. Abbassamento Seed→hex/A64 che riduca la dipendenza dall’interprete host.
 4. Marker `TOOLCHAIN_READY` solo con prodotto TALE riconosciuto (oltre il match
+1. ~~Prove dedicate `taleas` vs golden~~ — **Binario E:**
+   `make prova-taleas-exit42` / [`prove/taleas-exit42.md`](../../../prove/taleas-exit42.md)
+   (ancora oracolo; non prodotto TALE).
+2. Prove dedicate `taleld` vs golden Mach-O (Binario F).
+3. Firma ad hoc + esecuzione macOS stato 42 documentata (Binario G).
+4. Abbassamento Seed→hex/A64 che riduca la dipendenza dall’interprete host.
+5. Marker `TOOLCHAIN_READY` solo con prodotto TALE riconosciuto (oltre il match
    oracolo).

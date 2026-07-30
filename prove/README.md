@@ -74,3 +74,14 @@ Procedura firma/run (Binario G):
 Solo Darwin arm64; CI Linux non lo esegue (condizione
 `runner.os == 'macOS' && runner.arch == 'ARM64'`). Nessuna certificazione né
 `TOOLCHAIN_READY`.
+## Oracolo Onda C ≠ prodotto finale
+
+Finché gli strumenti non sono emessi in TALE, le prove sotto questa directory
+(e i target Makefile collegati) usano l’**interprete Seed host**
+([PNT-0010](../docs/normativa/proposte/PNT-0010-onda-c-runtime-seed.md)): è un
+oracolo di verifica, **non** `taleas`/`taleld` ufficiali, e **non** attiva
+`.github/TOOLCHAIN_READY`.
+
+| Prova | Target | Note |
+| --- | --- | --- |
+| [taleas-exit42.md](taleas-exit42.md) | `make prova-taleas-exit42` | Binario E: `exit42.a64.txt` → golden TALO |
