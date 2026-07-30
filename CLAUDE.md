@@ -5,6 +5,8 @@ Questo repository usa:
 - **[`AGENTS.md`](AGENTS.md)** — metodo operativo degli agenti (generale);
 - **[`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md)** — vincoli e
   contesto di prodotto TALE;
+- **[`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md)** —
+  cultura operativa (spirito critico, leave-better);
 - **[`docs/agentic/`](docs/agentic/README.md)** — playbook e routing.
 
 Non duplicare qui fondamenti o PNT: il canone normativo è

@@ -11,9 +11,10 @@ Guida breve per caricare i materiali in un **progetto ChatGPT** dedicato a TALE.
 | 3 | [PNT-0000 — Processo](../normativa/proposte/PNT-0000-processo.md) | Come scrivere, discutere e approvare le PNT |
 | 4 | [INDICE.md](../normativa/INDICE.md) | Elenco ufficiale delle proposte e stati |
 
-Consigliato dopo l’indice: PNT-0002/0003/0004 (Accettate, bootstrap binario) e
-PNT-0005 (Bozza, strumenti in TALE). Opzionale: [README normativa](../normativa/README.md),
-[template PNT](../normativa/template.md), [vettori](../normativa/vettori/LEGGIMI.md).
+Consigliato dopo l’indice: PNT-0002/0003/0004 (Accettate, bootstrap binario),
+PNT-0005 e PNT-0006 (Accettate), PNT-0007 (Seed VM, Accettata). Opzionale:
+[README normativa](../normativa/README.md), [template PNT](../normativa/template.md),
+[vettori](../normativa/vettori/LEGGIMI.md).
 
 ## Procedura consigliata
 

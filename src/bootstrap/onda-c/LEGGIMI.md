@@ -21,7 +21,7 @@ abbassamento Seed→A64 (quest’ultimo resta evoluzione successiva).
 - È un oracolo/bootstrap di verifica, analogo a `macho42-ref.py`: esegue le
   sorgenti Seed ufficiali e confronta i byte con i golden.
 
-## Come far girare
+## Come eseguirlo
 
 ```bash
 make verifica-onda-c
@@ -29,22 +29,14 @@ make verifica-onda-c
 python3 strumenti/seed-interprete.py
 ```
 
-Esito atteso: TALO 177 byte e Mach-O pre-firma 20480 byte **bit-identici** ai
-file in `docs/normativa/vettori/`.
+Esito atteso: TALO da 177 byte e Mach-O pre-firma da 20480 byte **bit-identici**
+ai file in `docs/normativa/vettori/`.
 
-## Gap verso post–Onda C (E∥F∥G)
+## Stato rispetto ai binari E/F/G e oltre
 
-1. Prove dedicate `taleas`/`taleld` vs golden come job di prodotto (non solo oracolo).
-2. Firma ad hoc + esecuzione macOS stato 42: `make prova-exit42-run` ·
-   [`firma-e-run-exit42.md`](../../../docs/normativa/vettori/firma-e-run-exit42.md)
-   (oracolo; non certificazione).
-3. Abbassamento Seed→hex/A64 che riduca la dipendenza dall’interprete host.
-4. Marker `TOOLCHAIN_READY` solo con prodotto TALE riconosciuto (oltre il match
-1. ~~Prove dedicate `taleas` vs golden~~ — **Binario E:**
-   `make prova-taleas-exit42` / [`prove/taleas-exit42.md`](../../../prove/taleas-exit42.md)
-   (ancora oracolo; non prodotto TALE).
-2. Prove dedicate `taleld` vs golden Mach-O (Binario F).
-3. Firma ad hoc + esecuzione macOS stato 42 documentata (Binario G).
-4. Abbassamento Seed→hex/A64 che riduca la dipendenza dall’interprete host.
-5. Marker `TOOLCHAIN_READY` solo con prodotto TALE riconosciuto (oltre il match
-   oracolo).
+| Voce | Stato |
+| --- | --- |
+| **Binario E** | `make prova-taleas-exit42` — oracolo Onda C; non prodotto `taleas` |
+| **Binario F** | `make prova-taleld-exit42` — oracolo Onda C; non prodotto `taleld` |
+| **Binario G** | `make prova-exit42-run` · [`firma-e-run-exit42.md`](../../../docs/normativa/vettori/firma-e-run-exit42.md) — firma ad hoc + run (oracolo; non certificazione) |
+| Oltre | Lower **prodotto** (Onda E); abbassamento Seed→hex/A64; marker `TOOLCHAIN_READY` solo con prodotto TALE riconosciuto (oltre il match oracolo) |

@@ -19,6 +19,6 @@ Qui vivono solo:
 | Strumenti in TALE | [PNT-0005](../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) Accettata |
 
 **Onda B:** prodotto algoritmico in Seed + nuclei writer macchina.
-**Onda C (PNT-0010):** `make verifica-onda-c` esegue i `.seed` via oracolo host
-(`strumenti/seed-interprete.py`); non attivare `.github/TOOLCHAIN_READY` finché
-il prodotto ufficiale non è la catena TALE (l’oracolo non basta).
+**Onda C (PNT-0010):** `make verifica-onda-c` esegue i `.seed` tramite oracolo
+host (`strumenti/seed-interprete.py`); non attivare `.github/TOOLCHAIN_READY`
+finché il prodotto ufficiale non è la catena TALE (l’oracolo non basta).

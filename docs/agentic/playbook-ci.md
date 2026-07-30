@@ -18,7 +18,7 @@ Workflow: `.github/workflows/ci.yml` (nome: `CI`).
 | Job | Ruolo |
 | --- | --- |
 | `docs` | Validazione docs su Ubuntu + actionlint |
-| `macos-align` | Stessi controlli docs su macOS (allineamento target) |
+| `macos-align` | Stessi controlli docs su macOS (allineamento di piattaforma) |
 | `agent-check` | Verifica infrastruttura agentic |
 | `changes` / `toolchain` | Path-filter; placeholder finché non c’è codice reale |
 

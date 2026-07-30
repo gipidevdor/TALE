@@ -76,6 +76,7 @@ skill_progetto:
 playbook_obbligatori:
   - docs/agentic/README.md
   - docs/agentic/progetto-tale.md
+  - docs/agentic/mandato-sviluppo.md
   - docs/agentic/onboarding-agent.md
   - docs/agentic/mappa-ingresso.md
   - docs/agentic/mappa-ingresso.yaml

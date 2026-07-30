@@ -30,6 +30,10 @@ PNT-NNNN-titolo-breve-kebab-case.md
 | [proposte/PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) | Strumenti della catena in TALE *(Accettata)* |
 | [proposte/PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) | TALE-Seed bootstrap *(Accettata)* |
 | [proposte/PNT-0007-seed-vm.md](proposte/PNT-0007-seed-vm.md) | VM seedbc — bytecode Seed e interprete macchina *(Accettata)* |
+| [proposte/PNT-0008-grammatica-ll1-seed.md](proposte/PNT-0008-grammatica-ll1-seed.md) | Grammatica LL(1) di TALE-Seed v1 *(Accettata)* |
+| [proposte/PNT-0009-forma-moduli-seed.md](proposte/PNT-0009-forma-moduli-seed.md) | Forma dei moduli TALE-Seed v1 *(Accettata)* |
+| [proposte/PNT-0010-onda-c-runtime-seed.md](proposte/PNT-0010-onda-c-runtime-seed.md) | Onda C — runtime Seed host *(Accettata)* |
+| [proposte/PNT-0011-concorrenza-strutturata.md](proposte/PNT-0011-concorrenza-strutturata.md) | Concorrenza strutturata (§50.15) *(Bozza)* |
 | [vettori/](vettori/LEGGIMI.md) | Vettori golden del traguardo 42 |
 | [template.md](template.md) | Modello obbligatorio per nuove proposte |
 | [INDICE.md](INDICE.md) | Elenco ufficiale delle proposte e relativi stati |
@@ -46,3 +50,6 @@ Il bootstrap binario minimo è coperto da **PNT-0002–0004** (Accettate).
 La regola «strumenti ufficiali in TALE» è **PNT-0005** (Accettata).
 TALE-Seed è **PNT-0006** (Accettata).
 La VM seedbc (bytecode + interprete macchina) è **PNT-0007** (Accettata).
+Grammatica e forma moduli Seed: **PNT-0008** e **PNT-0009** (Accettate).
+Runtime Seed host (Onda C): **PNT-0010** (Accettata).
+Concorrenza strutturata (§50.15): **PNT-0011** (Bozza — non canone).

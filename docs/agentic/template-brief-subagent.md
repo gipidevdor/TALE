@@ -1,8 +1,8 @@
 # Template brief — subagent / Task
 
-Copia e compila prima di lanciare un subagent. Obiettivo: contesto completo
-senza dipendere dalla cronologia della chat padre.
-Entrypoint routing: [`mappa-ingresso.md`](mappa-ingresso.md).
+Copia e compila prima di lanciare un subagent. L’obiettivo è un contesto
+completo, senza dipendere dalla cronologia della chat padre.
+Routing di ingresso: [`mappa-ingresso.md`](mappa-ingresso.md).
 
 ## Brief
 

@@ -11,22 +11,22 @@ Policy culturale e orizzonte pluriennale. Non sostituisce
 
 ## 1. Mandato di sviluppo
 
-TALE non è esercizio, prototipo usa-e-getta né demo. Ogni contributo deve
-essere sostenibile su orizzonte pluriennale: corretto, tracciabile, coerente
-con il canone e difendibile in review. Lavorare come se il codice e la
+TALE non è un esercizio, un prototipo usa-e-getta né una demo. Ogni contributo
+deve essere sostenibile su orizzonte pluriennale: corretto, tracciabile,
+coerente con il canone e difendibile in review. Lavorare come se codice e
 documentazione restassero in produzione a lungo termine.
 
 ## 2. Visione
 
-Framing (non canone): linguaggio → toolchain → libreria standard, su piattaforma
-AArch64 / Mach-O. Identità, principi e sintassi: solo
-[PNT-0001](../normativa/proposte/PNT-0001-documento-fondativo.md) e PNT
-**Accettate** in [`INDICE.md`](../normativa/INDICE.md). Contesto prodotto e
+Inquadramento (non canone): linguaggio → toolchain → libreria standard, su
+piattaforma AArch64 / Mach-O. Identità, principi e sintassi: solo
+[PNT-0001](../normativa/proposte/PNT-0001-documento-fondativo.md) e le PNT
+**Accettate** in [`INDICE.md`](../normativa/INDICE.md). Contesto di prodotto e
 freeze: [`progetto-tale.md`](progetto-tale.md). Qui non si duplica il fondativo.
 
 ## 3. Filosofia
 
-Privilegiate, nell’ordine implicito del progetto:
+Privilegiate, nell’ordine implicito del progetto, queste qualità:
 
 1. correttezza;
 2. esplicitezza;
@@ -42,10 +42,10 @@ verificabile a quella «furba».
 ## 4. Qualità
 
 Il risultato di un incarico è **definitivo** rispetto ai criteri di
-completamento ([`AGENTS.md`](../../AGENTS.md) §16), non una demo né una
-scorciatoia. Problemi risolvibili nell’ambito non si rimandano con «TODO e
-basta». Provvisorio non dichiarato è vietato (§8/§16); sono ammessi stadi
-intermedi *espliciti e normati* (bootstrap, Bozza ≠ Accettata).
+completamento ([`AGENTS.md`](../../AGENTS.md) §16): non una demo né una
+scorciatoia. I problemi risolvibili nell’ambito non si rimandano con «TODO e
+basta». Il provvisorio non dichiarato è vietato (§8/§16); restano ammessi gli
+stadi intermedi *espliciti e normati* (bootstrap; Bozza ≠ Accettata).
 
 ## 5. Coerenza
 
@@ -88,7 +88,7 @@ stato verificato.
 
 ## 9. Spirito critico
 
-Obbligo di collaboratore tecnico: non limitarsi a eseguire la richiesta
+Obbligo del collaboratore tecnico: non limitarsi a eseguire la richiesta
 letterale. Individuare e **segnalare** (nel resoconto, in review o in issue):
 
 - incoerenze tra codice, docs e normativa;

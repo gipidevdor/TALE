@@ -1,7 +1,7 @@
 # Sviluppo agentic — indice
 
-Infrastruttura operativa per agent (Cursor e compatibili) sul repository TALE.
-Non è marketing: sono playbook, checklist e policy verificabili.
+Infrastruttura operativa per gli agent (Cursor e compatibili) sul repository
+TALE. Non è materiale di marketing: playbook, checklist e policy verificabili.
 
 ## Avvio rapido
 

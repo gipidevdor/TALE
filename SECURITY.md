@@ -5,7 +5,7 @@ runtime e documentazione normativa).
 
 ## Ambito
 
-Sono in scope, a titolo esemplificativo:
+Sono in ambito, a titolo esemplificativo:
 
 - vulnerabilità nel compilatore, linker, runtime o formati intermedi;
 - problemi di sicurezza della memoria o di integrità del modello di linguaggio;
@@ -16,7 +16,7 @@ Sono in scope, a titolo esemplificativo:
 La documentazione normativa (PNT) non è un vettore di esecuzione; resta però
 utile segnalare errori che inducano implementazioni insicure.
 
-## Come segnalare (coordinated disclosure)
+## Come segnalare (divulgazione coordinata)
 
 Preferire canali privati per vulnerabilità sfruttabili:
 
@@ -43,8 +43,8 @@ proporzionato alla gravità. Non è ancora pubblicata una policy CVE pubblica
 Non committare chiavi, token, `.env` o credenziali. In caso di leak accidentale:
 ruotare immediatamente i segreti e avvisare i maintainer.
 
-## Supply chain
+## Catena di fornitura
 
 Sono previsti (quando Actions è disponibile): CodeQL, Dependency Review,
-OpenSSF Scorecard. SBOM e attestazioni artifact saranno valutati quando
+OpenSSF Scorecard. SBOM e attestazioni sugli artefatti saranno valutati quando
 esisterà una toolchain rilasciabile — vedi [docs/RELEASE.md](docs/RELEASE.md).

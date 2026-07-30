@@ -9,9 +9,9 @@ Questo file governa **come** l’agente lavora, decide, verifica e conclude.
 Non descrive l’architettura né i requisiti di prodotto del repository: quelli
 vivono nella documentazione e nelle specifiche di progetto.
 
-Cursor riconosce `AGENTS.md` e le regole in `.cursor/rules/`. Le istruzioni
-**non** eliminano conferme imposte da sicurezza, ambiente o autorizzazioni del
-terminale.
+Cursor riconosce `AGENTS.md` e le regole in `.cursor/rules/`. Queste istruzioni
+**non** eliminano le conferme imposte da sicurezza, ambiente o autorizzazioni
+del terminale.
 
 ## 1. Mandato generale
 
@@ -64,8 +64,8 @@ Per ogni incarico non banale:
 9. aggiornare la documentazione necessaria;
 10. concludere soltanto quando i criteri di completamento sono soddisfatti.
 
-Non limitarsi a descrivere ciò che dovrebbe essere fatto quando è possibile
-eseguirlo direttamente.
+Non limitarsi a descrivere ciò che andrebbe fatto quando è possibile eseguirlo
+direttamente.
 
 ## 4. Politica contro le interruzioni
 
@@ -303,7 +303,7 @@ In presenza di un errore correggibile, correggerlo.
 Interrompersi soltanto davanti a un impedimento reale, non davanti a una semplice
 incertezza.
 
-Cultura e leave-better in-scope (senza allargare §8):
+Cultura operativa e leave-better in-scope (senza allargare §8):
 [`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md).
 
 ---

@@ -36,7 +36,7 @@ documentazione sono rilasciati sotto **[BSD 3-Clause](LICENSE)**
 | Feature / evoluzione | issue form dedicato | Collegare PNT se cambia linguaggio/toolchain |
 | Documentazione | `docs/`, root `*.md` | Non duplicare PNT-0001 |
 | Tooling / CI | `.github/`, `strumenti/` | Mantenere CI onesta (niente test finti) |
-| Compilatore (futuro) | `src/` (quando esisterà) | Attivare path-filter CI codice |
+| Compilatore / strumenti | `src/` | Solo TALE / Seed / nucleo macchina (PNT-0005) |
 
 ## Stile commit
 
