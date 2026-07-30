@@ -1,0 +1,50 @@
+# Corpus negativo TALO v1 — riuso Binario B (PNT-0002 §7).
+# Path: docs/normativa/vettori/negativi/talo/ (NON talo-negativi/).
+# Validati anche da make verifica-negativi; Binario B può puntare qui con verifica-talo.
+golden_positivo: ../../exit42.talo.bin
+
+casi:
+  - id: TALO-N-magia
+    file: magia-corrotta.bin
+    errore_atteso: TALE-E-TALO-0001
+    motivo: "magia diversa da TALO"
+  - id: TALO-N-magia-quasi
+    file: magia-quasi.bin
+    errore_atteso: TALE-E-TALO-0001
+    motivo: "magia TAL0"
+  - id: TALO-N-versione
+    file: versione-non-supportata.bin
+    errore_atteso: TALE-E-TALO-0002
+    motivo: "versione_formato = 2"
+  - id: TALO-N-arch
+    file: architettura-errata.bin
+    errore_atteso: TALE-E-TALO-0002
+    motivo: "architettura ≠ AArch64"
+  - id: TALO-N-endian
+    file: endian-errato.bin
+    errore_atteso: TALE-E-TALO-0002
+    motivo: "ordine_byte ≠ LE"
+  - id: TALO-N-dimensione
+    file: dimensione-mentitrice.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "dimensione_file ≠ lunghezza reale"
+  - id: TALO-N-impronta
+    file: impronta-corrotta.bin
+    errore_atteso: TALE-E-TALO-0004
+    motivo: "impronta CRC non corrispondente"
+  - id: TALO-N-riservato
+    file: riservato-nonzero.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "campo riservato header ≠ 0"
+  - id: TALO-N-corto
+    file: troppo-corto.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "file più corto dell'intestazione"
+  - id: TALO-N-troncato
+    file: troncato-meta.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "file troncato"
+  - id: TALO-N-offset
+    file: offset-fuori-limiti.bin
+    errore_atteso: TALE-E-TALO-0003
+    motivo: "offset sezione oltre fine file"

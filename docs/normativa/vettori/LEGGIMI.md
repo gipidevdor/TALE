@@ -12,14 +12,12 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
-| [seedbc-v1.md](seedbc-v1.md) | Formato bytecode Seed (seedbc v1: magia, LE, versionato) |
-| [seedbc-opcode.yml](seedbc-opcode.yml) | Lessico opcode seedbc v1 (id → mnemonico) |
 | [talo-negativi/](talo-negativi/) | Corpus negativo TALO v1 (PNT-0002 §7) |
+| [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma) |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
-[`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md),
-[`../../../src/bootstrap/SPEC-seed-vm.md`](../../../src/bootstrap/SPEC-seed-vm.md).
+[`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md).
 
 Oracolo Mach-O (prova host, **non** `taleld`):
 [`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py).
@@ -30,29 +28,14 @@ python3 strumenti/macho42-ref.py --no-sign \
   --out docs/normativa/vettori/exit42.macho.pre.bin
 ```
 
-Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
-[`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
-(`make verifica-vettori`).
+## Verifiche host (senza `TOOLCHAIN_READY`)
 
-## Prova taleas exit42 (oracolo Onda C)
+| Target | Script | Cosa controlla |
+| --- | --- | --- |
+| `make verifica-vettori` | [`verifica-vettori.py`](../../../strumenti/verifica-vettori.py) | Golden TALO/A64 + magic/`__text`/`entryoff` sul pre-firma |
+| `make verifica-decode` | [`verifica-decode.py`](../../../strumenti/verifica-decode.py) | Encode↔decode A64 (catalogo + exit42) |
+| `make verifica-talo` | [`verifica-talo.py`](../../../strumenti/verifica-talo.py) | Validatore TALO v1 + corpus `talo-negativi/` |
+| `make verifica-negativi` | [`verifica-negativi.py`](../../../strumenti/verifica-negativi.py) | Corpus [`negativi/`](negativi/LEGGIMI.md) effettivamente rifiutato |
+| `make verifica-onda-c` | [`seed-interprete.py`](../../../strumenti/seed-interprete.py) | Seed exit42 vs golden TALO/Mach-O |
 
-Percorso documentato Binario E: sorgente A64 → `taleas.seed` via interprete
-host → confronto bit-identico con `exit42.talo.bin`.
-
-```bash
-make prova-taleas-exit42
-```
-
-Dettaglio e SHA-256: [`../../../prove/taleas-exit42.md`](../../../prove/taleas-exit42.md).
-
-**Classificazione:** oracolo Onda C (PNT-0010), **non** prodotto `taleas` in
-TALE; **non** attiva `TOOLCHAIN_READY`. Per TALO+Mach-O insieme resta
-`make verifica-onda-c`.
-
-Verifica encode↔decode A64 (catalogo + exit42, PNT-0003 §7):
-[`../../../strumenti/verifica-decode.py`](../../../strumenti/verifica-decode.py)
-(`make verifica-decode`). Non è `taleas`.
-
-Validatore TALO v1 (magia, layout, CRC, `_inizio`, rifiuto malformati):
-[`../../../strumenti/verifica-talo.py`](../../../strumenti/verifica-talo.py)
-(`make verifica-talo`) — oracolo host, **non** `taleas`/`taleld`.
+Nessuno di questi script è `taleas` o `taleld`.

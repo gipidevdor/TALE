@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-seed verifica-onda-c prova-taleas-exit42
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42
 
 help:
 	@echo "Target disponibili:"
@@ -8,10 +8,11 @@ help:
 	@echo "  make verifica-vettori  — coerenza golden TALO/A64"
 	@echo "  make verifica-decode   — encode↔decode A64 (catalogo / exit42)"
 	@echo "  make verifica-talo     — validatore TALO v1 + corpus negativo (PNT-0002)"
+	@echo "  make verifica-negativi — corpus negativo A64/TALO/Mach-O"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make prova-taleas-exit42 — ramo taleas → exit42.talo.bin (oracolo)"
-	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64)"
+	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64; ≠ taleld)"
 	@echo "  make help              — mostra questo messaggio"
 
 docs-check:
@@ -39,6 +40,10 @@ verifica-decode:
 verifica-talo:
 	@chmod +x strumenti/verifica-talo.py
 	python3 strumenti/verifica-talo.py
+
+verifica-negativi:
+	@chmod +x strumenti/verifica-negativi.py
+	python3 strumenti/verifica-negativi.py
 
 # B3 fornisce strumenti/verifica-seed.py; qui solo il target CI.
 verifica-seed:
@@ -71,9 +76,3 @@ prova-taleas-exit42:
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py
 	python3 strumenti/macho42-ref.py --run
-
-# Binario G / PNT-0004 §5.8: firma ad hoc + run su pre-firma esistente (NON taleld).
-# Su non-Darwin/non-arm64 lo script SKIP (exit 0). CI: solo macOS ARM64.
-prova-exit42-run:
-	@chmod +x strumenti/prova-exit42-run.py
-	python3 strumenti/prova-exit42-run.py
