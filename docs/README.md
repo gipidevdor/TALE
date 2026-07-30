@@ -13,12 +13,19 @@ Le decisioni progettuali formali vivono sotto [`normativa/`](normativa/README.md
 
 Punto di ingresso anche dalla root: [`../NORMATIVA.md`](../NORMATIVA.md).
 
+## ChatGPT / istruzioni operative
+
+| Percorso | Ruolo |
+| --- | --- |
+| [`chatgpt/LEGGIMI.md`](chatgpt/LEGGIMI.md) | Come caricare i materiali in un progetto ChatGPT |
+| [`chatgpt/ISTRUZIONI-PROGETTO.md`](chatgpt/ISTRUZIONI-PROGETTO.md) | Riassunto operativo (prevale sempre PNT-0001) |
+
 ## Altri alberi
 
 | Percorso | Ruolo |
 | --- | --- |
-| [`../documentazione/fondativi/`](../documentazione/fondativi/) | Materiale fondativo ausiliario (non sostituisce PNT-0001) |
-| [`../chatgpt/`](../chatgpt/) | Appunti / esportazioni di lavoro |
+| [`../documentazione/fondativi/`](../documentazione/fondativi/LEGGIMI.md) | Puntatore al fondativo ufficiale (non sostituisce PNT-0001) |
+| [`../chatgpt/`](../chatgpt/README.md) | Appunti / esportazioni di lavoro |
 
-Quando il documento fondativo sarà completo, il testo normativo ufficiale resta
-in **PNT-0001**; eventuali bozze esterne vanno integrate lì, non duplicate.
+Il testo normativo ufficiale del documento fondativo resta in **PNT-0001**;
+non duplicarlo fuori da quel file.

@@ -5,9 +5,13 @@
 [![Repo: Private](https://img.shields.io/badge/repo-private-important.svg)](https://github.com/gpicchiarelli/TALE)
 
 **TALE** è un linguaggio di programmazione **nativo italiano**, compilato e
-staticamente tipizzato, orientato alla sicurezza della memoria e ai sistemi
-ad alta integrità, con catena di compilazione proprietaria verso **AArch64**
-e binari **Mach-O** (bersaglio primario: Apple Silicon).
+staticamente tipizzato, memory-safe, su **italiano tecnico normato**, con
+catena di compilazione proprietaria:
+
+`TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`
+
+Primo bersaglio: **Apple Silicon** / binari **Mach-O**. Nessun LLVM/Clang/GCC
+obbligatorio; nessun runtime/VM/GC obbligatorio.
 
 > Repository **privato** e **proprietario**. L’accesso non concede diritti
 > oltre allo sviluppo interno autorizzato — vedi [LICENSE](LICENSE).
@@ -16,21 +20,20 @@ e binari **Mach-O** (bersaglio primario: Apple Silicon).
 
 | Aspetto | Direzione |
 | --- | --- |
-| Lingua del linguaggio | Italiano tecnico normato |
-| Esecuzione | Compilato (non interpretato come modello primario) |
-| Tipizzazione | Statica |
-| Memoria | Orientata alla sicurezza |
-| Toolchain | Proprietaria (frontend → IR → backend AArch64 / Mach-O) |
+| Lingua del linguaggio | Italiano tecnico normato (lessico chiuso) |
+| Esecuzione | Compilato |
+| Tipizzazione | Statica, tipi espliciti |
+| Memoria | Memory-safe (sicurezza statica) |
+| Toolchain | Proprietaria verso AArch64 / Mach-O (`taleas`, `taleld`, …) |
 | Governance | Proposte Normative TALE (**PNT**) |
 
-Il quadro fondativo vive in **PNT-0001** (bozza/scheletro finché il testo
-integrale non è completato). Il processo decisionale è **PNT-0000** (accettata).
+Il quadro fondativo è **PNT-0001**. Il processo decisionale è **PNT-0000**.
 
 ## Stato
 
 | Area | Stato |
 | --- | --- |
-| Documento fondativo (PNT-0001) | Bozza / scheletro |
+| Documento fondativo (PNT-0001) | Vedi [`INDICE.md`](docs/normativa/INDICE.md) |
 | Processo normativo (PNT-0000) | Accettata |
 | Compilatore / runtime | Non ancora nel repository (scaffold futuro) |
 | CI | Validazione documentazione e struttura repo |
@@ -50,8 +53,9 @@ Ubuntu resta rapido per le PR.
 | Processo (PNT-0000) | [`docs/normativa/proposte/PNT-0000-processo.md`](docs/normativa/proposte/PNT-0000-processo.md) |
 | Documento fondativo (PNT-0001) | [`docs/normativa/proposte/PNT-0001-documento-fondativo.md`](docs/normativa/proposte/PNT-0001-documento-fondativo.md) |
 | Template nuova PNT | [`docs/normativa/template.md`](docs/normativa/template.md) |
-| Materiale fondativo ausiliario | [`documentazione/fondativi/`](documentazione/fondativi/) |
-| Appunti / esportazioni | [`chatgpt/`](chatgpt/) |
+| Istruzioni progetto (ChatGPT) | [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md) |
+| Materiale fondativo ausiliario | [`documentazione/fondativi/`](documentazione/fondativi/LEGGIMI.md) |
+| Appunti / esportazioni | [`chatgpt/`](chatgpt/README.md) |
 
 Panoramica docs: [`docs/README.md`](docs/README.md).
 

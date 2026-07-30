@@ -12,6 +12,7 @@ toolchain di compilazione proprietaria (bersaglio previsto AArch64 / Mach-O).
    Processo: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
    Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
+   Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
 4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
    sotto `.github/`.
