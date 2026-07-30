@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-3-Clause
 -->
 
 <p align="center">
-  <img src="docs/assets/tale-hero.png" alt="TALE — italiano tecnico normato" width="100%">
+  <img src="docs/assets/tale-hero.svg" alt="TALE — italiano tecnico normato" width="100%">
 </p>
 
 <p align="center">
