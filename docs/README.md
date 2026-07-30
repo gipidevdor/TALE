@@ -10,13 +10,17 @@ Le decisioni progettuali formali vivono sotto [`normativa/`](normativa/README.md
 - [Indice PNT](normativa/INDICE.md)
 - [PNT-0000 — Processo](normativa/proposte/PNT-0000-processo.md)
 - [PNT-0001 — Documento fondativo](normativa/proposte/PNT-0001-documento-fondativo.md)
-- [PNT-0002 — TALO minimo](normativa/proposte/PNT-0002-talo-minimo.md) *(Bozza)*
-- [PNT-0003 — AArch64 minimo](normativa/proposte/PNT-0003-aarch64-minimo.md) *(Bozza)*
-- [PNT-0004 — Mach-O minimo](normativa/proposte/PNT-0004-mach-o-minimo.md) *(Bozza)*
-
-Elenco ufficiale degli stati: [Indice PNT](normativa/INDICE.md).
+- [PNT-0002 — TALO minimo](normativa/proposte/PNT-0002-talo-minimo.md)
+- [PNT-0003 — AArch64 minimo](normativa/proposte/PNT-0003-aarch64-minimo.md)
+- [PNT-0004 — Mach-O minimo](normativa/proposte/PNT-0004-mach-o-minimo.md)
+- [PNT-0005 — Strumenti in TALE (Bozza)](normativa/proposte/PNT-0005-strumenti-in-tale.md)
+- [Vettori golden](normativa/vettori/LEGGIMI.md)
 
 Punto di ingresso anche dalla root: [`../NORMATIVA.md`](../NORMATIVA.md).
+
+## Agentic
+
+Playbook e policy per agent: [`agentic/`](agentic/README.md).
 
 ## ChatGPT / istruzioni operative
 
@@ -31,6 +35,8 @@ Punto di ingresso anche dalla root: [`../NORMATIVA.md`](../NORMATIVA.md).
 | --- | --- |
 | [`../documentazione/fondativi/`](../documentazione/fondativi/LEGGIMI.md) | Puntatore al fondativo ufficiale (non sostituisce PNT-0001) |
 | [`../chatgpt/`](../chatgpt/README.md) | Appunti / esportazioni di lavoro |
+| [`../prove/`](../prove/README.md) | Prove / policy (niente toolchain ospite parallela) |
+| [`RELEASE.md`](RELEASE.md) | Politica di release |
 
 Il testo normativo ufficiale del documento fondativo resta in **PNT-0001**;
 non duplicarlo fuori da quel file.

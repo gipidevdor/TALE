@@ -27,10 +27,10 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Valida documentazione
+      - name: Valida documentazione (include divieto ospite C)
         run: |
           chmod +x strumenti/valida-docs.sh
-          ./strumenti/valida-docs.sh
+          make docs-check
 
       - name: Agent-check
         run: |
@@ -55,9 +55,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Valida documentazione su macOS
-        run: |
-          chmod +x strumenti/valida-docs.sh
-          ./strumenti/valida-docs.sh
+        run: make docs-check
 
       - name: Agent-check su macOS
         run: |
@@ -68,32 +66,53 @@ jobs:
     name: Path filter
     runs-on: ubuntu-latest
     outputs:
-      toolchain: ${{ steps.filter.outputs.toolchain }}
+      prodotto: ${{ steps.filter.outputs.prodotto }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Detect src/
+      - name: Detect paths
         id: filter
         uses: dorny/paths-filter@v4
         with:
           filters: |
-            toolchain:
+            prodotto:
               - 'src/**'
-              - 'prove/ospite/**'
               - 'strumenti/compilatore/**'
-              - 'Makefile'
 
-  toolchain:
-    name: Oracolo ospite (macOS arm64)
+  prodotto:
+    name: Prodotto toolchain (TALE only)
     needs: changes
-    if: needs.changes.outputs.toolchain == 'true'
+    if: needs.changes.outputs.prodotto == 'true'
     runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Prove oracolo ospite (C99, non prodotto)
+      - name: Vietato ospite C/Zig in src/
         run: |
           set -euo pipefail
-          make test
+          if find src -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \) 2>/dev/null | grep -q .; then
+            echo "::error::src/ non può contenere C/Zig/Rust (PNT-0005: strumenti in TALE)"
+            find src -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \)
+            exit 1
+          fi
+          shopt -s nullglob
+          files=(src/*)
+          solo_docs=1
+          for p in "${files[@]}"; do
+            base=$(basename "$p")
+            case "$base" in
+              README.md|LEGGIMI.md|.gitkeep) ;;
+              *) solo_docs=0; break ;;
+            esac
+          done
+          if [[ ${#files[@]} -gt 0 && "$solo_docs" -eq 0 ]]; then
+            if [[ ! -f .github/TOOLCHAIN_READY ]]; then
+              echo "::error::src/ ha prodotto senza .github/TOOLCHAIN_READY"
+              exit 1
+            fi
+            echo "Build prodotto TALE da cablare quando TOOLCHAIN_READY."
+            exit 1
+          fi
+          echo "src/ conforme (docs o TALE) — ok."

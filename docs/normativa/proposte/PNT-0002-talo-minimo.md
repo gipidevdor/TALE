@@ -231,7 +231,7 @@ Checklist obbligatoria prima dell’accettazione e per ogni implementazione:
 ## 9. Evoluzione e compatibilità
 
 - `versione_formato = 1` è il primo layout stabile proposto.
-- Campi `riservato` devono essere scritti a 0 e rifiutati se ≠ 0 (rigore iniziale) **oppure**, se in discussione si preferisce estendibilità silenziosa, ignorati con diagnostica di avviso: **proposta di questa bozza = rifiuto se ≠ 0**.
+- Campi `riservato` devono essere scritti a 0 e **rifiutati** se ≠ 0.
 - Cambi incompatibili → nuova versione di formato e PNT dedicata; oggetti v1 restano leggibili dai collegatori che dichiarano supporto v1.
 
 ## 10. Profili
@@ -241,11 +241,11 @@ I profili di PNT-0001 §24 non sono ancora dettagliati da PNT dedicate. Ipotesi 
 - **Tutti i profili** che usano la catena oggetto TALE: TALO v1 obbligatorio come formato intermedio.
 - Profili che vietano tool esterni: TALO non introduce dipendenze di runtime.
 
-## 11. Domande aperte
+## 11. Decisioni chiuse (ex domande aperte)
 
-1. Nome definitivo del simbolo di ingresso del modulo (`_inizio` vs altro).
-2. Se mantenere il rifiuto stretto dei campi `riservato` ≠ 0.
-3. Se includere subito una sezione `NOTE` per metadati di origine (fuori dal minimo attuale).
+1. Simbolo di ingresso del modulo: **`_inizio`** (allineato a PNT-0004).
+2. Campi `riservato` ≠ 0: **rifiuto** obbligatorio.
+3. Sezione `NOTE`: **fuori** dal minimo v1; eventuale PNT successiva.
 
 ## 12. Riferimenti
 

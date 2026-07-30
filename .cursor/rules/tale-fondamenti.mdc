@@ -15,7 +15,7 @@ Linguaggio nativo, compilato, staticamente tipizzato, memory-safe, su **italiano
 
 Catena: `TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`. Primo bersaglio: Apple Silicon / Mach-O. Nessun LLVM/Clang/GCC obbligatorio; nessun runtime/VM/GC obbligatorio.
 
-**Strumenti ufficiali in TALE** (PNT-0005, Bozza; allineata a PNT-0001 §§26–27, §35–36, §49.28): `talec`, `taleas`, `taleld`, … si implementano in sorgente TALE dopo TALE-Seed; C/Zig/altro solo come oracolo sotto `prove/ospite/`, mai come binari di rilascio. `src/` è riservato a TALE / bootstrap macchina.
+**Strumenti in TALE** (PNT-0005): `talec`, `taleas`, `taleld`, … si implementano in **sorgente TALE**. **Non** scrivere scaffold C/Zig/Rust degli strumenti (neanche come «oracolo» sotto `src/` o `prove/`). Bootstrap ammesso: codice macchina documentato → TALE-Seed → TALE (PNT-0001 §35).
 
 ## Principi
 
@@ -30,4 +30,4 @@ Correttezza > prestazioni; determinismo > euristiche; esplicitezza > inferenza n
 
 ## Metodo
 
-Distinguere **approvato / aperto / proposta**. Decisioni nuove → PNT (§51 + PNT-0000). Non chiudere il §50 senza PNT. Non duplicare PNT-0001 fuori da quel file. Primo traguardo binario: Mach-O AArch64 che restituisce 42 via `taleas` + `taleld`. Non espandere scaffold ospite come prodotto della catena.
+Distinguere **approvato / aperto / proposta**. Decisioni nuove → PNT (§51 + PNT-0000). Non chiudere il §50 senza PNT. Non duplicare PNT-0001 fuori da quel file. Primo traguardo binario: Mach-O AArch64 che restituisce 42 via `taleas` + `taleld` **scritti in TALE** (dopo Seed).

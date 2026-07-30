@@ -57,10 +57,12 @@ Elenco normativo completo nella sezione 49 di PNT-0001. In sintesi:
 - Generazione diretta di macchina; no runtime obbligatorio; librerie facoltative
 - Bersaglio iniziale AArch64 / Mach-O; formato oggetto e collegatore propri; catena senza toolchain C/LLVM esterne
 - Orientamento a compiti critici; trasformazioni ispezionabili/verificabili; compilatore finale in TALE
+- **PNT-0002/0003/0004 (Accettate):** TALO minimo, sottoinsieme AArch64 (exit 42), Mach-O minimo
+- **PNT-0005 (Bozza):** strumenti ufficiali in TALE; ospite solo come oracolo/diagnostica
 
 ## Questioni aperte
 
-Le questioni 1–25 (grammatica minima, lessico, tipi, effetti, errori, concorrenza, TALO, ABI, verifica formale, ecc.) sono elencate nella sezione 50 di PNT-0001. **Non inventare** risoluzioni definitive senza una PNT.
+Le questioni residue di PNT-0001 §50 (grammatica minima, lessico, tipi, effetti, errori, concorrenza, ABI, verifica formale, TALE-Seed, ecc.) restano aperte. **Non inventare** risoluzioni definitive senza una PNT. Non trattare PNT-0005 come Accettata finché lo stato in INDICE è Bozza.
 
 ## Regola metodologica (10 domande)
 

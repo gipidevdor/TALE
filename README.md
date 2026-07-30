@@ -3,64 +3,81 @@ SPDX-FileCopyrightText: 2026 Giacomo Picchiarelli
 SPDX-License-Identifier: BSD-3-Clause
 -->
 
-![TALE — italiano tecnico normato](docs/assets/tale-hero.svg)
+<p align="center">
+  <img src="docs/assets/tale-hero.svg" alt="TALE — italiano tecnico normato" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/gpicchiarelli/TALE/actions/workflows/ci.yml"><img src="https://github.com/gpicchiarelli/TALE/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  &nbsp;
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licenza-BSD--3--Clause-0b3d91?style=flat" alt="Licenza BSD-3-Clause"></a>
+</p>
 
 # TALE
 
-[![CI](https://github.com/gpicchiarelli/TALE/actions/workflows/ci.yml/badge.svg)](https://github.com/gpicchiarelli/TALE/actions/workflows/ci.yml)
-[![License: BSD-3-Clause](https://img.shields.io/badge/license-BSD--3--Clause-blue.svg)](LICENSE)
+Linguaggio di programmazione **nativo italiano**: compilato, staticamente tipizzato,
+memory-safe, fondato su **italiano tecnico normato**. Catena di compilazione
+autonoma — senza LLVM, Clang o GCC obbligatori; senza runtime, VM o GC obbligatori.
 
-**TALE** è un linguaggio di programmazione nativo italiano, compilato e
-staticamente tipizzato, memory-safe, su **italiano tecnico normato**, con
-catena di compilazione autonoma (non dipendente da LLVM/Clang/GCC):
+```text
+TALE  →  TALE-0  →  RI  →  AArch64  →  TALO  →  Mach-O
+```
 
-`TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`
+Primo bersaglio: **Apple Silicon** / eseguibili **Mach-O**.
 
-Primo bersaglio: Apple Silicon / binari Mach-O. Nessun runtime, VM o GC
-obbligatorio.
-
+---
 
 ## Stato
 
 | Area | Stato |
-| --- | --- |
-| Documento fondativo (PNT-0001) | Accettata / Fondativa |
-| Processo normativo (PNT-0000) | Accettata |
-| Bootstrap formato (PNT-0002/0003/0004) | Accettate |
-| Strumenti in TALE (PNT-0005) | Bozza |
-| Fase roadmap | Fase 1 — fondazione binaria (verso exit 42) |
-| Prodotto (`src/`) | Riservato a TALE (dopo Seed); vuoto di codice ospite |
-| Oracolo ospite | `prove/ospite/` (C99, non rilascio) — `make test` |
+| :--- | :--- |
+| Documento fondativo ([PNT-0001](docs/normativa/proposte/PNT-0001-documento-fondativo.md)) | Accettata / Fondativa |
+| Processo normativo ([PNT-0000](docs/normativa/proposte/PNT-0000-processo.md)) | Accettata |
+| Bootstrap formato ([PNT-0002](docs/normativa/proposte/PNT-0002-talo-minimo.md) · [0003](docs/normativa/proposte/PNT-0003-aarch64-minimo.md) · [0004](docs/normativa/proposte/PNT-0004-mach-o-minimo.md)) | Accettate |
+| Strumenti in TALE ([PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md)) | Bozza |
+| Roadmap | Bootstrap macchina → TALE-Seed → exit **42** |
+| Prodotto (`src/`) | Solo TALE / nucleo macchina documentato |
 
-Prossimo lavoro: bootstrap macchina → TALE-Seed → `taleas`/`taleld` in TALE; Mach-O reale e firma ad hoc.
+Prossimo passo: nucleo di bootstrap e TALE-Seed; poi `taleas` e `taleld` in TALE.
+
+---
 
 ## Documentazione
 
 | Risorsa | Percorso |
-| --- | --- |
-| Normativa (ingresso) | [`NORMATIVA.md`](NORMATIVA.md) · [`docs/normativa/`](docs/normativa/README.md) |
-| Processo (PNT-0000) | [`docs/normativa/proposte/PNT-0000-processo.md`](docs/normativa/proposte/PNT-0000-processo.md) |
-| Documento fondativo (PNT-0001) | [`docs/normativa/proposte/PNT-0001-documento-fondativo.md`](docs/normativa/proposte/PNT-0001-documento-fondativo.md) |
+| :--- | :--- |
+| Ingresso normativa | [`NORMATIVA.md`](NORMATIVA.md) |
 | Indice PNT | [`docs/normativa/INDICE.md`](docs/normativa/INDICE.md) |
+| Processo | [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md) |
+| Documento fondativo | [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md) |
 | Panoramica docs | [`docs/README.md`](docs/README.md) |
 
-Decisioni di linguaggio e toolchain passano da **PNT**. Non duplicare il
-corpo di PNT-0001 fuori da quel file.
+Le decisioni di linguaggio e toolchain passano da **PNT**.
+Il corpo di PNT-0001 non si duplica fuori da quel file.
 
-## Sviluppo agentic
+---
 
-Guide per agent e collaboratori umani:
+## Collaborazione
 
-- [`AGENTS.md`](AGENTS.md) — guida unica per agent (Cursor, Claude, Codex, …)
-- [`docs/agentic/`](docs/agentic/README.md) — playbook operativi
-- Controlli locali: `make docs-check` · `make test-ospite` (oracolo, non prodotto) · `make agent-check`
+| Ruolo | Riferimento |
+| :--- | :--- |
+| Agent (Cursor, Claude, Codex, …) | [`AGENTS.md`](AGENTS.md) |
+| Playbook operativi | [`docs/agentic/`](docs/agentic/README.md) |
+| Contributi | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| Sicurezza | [`SECURITY.md`](SECURITY.md) |
 
-Contributi: [`CONTRIBUTING.md`](CONTRIBUTING.md) · Sicurezza: [`SECURITY.md`](SECURITY.md).
+Controlli locali:
 
-> Se la fatturazione GitHub Actions è sospesa, i workflow restano in-tree ma
-> i run possono non partire.
+```bash
+make docs-check
+make agent-check
+```
+
+> Se la fatturazione GitHub Actions è sospesa, i workflow restano in-tree
+> ma i run possono non partire.
+
+---
 
 ## Licenza
 
-Distribuito sotto **BSD 3-Clause** — [`LICENSE`](LICENSE)
-(SPDX: `BSD-3-Clause`).
+**BSD 3-Clause** — [`LICENSE`](LICENSE) · SPDX `BSD-3-Clause`.

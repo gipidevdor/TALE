@@ -23,6 +23,9 @@ REQUIRED_PATHS=(
   "docs/normativa/template.md"
   "docs/normativa/proposte/PNT-0000-processo.md"
   "docs/normativa/proposte/PNT-0001-documento-fondativo.md"
+  "docs/normativa/proposte/PNT-0002-talo-minimo.md"
+  "docs/normativa/proposte/PNT-0003-aarch64-minimo.md"
+  "docs/normativa/proposte/PNT-0004-mach-o-minimo.md"
   "CONTRIBUTING.md"
   "SECURITY.md"
   "AGENTS.md"
@@ -41,7 +44,6 @@ done
 echo
 echo "== Controllo UTF-8 =="
 while IFS= read -r -d '' f; do
-  # Skip binary-ish via file(1) when available
   if command -v file >/dev/null 2>&1; then
     ft="$(file -b --mime-encoding "$f" 2>/dev/null || true)"
     case "$ft" in
@@ -53,7 +55,6 @@ while IFS= read -r -d '' f; do
         ;;
     esac
   fi
-  # BOM UTF-8
   if [[ "$(head -c 3 "$f" | wc -c | tr -d ' ')" -ge 3 ]]; then
     bom="$(head -c 3 "$f" | od -An -tx1 | tr -d ' \n')"
     if [[ "$bom" == "efbbbf" ]]; then
@@ -61,11 +62,10 @@ while IFS= read -r -d '' f; do
     fi
   fi
 done < <(find . \
-  \( -path './.git' -o -path './.github/workflows' -o -name node_modules \) -prune -o \
+  \( -path './.git' -o -path './.github/workflows' -o -name node_modules -o -path './build' \) -prune -o \
   \( -name '*.md' -o -name '*.yml' -o -name '*.yaml' -o -name '.editorconfig' -o -name '.gitignore' -o -name '.gitattributes' \) \
   -type f -print0)
 
-# Re-scan workflows too
 while IFS= read -r -d '' f; do
   if command -v file >/dev/null 2>&1; then
     ft="$(file -b --mime-encoding "$f" 2>/dev/null || true)"
@@ -87,11 +87,8 @@ from pathlib import Path
 
 root = Path(".").resolve()
 link_re = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
-# skip http(s), mailto, anchors-only, github user links already absolute
 err = 0
-files = list(root.rglob("*.md"))
-# ignore .git
-files = [f for f in files if ".git" not in f.parts]
+files = [f for f in root.rglob("*.md") if ".git" not in f.parts and "build" not in f.parts]
 
 for md in sorted(files):
     text = md.read_text(encoding="utf-8", errors="replace")
@@ -100,7 +97,6 @@ for md in sorted(files):
         if not target or target.startswith("#"):
             continue
         if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
-            # scheme: http, https, mailto, …
             continue
         path_part = target.split("#", 1)[0]
         if not path_part:
@@ -109,7 +105,6 @@ for md in sorted(files):
         try:
             dest.relative_to(root)
         except ValueError:
-            # outside repo — ignore
             continue
         if not dest.exists():
             print(f"FAIL link spezzato: {md.relative_to(root)} -> {target}")
@@ -120,14 +115,30 @@ if err:
 print("OK  tutti i link relativi risolti")
 PY
 
-# --- INDICE.md menziona PNT-0000 e PNT-0001 ---
+# --- Ogni PNT-*.md in proposte/ deve comparire in INDICE.md ---
 echo
 echo "== Coerenza indice PNT =="
-if grep -q 'PNT-0000' docs/normativa/INDICE.md && grep -q 'PNT-0001' docs/normativa/INDICE.md; then
-  ok "INDICE.md riferisce PNT-0000 e PNT-0001"
-else
-  fail "INDICE.md deve elencare PNT-0000 e PNT-0001"
-fi
+python3 - <<'PY'
+import re, sys
+from pathlib import Path
+
+indice = Path("docs/normativa/INDICE.md").read_text(encoding="utf-8")
+proposte = sorted(Path("docs/normativa/proposte").glob("PNT-*.md"))
+err = 0
+for p in proposte:
+    m = re.match(r"PNT-(\d+)", p.name)
+    if not m:
+        continue
+    num = m.group(1)
+    token = f"PNT-{num}"
+    if token not in indice and p.name not in indice:
+        print(f"FAIL INDICE.md non elenca {p.name}")
+        err = 1
+    else:
+        print(f"OK  indice: {p.name}")
+if err:
+    sys.exit(1)
+PY
 
 echo
 if [[ "$ERR" -ne 0 ]]; then

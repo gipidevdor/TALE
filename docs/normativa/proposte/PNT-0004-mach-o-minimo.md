@@ -36,7 +36,7 @@ richiede:
 
 ## 2. Abstract
 
-Questa proposta specifica la **generazione Mach-O a 64 bit minima** su macOS Apple Silicon, il **punto d’ingresso**, il **modello di terminazione** che restituisce il codice 42 e i doveri di **`taleld`** nel trasformare oggetti TALO (PNT-0002) in un eseguibile eseguibile localmente. La scrittura di Mach-O è proprietaria; strumenti esterni restano ammessi solo come oracoli di ispezione. È documentata la necessità di **firma ad hoc** ove richiesta dal sistema ospite.
+Questa proposta specifica la **generazione Mach-O a 64 bit minima** su macOS Apple Silicon, il **punto d’ingresso**, il **modello di terminazione** che restituisce il codice 42 e i doveri di **`taleld`** nel trasformare oggetti TALO (PNT-0002) in un eseguibile avviabile localmente. La scrittura di Mach-O è proprietaria; strumenti esterni restano ammessi solo come oracoli di ispezione. È documentata la necessità di **firma ad hoc** ove richiesta dal sistema ospite.
 
 ## 3. Motivazione
 
@@ -71,7 +71,7 @@ Mach-O è il formato **eseguibile** del bersaglio iniziale, distinto da TALO (fo
 
 1. Leggere e **validare** ogni ingresso TALO (PNT-0002).
 2. Verificare architettura AArch64 e coerenza del payload `CODICE` con PNT-0003 (multiplo di 4; opzionalmente decodifica).
-3. Risolvere simboli; per il traguardo 42 è ammesso un **unico** modulo con simbolo globale di ingresso (nome normativo proposto: `_inizio`; vedi domande aperte).
+3. Risolvere simboli; per il traguardo 42 è ammesso un **unico** modulo con simbolo globale di ingresso **`_inizio`**.
 4. Posizionare il codice in un segmento/`__TEXT,__text` eseguibile.
 5. Applicare rilocazioni TALO ammesse; se assenti, procedere.
 6. Scrivere Mach-O minimo §5.3–5.5 in modo **deterministico**.
@@ -140,7 +140,7 @@ Se una versione futura di macOS invalidasse questi numeri, una PNT di aggiorname
 
 ### 5.7 Simboli
 
-- Simbolo di ingresso del modulo oggetto: proposto `_inizio` (globale, tipo funzione) in TALO.
+- Simbolo di ingresso del modulo oggetto: **`_inizio`** (globale, tipo funzione) in TALO.
 - In Mach-O, `taleld` può:
   - non esportare tabella simboli dinamica (preferito per il minimo), oppure
   - emettere `LC_SYMTAB` minimale solo se utile alla diagnosi.
@@ -152,7 +152,7 @@ Su Apple Silicon, macOS tipicamente **rifiuta** l’esecuzione di binari non fir
 
 Norma:
 
-1. `taleld` (o uno strumento TALE dedicato successivo, es. estensione di `taleld`) deve produrre un eseguibile **eseguibile sull’host di sviluppo** del progetto.
+1. `taleld` (o uno strumento TALE dedicato successivo, es. estensione di `taleld`) deve produrre un binario **avviabile sull’host di sviluppo** del progetto.
 2. Per lo sviluppo locale è ammessa e **documentata** la **firma ad hoc** (`codesign -s -` o equivalente API), implementata preferibilmente **dentro** la catena TALE quando praticabile; finché non esiste un firmatario TALE, è tollerato uno **stadio di sviluppo esplicito** che invoca `codesign` di sistema **solo** per la firma, non per collegare o assemblare — con registrazione nelle evidenze di build.
 3. La catena principale di **assemblaggio e collegamento** resta senza `as`/`ld`/`clang`.
 4. Nei profili critici futuri, la politica di firma sarà restringibile (PNT dedicate).
@@ -216,12 +216,12 @@ Esempi: `otool`, `llvm-objdump`, `codesign -d`, `file`. Vietati come dipendenze 
 - **TALE Autonomo:** coerente (niente lib TALE); resta dipendenza dal kernel macOS per l’esecuzione dell’eseguibile ospite.
 - **TALE Safety / Alta Integrità:** richiederanno politiche di firma ed evidenze più strette (fuori ambito).
 
-## 11. Domande aperte
+## 11. Decisioni chiuse (ex domande aperte)
 
-1. Nome definitivo del simbolo di ingresso (`_inizio` vs `_main` vs altro).
-2. Set esatto di load command minimi accettati dal dyld della versione macOS di riferimento del progetto (da fissare dopo la prima prova hardware).
-3. Se la firma ad hoc debba essere obbligatoriamente interna a `taleld` già in Fase 4 o tollerata come stadio esterno esplicito fino a una PNT «firmatario».
-4. Dimensione normativa di `__PAGEZERO` e page size (16 KiB) da congelare dopo misurazione.
+1. Simbolo di ingresso: **`_inizio`** (non `_main`).
+2. Load command minimi: quelli necessari a far caricare ed eseguire il traguardo 42 sul macOS Apple Silicon di riferimento; il set esatto resta documentato dall’implementazione conforme e dall’oracolo `strumenti/macho42-ref.py`, con eventuale PNT di raffinamento se dyld richiede campi aggiuntivi.
+3. Firma ad hoc: **tollerata come stadio esterno esplicito** (`codesign`) fino a una PNT «firmatario»; non fa parte del collegamento.
+4. `__PAGEZERO` vmsize normativa iniziale: **`0x100000000`**; allineamento pagina file/vm: **`0x4000`** (16 KiB), salvo emendamento PNT se l’host di riferimento diverge.
 
 ## 12. Riferimenti
 

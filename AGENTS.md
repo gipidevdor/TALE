@@ -11,35 +11,33 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
    Entrata: [`docs/normativa/README.md`](docs/normativa/README.md).
    Processo: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
    Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
+   Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
+   Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Bozza).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
+   Agentic: [`docs/agentic/`](docs/agentic/README.md).
    Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
 4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
    sotto `.github/`.
 5. **Licenza BSD-3-Clause** — non introdurre dipendenze con licenze
    incompatibili senza istruzione esplicita; non duplicare LICENSE.
-6. **CI onesta** — non aggiungere job che fingono test del compilatore finché
-   non esiste codice di **prodotto** sotto `src/` (TALE / bootstrap macchina).
-   Vedi `.github/workflows/ci.yml`.
-7. **Strumenti ufficiali in TALE** — `talec`, `taleas`, `taleld`, … come prodotto
-   sono sorgente TALE (dopo TALE-Seed), non C/Zig/Rust. Vedi
-   [PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Bozza).
-   Host solo come oracolo in `prove/ospite/`. Non espandere scaffold ospite
-   come implementazione ufficiale.
+6. **CI onesta** — non fingere test del compilatore. Vedi `.github/workflows/ci.yml`.
+7. **PNT-0005:** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
+   Bootstrap: macchina → TALE-Seed → TALE. `strumenti/macho42-ref.py` è solo
+   ispezione, non `taleld`. Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
 
 ## Struttura rilevante
 
 | Percorso | Ruolo |
 | --- | --- |
-| `docs/normativa/` | PNT, template, indice (PNT-0001 = documento fondativo) |
+| `docs/normativa/` | PNT, template, indice, vettori |
+| `docs/agentic/` | Playbook e policy per agent |
 | `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
 | `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
+| `src/` | Solo prodotto TALE / bootstrap macchina documentato |
+| `prove/` | Policy prove (niente toolchain ospite parallela) |
 | `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
-| `src/` | Prodotto ufficiale (TALE / bootstrap macchina); non ospite |
-| `prove/ospite/` | Oracoli host temporanei (non rilascio) |
-| `strumenti/` | Script di supporto (`valida-docs`, `agent-check`) |
-| `docs/agentic/` | Playbook operativi per agent |
-| `.cursor/` | Rules, skills e hooks Cursor |
+| `strumenti/` | Script di supporto (docs, agent-check, oracolo 42) |
 
 ## Commit e remote
 

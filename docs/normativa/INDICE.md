@@ -16,3 +16,9 @@ Ultimo aggiornamento: 2026-07-30.
 Bozza · In discussione · Accettata · Respinta · Sostituita · Ritirata
 
 Vedi [PNT-0000](proposte/PNT-0000-processo.md) per le transizioni.
+
+## Vettori di prova
+
+Golden documentali: [`vettori/`](vettori/LEGGIMI.md).  
+Oracolo host Mach-O 42 (script di supporto, non `taleld`):
+[`../../strumenti/macho42-ref.py`](../../strumenti/macho42-ref.py).

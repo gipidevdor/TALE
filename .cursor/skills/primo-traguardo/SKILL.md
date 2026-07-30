@@ -37,13 +37,18 @@ questa skill.
 ## Cosa non fare
 
 - Non creare stub di compilatore in `src/` «per far passare la CI».
-- Non implementare gli strumenti ufficiali in C/Zig sotto `src/` (PNT-0005):
-  ospite solo in `prove/ospite/`.
+- **Non** implementare `taleas`/`taleld` ufficiali in C/Zig/Rust (PNT-0005):
+  prodotto in TALE dopo Seed, oppure bootstrap macchina documentato.
+- Oracoli di prova ammessi solo come script di supporto (es. `strumenti/macho42-ref.py`),
+  mai presentati come strumenti ufficiali.
 - Non aggiungere job CI che fingono build/test del compilatore.
-- Non dichiarare il traguardo raggiunto senza binario ed evidenze riproducibili.
+- Non dichiarare il traguardo raggiunto senza binario ed evidenze riproducibili
+  (`make exit42-ref` per l’oracolo; catena TALE quando esisterà).
 
 ## Riferimenti
 
-- PNT-0001 (roadmap e § traguardo)
+- PNT-0001 (roadmap e §36 traguardo)
+- PNT-0002 / 0003 / 0004 (Accettate) · PNT-0005 (Bozza)
+- `docs/normativa/vettori/` · `strumenti/macho42-ref.py`
 - `docs/agentic/playbook-investigazione.md`
 - `AGENTS.md`

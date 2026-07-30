@@ -240,11 +240,11 @@ Profili di PNT-0001 §24 non ancora dettagliati. Ipotesi:
 - **TALE Autonomo / Generale / Deterministico:** questo sottoinsieme è il nucleo obbligatorio della parte terminale iniziale.
 - Profili che limitano chiamate di sistema: possono vietare `SVC` a livello di linguaggio/profilo, ma il catalogo della macchina resta disponibile agli strumenti di sistema.
 
-## 11. Domande aperte
+## 11. Decisioni chiuse (ex domande aperte)
 
-1. Formato file definitivo del catalogo (YAML, S-expression, binario TALO-meta).
-2. Se includere subito `MOVN` e `ORR` (immediate logical) oltre a `MOVZ`/`MOVK`.
-3. Se ammettere l’alias `mov` nell’assemblatore minimo o vietarlo fino a una PNT di zucchero controllato.
+1. Formato file del catalogo: **YAML dichiarativo** come formato di lavoro iniziale; una PNT dedicata potrà introdurre un formato binario equivalente bit-a-bit.
+2. `MOVN` / `ORR` immediate: **fuori** dal minimo del traguardo 42; restano ammissibili in PNT successive.
+3. Alias `mov`: **vietato** nell’assemblatore minimo finché una PNT di zucchero controllato non lo definisce in modo univoco.
 
 ## 12. Riferimenti
 

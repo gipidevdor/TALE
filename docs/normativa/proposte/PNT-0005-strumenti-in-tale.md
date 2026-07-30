@@ -34,7 +34,7 @@ richiede:
 
 ## 2. Abstract
 
-Questa proposta impone che l’**implementazione ufficiale** di ogni strumento della catena TALE (`talec`, `taleas`, `taleld`, `talear`, `taleobj`, `taledis` e gli altri elencati in PNT-0001 §26) sia scritta in **sorgente TALE**, una volta disponibili TALE-Seed e il compilatore iniziale. Precisa il **bootstrap ammesso** (nucleo in codice macchina → assemblatore minimo → TALE-Seed → compilatore iniziale → strumenti in TALE → autocompilazione), **vieta** LLVM/Clang/GCC come dipendenza di costruzione del prodotto, e ammette linguaggi ospite solo come **oracoli / diagnostica**, mai come binari di rilascio della catena.
+Questa proposta impone che l’**implementazione ufficiale** di ogni strumento della catena TALE (`talec`, `taleas`, `taleld`, `talear`, `taleobj`, `taledis` e gli altri elencati in PNT-0001 §26) sia scritta in **sorgente TALE**, una volta disponibili TALE-Seed e il compilatore iniziale. Precisa il **bootstrap ammesso** (nucleo in codice macchina → assemblatore minimo → TALE-Seed → strumenti in TALE → autocompilazione), **vieta** LLVM/Clang/GCC come dipendenza di costruzione del prodotto, e **vieta** di reimplementare gli strumenti in linguaggi ospite (C/Zig/Rust/…), anche come «oracolo» o scaffold temporaneo.
 
 ## 3. Motivazione
 
@@ -59,7 +59,8 @@ La regola appartiene alla **catena di compilazione** e al processo di costruzion
 | Non fare nulla | Lascia `src/` libero a C/Zig; viola lo spirito di §49.28 e indebolisce l’autocompilazione. |
 | Solo `talec` in TALE; resto in C | Spezza l’omogeneità della catena; `taleas`/`taleld` resterebbero host-permanenti. |
 | Bootstrap permanente in C come «prodotto» | Contradice §27 e §36; LLVM/Clang/GCC resterebbero dipendenze di fatto. |
-| Vietare qualsiasi codice host nel repository | Impedisce oracoli utili in fase di specifica; troppo restrittivo rispetto a §27 (uso diagnostico ammesso). |
+| Vietare qualsiasi codice host nel repository | Troppo ampio: restano ammessi vettori golden e ispezione esterna (§5.5); vietata la **reimplementazione** degli strumenti in ospite. |
+| Scaffold C «solo per Fase 1» sotto `src/` o `prove/ospite/` | Diventa di fatto la toolchain; rifiutato dall’orientamento del progetto (strumenti in TALE). |
 
 ## 5. Specifica / soluzione
 
@@ -109,23 +110,21 @@ In conformità a PNT-0001 §27 e §49.23, la costruzione del **prodotto** (strum
 - generatori esterni di oggetti;
 - ambienti di esecuzione di altri linguaggi come passo obbligatorio di build del prodotto.
 
-### 5.5 Materiale ospite ammesso (non prodotto)
+### 5.5 Materiale esterno ammesso (non prodotto)
 
-Durante lo sviluppo, codice in linguaggi ospite (es. C99) e strumenti esterni possono essere usati **solo** come (PNT-0001 §27):
+Sono ammessi **solo**:
 
-- riferimenti;
-- strumenti di confronto;
-- disassemblatori di controllo;
-- verificatori di formato;
-- oracoli differenziali;
-- strumenti diagnostici.
+- vettori golden documentali (testo, hex, binari di campione sotto `docs/normativa/vettori/`);
+- strumenti di **ispezione** del sistema ospite (`otool`, `codesign -d`, ecc.) come oracoli di controllo (PNT-0001 §27);
+- script di supporto al repository sotto `strumenti/` che **non** reimplementano `taleas`/`taleld`/… (es. validazione docs).
 
-Regole operative:
+**Vietato:**
 
-1. Tale materiale vive fuori da `src/`, tipicamente sotto **`prove/ospite/`** (o sotto `riferimenti/` se solo documentazione/vettori).
-2. La sua assenza **non** deve impedire alla catena TALE completa di generare un eseguibile (PNT-0001 §27, §36).
-3. I binari prodotti dall’ospite **non** sono binari di rilascio della catena e non devono essere presentati come `taleas` / `taleld` / ecc. ufficiali.
-4. È vietato espandere lo scaffold ospite come se fosse il prodotto: nessun nuovo strumento ufficiale implementato solo in ospite.
+1. reimplementare gli strumenti della catena in C, Zig, Rust, C++ o altri linguaggi ospite, anche come «oracolo», «scaffold Fase 1» o «temporaneo»;
+2. collocare tali reimplementazioni sotto `src/` o `prove/`;
+3. presentare binari prodotti da host come `taleas` / `taleld` ufficiali.
+
+Il bootstrap ammesso resta **codice macchina / esadecimale documentato** → TALE-Seed → strumenti in TALE (§5.3). Non è un permesso a costruire una seconda toolchain in C.
 
 ### 5.6 Primo traguardo e fasi
 
@@ -136,7 +135,8 @@ Il primo traguardo tecnico resta quello di PNT-0001 §36 (Mach-O AArch64 che res
 | Percorso | Contenuto ammesso |
 | --- | --- |
 | `src/` | Sorgente ufficiale TALE / bootstrap macchina documentato |
-| `prove/ospite/` | Oracoli e prove host temporanee (non rilascio) |
+| `docs/normativa/vettori/` | Vettori golden (non codice strumento) |
+| `prove/` | Prove future in TALE (nessuna reimplementazione ospite) |
 | `strumenti/` | Script di supporto al repository (docs, CI), non sostituti della catena |
 
 ## 6. Proprietà
@@ -157,26 +157,27 @@ Il primo traguardo tecnico resta quello di PNT-0001 §36 (Mach-O AArch64 che res
 
 ## 7. Verifica
 
-1. **Layout:** assenza sotto `src/` di alberi presentati come prodotto in C/Zig/altro; presenza eventuale solo di TALE / bootstrap macchina / documentazione di riserva.
-2. **Rilascio:** checklist che i binari pubblicati come `tale*` derivino dalla catena TALE o dal bootstrap documentato, non da `prove/ospite/`.
+1. **Layout:** assenza sotto `src/` e `prove/` di sorgenti C/Zig/Rust/C++ che reimplementano gli strumenti; presenza eventuale solo di TALE / bootstrap macchina / documentazione.
+2. **Rilascio:** checklist che i binari pubblicati come `tale*` derivino dalla catena TALE o dal bootstrap documentato.
 3. **Build prodotto:** assenza di passi obbligatori che invocano `clang`/`gcc`/`llc` per produrre gli strumenti ufficiali.
-4. **Documentazione:** README di `src/` e di `prove/ospite/` allineati a questa PNT.
+4. **Documentazione:** README di `src/` e `prove/` allineati a questa PNT.
 5. **Dopo TALE-Seed:** almeno uno strumento ufficiale (priorità: `taleas`) compilabile da sorgente TALE.
+6. **CI:** `make docs-check` fallisce se compaiono `*.c`/`*.h`/… sotto `src/` o `prove/`.
 
 ## 8. Rischi e interazioni
 
 | Rischio / interazione | Nota |
 | --- | --- |
 | Ritardo del traguardo 42 | Mitigato dal bootstrap macchina + assemblatore minimo; non dal prodotto C permanente. |
-| Tentazione di «solo un altro file C» | Vietata esplicitamente al §5.5.4; agent e CONTRIBUTING devono citare questa PNT. |
+| Tentazione di «solo un altro file C» | Vietata esplicitamente al §5.5; agent e CONTRIBUTING citano questa PNT. |
 | PNT-0002 / 0003 / 0004 | Restano specifiche di formato/ISA/Mach-O; non autorizzano implementazione ufficiale ospite. |
-| CI | Job che compilano `prove/ospite/` non devono spacciare successo come toolchain pronta; marker `TOOLCHAIN_READY` solo per prodotto reale. |
+| CI | Nessun job che compila ospite C; `make docs-check` rifiuta `*.c` sotto `src/`/`prove/`; `TOOLCHAIN_READY` solo per prodotto TALE. |
 | PNT-0001 §50.23 | Questa PNT chiude in parte «costruzione iniziale»; dettagli di TALE-Seed restano da PNT dedicate. |
 
 ## 9. Evoluzione e compatibilità
 
 - **Versionamento:** regola stabile; estensioni future della famiglia `tale*` ereditano il vincolo senza nuova PNT salvo eccezioni motivate.
-- **Migrazione:** eventuale codice ospite già in `src/` va spostato sotto `prove/ospite/` (o equivalente) e declassato a oracolo.
+- **Migrazione:** eventuale codice ospite già presente va **eliminato** o ridotto a vettori golden / script di ispezione che non reimplementano gli strumenti; non si declassa a «oracolo C permanente».
 - **Deprecazione:** nessun percorso di deprecazione verso «strumenti ufficiali in C»: non previsto.
 - **Compatibilità:** non altera PNT-0002/0003/0004 sul piano del formato; altera solo il linguaggio di implementazione ammissibile per il prodotto.
 
@@ -197,11 +198,11 @@ Finché i profili non sono operativi nel codice, il vincolo vale per l’intero 
 
 1. Forma esatta e grammatica minima di **TALE-Seed** (interazione con §50 e future PNT).
 2. Quanta superficie dell’assemblatore minimo resta in codice macchina puro prima della prima riga TALE-Seed.
-3. Policy CI specifica per job opzionali che compilano `prove/ospite/` (etichettatura «oracolo», non «toolchain»).
+3. Quanto del bootstrap resta in esadecimale puro prima della prima riga TALE-Seed.
 
 ## 12. Riferimenti
 
 - [PNT-0001](PNT-0001-documento-fondativo.md) §§26–27 (strumenti; indipendenza), §35–36 (bootstrap; traguardo 42), §49.28 (compilatore in TALE), §51 (metodo).
 - [PNT-0000](PNT-0000-processo.md) — processo normativo.
 - [PNT-0002](PNT-0002-talo-minimo.md), [PNT-0003](PNT-0003-aarch64-minimo.md), [PNT-0004](PNT-0004-mach-o-minimo.md) — specifiche minime di formato/ISA/Mach-O (già Accettate; non autorizzano prodotto ospite).
-- Layout operativo: `src/README.md`, `prove/ospite/README.md`.
+- Layout operativo: `src/README.md`, `prove/README.md`.
