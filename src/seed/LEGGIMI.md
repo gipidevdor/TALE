@@ -86,7 +86,7 @@ tramite `elenco_vuoto` + (`push_u8` · `da_byte` · `concat`)×177, poi `halt`
 (buffer di uscita = quel `Elenco`). Opcode: `seedbc-opcode.yml`; semantica:
 `SPEC-seed-vm.md`; contenitore: `seedbc-v1.md`.
 
-### Oracolo lower (Onda D4) — non è prodotto
+### Oracolo lower (Onda D) — non è prodotto
 
 La riproducibilità `.seed` → seedbc è verificata da
 [`strumenti/seed-lower.py`](../../strumenti/seed-lower.py) /
@@ -94,9 +94,11 @@ La riproducibilità `.seed` → seedbc è verificata da
 [`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md).
 
 - **Oracolo ≠ prodotto:** lo script host **non** è `taleas`/`taleld`
-  (PNT-0005); non abilita `TOOLCHAIN_READY`. Il lower prodotto è Onda E.
+  (PNT-0005); non abilita da solo `TOOLCHAIN_READY`. Il lower prodotto è Onda E.
 - Criterio: uscita **byte-identica** a `taleas.seedbc.bin` /
   `taleld.seedbc.bin` (layout flattened C2).
+- Catena e2e: `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin
+  --(seed-run-*)--> golden / exit 42`.
 - Documentazione onda: [`src/bootstrap/onda-d/LEGGIMI.md`](../bootstrap/onda-d/LEGGIMI.md).
 
 ### Riferimenti

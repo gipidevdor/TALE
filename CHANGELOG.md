@@ -16,6 +16,11 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Onda D (lower Seed): PNT-0008/0009 Accettate; `SPEC-seed-lower.md`;
+  oracolo `strumenti/seed-lower.py` + `make verifica-seed-lower` (byte-identico
+  ai golden seedbc; ≠ prodotto); CI Docs Ubuntu/macOS; catena e2e
+  `.seed → ≡ .seedbc.bin → seed-run-* / exit 42`. Tracking:
+  https://github.com/gpicchiarelli/TALE/issues/10
 - PNT-0011 (Bozza): concorrenza strutturata di compiti con determinismo osservabile (§50.15).
 - Regola Cursor `agent-entrypoint` e `make agent-check` rafforzato (mappa ingresso / drift).
 - Infrastruttura GitHub (workflow security, scorecard, release, issue forms).

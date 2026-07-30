@@ -49,6 +49,9 @@ jobs:
       - name: Verifica formato seedbc (header/opcode; non esegue VM)
         run: make verifica-seedbc
 
+      - name: Verifica lower Seed (oracolo .seed ≡ golden seedbc; ≠ prodotto)
+        run: make verifica-seed-lower
+
       - name: Verifica Onda C (Seed exit42 vs golden)
         run: make verifica-onda-c
 
@@ -93,6 +96,9 @@ jobs:
 
       - name: Verifica formato seedbc su macOS
         run: make verifica-seedbc
+
+      - name: Verifica lower Seed su macOS (oracolo .seed ≡ golden seedbc; ≠ prodotto)
+        run: make verifica-seed-lower
 
       - name: Verifica Onda C su macOS
         run: make verifica-onda-c
