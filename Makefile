@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-seed verifica-onda-c
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-seed verifica-onda-c prova-taleld-exit42
 
 help:
 	@echo "Target disponibili:"
@@ -8,6 +8,7 @@ help:
 	@echo "  make verifica-vettori  — coerenza golden TALO/A64"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
+	@echo "  make prova-taleld-exit42 — Taleld Seed su TALO golden ≡ Mach-O pre (Binario F)"
 	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64)"
 	@echo "  make help              — mostra questo messaggio"
 
@@ -44,6 +45,15 @@ verifica-onda-c:
 		exit 1; \
 	}
 	python3 strumenti/seed-interprete.py
+
+# Binario F (post Onda C): Taleld profilo exit42 vs golden Mach-O + mappa.
+# Veicolo = seed-interprete (oracolo); NON prodotto taleld; NON TOOLCHAIN_READY.
+prova-taleld-exit42:
+	@test -f strumenti/prova-taleld-exit42.py || { \
+		echo "FAIL: manca strumenti/prova-taleld-exit42.py (Binario F)"; \
+		exit 1; \
+	}
+	python3 strumenti/prova-taleld-exit42.py
 
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py

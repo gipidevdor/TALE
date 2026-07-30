@@ -29,3 +29,8 @@ python3 strumenti/macho42-ref.py --no-sign \
 Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
 [`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
 (`make verifica-vettori`).
+
+Binario F — `Taleld` Seed sul golden TALO ≡ Mach-O pre-firma + mappa:
+`make prova-taleld-exit42`
+([`prova-taleld-exit42.py`](../../../strumenti/prova-taleld-exit42.py);
+oracolo Onda C, non prodotto `taleld`).
