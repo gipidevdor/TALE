@@ -167,10 +167,11 @@ jobs:
                 esac
                 ;;
               seed|seed/*)
-                case "${f##*.}" in
-                  seed|md) ;;
+                base="${f##*/}"
+                case "$base" in
+                  *.seed|*.md|*.seedbc.bin|*.seedbc.hex) ;;
                   *)
-                    echo "::error::src/seed ammette solo *.seed / *.md — trovato: $rel"
+                    echo "::error::src/seed ammette solo *.seed / *.md / *.seedbc.bin / *.seedbc.hex — trovato: $rel"
                     exit 1
                     ;;
                 esac

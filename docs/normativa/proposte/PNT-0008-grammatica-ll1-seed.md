@@ -45,6 +45,11 @@ Allinea le forme minime di PNT-0006 §5.2, il lessico machine-readable
 SPEC bootstrap (`src/bootstrap/SPEC-*.md`). Non riscrive PNT-0001 né modifica
 il lessico congelato di PNT-0006. Stato **Bozza**: non è ancora canone.
 
+> **Nota di allineamento lessicale (Gate 0):** il lessico Seed v1 ufficiale
+> (PNT-0006 Accettata) usa `procedura` / `restituisce`, non `routine` / `->`.
+> Questa bozza andrà allineata a quel lessico prima dell’Accettata, senza
+> riaprire il canone di PNT-0006 né il body di PNT-0007.
+
 ## 3. Motivazione
 
 ### 3.1 Problema
