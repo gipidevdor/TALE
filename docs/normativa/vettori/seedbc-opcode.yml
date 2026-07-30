@@ -55,7 +55,7 @@ opcode:
     classe: nessuno
     gruppo: elenco
 
-  # --- Call / ret (routine) ---
+  # --- Call / ret (procedura) ---
   - id: 0x20
     mnemonico: call
     classe: rel32

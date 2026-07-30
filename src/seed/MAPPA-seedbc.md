@@ -1,6 +1,6 @@
-# MAPPA-seedbc — routine Seed ↔ offset SezioneCodice (profilo exit42)
+# MAPPA-seedbc — procedure Seed ↔ offset SezioneCodice (profilo exit42)
 
-Abbassamento **documentato** (Onda C / C2c): corrispondenza tra le routine dei
+Abbassamento **documentato** (Onda C / C2): corrispondenza tra le procedure dei
 sorgenti ufficiali `.seed` e le etichette / offset relativi nella
 **SezioneCodice** dei file seedbc. Non è un’implementazione ospite di
 `taleas` / `taleld` ([PNT-0005](../../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md)).
@@ -12,31 +12,38 @@ sorgenti ufficiali `.seed` e le etichette / offset relativi nella
 | Lessico opcode | [`seedbc-opcode.yml`](../../docs/normativa/vettori/seedbc-opcode.yml) (`versione_opcode: 1`) |
 | Norma | [PNT-0007](../../docs/normativa/proposte/PNT-0007-seed-vm.md) (Accettata) |
 | Semantica VM | [`SPEC-seed-vm.md`](../bootstrap/SPEC-seed-vm.md) |
-| Artefatti C2a / C2b | `taleas.seedbc.bin`, `taleld.seedbc.bin` (+ `.hex`) |
+| Artefatti C2 | `taleas.seedbc.bin`, `taleld.seedbc.bin` (+ `.hex`) — presenti in tree |
 
-## Nota sugli offset (stato C2c)
+## Nota sugli offset (stato post-C2)
 
-In questo worktree **non** sono presenti i binari C2a/C2b. Gli **offset relativi**
-nella SezioneCodice sono quindi **placeholder** (`TBD`). L’ordine delle etichette,
-i ruoli e il layout opcode previsto restano vincolanti per il lower; gli offset
-numerici finali si **allineano** ai bin quando C2a/C2b li pubblicano (e si
-aggiornano qui in un passaggio successivo senza cambiare i nomi etichetta).
+I binari C2 sono nel tree. Header misurati (LE):
 
-Convenzione placeholder:
+| Artefatto | `offset_codice` | `dimensione_codice` | `ingresso` | `dimensione_file` |
+| --- | ---: | ---: | ---: | ---: |
+| `taleas.seedbc.bin` | 32 | 710 | **0** | 742 |
+| `taleld.seedbc.bin` | 32 | 1898 | **0** | 1930 |
+
+Layout C2 effettivo: **stream flattened** da `_ingresso` (= header `ingresso` =
+`0`) fino a `halt`, senza `call`/`ret` verso etichette nominate. Quindi:
 
 | Simbolo | Significato |
 | --- | --- |
-| `TBD` | Offset relativo (byte dall’inizio SezioneCodice) da leggere da `.seedbc.bin` |
-| `ingresso` | Campo header `ingresso` ([seedbc-v1](../../docs/normativa/vettori/seedbc-v1.md)): offset relativo del primo opcode eseguito |
-| `call → Etichetta` | `call` (`0x20`, operando `rel32`) verso l’entry dell’etichetta |
+| offset numerico | Offset relativo (byte dall’inizio SezioneCodice) letto dal `.seedbc.bin` |
+| `n/d` | Procedura **non disgiunta** nel bin C2 flattened (nessun entry dedicato) |
+| `ingresso` | Campo header `ingresso`: offset relativo del primo opcode eseguito |
+| `call → Etichetta` | `call` (`0x20`, operando `rel32`) verso l’entry dell’etichetta (layout strutturato futuro) |
+
+La tabella «layout previsto» sotto resta vincolante per un lower strutturato
+successivo; gli offset per-procedura restano `n/d` finché il bin non espone
+entry separate. Non inventare offset fittizi.
 
 ## Layout file seedbc (comune)
 
-Allineato a [seedbc-v1.md](../../docs/normativa/vettori/seedbc-v1.md):
+Allineato a [seedbc-v1.md](../../docs/normativa/vettori/seedbc-v1.md) e ai bin:
 
 ```text
 IntestazioneSeedbc   (32 byte; magia SBCv; versione_formato=1; LE)
-SezioneCodice        (dimensione_codice byte; offset_codice tipico = 32)
+SezioneCodice        (dimensione_codice byte; offset_codice = 32)
 ```
 
 - Endianness: little-endian.
@@ -58,7 +65,7 @@ SezioneCodice        (dimensione_codice byte; offset_codice tipico = 32)
 | `0x14` | `elenco_vuoto` | nessuno | `[]` |
 | `0x15` | `da_byte` | nessuno | elenco mono-byte da `NAT`/`Byte` |
 | `0x16` | `indice` | nessuno | `e[i]` |
-| `0x20` / `0x21` | `call` / `ret` | rel32 / nessuno | routine Seed |
+| `0x20` / `0x21` | `call` / `ret` | rel32 / nessuno | procedura Seed |
 | `0x30`–`0x33` | `uguale`…`maggiore` | nessuno | confronti |
 | `0x34`–`0x36` | `salto` / `salto_se_zero` / `salto_se_nonzero` | rel32 | `se` / `mentre` |
 | `0x40`–`0x43` | `piu` / `meno` / `per` / `diviso` | nessuno | aritmetica `Naturale64` |
@@ -66,62 +73,62 @@ SezioneCodice        (dimensione_codice byte; offset_codice tipico = 32)
 | `0xFE` | `halt` | nessuno | buffer uscita |
 
 Letterali lunghi (`TestoCanoneA64`, `TaloCanone`, …): sequenza `elenco_vuoto` +
-`push_*` + `da_byte` + `concat` (o forma equivalente fissata dal lower C2a/C2b);
+`push_*` + `da_byte` + `concat` (o forma equivalente fissata dal lower C2);
 non esiste opcode pool dedicato in `seedbc-opcode.yml` v1.
 
 ---
 
 ## 1. `taleas.seedbc` ← `taleas.seed`
 
-| Artefatto | Percorso atteso |
+| Artefatto | Percorso |
 | --- | --- |
 | Sorgente | [`taleas.seed`](taleas.seed) |
-| Seedbc | `taleas.seedbc.bin` (+ `.hex`) — ownership C2a |
+| Seedbc | [`taleas.seedbc.bin`](taleas.seedbc.bin) (+ `.hex`) |
 | Uscita `halt` | 177 byte = `docs/normativa/vettori/exit42.talo.bin` |
 
-### 1.1 Punto d’ingresso e stub radice
+### 1.1 Punto d’ingresso (misurato sul bin)
 
-| Etichetta | Offset rel. | Ruolo | Abbassamento previsto |
+| Etichetta | Offset rel. | Ruolo | Abbassamento C2 (flattened) |
 | --- | ---: | --- | --- |
-| `_ingresso` | = header `ingresso` (`TBD`, tipicamente `0`) | Frame radice del profilo | `call` → `TaleasExit42`; poi `halt` sul `Elenco[Byte]` restituito |
-| `TaleasExit42` | `TBD` | Convenienza Seed: `Taleas(TestoCanoneA64())` | `call TestoCanoneA64`; `call Taleas`; `ret` |
+| `_ingresso` | **0** (= header `ingresso`) | Frame radice del profilo | `elenco_vuoto` + (`push_u8`/`da_byte`/`concat`)×177 + `halt` |
+| `TaleasExit42` | `n/d` | Convenienza Seed: `Taleas(TestoCanoneA64())` | non disgiunta nel bin C2 |
 
-Header atteso (dopo C2a): `versione_formato=1`, `ordine_byte=1`,
-`offset_codice=32` (o multiplo di 8 ≥ 32), `ingresso` = offset di `_ingresso`.
+Header (bin): `versione_formato=1`, `ordine_byte=1`, `offset_codice=32`,
+`dimensione_codice=710`, `ingresso=0`, `dimensione_file=742`.
 
-### 1.2 Mappa routine → etichetta / offset
+### 1.2 Mappa procedura → etichetta / offset
 
-Ordine di layout **previsto** (helpers prima, pipeline poi). Offset da allineare
-al bin C2a.
+Ordine di layout **previsto** per un lower strutturato. Offset C2 = `n/d`
+(flattened; vedi nota sopra).
 
-| # | Routine Seed | Etichetta seedbc | Offset rel. | Arità (slot) | Ruolo |
+| # | Procedura Seed | Etichetta seedbc | Offset rel. | Arità (slot) | Ruolo |
 | ---: | --- | --- | ---: | --- | --- |
-| 1 | `Resto256` | `Resto256` | `TBD` | 1 → 1 | `n meno ((n diviso 256) per 256)` |
-| 2 | `ByteDi` | `ByteDi` | `TBD` | 1 → 1 | wrapper su `Resto256` |
-| 3 | `Unisci` | `Unisci` | `TBD` | 2 → 1 | `concat` (`0x13`) |
-| 4 | `Pack16` | `Pack16` | `TBD` | 1 → 1 | `pack16` o due `ByteDi` + `concat` |
-| 5 | `Pack32` | `Pack32` | `TBD` | 1 → 1 | `pack32` (`0x11`) preferito |
-| 6 | `UgualeIntervallo` | `UgualeIntervallo` | `TBD` | 5 → 1 | ciclo `mentre` + `indice` + `diverso` + salti |
-| 7 | `TestoCanoneA64` | `TestoCanoneA64` | `TBD` | 0 → 1 | letterale 171 byte UTF-8 canone A64 |
-| 8 | `TokenExit42` | `TokenExit42` | `TBD` | 0 → 1 | stream token 27 byte profilo |
-| 9 | `Passo1Lexer` | `Passo1Lexer` | `TBD` | 1 → 1 | SPEC passo 1; rifiuto → `[]` |
-| 10 | `Passo2Analizzatore` | `Passo2Analizzatore` | `TBD` | 1 → 1 | SPEC passo 2; AST fisso exit42 |
-| 11 | `EncodeMovz64` | `EncodeMovz64` | `TBD` | 3 → 1 | formula MOVZ_64 |
-| 12 | `EncodeSvc` | `EncodeSvc` | `TBD` | 1 → 1 | formula SVC |
-| 13 | `Passo3Encode` | `Passo3Encode` | `TBD` | 1 → 1 | SPEC passo 3; 12 byte codice |
-| 14 | `PayloadStringhe` | `PayloadStringhe` | `TBD` | 0 → 1 | `_\0inizio\0` (9 byte) |
-| 15 | `RecordSimboloInizio` | `RecordSimboloInizio` | `TBD` | 0 → 1 | record simbolo TALO |
-| 16 | `DescrittoreCodice` | `DescrittoreCodice` | `TBD` | 0 → 1 | descrittore sezione codice |
-| 17 | `DescrittoreSimboli` | `DescrittoreSimboli` | `TBD` | 0 → 1 | descrittore simboli |
-| 18 | `DescrittoreStringhe` | `DescrittoreStringhe` | `TBD` | 0 → 1 | descrittore stringhe |
-| 19 | `IntestazioneTalo` | `IntestazioneTalo` | `TBD` | 1 → 1 | header TALO + impronta |
-| 20 | `Passo4WriterTalo` | `Passo4WriterTalo` | `TBD` | 1 → 1 | SPEC passo 4 writer |
-| 21 | `VerificaTaloExit42` | `VerificaTaloExit42` | `TBD` | 1 → 1 | `UgualeIntervallo` vs canone 177 |
-| 22 | `Taleas` | `Taleas` | `TBD` | 1 → 1 | pipeline completa A64→TALO |
-| 23 | `TaleasExit42` | `TaleasExit42` | `TBD` | 0 → 1 | ingresso profilo (vedi §1.1) |
-| — | _(sintetica)_ | `_ingresso` | `TBD` | 0 | `call TaleasExit42` + `halt` |
+| 1 | `Resto256` | `Resto256` | `n/d` | 1 → 1 | `n meno ((n diviso 256) per 256)` |
+| 2 | `ByteDi` | `ByteDi` | `n/d` | 1 → 1 | wrapper su `Resto256` |
+| 3 | `Unisci` | `Unisci` | `n/d` | 2 → 1 | `concat` (`0x13`) |
+| 4 | `Pack16` | `Pack16` | `n/d` | 1 → 1 | `pack16` o due `ByteDi` + `concat` |
+| 5 | `Pack32` | `Pack32` | `n/d` | 1 → 1 | `pack32` (`0x11`) preferito |
+| 6 | `UgualeIntervallo` | `UgualeIntervallo` | `n/d` | 5 → 1 | ciclo `mentre` + `indice` + `diverso` + salti |
+| 7 | `TestoCanoneA64` | `TestoCanoneA64` | `n/d` | 0 → 1 | letterale 171 byte UTF-8 canone A64 |
+| 8 | `TokenExit42` | `TokenExit42` | `n/d` | 0 → 1 | stream token 27 byte profilo |
+| 9 | `Passo1Lexer` | `Passo1Lexer` | `n/d` | 1 → 1 | SPEC passo 1; rifiuto → `[]` |
+| 10 | `Passo2Analizzatore` | `Passo2Analizzatore` | `n/d` | 1 → 1 | SPEC passo 2; AST fisso exit42 |
+| 11 | `EncodeMovz64` | `EncodeMovz64` | `n/d` | 3 → 1 | formula MOVZ_64 |
+| 12 | `EncodeSvc` | `EncodeSvc` | `n/d` | 1 → 1 | formula SVC |
+| 13 | `Passo3Encode` | `Passo3Encode` | `n/d` | 1 → 1 | SPEC passo 3; 12 byte codice |
+| 14 | `PayloadStringhe` | `PayloadStringhe` | `n/d` | 0 → 1 | `_\0inizio\0` (9 byte) |
+| 15 | `RecordSimboloInizio` | `RecordSimboloInizio` | `n/d` | 0 → 1 | record simbolo TALO |
+| 16 | `DescrittoreCodice` | `DescrittoreCodice` | `n/d` | 0 → 1 | descrittore sezione codice |
+| 17 | `DescrittoreSimboli` | `DescrittoreSimboli` | `n/d` | 0 → 1 | descrittore simboli |
+| 18 | `DescrittoreStringhe` | `DescrittoreStringhe` | `n/d` | 0 → 1 | descrittore stringhe |
+| 19 | `IntestazioneTalo` | `IntestazioneTalo` | `n/d` | 1 → 1 | header TALO + impronta |
+| 20 | `Passo4WriterTalo` | `Passo4WriterTalo` | `n/d` | 1 → 1 | SPEC passo 4 writer |
+| 21 | `VerificaTaloExit42` | `VerificaTaloExit42` | `n/d` | 1 → 1 | `UgualeIntervallo` vs canone 177 |
+| 22 | `Taleas` | `Taleas` | `n/d` | 1 → 1 | pipeline completa A64→TALO |
+| 23 | `TaleasExit42` | `TaleasExit42` | `n/d` | 0 → 1 | ingresso profilo (vedi §1.1) |
+| — | _(sintetica)_ | `_ingresso` | **0** | 0 | stream flattened + `halt` @ 709 |
 
-### 1.3 Catena di chiamate (profilo)
+### 1.3 Catena di chiamate (profilo strutturato previsto)
 
 ```text
 _ingresso
@@ -136,10 +143,13 @@ _ingresso
   └─ halt   // uscita = TALO 177 byte
 ```
 
-Helpers aritmetici / pack (`Resto256`, `ByteDi`, `Pack16`, `Pack32`, `Unisci`)
-sono foglie o quasi-foglie raggiungibili da più routine.
+Nel bin C2 attuale la catena è collassata: nessuna `call`; solo costruzione
+letterale dell’uscita + `halt`.
 
-### 1.4 Pattern opcode per classe di routine (taleas)
+Helpers aritmetici / pack (`Resto256`, `ByteDi`, `Pack16`, `Pack32`, `Unisci`)
+sono foglie o quasi-foglie raggiungibili da più procedure (layout strutturato).
+
+### 1.4 Pattern opcode per classe di procedura (taleas)
 
 | Classe Seed | Pattern seedbc tipico |
 | --- | --- |
@@ -155,68 +165,71 @@ sono foglie o quasi-foglie raggiungibili da più routine.
 
 ## 2. `taleld.seedbc` ← `taleld.seed`
 
-| Artefatto | Percorso atteso |
+| Artefatto | Percorso |
 | --- | --- |
 | Sorgente | [`taleld.seed`](taleld.seed) |
-| Seedbc | `taleld.seedbc.bin` (+ `.hex`) — ownership C2b |
+| Seedbc | [`taleld.seedbc.bin`](taleld.seedbc.bin) (+ `.hex`) |
 | Uscita `halt` | 20480 byte = `docs/normativa/vettori/exit42.macho.pre.bin` |
 
-### 2.1 Punto d’ingresso e stub radice
+### 2.1 Punto d’ingresso (misurato sul bin)
 
 Nel `.seed` il punto d’ingresso dichiarato è `Taleld(ingresso)`
 ([`taleld.LEGGIMI.md`](taleld.LEGGIMI.md)). Per il profilo exit42 puro (canone
 già in costante, SPEC-seed-vm §5.2) il seedbc espone uno **stub sintetico**
-non presente come routine nominata nel testo Seed:
+non presente come procedura nominata nel testo Seed:
 
-| Etichetta | Offset rel. | Ruolo | Abbassamento previsto |
+| Etichetta | Offset rel. | Ruolo | Abbassamento C2 (flattened) |
 | --- | ---: | --- | --- |
-| `_ingresso` | = header `ingresso` (`TBD`) | Frame radice profilo | `call TaloCanone`; `call Taleld`; `halt` |
-| _(sintetica)_ | — | Equiv. documentale `TaleldExit42` | `Taleld(TaloCanone())` → Mach-O pre 20480 byte |
+| `_ingresso` | **0** (= header `ingresso`) | Frame radice profilo | header Mach-O Pack32 + zeri/payload + `halt` |
+| _(sintetica)_ | `n/d` | Equiv. documentale `TaleldExit42` | non disgiunta nel bin C2 |
 
-### 2.2 Mappa routine → etichetta / offset
+Header (bin): `versione_formato=1`, `ordine_byte=1`, `offset_codice=32`,
+`dimensione_codice=1898`, `ingresso=0`, `dimensione_file=1930`.
 
-| # | Routine Seed | Etichetta seedbc | Offset rel. | Arità | Ruolo |
+### 2.2 Mappa procedura → etichetta / offset
+
+| # | Procedura Seed | Etichetta seedbc | Offset rel. | Arità | Ruolo |
 | ---: | --- | --- | ---: | --- | --- |
-| 1 | `Resto256` | `Resto256` | `TBD` | 1 → 1 | resto modulo 256 |
-| 2 | `ByteDi` | `ByteDi` | `TBD` | 1 → 1 | byte basso |
-| 3 | `Unisci` | `Unisci` | `TBD` | 2 → 1 | `concat` |
-| 4 | `Pack32` | `Pack32` | `TBD` | 1 → 1 | `pack32` |
-| 5 | `Basso32` | `Basso32` | `TBD` | 1 → 1 | maschera 32 bit via div/mul/sub |
-| 6 | `Pack64` | `Pack64` | `TBD` | 1 → 1 | `pack64` (`0x12`) o due `Pack32` |
-| 7 | `Zeri` | `Zeri` | `TBD` | 1 → 1 | ciclo: `n` byte zero |
-| 8 | `Leggi16` | `Leggi16` | `TBD` | 2 → 1 | due `indice` + `piu`/`per` |
-| 9 | `Leggi32` | `Leggi32` | `TBD` | 2 → 1 | due `Leggi16` |
-| 10 | `Leggi64` | `Leggi64` | `TBD` | 2 → 1 | due `Leggi32` |
-| 11 | `UgualeIntervallo` | `UgualeIntervallo` | `TBD` | 5 → 1 | come taleas |
-| 12 | `TaloCanone` | `TaloCanone` | `TBD` | 0 → 1 | letterale 177 byte TALO golden |
-| 13 | `ValidaTalo` | `ValidaTalo` | `TBD` | 1 → 1 | controlli campo + payload canone |
-| 14 | `NomeSegmentoPagezero` | `NomeSegmentoPagezero` | `TBD` | 0 → 1 | nome 16 byte |
-| 15 | `NomeSegmentoText` | `NomeSegmentoText` | `TBD` | 0 → 1 | nome 16 byte |
-| 16 | `NomeSezioneText` | `NomeSezioneText` | `TBD` | 0 → 1 | nome 16 byte |
-| 17 | `NomeSegmentoLinkedit` | `NomeSegmentoLinkedit` | `TBD` | 0 → 1 | nome 16 byte |
-| 18 | `PayloadCodice` | `PayloadCodice` | `TBD` | 0 → 1 | 12 byte A64 exit42 |
-| 19 | `DylinkerPercorso` | `DylinkerPercorso` | `TBD` | 0 → 1 | path dyld padded |
-| 20 | `UuidFisso` | `UuidFisso` | `TBD` | 0 → 1 | UUID fisso profilo |
-| 21 | `ComandoPagezero` | `ComandoPagezero` | `TBD` | 0 → 1 | LC_SEGMENT_64 PAGEZERO |
-| 22 | `ComandoSezioneText` | `ComandoSezioneText` | `TBD` | 0 → 1 | section `__text` |
-| 23 | `ComandoText` | `ComandoText` | `TBD` | 0 → 1 | LC_SEGMENT_64 TEXT |
-| 24 | `ComandoLinkedit` | `ComandoLinkedit` | `TBD` | 0 → 1 | LC_SEGMENT_64 LINKEDIT |
-| 25 | `ComandoDyldInfo` | `ComandoDyldInfo` | `TBD` | 0 → 1 | LC_DYLD_INFO_ONLY + zeri |
-| 26 | `ComandoSymtab` | `ComandoSymtab` | `TBD` | 0 → 1 | LC_SYMTAB |
-| 27 | `ComandoDysymtab` | `ComandoDysymtab` | `TBD` | 0 → 1 | LC_DYSYMTAB + zeri |
-| 28 | `ComandoDylinker` | `ComandoDylinker` | `TBD` | 0 → 1 | LC_LOAD_DYLINKER |
-| 29 | `ComandoUuid` | `ComandoUuid` | `TBD` | 0 → 1 | LC_UUID |
-| 30 | `ComandoBuildVersion` | `ComandoBuildVersion` | `TBD` | 0 → 1 | LC_BUILD_VERSION |
-| 31 | `ComandoSourceVersion` | `ComandoSourceVersion` | `TBD` | 0 → 1 | LC_SOURCE_VERSION |
-| 32 | `ComandoMain` | `ComandoMain` | `TBD` | 0 → 1 | LC_MAIN |
-| 33 | `IntestazioneMachO` | `IntestazioneMachO` | `TBD` | 0 → 1 | mach_header_64 |
-| 34 | `ComandiCaricamento` | `ComandiCaricamento` | `TBD` | 0 → 1 | concat di tutti i LC |
-| 35 | `EmettiMachOPrefirma` | `EmettiMachOPrefirma` | `TBD` | 0 → 1 | immagine 20480 byte |
-| 36 | `VerificaPrefirma` | `VerificaPrefirma` | `TBD` | 1 → 1 | controlli minimi pre-firma |
-| 37 | `Taleld` | `Taleld` | `TBD` | 1 → 1 | valida TALO → emetti Mach-O |
-| — | _(sintetica)_ | `_ingresso` | `TBD` | 0 | `TaloCanone` + `Taleld` + `halt` |
+| 1 | `Resto256` | `Resto256` | `n/d` | 1 → 1 | resto modulo 256 |
+| 2 | `ByteDi` | `ByteDi` | `n/d` | 1 → 1 | byte basso |
+| 3 | `Unisci` | `Unisci` | `n/d` | 2 → 1 | `concat` |
+| 4 | `Pack32` | `Pack32` | `n/d` | 1 → 1 | `pack32` |
+| 5 | `Basso32` | `Basso32` | `n/d` | 1 → 1 | maschera 32 bit via div/mul/sub |
+| 6 | `Pack64` | `Pack64` | `n/d` | 1 → 1 | `pack64` (`0x12`) o due `Pack32` |
+| 7 | `Zeri` | `Zeri` | `n/d` | 1 → 1 | ciclo: `n` byte zero |
+| 8 | `Leggi16` | `Leggi16` | `n/d` | 2 → 1 | due `indice` + `piu`/`per` |
+| 9 | `Leggi32` | `Leggi32` | `n/d` | 2 → 1 | due `Leggi16` |
+| 10 | `Leggi64` | `Leggi64` | `n/d` | 2 → 1 | due `Leggi32` |
+| 11 | `UgualeIntervallo` | `UgualeIntervallo` | `n/d` | 5 → 1 | come taleas |
+| 12 | `TaloCanone` | `TaloCanone` | `n/d` | 0 → 1 | letterale 177 byte TALO golden |
+| 13 | `ValidaTalo` | `ValidaTalo` | `n/d` | 1 → 1 | controlli campo + payload canone |
+| 14 | `NomeSegmentoPagezero` | `NomeSegmentoPagezero` | `n/d` | 0 → 1 | nome 16 byte |
+| 15 | `NomeSegmentoText` | `NomeSegmentoText` | `n/d` | 0 → 1 | nome 16 byte |
+| 16 | `NomeSezioneText` | `NomeSezioneText` | `n/d` | 0 → 1 | nome 16 byte |
+| 17 | `NomeSegmentoLinkedit` | `NomeSegmentoLinkedit` | `n/d` | 0 → 1 | nome 16 byte |
+| 18 | `PayloadCodice` | `PayloadCodice` | `n/d` | 0 → 1 | 12 byte A64 exit42 |
+| 19 | `DylinkerPercorso` | `DylinkerPercorso` | `n/d` | 0 → 1 | path dyld padded |
+| 20 | `UuidFisso` | `UuidFisso` | `n/d` | 0 → 1 | UUID fisso profilo |
+| 21 | `ComandoPagezero` | `ComandoPagezero` | `n/d` | 0 → 1 | LC_SEGMENT_64 PAGEZERO |
+| 22 | `ComandoSezioneText` | `ComandoSezioneText` | `n/d` | 0 → 1 | section `__text` |
+| 23 | `ComandoText` | `ComandoText` | `n/d` | 0 → 1 | LC_SEGMENT_64 TEXT |
+| 24 | `ComandoLinkedit` | `ComandoLinkedit` | `n/d` | 0 → 1 | LC_SEGMENT_64 LINKEDIT |
+| 25 | `ComandoDyldInfo` | `ComandoDyldInfo` | `n/d` | 0 → 1 | LC_DYLD_INFO_ONLY + zeri |
+| 26 | `ComandoSymtab` | `ComandoSymtab` | `n/d` | 0 → 1 | LC_SYMTAB |
+| 27 | `ComandoDysymtab` | `ComandoDysymtab` | `n/d` | 0 → 1 | LC_DYSYMTAB + zeri |
+| 28 | `ComandoDylinker` | `ComandoDylinker` | `n/d` | 0 → 1 | LC_LOAD_DYLINKER |
+| 29 | `ComandoUuid` | `ComandoUuid` | `n/d` | 0 → 1 | LC_UUID |
+| 30 | `ComandoBuildVersion` | `ComandoBuildVersion` | `n/d` | 0 → 1 | LC_BUILD_VERSION |
+| 31 | `ComandoSourceVersion` | `ComandoSourceVersion` | `n/d` | 0 → 1 | LC_SOURCE_VERSION |
+| 32 | `ComandoMain` | `ComandoMain` | `n/d` | 0 → 1 | LC_MAIN |
+| 33 | `IntestazioneMachO` | `IntestazioneMachO` | `n/d` | 0 → 1 | mach_header_64 |
+| 34 | `ComandiCaricamento` | `ComandiCaricamento` | `n/d` | 0 → 1 | concat di tutti i LC |
+| 35 | `EmettiMachOPrefirma` | `EmettiMachOPrefirma` | `n/d` | 0 → 1 | immagine 20480 byte |
+| 36 | `VerificaPrefirma` | `VerificaPrefirma` | `n/d` | 1 → 1 | controlli minimi pre-firma |
+| 37 | `Taleld` | `Taleld` | `n/d` | 1 → 1 | valida TALO → emetti Mach-O |
+| — | _(sintetica)_ | `_ingresso` | **0** | 0 | stream flattened + `halt` @ 1897 |
 
-### 2.3 Catena di chiamate (profilo)
+### 2.3 Catena di chiamate (profilo strutturato previsto)
 
 ```text
 _ingresso
@@ -231,6 +244,10 @@ _ingresso
   └─ halt   // uscita = Mach-O pre 20480 byte
 ```
 
+Nel bin C2 attuale la catena è collassata in un unico stream di
+`push_u64`/`pack32`/`concat` (+ cicli `Zeri` via `carica`/`deposita`/salti) +
+`halt`.
+
 ### 2.4 Pattern opcode aggiuntivi (taleld)
 
 | Classe Seed | Pattern seedbc tipico |
@@ -242,21 +259,21 @@ _ingresso
 
 ---
 
-## 3. Allineamento ai binari (checklist post-C2a/C2b)
+## 3. Allineamento ai binari (checklist)
 
-Quando `taleas.seedbc.bin` / `taleld.seedbc.bin` sono nel tree:
+Con `taleas.seedbc.bin` / `taleld.seedbc.bin` nel tree:
 
-1. Verificare header (`magia`, `versione_formato`, `offset_codice`, `ingresso`,
-   `dimensione_codice`) contro [seedbc-v1.md](../../docs/normativa/vettori/seedbc-v1.md).
-2. Sostituire ogni `TBD` di questa mappa con l’offset relativo reale
-   (disassemblaggio stream secondo [`seedbc-opcode.yml`](../../docs/normativa/vettori/seedbc-opcode.yml)).
-3. Confermare che `ingresso` punti a `_ingresso` e che il primo `call` raggiunga
-   `TaleasExit42` / (`TaloCanone`+`Taleld`).
-4. Non modificare `.bin`/`.hex` da C2c: ownership esclusiva di questa mappa è
-   solo il presente file Markdown.
+1. Header verificati (`magia`, `versione_formato`, `offset_codice=32`,
+   `ingresso=0`, `dimensione_codice` / `dimensione_file` come tabella sopra).
+2. Offset `_ingresso` = `0`; procedure nominate = `n/d` finché il lower resta
+   flattened (nessuna tabella simboli in seedbc v1).
+3. Confermare che lo stream termina con `halt` e che l’uscita attesa resta
+   TALO 177 / Mach-O pre 20480 (smoke C3c/C3d).
+4. Ownership di questa mappa: solo il presente file Markdown; non modificare
+   `.bin`/`.hex` da qui.
 
-Validazione formato (senza eseguire la VM): ownership C2d
-(`strumenti/verifica-seedbc.py`, `make verifica-seedbc`).
+Validazione formato (senza eseguire la VM):
+`strumenti/verifica-seedbc.py`, `make verifica-seedbc`.
 
 ---
 
@@ -264,7 +281,7 @@ Validazione formato (senza eseguire la VM): ownership C2d
 
 - [PNT-0007](../../docs/normativa/proposte/PNT-0007-seed-vm.md) — VM seedbc, ABI stack, opcode minimi
 - [PNT-0005](../../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) — vietato `taleas`/`taleld` ospite
-- [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) — sorgenti `.seed`
+- [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) — sorgenti `.seed`; lessico `procedura` / `restituisce`
 - [`seedbc-v1.md`](../../docs/normativa/vettori/seedbc-v1.md) — contenitore LE, SezioneCodice, `rel32`
 - [`seedbc-opcode.yml`](../../docs/normativa/vettori/seedbc-opcode.yml) — id → mnemonico
 - [`SPEC-seed-vm.md`](../bootstrap/SPEC-seed-vm.md) — semantica, halt, criterio exit42

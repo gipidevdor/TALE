@@ -2,7 +2,7 @@
 
 **Ambito:** nucleo macchina / esecuzione del bytecode Seed (profilo exit42).  
 **Prodotto logico:** interpretazione deterministica di un programma **seedbc** che
-abbassa routine Seed (`taleas.seed` / `taleld.seed`) fino al buffer di uscita.  
+abbassa procedure Seed (`taleas.seed` / `taleld.seed`) fino al buffer di uscita.  
 **Non è** un’implementazione di `taleas`/`taleld` in linguaggio ospite
 (PNT-0005 Accettata): questa specifica è solo Markdown italiano.
 
@@ -48,7 +48,7 @@ costanti del programma).
 | `pool` | Area costante di byte (letterali `Elenco[Byte]` / immediates lunghi) |
 | `heap` | Magazzino degli `Elenco[Byte]` mutabili per identità di handle |
 | `stack` | Pila operandi (valori) |
-| `frames` | Pila di frame di chiamata (routine) |
+| `frames` | Pila di frame di chiamata (procedura) |
 | `uscita` | Buffer di halt (vedi §5); inizialmente assente |
 
 Determinismo: ogni operazione ha effetto unico sugli stati sopra.
@@ -89,19 +89,19 @@ Convenzione di notazione sotto: cima = destra. Esempio: `(…, a, b)` con `b` in
 
 ## 2. Layout del frame
 
-Ogni attivazione di routine ha un **frame** con layout logico fisso:
+Ogni attivazione di procedura ha un **frame** con layout logico fisso:
 
 ```text
 Frame {
   ip_ritorno : NAT      // indirizzo di ripresa nel chiamante (dopo CALL)
   fp_chiamante : indice // frame precedente; assente nel frame radice
-  slot[0 .. N) : Valore // parametri + locali della routine
+  slot[0 .. N) : Valore // parametri + locali della procedura
 }
 ```
 
 ### 2.1 Slot
 
-- `N = n_parametri + n_locali` è fissato dal descrittore della routine nel
+- `N = n_parametri + n_locali` è fissato dal descrittore della procedura nel
   seedbc (formato: vettore `seedbc-v1`, fuori ownership di questa SPEC).
 - `slot[0 .. n_parametri)` = argomenti nell’ordine dichiarativo Seed
   (sinistra → destra = indici crescenti).
@@ -112,7 +112,7 @@ Frame {
 
 ### 2.2 Chiamata e ritorno (ABI)
 
-**CALL** (vedi §4.4), con `R` = routine destinazione a `arity` parametri:
+**CALL** (vedi §4.4), con `R` = procedura destinazione a `arity` parametri:
 
 1. Sulla pila operandi devono esserci esattamente `arity` valori in cima
    (argomento 0 più in basso, argomento `arity-1` in cima), oltre al resto
@@ -122,13 +122,13 @@ Frame {
    argomenti **poppati** (cima → `slot[arity-1]`, …); i locali restano
    non inizializzati.
 3. Si imposta IP all’entry di `R`. La pila operandi del chiamante resta sotto
-   (senza gli argomenti consumati); la routine calda usa la **stessa** pila
+   (senza gli argomenti consumati); la procedura calda usa la **stessa** pila
    operandi per i propri temporanei.
 
 **RET**:
 
 1. In cima alla pila deve esserci **un** valore risultato (anche un `ELENCO`
-   vuoto). Routine Seed senza uso del risultato restano comunque a un valore
+   vuoto). Procedure Seed senza uso del risultato restano comunque a un valore
    (contratto seedbc: ogni `restituisce` abbassa a un RET con un valore).
 2. Si distrugge il frame corrente; IP ← `ip_ritorno`; il risultato resta in
    cima alla pila del chiamante.
@@ -238,11 +238,11 @@ Abbassamento tipico:
 
 `dest` fuori dal segmento codice → `TALE-E-SEEDVM-0008`.
 
-### 4.4 Routine
+### 4.4 Procedura
 
-#### `CALL id_routine`
+#### `CALL id_procedura`
 
-Vedi ABI §2.2. `id_routine` sconosciuto → `TALE-E-SEEDVM-0009`.
+Vedi ABI §2.2. `id_procedura` sconosciuto → `TALE-E-SEEDVM-0009`.
 Arità incongruente (meno di `arity` valori in pila) → underflow §1.4.
 
 #### `RET`
@@ -393,7 +393,7 @@ slice exit42.
 | `TALE-E-SEEDVM-0006` | Divisione per zero |
 | `TALE-E-SEEDVM-0007` | Tag valore incongruente |
 | `TALE-E-SEEDVM-0008` | Destinazione salto illegale |
-| `TALE-E-SEEDVM-0009` | `CALL` a routine assente |
+| `TALE-E-SEEDVM-0009` | `CALL` a procedura assente |
 | `TALE-E-SEEDVM-0010` | Indice `Elenco` fuori intervallo |
 | `TALE-E-SEEDVM-0011` | Lunghezza `Elenco` oltre limite |
 | `TALE-E-SEEDVM-0012` | Lettura locale non inizializzato |
@@ -422,7 +422,7 @@ concreto scelto dall’implementazione macchina, documentato in sede C3).
 ## 9. Riferimenti di lavoro
 
 - [`taleas.seed`](../seed/taleas.seed) — operazioni da coprire (arith, `Unisci`,
-  pack, indici, `se`/`mentre`, routine, uscita TALO).
+  pack, indici, `se`/`mentre`, procedura, uscita TALO).
 - [`taleld.seed`](../seed/taleld.seed) — come sopra + `Pack64` / letture multi-byte.
 - [`SPEC-assemblatore.md`](SPEC-assemblatore.md), [`SPEC-collegatore.md`](SPEC-collegatore.md) —
   semantica algoritmica degli strumenti (non della VM).

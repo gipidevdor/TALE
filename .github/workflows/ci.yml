@@ -183,11 +183,12 @@ jobs:
                 esac
                 ;;
               seed|seed/*)
-                # .seed sorgente; .md note; .bin/.hex artefatti seedbc (Onda C2, non prodotto TALE)
-                case "${f##*.}" in
-                  seed|md|bin|hex) ;;
+                # .seed sorgente; .md note; *.seedbc.bin/*.seedbc.hex artefatti C2 (non prodotto TALE)
+                base="${f##*/}"
+                case "$base" in
+                  *.seed|*.md|*.seedbc.bin|*.seedbc.hex) ;;
                   *)
-                    echo "::error::src/seed ammette solo *.seed / *.md / *.bin / *.hex — trovato: $rel"
+                    echo "::error::src/seed ammette solo *.seed / *.md / *.seedbc.bin / *.seedbc.hex — trovato: $rel"
                     exit 1
                     ;;
                 esac

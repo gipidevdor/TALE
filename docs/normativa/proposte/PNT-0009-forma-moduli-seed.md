@@ -44,6 +44,11 @@ PNT-0001 §50.7 («forma dei moduli») **limitata a Seed v1**, in coerenza con
 PNT-0006, PNT-0008 (grammatica), `lessico-seed-v1.yml` e il layout
 `src/seed/` + SPEC in `src/bootstrap/`. Stato **Bozza**: non è ancora canone.
 
+> **Nota di allineamento lessicale (Gate 0):** il lessico Seed v1 ufficiale
+> (PNT-0006 Accettata) usa `procedura` / `restituisce`, non `routine` / `->`.
+> Questa bozza andrà allineata a quel lessico prima dell’Accettata, senza
+> riaprire il canone di PNT-0006 né il body di PNT-0007.
+
 ## 3. Motivazione
 
 ### 3.1 Problema

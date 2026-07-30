@@ -1,33 +1,44 @@
 # Coordinamento onde parallele — freeze map
 
 Regole anti-collisione tra chat/agent che lavorano in parallelo sulla roadmap
-TALE (Onda B, PNT-0007/hero, binari A–D, Onda C). Prima di aprire PR su path
-«caldi», sincronizzare con la chat owner o attendere il merge della loro onda.
+TALE (Onda C3 Seed VM, artefatti C2, hero, body PNT-0007). Prima di aprire PR
+su path «caldi», sincronizzare con l’owner dell’ambito o attendere il merge
+della loro onda.
 
 ## Path in freeze (non modificare senza sync)
 
 | Path / pattern | Motivo |
 | --- | --- |
-| `src/seed/**` | Onda B / Seed — sorgenti ufficiali |
-| `src/bootstrap/nucleo/**` | Onda B — nuclei macchina (writer / encode) |
+| `src/seed/*.seed` | Sorgenti ufficiali Seed — freeze in lettura per C3a/b |
+| `src/seed/*.seedbc.*` | Artefatti C2 seedbc — input read-only per C3a/b |
+| `src/bootstrap/nucleo/seed-vm*` | **C3** — VM opcode / words / Mach-O pre |
+| `src/bootstrap/nucleo/**` (altri file) | Nuclei writer/encode (post–Onda B) — sync prima di toccare |
 | `docs/assets/tale-hero.*` | Asset hero — ownership dedicata |
-| `docs/normativa/proposte/PNT-0007*` | PNT-0007 in corso — non riscrivere il body |
+| `docs/normativa/proposte/PNT-0007*` | PNT-0007 Accettata — non riscrivere il body |
 
-## Owner chat
+## Owner di ambito (Onda C3)
 
-| Ambito | Chat (id) |
-| --- | --- |
-| Onda B / Seed | `e4c074d6` |
-| PNT-0007 / hero | `004afb6e` |
+Prevale questa tabella (branch + path). Gli id chat storici **non** sono
+l’unica verità: aggiornare qui a ogni cambio di freeze.
+
+| Ambito | Branch | Path consentiti |
+| --- | --- | --- |
+| **C3a** Interprete opcode | `onda-c-c3a-opcode` | `src/bootstrap/nucleo/seed-vm.a64.txt`, `seed-vm.words.hex`, sezioni VM in `nucleo/LEGGIMI.md` |
+| **C3b** Mach-O seed-vm | `onda-c-c3b-vmmacho` | `seed-vm.macho.pre.bin` / `.hex`, packaging in `nucleo/LEGGIMI.md` |
+| **C3f** Housekeeping | `onda-c-c3f-docs` | `CHANGELOG.md`, `AGENTS.md`, note issue #8 / puntatori docs (non body PNT-0007) |
+| **Integrazione** C3c–e | `onda-c-c3-integrazione` | smoke in `strumenti/` + `Makefile`, CI (`.github/workflows/ci.yml`); marker `TOOLCHAIN_READY` solo se C3c∧C3d OK |
+
+Durante l’onda parallela: non modificare `src/seed/*.seed` né body `PNT-0007*`.
+Artefatti `src/seed/*.seedbc.*` restano read-only per C3a/b.
 
 ## Terminologia
 
 Usare **piattaforma** (non «bersaglio») per architettura / formato eseguibile.
 Allineato a PNT-0001 e alle regole agentic del repository.
 
-## Binari A–D — path consentiti (senza sync owner)
+## Binari A–D — path consentiti (senza sync owner C3)
 
-Lavoro parallelo ammesso su path disgiunti dai freeze:
+Lavoro parallelo ammesso su path disgiunti dai freeze C3:
 
 | Binario | Ambito tipico |
 | --- | --- |
@@ -56,4 +67,5 @@ Oracoli e script di verifica host restano consentiti; non sono `taleas`/`taleld`
 | Procedura / evidenze | `docs/normativa/vettori/firma-e-run-exit42.md` |
 | CI | solo `macos-align` con `runner.os == 'macOS' && runner.arch == 'ARM64'` |
 
-Non toccare path in freeze; non dichiarare certificazione né `TOOLCHAIN_READY`.
+Non toccare path in freeze; non dichiarare certificazione né `TOOLCHAIN_READY`
+finché C3c∧C3d non sono verdi su Apple Silicon.
