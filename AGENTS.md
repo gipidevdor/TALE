@@ -310,6 +310,7 @@ incertezza.
 | Ruolo | Percorso |
 | --- | --- |
 | Prodotto e vincoli TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
+| Freeze onde / path caldi | [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md) (Onda D · [#10](https://github.com/gpicchiarelli/TALE/issues/10)) |
 | Routing / playbook | [`docs/agentic/mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) |
 | Indice agentic | [`docs/agentic/README.md`](docs/agentic/README.md) |
 | Regole metodo (Cursor) | `.cursor/rules/autonomia.mdc`, `qualità.mdc`, `sicurezza.mdc` |

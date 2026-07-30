@@ -38,9 +38,17 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    SPEC VM: [`src/bootstrap/SPEC-seed-vm.md`](../../src/bootstrap/SPEC-seed-vm.md);
    formato [`seedbc-v1`](../normativa/vettori/seedbc-v1.md) /
    [`seedbc-opcode.yml`](../normativa/vettori/seedbc-opcode.yml).
+   Onda C3 runtime prodotto: chiusa
+   ([#8](https://github.com/gpicchiarelli/TALE/issues/8)); marker
+   `.github/TOOLCHAIN_READY` giustificato dagli smoke VM.
    Onda C runtime (oracolo host):
    [`PNT-0010`](../normativa/proposte/PNT-0010-onda-c-runtime-seed.md)
    (Accettata; distinto da PNT-0007).
+   **Onda D** (lower `.seed`→seedbc — norma + oracolo):
+   tracking [#10](https://github.com/gpicchiarelli/TALE/issues/10);
+   [`PNT-0008`](../normativa/proposte/PNT-0008-grammatica-ll1-seed.md) e
+   [`PNT-0009`](../normativa/proposte/PNT-0009-forma-moduli-seed.md) ancora
+   **Bozza** (non canone finché Accettate).
    Concorrenza (§50.15, Bozza):
    [`PNT-0011`](../normativa/proposte/PNT-0011-concorrenza-strutturata.md);
    playbook: [`playbook-concorrenza.md`](playbook-concorrenza.md).
@@ -69,9 +77,11 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    oracolo, non prodotto.
    Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (smoke VM verdi; non
    per solo oracolo PNT-0010).
-8. **Freeze onde parallele:** non modificare senza sync `src/seed/**`,
-   `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,
-   `docs/normativa/proposte/PNT-0007*`. Mappa owner e path consentiti (binari A–D):
+8. **Freeze onde parallele (Onda D):** non modificare senza sync
+   `PNT-0008*`, `PNT-0009*`, futuro `SPEC-seed-lower.md`,
+   `strumenti/seed-lower*`, body `.seed` in scrittura (solo owner D),
+   `PNT-0007*` (body), `docs/assets/tale-hero.*`. Path `seed-vm*`
+   scongelati post-C3 salvo sync. Mappa owner:
    [`coordinamento-onde.md`](coordinamento-onde.md).
    Terminologia: **piattaforma**, non «bersaglio».
 

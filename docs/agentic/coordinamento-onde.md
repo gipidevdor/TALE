@@ -1,71 +1,72 @@
 # Coordinamento onde parallele — freeze map
 
 Regole anti-collisione tra chat/agent che lavorano in parallelo sulla roadmap
-TALE (Onda C3 Seed VM, artefatti C2, hero, body PNT-0007). Prima di aprire PR
-su path «caldi», sincronizzare con l’owner dell’ambito o attendere il merge
-della loro onda.
+TALE. **Onda C3 (Seed VM) è chiusa** ([#8](https://github.com/gpicchiarelli/TALE/issues/8)):
+path `seed-vm*` scongelati salvo sync esplicito con l’owner. Freeze attivo =
+**Onda D** ([#10](https://github.com/gpicchiarelli/TALE/issues/10)).
+
+Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito o
+attendere il merge della loro onda.
 
 ## Path in freeze (non modificare senza sync)
 
 | Path / pattern | Motivo |
 | --- | --- |
-| `src/seed/*.seed` | Sorgenti ufficiali Seed — freeze in lettura per C3a/b |
-| `src/seed/*.seedbc.*` | Artefatti C2 seedbc — input read-only per C3a/b |
-| `src/bootstrap/nucleo/seed-vm*` | **C3** — VM opcode / words / Mach-O pre |
-| `src/bootstrap/nucleo/**` (altri file) | Nuclei writer/encode (post–Onda B) — sync prima di toccare |
+| `docs/normativa/proposte/PNT-0008*` | **Onda D1** — grammatica LL(1) Seed (Bozza → Accettata) |
+| `docs/normativa/proposte/PNT-0009*` | **Onda D2** — forma moduli Seed (dopo 0008) |
+| `src/bootstrap/SPEC-seed-lower.md` | **Onda D3** — specifica lower `.seed`→seedbc (futuro) |
+| `strumenti/seed-lower*` | **Onda D4** — oracolo lower (non prodotto) |
+| Body `src/seed/*.seed` (scrittura) | Solo **owner Onda D**; lettura ok per smoke/oracoli |
+| `docs/normativa/proposte/PNT-0007*` | Accettata — non riscrivere il body |
 | `docs/assets/tale-hero.*` | Asset hero — ownership dedicata |
-| `docs/normativa/proposte/PNT-0007*` | PNT-0007 Accettata — non riscrivere il body |
 
-## Owner di ambito (Onda C3)
+## Path scongelati post-C3 (salvo sync)
 
-Prevale questa tabella (branch + path). Gli id chat storici **non** sono
-l’unica verità: aggiornare qui a ogni cambio di freeze.
+| Path / pattern | Nota |
+| --- | --- |
+| `src/bootstrap/nucleo/seed-vm*` | C3 chiusa; sync prima di modifiche strutturali |
+| `src/seed/*.seedbc.*` | Golden C2 — read-only salvo bump esplicito (PNT/issue) |
+| `src/bootstrap/nucleo/**` (altri) | Nuclei writer/encode — sync prima di toccare |
+
+## Owner di ambito (Onda D)
+
+Prevale questa tabella (branch + path). Aggiornare qui a ogni cambio di freeze.
 
 | Ambito | Branch | Path consentiti |
 | --- | --- | --- |
-| **C3a** Interprete opcode | `onda-c-c3a-opcode` | `src/bootstrap/nucleo/seed-vm.a64.txt`, `seed-vm.words.hex`, sezioni VM in `nucleo/LEGGIMI.md` |
-| **C3b** Mach-O seed-vm | `onda-c-c3b-vmmacho` | `seed-vm.macho.pre.bin` / `.hex`, packaging in `nucleo/LEGGIMI.md` |
-| **C3f** Housekeeping | `onda-c-c3f-docs` | `CHANGELOG.md`, `AGENTS.md`, note issue #8 / puntatori docs (non body PNT-0007) |
-| **Integrazione** C3c–e | `onda-c-c3-integrazione` | smoke in `strumenti/` + `Makefile`, CI (`.github/workflows/ci.yml`); marker `TOOLCHAIN_READY` solo se C3c∧C3d OK |
+| **D0** Igiene | `onda-d-d0-igiene` | `coordinamento-onde.md`, puntatori agentic (`AGENTS.md`, `progetto-tale.md`, skill), issue #10 |
+| **D1** PNT-0008 | `onda-d-d1-pnt-0008` | `PNT-0008*`, `INDICE.md`, issue discussione |
+| **D2** PNT-0009 | `onda-d-d2-pnt-0009` | `PNT-0009*`, `INDICE.md` (Accettata solo dopo D1) |
+| **D3** SPEC lower | `onda-d-d3-spec-lower` | `SPEC-seed-lower.md`, `MAPPA-seedbc.md` (contratto) |
+| **D4** Oracolo lower | `onda-d-d4-lower-oracolo` | `strumenti/seed-lower*`, `make verifica-seed-lower`, docs onda-d |
+| **D5** Integrazione | `onda-d-d5-integrazione` | CI, CHANGELOG, checklist #10; **non** toccare `TOOLCHAIN_READY` se smoke C3 verdi |
 
-Durante l’onda parallela: non modificare `src/seed/*.seed` né body `PNT-0007*`.
-Artefatti `src/seed/*.seedbc.*` restano read-only per C3a/b.
+Durante Onda D: scrittura body `.seed` solo owner D; non presentare
+`seed-lower.py` come `taleas`/`taleld` (PNT-0005). Marker
+`.github/TOOLCHAIN_READY` resta (smoke C3); non rimuoverlo in D0–D5.
 
 ## Terminologia
 
 Usare **piattaforma** (non «bersaglio») per architettura / formato eseguibile.
 Allineato a PNT-0001 e alle regole agentic del repository.
 
-## Binari A–D — path consentiti (senza sync owner C3)
+## Lavoro parallelo ammesso (path disgiunti dal freeze D)
 
-Lavoro parallelo ammesso su path disgiunti dai freeze C3:
-
-| Binario | Ambito tipico |
+| Ambito | Path tipici |
 | --- | --- |
-| A | `docs/normativa/vettori/` (decode/roundtrip A64), `strumenti/verifica-*` |
-| B | validatore TALO; corpus malformati in `vettori/negativi/talo/` |
-| C | prove negative A64/Mach-O + oracolo≠`taleld` (`prove/`, LEGGIMI, `make verifica-negativi`) |
-| B∩C | TALO malformati **solo** sotto `docs/normativa/vettori/negativi/talo/` |
-| D | PNT nuove (`PNT-0008` e successive), INDICE; non toccare body PNT-0007 |
+| Vettori / oracoli esistenti | `docs/normativa/vettori/`, `strumenti/verifica-*`, smoke C3 invariati |
+| Prove negative | `prove/`, `vettori/negativi/` (senza bump golden seedbc) |
+| PNT oltre 0009 (non D) | nuove PNT / INDICE — sync se tocca `richiede: 0008|0009` |
+| Hero | solo owner `docs/assets/tale-hero.*` |
 
-## Post–Onda C — binari E–G (path tipici)
+Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
+(PNT-0005 / analogia PNT-0010).
 
-| Binario | Ambito tipico |
+## Orizzonte post-D (non freeze attivo)
+
+| Onda | Obiettivo (documentato, non WIP contemporaneo a D) |
 | --- | --- |
-| E | `prove/taleas-exit42.md`, `strumenti/prova-taleas-exit42.py`, Makefile; docs vettori/onda-c (solo note) |
-| F | prove `taleld` vs golden Mach-O pre-firma |
-| G | firma/caricamento macOS + evidenze exit 42 |
+| **E** | Lower **prodotto** (bootstrap/hex o Seed-su-VM); oracolo solo regressione |
+| **F** | Verso Fase 6 (`talec` / §50 residue) — solo norma/roadmap |
 
-Oracoli e script di verifica host restano consentiti; non sono `taleas`/`taleld`
-(PNT-0005). Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
-
-## Post–Onda C — Binario G (path tipici)
-
-| Ambito | Path |
-| --- | --- |
-| Firma + run exit 42 | `strumenti/prova-exit42-run.py`, `make prova-exit42-run` |
-| Procedura / evidenze | `docs/normativa/vettori/firma-e-run-exit42.md` |
-| CI | solo `macos-align` con `runner.os == 'macOS' && runner.arch == 'ARM64'` |
-
-Non toccare path in freeze; non dichiarare certificazione né `TOOLCHAIN_READY`
-finché C3c∧C3d non sono verdi su Apple Silicon.
+Non aprire E finché D5 non è su `main`.
