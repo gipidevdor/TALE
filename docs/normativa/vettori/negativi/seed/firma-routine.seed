@@ -1,0 +1,3 @@
+# Rifiuto: sinonimo vietato 'routine' (PNT-0006 / PNT-0008).
+routine F() restituisce Naturale64.
+  restituisce 0.
