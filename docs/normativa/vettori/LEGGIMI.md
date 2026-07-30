@@ -29,3 +29,18 @@ python3 strumenti/macho42-ref.py --no-sign \
 Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
 [`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
 (`make verifica-vettori`).
+
+## Prova taleas exit42 (oracolo Onda C)
+
+Percorso documentato Binario E: sorgente A64 → `taleas.seed` via interprete
+host → confronto bit-identico con `exit42.talo.bin`.
+
+```bash
+make prova-taleas-exit42
+```
+
+Dettaglio e SHA-256: [`../../../prove/taleas-exit42.md`](../../../prove/taleas-exit42.md).
+
+**Classificazione:** oracolo Onda C (PNT-0010), **non** prodotto `taleas` in
+TALE; **non** attiva `TOOLCHAIN_READY`. Per TALO+Mach-O insieme resta
+`make verifica-onda-c`.

@@ -36,5 +36,13 @@ Lavoro parallelo ammesso su path disgiunti dai freeze:
 | C | prove negative, chiarimenti oracolo vs `taleld` in `prove/` e docs vettori |
 | D | PNT nuove (`PNT-0008` e successive), INDICE; non toccare body PNT-0007 |
 
+## Post–Onda C — binari E–G (path tipici)
+
+| Binario | Ambito tipico |
+| --- | --- |
+| E | `prove/taleas-exit42.md`, `strumenti/prova-taleas-exit42.py`, Makefile; docs vettori/onda-c (solo note) |
+| F | prove `taleld` vs golden Mach-O pre-firma |
+| G | firma/caricamento macOS + evidenze exit 42 |
+
 Oracoli e script di verifica host restano consentiti; non sono `taleas`/`taleld`
 (PNT-0005). Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
