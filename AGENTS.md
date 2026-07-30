@@ -12,8 +12,8 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
    Processo: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
    Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
    Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
-   Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata).
-   TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Bozza).
+   Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
+   TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Bozza; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5)).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
    Agentic: [`docs/agentic/`](docs/agentic/README.md).
    Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).

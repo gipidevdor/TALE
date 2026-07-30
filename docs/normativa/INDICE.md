@@ -10,7 +10,7 @@ Ultimo aggiornamento: 2026-07-30.
 | 0003 | Sottoinsieme AArch64 minimo | Accettata | [PNT-0003-aarch64-minimo.md](proposte/PNT-0003-aarch64-minimo.md) |
 | 0004 | Generazione Mach-O minima e punto d’ingresso | Accettata | [PNT-0004-mach-o-minimo.md](proposte/PNT-0004-mach-o-minimo.md) |
 | 0005 | Strumenti della catena scritti in TALE | Accettata | [PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) |
-| 0006 | TALE-Seed — nucleo minimo per bootstrap | Bozza / In discussione | [PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) |
+| 0006 | TALE-Seed — nucleo minimo per bootstrap | Accettata | [PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) |
 
 ## Stati ammessi
 

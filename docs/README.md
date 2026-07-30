@@ -13,8 +13,8 @@ Le decisioni progettuali formali vivono sotto [`normativa/`](normativa/README.md
 - [PNT-0002 — TALO minimo](normativa/proposte/PNT-0002-talo-minimo.md)
 - [PNT-0003 — AArch64 minimo](normativa/proposte/PNT-0003-aarch64-minimo.md)
 - [PNT-0004 — Mach-O minimo](normativa/proposte/PNT-0004-mach-o-minimo.md)
-- [PNT-0005 — Strumenti in TALE (Accettata)](normativa/proposte/PNT-0005-strumenti-in-tale.md)
-- [PNT-0006 — TALE-Seed (Bozza)](normativa/proposte/PNT-0006-tale-seed.md)
+- [PNT-0005 — Strumenti in TALE (Accettata)](normativa/proposte/PNT-0005-strumenti-in-tale.md) — discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) (chiusa)
+- [PNT-0006 — TALE-Seed (Bozza)](normativa/proposte/PNT-0006-tale-seed.md) — discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5)
 - [Vettori golden](normativa/vettori/LEGGIMI.md)
 
 Punto di ingresso anche dalla root: [`../NORMATIVA.md`](../NORMATIVA.md).

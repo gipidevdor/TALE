@@ -1,48 +1,192 @@
 # Catalogo AArch64 minimo (PNT-0003)
 # Formato di lavoro YAML — fonte dichiarativa per encode/decode (non è taleas).
 # Word riportate come valore a 32 bit; in memoria little-endian.
+#
+# Round-trip documentale (PNT-0001 Fase 1, PNT-0003 §7):
+#   encode(decode(w)) = w  e  decode(encode(c)) = c
+# Vedi anche: roundtrip-a64.md
 
 versione_catalogo: 1
 architettura: AArch64
 endianness: little
 ambito: traguardo-42
 
+# Ordine deterministico di match in decodifica (prima match vince; PNT-0003 §5.7).
+# Maschere più strette prima; MOVZ/MOVK condividono mask ma value distinti.
+ordine_match:
+  - RET_Xn
+  - SVC
+  - MOVZ_64
+  - MOVK_64
+
+# Regola comune: (word & mask) == value → candidata; poi validare campi.
+# Encode: word = value | Σ (campo_i << lsb_i)  con campi nei vincoli.
+
 forme:
   - id: MOVZ_64
     mnemonico: movz
     mask: 0xFF800000
     value: 0xD2800000
+    encode: "word = 0xD2800000 | (hw << 21) | (imm16 << 5) | Rd"
+    decode:
+      hw: "(word >> 21) & 0x3"
+      imm16: "(word >> 5) & 0xFFFF"
+      Rd: "word & 0x1F"
     campi:
       - { nome: hw, lsb: 21, larghezza: 2, valori: [0, 1, 2, 3] }  # shift 0,16,32,48
       - { nome: imm16, lsb: 5, larghezza: 16 }
       - { nome: Rd, lsb: 0, larghezza: 5 }
     note: "Xd := ZeroExtend(imm16) << (hw*16)"
+    vettori_positivi:
+      - id: MOVZ-P1
+        campi: { hw: 0, imm16: 42, Rd: 0 }
+        word: 0xD2800540
+        testo: "movz X0, #42"
+        origine: exit42
+      - id: MOVZ-P2
+        campi: { hw: 0, imm16: 1, Rd: 16 }
+        word: 0xD2800030
+        testo: "movz X16, #1"
+        origine: exit42
+      - id: MOVZ-P3
+        campi: { hw: 1, imm16: 0xABCD, Rd: 1 }
+        word: 0xD2B579A1
+        testo: "movz X1, #0xABCD, lsl #16"
+      - id: MOVZ-P4
+        campi: { hw: 3, imm16: 0xFFFF, Rd: 30 }
+        word: 0xD2FFFFFE
+        testo: "movz X30, #0xFFFF, lsl #48"
+    vettori_negativi:
+      - id: MOVZ-N1
+        tipo: non_riconosciuta
+        word: 0x52800540
+        diagnosi: TALE-E-A64-0001
+        motivo: "MOVZ a 32 bit (sf=0); fuori dal sottoinsieme 64 bit"
+      - id: MOVZ-N2
+        tipo: encode_imm
+        campi_richiesti: { hw: 0, imm16: 0x10000, Rd: 0 }
+        diagnosi: TALE-E-A64-0003
+        motivo: "imm16 fuori da 0..0xFFFF"
 
   - id: MOVK_64
     mnemonico: movk
     mask: 0xFF800000
     value: 0xF2800000
+    encode: "word = 0xF2800000 | (hw << 21) | (imm16 << 5) | Rd"
+    decode:
+      hw: "(word >> 21) & 0x3"
+      imm16: "(word >> 5) & 0xFFFF"
+      Rd: "word & 0x1F"
     campi:
       - { nome: hw, lsb: 21, larghezza: 2, valori: [0, 1, 2, 3] }
       - { nome: imm16, lsb: 5, larghezza: 16 }
       - { nome: Rd, lsb: 0, larghezza: 5 }
     note: "aggiorna finestra 16 bit; non usata nel programma campione 42"
+    vettori_positivi:
+      - id: MOVK-P1
+        campi: { hw: 0, imm16: 0, Rd: 0 }
+        word: 0xF2800000
+        testo: "movk X0, #0"
+      - id: MOVK-P2
+        campi: { hw: 2, imm16: 0xFFFF, Rd: 2 }
+        word: 0xF2DFFFE2
+        testo: "movk X2, #0xFFFF, lsl #32"
+      - id: MOVK-P3
+        campi: { hw: 1, imm16: 1, Rd: 16 }
+        word: 0xF2A00030
+        testo: "movk X16, #1, lsl #16"
+    vettori_negativi:
+      - id: MOVK-N1
+        tipo: non_riconosciuta
+        word: 0x72800000
+        diagnosi: TALE-E-A64-0001
+        motivo: "MOVK a 32 bit (sf=0); fuori dal sottoinsieme 64 bit"
+      - id: MOVK-N2
+        tipo: encode_imm
+        campi_richiesti: { hw: 0, imm16: -1, Rd: 0 }
+        diagnosi: TALE-E-A64-0003
+        motivo: "imm16 negativo non rappresentabile"
 
   - id: SVC
     mnemonico: svc
     mask: 0xFFE0001F
     value: 0xD4000001
+    encode: "word = 0xD4000001 | (imm16 << 5)"
+    decode:
+      imm16: "(word >> 5) & 0xFFFF"
     campi:
       - { nome: imm16, lsb: 5, larghezza: 16 }
     note: "su macOS tipicamente svc #0x80 → word 0xD4001001"
+    vettori_positivi:
+      - id: SVC-P1
+        campi: { imm16: 0x80 }
+        word: 0xD4001001
+        testo: "svc #0x80"
+        origine: exit42
+      - id: SVC-P2
+        campi: { imm16: 0 }
+        word: 0xD4000001
+        testo: "svc #0"
+      - id: SVC-P3
+        campi: { imm16: 0xFFFF }
+        word: 0xD41FFFE1
+        testo: "svc #0xFFFF"
+    vettori_negativi:
+      - id: SVC-N1
+        tipo: non_riconosciuta
+        word: 0xD4000000
+        diagnosi: TALE-E-A64-0001
+        motivo: "bit 4–0 ≠ 00001 (op2 SVC)"
+      - id: SVC-N2
+        tipo: encode_imm
+        campi_richiesti: { imm16: 0x10000 }
+        diagnosi: TALE-E-A64-0003
+        motivo: "imm16 fuori da 0..0xFFFF"
 
   - id: RET_Xn
     mnemonico: ret
     mask: 0xFFFFFC1F
     value: 0xD65F0000
+    encode: "word = 0xD65F0000 | (Xn << 5)"
+    decode:
+      Xn: "(word >> 5) & 0x1F"
     campi:
-      - { nome: Xn, lsb: 5, larghezza: 5 }
-    note: "ret senza operando ≡ ret X30 → 0xD65F03C0"
+      - { nome: Xn, lsb: 5, larghezza: 5, valori: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30] }
+    note: "ret senza operando ≡ ret X30 → 0xD65F03C0; Xn ∈ 0..30 (PNT-0003 §5.4.4)"
+    vettori_positivi:
+      - id: RET-P1
+        campi: { Xn: 30 }
+        word: 0xD65F03C0
+        testo: "ret / ret X30"
+      - id: RET-P2
+        campi: { Xn: 0 }
+        word: 0xD65F0000
+        testo: "ret X0"
+      - id: RET-P3
+        campi: { Xn: 16 }
+        word: 0xD65F0200
+        testo: "ret X16"
+    vettori_negativi:
+      - id: RET-N1
+        tipo: campo_fuori_vincolo
+        word: 0xD65F03E0
+        campi_decodificati: { Xn: 31 }
+        diagnosi: TALE-E-A64-0002
+        motivo: "Xn=31 (XZR) vietato; ammessi solo 0..30"
+      - id: RET-N2
+        tipo: non_riconosciuta
+        word: 0xD65F0001
+        diagnosi: TALE-E-A64-0001
+        motivo: "bit fissi RET non soddisfatti (mask/value)"
+
+# Word che non matchano alcuna forma (diagnosi TALE-E-A64-0001).
+vettori_negativi_globali:
+  - id: GLOB-N1
+    word: 0x00000000
+    motivo: "word nulla"
+  - id: GLOB-N2
+    word: 0xD503201F
+    motivo: "NOP A64 fuori catalogo"
 
 vettori_golden:
   exit42:
@@ -50,3 +194,4 @@ vettori_golden:
     words_be_hex: [0xD2800540, 0xD2800030, 0xD4001001]
     payload_le_hex: "400580D2300080D2011000D4"
     file_bin: exit42.codice.bin
+    # Coerenza con vettori positivi: MOVZ-P1, MOVZ-P2, SVC-P1 (invariato).

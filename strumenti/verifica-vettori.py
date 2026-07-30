@@ -12,6 +12,13 @@ ROOT = Path(__file__).resolve().parent.parent
 V = ROOT / "docs" / "normativa" / "vettori"
 PAYLOAD = bytes.fromhex("400580D2300080D2011000D4")
 
+# Costanti Mach-O allineate a strumenti/macho42-ref.py (oracolo; NON taleld).
+MH_MAGIC_64 = 0xFEEDFACF
+LC_REQ_DYLD = 0x80000000
+LC_SEGMENT_64 = 0x19
+LC_MAIN = LC_REQ_DYLD | 0x28
+TEXT_FILEOFF = 0x1000
+
 ERR = 0
 
 
@@ -23,6 +30,106 @@ def fail(msg: str) -> None:
     global ERR
     print(f"FAIL {msg}", file=sys.stderr)
     ERR = 1
+
+
+def _parse_hex_file(path: Path) -> bytes:
+    """Decodifica un .hex documentale (commenti #, byte in hex spaziabili)."""
+    out = bytearray()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        s = line.split("#", 1)[0].strip()
+        if not s:
+            continue
+        out.extend(bytes.fromhex(s.replace(" ", "")))
+    return bytes(out)
+
+
+def verifica_macho_pre() -> None:
+    """Controlla exit42.macho.pre.*: magic, __text, LC_MAIN.entryoff."""
+    pre_bin = V / "exit42.macho.pre.bin"
+    pre_hex = V / "exit42.macho.pre.hex"
+    if not pre_bin.is_file():
+        fail(f"manca {pre_bin}")
+        return
+    data = pre_bin.read_bytes()
+    if len(data) < TEXT_FILEOFF + len(PAYLOAD):
+        fail(f"exit42.macho.pre.bin troppo corto: {len(data)}")
+        return
+
+    magic = struct.unpack_from("<I", data, 0)[0]
+    if magic != MH_MAGIC_64:
+        fail(f"Mach-O magic 0x{magic:08X} ≠ 0x{MH_MAGIC_64:08X}")
+    else:
+        ok(f"exit42.macho.pre.bin magic=0x{MH_MAGIC_64:08X}")
+
+    text = data[TEXT_FILEOFF : TEXT_FILEOFF + len(PAYLOAD)]
+    if text != PAYLOAD:
+        fail(f"__text @{TEXT_FILEOFF:#x} diverge: {text.hex()}")
+    else:
+        ok(f"__text @{TEXT_FILEOFF:#x} == payload PNT-0003")
+
+    ncmds, sizeofcmds = struct.unpack_from("<II", data, 16)
+    off = 32
+    end = 32 + sizeofcmds
+    entryoff = None
+    text_sect_off = None
+    if end > len(data):
+        fail(f"sizeofcmds={sizeofcmds} oltre file ({len(data)})")
+        return
+    for _ in range(ncmds):
+        if off + 8 > end:
+            fail("load commands troncati")
+            return
+        cmd, cmdsize = struct.unpack_from("<II", data, off)
+        if cmdsize < 8 or off + cmdsize > end:
+            fail(f"cmdsize invalido cmd=0x{cmd:x} size={cmdsize}")
+            return
+        if cmd == LC_MAIN and cmdsize >= 24:
+            entryoff = struct.unpack_from("<Q", data, off + 8)[0]
+        elif cmd == LC_SEGMENT_64 and cmdsize >= 72:
+            segname = data[off + 8 : off + 24].split(b"\0", 1)[0]
+            nsects = struct.unpack_from("<I", data, off + 64)[0]
+            if segname == b"__TEXT":
+                sect_off = off + 72
+                for _s in range(nsects):
+                    if sect_off + 80 > off + cmdsize:
+                        fail("sezioni __TEXT troncate")
+                        break
+                    sectname = data[sect_off : sect_off + 16].split(b"\0", 1)[0]
+                    soff = struct.unpack_from("<I", data, sect_off + 48)[0]
+                    if sectname == b"__text":
+                        text_sect_off = soff
+                    sect_off += 80
+        off += cmdsize
+
+    if entryoff is None:
+        fail("LC_MAIN assente in exit42.macho.pre.bin")
+    elif entryoff != TEXT_FILEOFF:
+        fail(f"LC_MAIN.entryoff={entryoff:#x} ≠ {TEXT_FILEOFF:#x}")
+    else:
+        ok(f"LC_MAIN.entryoff={entryoff:#x}")
+
+    if text_sect_off is None:
+        fail("sezione __TEXT,__text assente")
+    elif text_sect_off != TEXT_FILEOFF:
+        fail(f"__text.offset={text_sect_off:#x} ≠ {TEXT_FILEOFF:#x}")
+    else:
+        ok(f"sezione __text.offset={text_sect_off:#x}")
+
+    if pre_hex.is_file():
+        try:
+            decoded = _parse_hex_file(pre_hex)
+        except ValueError as exc:
+            fail(f"exit42.macho.pre.hex non decodificabile: {exc}")
+        else:
+            if decoded != data:
+                fail(
+                    f"exit42.macho.pre.hex ≠ .bin "
+                    f"(hex={len(decoded)} bin={len(data)})"
+                )
+            else:
+                ok(f"exit42.macho.pre.hex == .bin ({len(data)} byte)")
+    else:
+        fail(f"manca {pre_hex}")
 
 
 def main() -> int:
@@ -37,6 +144,8 @@ def main() -> int:
             ok("exit42.codice.bin == payload PNT-0003")
         else:
             fail(f"exit42.codice.bin diverge: {data.hex()}")
+
+    verifica_macho_pre()
 
     talo_path = V / "exit42.talo.bin"
     if not talo_path.is_file():
