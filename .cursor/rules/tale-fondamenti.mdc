@@ -1,0 +1,31 @@
+---
+description: Fondamenti vincolanti TALE (PNT-0001) e processo PNT
+alwaysApply: true
+---
+
+# TALE — Fondamenti
+
+Fonte normativa: `docs/normativa/proposte/PNT-0001-documento-fondativo.md` (Accettata / Fondativa).  
+Processo: `docs/normativa/proposte/PNT-0000-processo.md`.  
+Istruzioni ChatGPT: `docs/chatgpt/ISTRUZIONI-PROGETTO.md`.
+
+## Identità
+
+Linguaggio nativo, compilato, staticamente tipizzato, memory-safe, su **italiano tecnico normato**. Lessico chiuso; ogni frase TALE ↔ una sola forma **TALE-0**.
+
+Catena: `TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`. Primo bersaglio: Apple Silicon / Mach-O. Nessun LLVM/Clang/GCC obbligatorio; nessun runtime/VM/GC obbligatorio.
+
+## Principi
+
+Correttezza > prestazioni; determinismo > euristiche; esplicitezza > inferenza nascosta; sicurezza statica; nessun comportamento nascosto; tracciabilità completa; terminologia ufficiale in italiano.
+
+## Sintassi approvata (§49)
+
+- `.` termina il periodo; `;` proposizioni; `,` elementi omogenei; `:` specificazioni.
+- Niente `fine`; indentazione non semantica.
+- Parser: discesa ricorsiva predittiva, LL(1); espressioni Pratt.
+- Tipi espliciti e distinti (`Cliente` ≠ `Riga[Clienti]` ≠ `Elenco[Cliente]`).
+
+## Metodo
+
+Distinguere **approvato / aperto / proposta**. Decisioni nuove → PNT (§51 + PNT-0000). Non chiudere il §50 senza PNT. Non duplicare PNT-0001 fuori da quel file. Primo traguardo binario: Mach-O AArch64 che restituisce 42 via `taleas` + `taleld`.

@@ -1,0 +1,37 @@
+# Normativa TALE — Proposte Normative (PNT)
+
+Questo albero ospita il processo formale di decisioni progettuali incrementali per TALE, linguaggio di programmazione nativo italiano.
+
+## Nome dello strumento: PNT
+
+**PNT** = **P**roposta **N**ormativa **T**ALE.
+
+È stato preferito a «TEP» (*TALE Enhancement Proposal*) perché:
+
+1. è acronimo italiano leggibile e normativo;
+2. «proposta normativa» comunica autorità di processo, non solo «miglioramento»;
+3. evita calchi dall’inglese (PEP/TEP) pur restando analogo nello spirito.
+
+Numerazione a quattro cifre: `PNT-NNNN`. I file vivono in `proposte/` con nome:
+
+```text
+PNT-NNNN-titolo-breve-kebab-case.md
+```
+
+## Contenuto di questa cartella
+
+| Percorso | Ruolo |
+| --- | --- |
+| [proposte/PNT-0000-processo.md](proposte/PNT-0000-processo.md) | Processo normativo (come scrivere, discutere, approvare, ritirare) |
+| [proposte/PNT-0001-documento-fondativo.md](proposte/PNT-0001-documento-fondativo.md) | Documento fondativo / generale di progetto |
+| [template.md](template.md) | Modello obbligatorio per nuove proposte |
+| [INDICE.md](INDICE.md) | Elenco ufficiale delle proposte e relativi stati |
+
+## Uso rapido
+
+1. Copiare `template.md` in `proposte/PNT-NNNN-titolo.md` con il prossimo numero libero (vedi `INDICE.md`).
+2. Compilare metadati e sezioni obbligatorie; stato iniziale: **Bozza**.
+3. Aprire discussione secondo `PNT-0000`; aggiornare stato e indice.
+4. Solo le proposte **Accettate** vincolano il progetto, nei limiti del loro ambito e dei profili dichiarati.
+
+Le regole complete sono in **PNT-0000**. Il quadro fondativo è **PNT-0001**.

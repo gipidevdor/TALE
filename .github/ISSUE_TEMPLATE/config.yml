@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Normativa PNT
+    url: https://github.com/gpicchiarelli/TALE/blob/main/docs/normativa/README.md
+    about: Processo e indice delle Proposte Normative TALE
+  - name: Sicurezza (privato)
+    url: https://github.com/gpicchiarelli/TALE/blob/main/SECURITY.md
+    about: Non aprire issue pubbliche per vulnerabilità — segui SECURITY.md

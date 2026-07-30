@@ -1,0 +1,39 @@
+# Normalizza fine riga nei file di testo
+* text=auto eol=lf
+
+# Windows espliciti
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Sorgenti futuri TALE
+*.tale linguist-language=TALE text
+*.tale linguist-detectable=true
+
+# Documentazione
+*.md text linguist-documentation
+*.MD text linguist-documentation
+
+# Binari / artifact (non dovrebbero essere in repo)
+*.o binary
+*.a binary
+*.so binary
+*.dylib binary
+*.dll binary
+*.exe binary
+*.app binary
+*.macho binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.zip binary
+*.tar binary
+*.gz binary
+
+# Script
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf

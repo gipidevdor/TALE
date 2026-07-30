@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Docs (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Valida documentazione
+        run: |
+          chmod +x strumenti/valida-docs.sh
+          ./strumenti/valida-docs.sh
+
+      - name: actionlint (workflow YAML)
+        continue-on-error: false
+        run: |
+          set -euo pipefail
+          VER=1.7.7
+          curl -sSfL \
+            "https://raw.githubusercontent.com/rhysd/actionlint/${VER}/scripts/download-bin.sh" \
+            | bash -s --
+          ./actionlint -color
+
+  macos-align:
+    name: Docs (macOS / target align)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Valida documentazione su macOS
+        run: |
+          chmod +x strumenti/valida-docs.sh
+          ./strumenti/valida-docs.sh
+
+  changes:
+    name: Path filter
+    runs-on: ubuntu-latest
+    outputs:
+      toolchain: ${{ steps.filter.outputs.toolchain }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Detect src/
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            toolchain:
+              - 'src/**'
+              - 'strumenti/compilatore/**'
+              - 'Cargo.toml'
+              - 'Makefile'
+
+  toolchain:
+    name: Toolchain (placeholder)
+    needs: changes
+    if: needs.changes.outputs.toolchain == 'true'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Placeholder — nessun build finché non esiste codice
+        run: |
+          echo "Rilevato albero sorgente/toolchain."
+          echo "Quando il compilatore sarà presente, sostituire questo job con build + test reali."
+          if [[ -d src ]]; then
+            echo "src/ presente — aggiungere qui i comandi di build."
+          fi
+          # Fallisce volutamente se compare src/ senza workflow di build aggiornato:
+          # togliere l'exit 1 quando i test reali sono cablati.
+          if [[ -d src ]] && [[ ! -f .github/TOOLCHAIN_READY ]]; then
+            echo "::error::src/ esiste ma manca .github/TOOLCHAIN_READY — aggiornare la CI prima di fingere i test."
+            exit 1
+          fi
+          echo "Nessun build richiesto in questo commit."

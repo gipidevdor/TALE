@@ -1,0 +1,36 @@
+# AGENTS.md — guida per agent Cursor
+
+Questo repository è **TALE**: linguaggio di programmazione nativo italiano e
+toolchain di compilazione proprietaria (bersaglio previsto AArch64 / Mach-O).
+
+## Prima di modificare
+
+1. **Non distruggere documentazione esistente.** Esplora `docs/`, `NORMATIVA.md`,
+   `documentazione/` e proposte PNT prima di riscrivere.
+2. **Normativa:** le decisioni di linguaggio/toolchain passano da PNT.
+   Entrata: [`docs/normativa/README.md`](docs/normativa/README.md).
+   Processo: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
+   Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
+   Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
+3. **Non duplicare** il documento fondativo fuori da PNT-0001.
+4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
+   sotto `.github/`.
+5. **Licenza proprietaria** — non introdurre MIT/Apache o codice di terzi
+   incompatibile senza istruzione esplicita.
+6. **CI onesta** — non aggiungere job che fingono test del compilatore finché
+   non esiste codice sotto `src/` (o equivalente). Vedi `.github/workflows/ci.yml`.
+
+## Struttura rilevante
+
+| Percorso | Ruolo |
+| --- | --- |
+| `docs/normativa/` | PNT, template, indice (PNT-0001 = documento fondativo) |
+| `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
+| `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
+| `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
+| `strumenti/` | Script di supporto (validazione docs, ecc.) |
+
+## Commit e remote
+
+Commit solo se richiesto dall’utente. Non force-push su `main`. Non aggiornare
+la git config globale. Repository GitHub: **privato**.
