@@ -1,7 +1,7 @@
 # Bootstrap — nucleo macchina (pre–TALE-Seed)
 
 Questa cartella ospita il **nucleo esadecimale documentato** del percorso
-di bootstrap (PNT-0001 §35, PNT-0005 Accettata, PNT-0006 Bozza).
+di bootstrap (PNT-0001 §35, PNT-0005 Accettata, PNT-0006 Accettata).
 
 ```text
 hex / codice macchina documentato
@@ -29,7 +29,7 @@ In caso di divergenza, vincono i file sotto `vettori/`.
 ## Norme
 
 - [PNT-0005](../../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) — strumenti in TALE
-- [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) — TALE-Seed (Bozza)
+- [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) — TALE-Seed (Accettata)
 - PNT-0002 / 0003 / 0004 — TALO, AArch64, Mach-O
 
 ## Prossimo passo tecnico
