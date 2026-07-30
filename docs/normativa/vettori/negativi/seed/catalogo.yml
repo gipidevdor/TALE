@@ -1,5 +1,5 @@
 # Corpus negativo grammatica Seed v1 (PNT-0008 §7).
-# Documentale: rifiuto atteso da analizzatore LL(1) conforme.
+# Rifiuto atteso da analizzatore LL(1) / oracolo lower (make verifica-seed-lower).
 # NON sono taleas/taleld (PNT-0005). Non collegato a verifica-negativi.py (Fase 1 binari).
 
 versione_catalogo: 1

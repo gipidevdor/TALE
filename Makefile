@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc seed-run-taleas seed-run-taleld
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower seed-run-taleas seed-run-taleld
 
 # Contratto smoke ↔ seed-vm (C3b VMmacho; stile path fissi come writer-* in nucleo):
 #   VM pre-firma:  src/bootstrap/nucleo/seed-vm.macho.pre.bin
@@ -24,6 +24,7 @@ help:
 	@echo "  make verifica-negativi — corpus negativo A64/TALO/Mach-O"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-seedbc   — formato seedbc header/opcode (non esegue VM)"
+	@echo "  make verifica-seed-lower — oracolo .seed→seedbc ≡ golden (D4; non taleas/taleld)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
 	@echo "  make seed-run-taleld   — VM + taleld.seedbc → cmp macho pre + run 42 (macOS arm64)"
@@ -76,6 +77,14 @@ verifica-seedbc:
 		exit 1; \
 	}
 	python3 strumenti/verifica-seedbc.py
+
+# Onda D4: oracolo lower .seed → seedbc flattened ≡ golden C2 (NON prodotto; PNT-0005).
+verifica-seed-lower:
+	@test -f strumenti/seed-lower.py || { \
+		echo "FAIL: manca strumenti/seed-lower.py (atteso da Onda D4)"; \
+		exit 1; \
+	}
+	python3 strumenti/seed-lower.py
 
 # Smoke C3c: esegue la VM macchina su taleas.seedbc (non reimplementa taleas — PNT-0005).
 seed-run-taleas:
