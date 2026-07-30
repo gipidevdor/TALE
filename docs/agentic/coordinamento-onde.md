@@ -5,10 +5,9 @@ TALE. **Onda C3 (Seed VM) è chiusa** ([#8](https://github.com/gpicchiarelli/TAL
 **Onda D (lower Seed) è chiusa** ([#10](https://github.com/gpicchiarelli/TALE/issues/10)):
 norma 0008/0009 Accettate, SPEC lower, oracolo `verifica-seed-lower`, CI e
 smoke C3 invariati. **Onda E (lower prodotto) è aperta**
-([#21](https://github.com/gpicchiarelli/TALE/issues/21)): **E3 in corso** —
-cammino Seed (`abbassa`) + PNT seedbc strutturato; hex E2 = smoke intermedio
-in `src/bootstrap/nucleo/`; oracolo host solo regressione. Freeze attivo = path
-caldi **post-D / E**; sync prima di toccare lower, body `.seed` o golden.
+([#21](https://github.com/gpicchiarelli/TALE/issues/21)): nucleo/hex in
+`src/bootstrap/nucleo/`; oracolo host solo regressione. Freeze attivo = path
+caldi **post-D / E**; sync prima di toccare lower prodotto o golden.
 
 Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito.
 
@@ -37,16 +36,16 @@ Vedi anche [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIM
 | `src/bootstrap/nucleo/**` (altri) | Nuclei writer/encode / **lower E** — sync strutturale |
 | `PNT-0008*` / `PNT-0009*` | Accettate (Onda D); non riscrivere body senza PNT |
 
-## Owner di ambito — Onda E (aperta; E3 in corso)
+## Owner di ambito — Onda E (aperta)
 
 | Ambito | Branch tipico | Stato |
 | --- | --- | --- |
 | **E0** Igiene / freeze / LEGGIMI | `main` (#22) | In main (#21) |
-| **E1** Design hex/nucleo (storico) | `main` (#22) | Documentato in `onda-e/LEGGIMI` |
-| **E2** Spike lower hex (intermedio) | `main` (#23) | Smoke: taleas+taleld nucleo ≡ golden |
-| **E3** Seed + PNT seedbc strutturato | `onda-e-e3-docs` / parallel PNT·abbassa | **In corso** — parse reale + PNT |
-| **E4** Make/CI + abbassa su VM | `onda-e-e4-integrazione` | — |
-| **E5** Chiusura / deprecare hex E2 | `onda-e-e5-chiusura` | — |
+| **E1** Design hex/nucleo | `main` (#22) | Documentato in `onda-e/LEGGIMI` |
+| **E2** Spike lower prodotto | `main` (#23) | Spike: taleas+taleld nucleo ≡ golden |
+| **E3** Parser `.seed` / taleld oltre emissione | `onda-e-e3-taleld` | Emissione taleld già in E2; parser aperto |
+| **E4** Make/CI prodotto | `onda-e-e4-integrazione` | — |
+| **E5** Chiusura / freeze post-E | `onda-e-e5-chiusura` | — |
 
 ## Owner di ambito (storico Onda D — chiusa)
 
@@ -81,13 +80,13 @@ Allineato a PNT-0001 e alle regole agentic del repository.
 Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
 (PNT-0005 / analogia PNT-0010).
 
-## Orizzonte (E aperta — E3 in corso; F documentata)
+## Orizzonte (E aperta; F documentata)
 
 | Onda | Stato | Obiettivo |
 | --- | --- | --- |
-| **E** | **Aperta** (#21); **E3 in corso** | Lower reale in Seed + PNT strutturato; hex E2 = smoke intermedio; oracolo host solo regressione |
+| **E** | **Aperta** (#21) | Lower **prodotto** hex/nucleo; oracolo host solo regressione CI |
 | **F** | Orizzonte | Verso Fase 6 (`talec` / §50 residue) — solo norma/roadmap; non chiudere §50 in 0008/0009 |
 
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.
 Guida: [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
-Gate D5-su-`main` soddisfatto; smoke nucleo = E2 (intermedio); cammino = E3+.
+Gate D5-su-`main` soddisfatto; implementazione nucleo = E2+ (branch dedicato).
