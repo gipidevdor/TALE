@@ -51,8 +51,9 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    **Accettate**; SPEC
    [`SPEC-seed-lower.md`](../../src/bootstrap/SPEC-seed-lower.md);
    oracolo `make verifica-seed-lower` (≠ prodotto).
-   **Onda E** (lower prodotto nucleo/hex): **aperta / WIP**
-   ([#21](https://github.com/gpicchiarelli/TALE/issues/21));
+   **Onda E** (lower prodotto): **aperta / WIP — E3 in corso**
+   ([#21](https://github.com/gpicchiarelli/TALE/issues/21)); cammino =
+   Seed + PNT seedbc strutturato; hex E2 = smoke intermedio;
    guida [`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
    Concorrenza (§50.15, Bozza):
    [`PNT-0011`](../normativa/proposte/PNT-0011-concorrenza-strutturata.md);
@@ -94,14 +95,15 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    | Onda | Stato | Obiettivo |
    | --- | --- | --- |
    | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
-   | **E** | **Aperta / WIP** (#21) | Lower **prodotto** hex/nucleo; oracolo host solo regressione CI |
+   | **E** | **Aperta / WIP** (#21); **E3 in corso** | Lower reale in Seed + PNT seedbc strutturato; hex E2 = smoke intermedio; oracolo host solo regressione |
    | **F** | Orizzonte | Fase 6 roadmap: TALE oltre Seed (`talec` / §50 residue) — solo norma, non codice qui |
 
    Catena e2e dimostrata (D5):
    `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.
-   Catena attesa (E): stesso contratto con lower prodotto in `nucleo/`
+   Catena attesa (E3+): stesso contratto con lower che parsifica `.seed` in Seed
+   (poi sulla VM); smoke hex E2 resta intermedio
    ([`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md)). Gate D5-su-`main`
-   soddisfatto; spike nucleo = E2+. Non chiudere §50 «di fatto» in 0008/0009;
+   soddisfatto. Non chiudere §50 «di fatto» in 0008/0009;
    PNT-0011 resta Bozza fuori dal cammino exit42.
 
 ## Struttura rilevante
