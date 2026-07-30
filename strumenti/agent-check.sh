@@ -19,6 +19,7 @@ REQUIRED=(
   "strumenti/valida-docs.sh"
   "strumenti/agent-check.sh"
   "docs/agentic/README.md"
+  "docs/agentic/progetto-tale.md"
   "docs/agentic/mappa-ingresso.md"
   "docs/agentic/mappa-ingresso.yaml"
   "docs/agentic/definition-of-done.md"
@@ -32,6 +33,9 @@ REQUIRED=(
   "docs/agentic/policy-evidenze.md"
   "docs/agentic/mcp.md"
   "docs/agentic/coordinamento-onde.md"
+  ".cursor/rules/autonomia.mdc"
+  ".cursor/rules/qualità.mdc"
+  ".cursor/rules/sicurezza.mdc"
   ".cursor/rules/tale-fondamenti.mdc"
   ".cursor/rules/italiano-tecnico.mdc"
   ".cursor/rules/sicurezza-catena.mdc"
@@ -124,6 +128,7 @@ readme = (root / "docs/agentic/README.md").read_text(encoding="utf-8")
 mappa_md = (root / "docs/agentic/mappa-ingresso.md").read_text(encoding="utf-8")
 mappa_yaml = (root / "docs/agentic/mappa-ingresso.yaml").read_text(encoding="utf-8")
 agents = (root / "AGENTS.md").read_text(encoding="utf-8")
+progetto = (root / "docs/agentic/progetto-tale.md").read_text(encoding="utf-8")
 
 skill_ids = {p.name for p in (root / ".cursor/skills").iterdir() if p.is_dir() and (p / "SKILL.md").is_file()}
 
@@ -184,10 +189,31 @@ for raw in re.findall(r"(?:^|\s)((?:AGENTS\.md|docs/[^\s\"'#]+|\.cursor/[^\s\"'#
         fail(f"mappa YAML path assente: {rel}")
 ok("scansione path mappa YAML completata")
 
-if "mappa-ingresso" not in agents:
-    fail("AGENTS.md non punta a mappa-ingresso")
+# AGENTS.md = metodo generale (non deve contenere architettura prodotto).
+if re.search(r"(?m)^## 1\. Mandato generale", agents) and re.search(r"(?m)^## 18\. Principio conclusivo", agents):
+    ok("AGENTS.md: sezioni mandato e principio conclusivo")
 else:
-    ok("AGENTS.md punta a mappa-ingresso")
+    fail("AGENTS.md: mancano sezioni 1 o 18 della politica operativa")
+
+if "PNT-0001" in agents or "taleas" in agents.lower():
+    fail("AGENTS.md contiene dettagli di prodotto TALE (spostarli in progetto-tale.md)")
+else:
+    ok("AGENTS.md indipendente dal prodotto TALE")
+
+if "mappa-ingresso" not in progetto:
+    fail("progetto-tale.md non punta a mappa-ingresso")
+else:
+    ok("progetto-tale.md punta a mappa-ingresso")
+
+if "PNT-0005" not in progetto or "Freeze" not in progetto:
+    fail("progetto-tale.md manca vincoli PNT-0005 / Freeze")
+else:
+    ok("progetto-tale.md contiene vincoli prodotto (PNT-0005, Freeze)")
+
+if "progetto-tale" not in readme:
+    fail("README agentic non elenca progetto-tale")
+else:
+    ok("README elenca progetto-tale")
 
 conc = (root / "docs/agentic/playbook-concorrenza.md").read_text(encoding="utf-8")
 if "50.15" not in conc:
@@ -206,10 +232,18 @@ else:
     ok("avviso Bozza presente")
 
 ep = root / ".cursor/rules/agent-entrypoint.mdc"
-if not ep.is_file() or "mappa-ingresso" not in ep.read_text(encoding="utf-8"):
-    fail("agent-entrypoint.mdc assente o senza mappa-ingresso")
+ep_text = ep.read_text(encoding="utf-8") if ep.is_file() else ""
+if "mappa-ingresso" not in ep_text or "progetto-tale" not in ep_text:
+    fail("agent-entrypoint.mdc assente o senza mappa-ingresso/progetto-tale")
 else:
-    ok("regola agent-entrypoint punta a mappa-ingresso")
+    ok("regola agent-entrypoint punta a mappa e prodotto")
+
+for rule in ("autonomia.mdc", "qualità.mdc", "sicurezza.mdc"):
+    rp = root / ".cursor" / "rules" / rule
+    if not rp.is_file() or "AGENTS.md" not in rp.read_text(encoding="utf-8"):
+        fail(f"regola metodo assente o senza rimando ad AGENTS.md: {rule}")
+    else:
+        ok(f"regola metodo: {rule}")
 
 link_re = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 scan = list((root / "docs/agentic").glob("*.md")) + [root / "AGENTS.md"] + list((root / ".cursor/skills").glob("*/SKILL.md"))

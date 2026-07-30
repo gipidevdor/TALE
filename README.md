@@ -64,7 +64,8 @@ Il corpo di PNT-0001 non si duplica fuori da quel file.
 
 | Ruolo | Riferimento |
 | :--- | :--- |
-| Agent (Cursor, Claude, Codex, …) | [`AGENTS.md`](AGENTS.md) |
+| Agent — metodo | [`AGENTS.md`](AGENTS.md) |
+| Agent — prodotto TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
 | Playbook operativi | [`docs/agentic/`](docs/agentic/README.md) |
 | Contributi | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Sicurezza | [`SECURITY.md`](SECURITY.md) |

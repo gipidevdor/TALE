@@ -10,9 +10,10 @@ description: >-
 
 ## Prima lettura (obbligatoria se disorientati)
 
-1. `AGENTS.md`
-2. `docs/agentic/mappa-ingresso.md` (+ `mappa-ingresso.yaml` se serve routing automatico)
-3. `make agent-check`
+1. `AGENTS.md` — **metodo** (come lavorare)
+2. `docs/agentic/progetto-tale.md` — **prodotto** (vincoli TALE)
+3. `docs/agentic/mappa-ingresso.md` (+ `mappa-ingresso.yaml` se serve routing)
+4. `make agent-check`
 
 ## Scegli un solo ramo
 
@@ -32,8 +33,8 @@ tutte le PNT Accettate «per completezza».
 
 - Non duplicare PNT-0001.
 - Bozza ≠ Accettata (fonte: `docs/normativa/INDICE.md`).
-- Freeze: vedi `docs/agentic/coordinamento-onde.md` e `AGENTS.md`.
-- Commit solo se l’utente lo chiede.
+- Freeze: `docs/agentic/coordinamento-onde.md` e `docs/agentic/progetto-tale.md`.
+- Commit solo se l’utente lo chiede (`AGENTS.md` §14).
 - CI onesta: niente test finti del compilatore.
 
 ## Chiusura

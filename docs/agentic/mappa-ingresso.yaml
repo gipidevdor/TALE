@@ -5,11 +5,13 @@ aggiornata: 2026-07-30
 
 entrypoint:
   - AGENTS.md
+  - docs/agentic/progetto-tale.md
   - docs/agentic/mappa-ingresso.md
   - docs/agentic/README.md
 
 percorso_30s:
   - AGENTS.md
+  - docs/agentic/progetto-tale.md
   - docs/agentic/mappa-ingresso.md
   - make agent-check
 
@@ -71,6 +73,7 @@ skill_progetto:
 
 playbook_obbligatori:
   - docs/agentic/README.md
+  - docs/agentic/progetto-tale.md
   - docs/agentic/onboarding-agent.md
   - docs/agentic/mappa-ingresso.md
   - docs/agentic/mappa-ingresso.yaml

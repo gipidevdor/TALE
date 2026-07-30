@@ -6,10 +6,11 @@ Mettere un agent in condizione di lavorare senza reinventare il contesto TALE.
 
 ## Percorso 30 secondi
 
-1. [`AGENTS.md`](../../AGENTS.md)
-2. [`mappa-ingresso.md`](mappa-ingresso.md) — scegli **un** ramo dell’albero
-3. Skill [`orizzonte`](../../.cursor/skills/orizzonte/SKILL.md) se serve ripasso entrypoint
-4. Esegui:
+1. [`AGENTS.md`](../../AGENTS.md) — metodo
+2. [`progetto-tale.md`](progetto-tale.md) — prodotto
+3. [`mappa-ingresso.md`](mappa-ingresso.md) — scegli **un** ramo dell’albero
+4. Skill [`orizzonte`](../../.cursor/skills/orizzonte/SKILL.md) se serve ripasso entrypoint
+5. Esegui:
    ```bash
    make agent-check
    make docs-check

@@ -6,7 +6,7 @@ set -euo pipefail
 cat >/dev/null || true
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-msg="TALE: leggi AGENTS.md; canone PNT-0001; processo PNT-0000; playbook docs/agentic/. Prima di codice fittizio o chiusura §50: apri una PNT. Comandi: make agent-check && make docs-check."
+msg="TALE: metodo=AGENTS.md; prodotto=docs/agentic/progetto-tale.md; canone PNT-0001; processo PNT-0000; playbook docs/agentic/. Prima di codice fittizio o chiusura §50: apri una PNT. Comandi: make agent-check && make docs-check."
 
 if [[ -f "$ROOT/AGENTS.md" ]]; then
   python3 -c 'import json,sys; print(json.dumps({"additional_context": sys.argv[1]}, ensure_ascii=False))' "$msg"

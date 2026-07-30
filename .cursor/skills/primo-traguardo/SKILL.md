@@ -52,4 +52,4 @@ questa skill.
 - Seed v1 senza concorrenza (PNT-0006); §50.15: `docs/agentic/playbook-concorrenza.md`
 - `docs/normativa/vettori/` · `strumenti/macho42-ref.py`
 - `docs/agentic/playbook-investigazione.md` · `docs/agentic/mappa-ingresso.md`
-- `AGENTS.md`
+- `docs/agentic/progetto-tale.md` · `AGENTS.md` (metodo)

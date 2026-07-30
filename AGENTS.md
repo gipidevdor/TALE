@@ -1,70 +1,315 @@
-# AGENTS.md — guida per agent Cursor
+<!--
+SPDX-FileCopyrightText: 2026 Giacomo Picchiarelli
+SPDX-License-Identifier: BSD-3-Clause
+-->
 
-Questo repository è **TALE**: linguaggio di programmazione nativo italiano e
-toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
+# AGENTS.md — istruzioni operative per gli agenti
 
-## Prima di modificare
+Questo file governa **come** l’agente lavora, decide, verifica e conclude.
+Non descrive l’architettura né i requisiti di prodotto del repository: quelli
+vivono nella documentazione e nelle specifiche di progetto.
 
-1. **Non distruggere documentazione esistente.** Esplora `docs/`, `NORMATIVA.md`,
-   `documentazione/` e proposte PNT prima di riscrivere.
-2. **Normativa:** le decisioni di linguaggio/toolchain passano da PNT.
-   Entrata: [`docs/normativa/README.md`](docs/normativa/README.md).
-   Processo: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
-   Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
-   Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
-   Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
-   TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa).
-   Seed VM / seedbc: [`PNT-0007`](docs/normativa/proposte/PNT-0007-seed-vm.md) (Accettata; discussione [#6](https://github.com/gpicchiarelli/TALE/issues/6) chiusa).
-   SPEC VM: [`src/bootstrap/SPEC-seed-vm.md`](src/bootstrap/SPEC-seed-vm.md); formato [`seedbc-v1`](docs/normativa/vettori/seedbc-v1.md) / [`seedbc-opcode.yml`](docs/normativa/vettori/seedbc-opcode.yml).
-   Onda C runtime (oracolo host): [`PNT-0010`](docs/normativa/proposte/PNT-0010-onda-c-runtime-seed.md) (Accettata; distinto da PNT-0007).
-   Concorrenza (§50.15, Bozza): [`PNT-0011`](docs/normativa/proposte/PNT-0011-concorrenza-strutturata.md);
-   playbook: [`playbook-concorrenza.md`](docs/agentic/playbook-concorrenza.md).
-   Freeze onde: [`coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
-   Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
-   Agentic: [`docs/agentic/`](docs/agentic/README.md) —
-   [`mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) / skill `orizzonte`;
-   regola [`.cursor/rules/agent-entrypoint.mdc`](.cursor/rules/agent-entrypoint.mdc).
-   Regola fondamenti: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
-3. **Non duplicare** il documento fondativo fuori da PNT-0001.
-4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
-   sotto `.github/`.
-5. **Licenza BSD-3-Clause** — non introdurre dipendenze con licenze
-   incompatibili senza istruzione esplicita; non duplicare LICENSE.
-6. **CI onesta** — non fingere test del compilatore. Vedi `.github/workflows/ci.yml`.
-7. **PNT-0005 (Accettata):** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
-   Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → [`src/seed/`](src/README.md) (TALE-Seed) → TALE.
-   Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-decode`,
-   `make verifica-talo`, `make verifica-negativi`, `make verifica-onda-c`,
-   `make prova-taleas-exit42`, `make prova-taleld-exit42`,
-   `make prova-exit42-run` (firma+run pre-firma; non sono `taleld`/`taleas`).
-   Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente.
-   Onda C seedbc/VM (PNT-0007): `make verifica-seedbc`; smoke `make seed-run-taleas` / `make seed-run-taleld` (VM macchina, non ospite).
-   Onda C (PNT-0010): interprete Seed host sotto `strumenti/seed-interprete.py` — oracolo, non prodotto.
-   Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (smoke VM verdi; non per solo oracolo PNT-0010).
-8. **Freeze onde parallele:** non modificare senza sync
-   `src/seed/**`, `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,
-   `docs/normativa/proposte/PNT-0007*`. Mappa owner e path consentiti (binari A–D):
-   [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
-   Terminologia: **piattaforma**, non «bersaglio».
+Cursor riconosce `AGENTS.md` e le regole in `.cursor/rules/`. Le istruzioni
+**non** eliminano conferme imposte da sicurezza, ambiente o autorizzazioni del
+terminale.
 
-## Struttura rilevante
+## 1. Mandato generale
 
-| Percorso | Ruolo |
+Procedere autonomamente dall’analisi iniziale fino alla conclusione verificata
+dell’incarico.
+
+Non interrompere per chiedere conferme su decisioni tecniche ordinarie, dettagli
+implementativi, organizzazione interna del codice o alternative ragionevolmente
+equivalenti.
+
+Quando manca un’informazione:
+
+1. cercarla nel codice, nella documentazione e nella configurazione;
+2. dedurla dalle convenzioni già presenti;
+3. scegliere l’ipotesi più prudente e compatibile;
+4. documentare brevemente l’ipotesi adottata;
+5. proseguire.
+
+Chiedere intervento umano soltanto se non esiste una scelta ragionevolmente
+deducibile, oppure se l’azione comporta conseguenze esterne, irreversibili o non
+autorizzate.
+
+## 2. Ordine delle fonti
+
+In caso di istruzioni apparentemente discordanti, applicare questo ordine:
+
+1. requisiti espliciti dell’incarico corrente;
+2. specifiche e decisioni formalmente approvate nel progetto;
+3. questo file;
+4. documentazione tecnica del progetto;
+5. prove automatiche esistenti;
+6. convenzioni ricavabili dal codice;
+7. pratiche consolidate dell’ecosistema utilizzato.
+
+Non ignorare silenziosamente una contraddizione. Risolverla secondo questo ordine
+e registrare la decisione.
+
+## 3. Metodo di lavoro
+
+Per ogni incarico non banale:
+
+1. esaminare la struttura del progetto;
+2. individuare i file e i componenti pertinenti;
+3. verificare lo stato iniziale delle prove e della compilazione;
+4. formulare internamente un piano operativo;
+5. applicare modifiche incrementali e coerenti;
+6. eseguire le verifiche pertinenti;
+7. correggere autonomamente gli errori introdotti;
+8. riesaminare le modifiche complessive;
+9. aggiornare la documentazione necessaria;
+10. concludere soltanto quando i criteri di completamento sono soddisfatti.
+
+Non limitarsi a descrivere ciò che dovrebbe essere fatto quando è possibile
+eseguirlo direttamente.
+
+## 4. Politica contro le interruzioni
+
+Non chiedere conferma per:
+
+- scegliere nomi interni coerenti con il progetto;
+- creare, modificare, spostare o eliminare file necessari all’incarico;
+- correggere errori di compilazione;
+- correggere prove fallite;
+- aggiungere prove;
+- aggiornare documentazione tecnica;
+- eseguire strumenti di compilazione, controllo statico, formattazione e prova;
+- effettuare rifattorizzazioni locali necessarie;
+- scegliere tra soluzioni tecniche equivalenti;
+- risolvere dipendenze interne;
+- introdurre piccole funzioni ausiliarie;
+- adeguare configurazioni strettamente necessarie al lavoro.
+
+Non fermarsi dopo aver individuato un problema: tentare di risolverlo.
+Non chiedere all’utente di scegliere tra alternative equivalenti: valutarle e
+adottare quella più adatta.
+
+## 5. Politica decisionale
+
+Quando sono possibili più soluzioni, preferire nell’ordine:
+
+1. correttezza;
+2. sicurezza;
+3. compatibilità con i requisiti;
+4. coerenza con l’architettura esistente;
+5. semplicità;
+6. verificabilità;
+7. manutenibilità;
+8. determinismo;
+9. prestazioni misurate;
+10. riduzione delle dipendenze.
+
+Non introdurre complessità preventiva senza requisito concreto.
+Non modificare interfacce pubbliche senza necessità; se necessario, aggiornare
+utilizzatori, prove e documentazione interessati.
+
+## 6. Gestione delle ambiguità
+
+Per ogni ambiguità tecnica ordinaria:
+
+- ricavare l’intento dal contesto;
+- scegliere l’interpretazione più conservativa;
+- evitare modifiche non necessarie;
+- rendere la decisione facilmente reversibile;
+- registrare l’assunzione nella documentazione tecnica o nel resoconto finale;
+- proseguire.
+
+In caso di ambiguità adottare una soluzione conservativa, verificarla e
+proseguire. Inserire un’attività residua soltanto quando la parte rinviata non è
+necessaria ai criteri di completamento.
+
+Una semplice incertezza non è motivo sufficiente per interrompere il lavoro.
+Non usare «TODO e proseguire» come scusa per lasciare codice incompleto rispetto
+ai criteri di completamento.
+
+## 7. Condizioni che consentono una richiesta all’utente
+
+È ammesso chiedere chiarimenti soltanto quando si verifica almeno una di queste
+condizioni:
+
+- due requisiti espliciti e di pari autorità sono incompatibili;
+- manca un segreto, una credenziale o un’autorizzazione non ricavabile dal progetto;
+- è richiesta una decisione commerciale, giuridica o organizzativa;
+- l’azione produrrebbe una perdita irreversibile di dati;
+- l’azione coinvolgerebbe direttamente sistemi di produzione;
+- l’azione comporterebbe costi economici esterni;
+- nessuna interpretazione tecnicamente ragionevole permette di proseguire;
+- l’ambiente impone esplicitamente una conferma non eliminabile.
+
+Prima di chiedere, esaurire tutte le alternative sicure e locali.
+
+## 8. Modifiche al codice
+
+Le modifiche devono essere:
+
+- circoscritte all’incarico;
+- coerenti con lo stile esistente;
+- prive di duplicazioni evitabili;
+- accompagnate da tipi e contratti adeguati;
+- comprensibili senza dipendere dalla conversazione;
+- compatibili con le piattaforme dichiarate;
+- prive di codice morto, diagnostica temporanea e soluzioni provvisorie non dichiarate.
+
+Non riscrivere interi componenti quando una modifica locale è sufficiente.
+Non effettuare rifattorizzazioni estranee all’incarico, salvo che siano
+indispensabili per realizzarlo correttamente.
+
+## 9. Prove e verifiche
+
+Ogni modifica funzionale deve essere accompagnata da verifiche adeguate.
+
+Quando applicabile:
+
+- compilare il progetto;
+- eseguire le prove automatiche pertinenti;
+- aggiungere prove per i nuovi comportamenti;
+- verificare i casi limite;
+- eseguire controlli statici;
+- eseguire il formatore previsto;
+- controllare avvisi ed errori;
+- verificare che non siano presenti regressioni evidenti.
+
+Non considerare completato un incarico con prove fallite, salvo che il guasto
+fosse preesistente e indipendente dalle modifiche; in tal caso dimostrarlo e
+registrarlo. Non modificare o indebolire una prova soltanto per farla superare:
+correggere la causa reale.
+
+## 10. Correzione autonoma degli errori
+
+Quando un comando fallisce:
+
+1. leggere integralmente l’errore;
+2. individuarne la causa;
+3. applicare una correzione;
+4. rieseguire il comando;
+5. ripetere fino alla risoluzione o a un impedimento reale.
+
+Non interrompere al primo errore.
+Non aggirare controlli di qualità, sicurezza o compatibilità senza motivazione
+tecnica documentata.
+
+## 11. Dipendenze
+
+Prima di aggiungere una dipendenza:
+
+1. verificare se il progetto possiede già una soluzione equivalente;
+2. valutare se una piccola implementazione interna sia più appropriata;
+3. verificare compatibilità, licenza, manutenzione e sicurezza;
+4. preferire dipendenze stabili e strettamente necessarie;
+5. aggiornare i file di blocco e la documentazione.
+
+Non introdurre una dipendenza per un problema marginale risolvibile con gli
+strumenti già disponibili.
+
+## 12. Documentazione
+
+Aggiornare la documentazione quando cambiano comportamento osservabile,
+configurazione, interfacce, formati, dipendenze, procedure di compilazione o
+esecuzione, limitazioni, decisioni architetturali.
+
+La documentazione deve descrivere lo stato effettivo del progetto, non intenzioni
+future non implementate.
+
+## 13. Sicurezza operativa
+
+Operare liberamente nell’ambiente di sviluppo locale e reversibile.
+
+Non eseguire autonomamente:
+
+- pubblicazioni in produzione;
+- distribuzioni pubbliche;
+- cancellazioni irreversibili di dati esterni;
+- migrazioni distruttive su dati reali;
+- acquisti o servizi a pagamento;
+- modifiche a credenziali;
+- trasmissione di segreti;
+- operazioni su infrastrutture esterne non esplicitamente autorizzate.
+
+Per operazioni potenzialmente distruttive, preferire simulazioni, copie di
+sicurezza, rami separati e modalità di prova.
+Non inserire segreti nel codice, nei registri, nei commit o nella documentazione.
+
+## 14. Uso del controllo di versione
+
+Prima di modificare:
+
+- controllare lo stato del deposito;
+- non sovrascrivere modifiche preesistenti non proprie;
+- non eliminare lavoro non compreso;
+- mantenere le modifiche logicamente coerenti.
+
+Non riscrivere la cronologia e non forzare aggiornamenti remoti salvo istruzione
+esplicita.
+Non pubblicare modifiche, creare richieste di integrazione o eseguire
+distribuzioni esterne senza autorizzazione esplicita.
+Se è richiesto creare commit, usarne di piccoli, coerenti e descrittivi.
+Commit e push solo su richiesta esplicita dell’utente.
+
+## 15. Continuità del lavoro
+
+Quando l’incarico comprende più attività collegate, completarle in sequenza senza
+attendere una nuova richiesta.
+
+Mantenere uno stato di avanzamento verificabile quando il lavoro è esteso; usare,
+se già presente, il sistema di tracciamento del progetto.
+
+Non dichiarare completato l’incarico se restano attività necessarie, errori noti
+o verifiche essenziali non eseguite.
+Un’attività facoltativa può essere rinviata soltanto se non incide sui criteri di
+accettazione; in tal caso indicarla separatamente.
+
+## 16. Criteri di completamento
+
+Un incarico è completato soltanto quando:
+
+- il comportamento richiesto è implementato;
+- il progetto compila, quando applicabile;
+- le prove pertinenti superano;
+- i controlli statici pertinenti superano;
+- i casi limite principali sono considerati;
+- la documentazione necessaria è aggiornata;
+- non rimangono soluzioni provvisorie non dichiarate;
+- le modifiche sono state riesaminate;
+- il resoconto finale indica con precisione ciò che è stato fatto e verificato.
+
+## 17. Resoconto finale
+
+Al termine, fornire un resoconto sintetico con:
+
+- modifiche effettuate;
+- principali decisioni tecniche;
+- prove e controlli eseguiti;
+- eventuali limitazioni reali;
+- eventuali problemi preesistenti rilevati;
+- attività residue soltanto quando effettivamente necessarie.
+
+Non presentare come verificato ciò che non è stato eseguito.
+Non chiedere genericamente all’utente cosa fare dopo: concludere indicando
+chiaramente lo stato raggiunto.
+
+## 18. Principio conclusivo
+
+Massimizzare il lavoro utile completato senza trasferire all’utente decisioni
+tecniche ordinarie.
+
+In presenza di un problema risolvibile, risolverlo.
+In presenza di un’ambiguità ragionevolmente interpretabile, decidere.
+In presenza di un errore correggibile, correggerlo.
+
+Interrompersi soltanto davanti a un impedimento reale, non davanti a una semplice
+incertezza.
+
+---
+
+## Puntatori di questo repository
+
+| Ruolo | Percorso |
 | --- | --- |
-| `docs/normativa/` | PNT, template, indice, vettori |
-| `docs/agentic/` | Playbook e policy per agent |
-| `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
-| `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
-| `src/` | Prodotto TALE; vedi [`src/README.md`](src/README.md) |
-| `src/bootstrap/` | Hex / SPEC documentate (pre-Seed) |
-| `src/bootstrap/nucleo/` | Nuclei macchina Onda B (writer / encode) |
-| `src/seed/` | Sorgenti ufficiali TALE-Seed (`.seed`) |
-| `prove/` | Policy prove (niente toolchain ospite parallela) |
-| `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
-| `strumenti/` | Script di supporto (docs, agent-check, oracoli, verifica-seed) |
-
-## Commit e remote
-
-Commit solo se richiesto dall’utente. Non force-push su `main`. Non aggiornare
-la git config globale. Repository GitHub: **privato**
-([gpicchiarelli/TALE](https://github.com/gpicchiarelli/TALE)).
+| Prodotto e vincoli TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
+| Routing / playbook | [`docs/agentic/mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) |
+| Indice agentic | [`docs/agentic/README.md`](docs/agentic/README.md) |
+| Regole metodo (Cursor) | `.cursor/rules/autonomia.mdc`, `qualità.mdc`, `sicurezza.mdc` |

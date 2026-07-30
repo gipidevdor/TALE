@@ -1,14 +1,16 @@
 # Mappa ingresso — routing agent (30 s / profondo)
 
 Indice operativo per scegliere **cosa leggere prima**. Non sostituisce
-[`AGENTS.md`](../../AGENTS.md) né PNT-0001. Forma macchina-leggibile:
-[`mappa-ingresso.yaml`](mappa-ingresso.yaml).
+[`AGENTS.md`](../../AGENTS.md) (metodo),
+[`progetto-tale.md`](progetto-tale.md) (prodotto) né PNT-0001.
+Forma macchina-leggibile: [`mappa-ingresso.yaml`](mappa-ingresso.yaml).
 
 ## Percorso a 30 secondi
 
-1. [`AGENTS.md`](../../AGENTS.md) — vincoli e struttura.
-2. Questa mappa: albero sotto → apri **un** playbook.
-3. `make agent-check` (e `make docs-check` se tocchi docs).
+1. [`AGENTS.md`](../../AGENTS.md) — metodo.
+2. [`progetto-tale.md`](progetto-tale.md) — prodotto / vincoli TALE.
+3. Questa mappa: albero sotto → apri **un** playbook.
+4. `make agent-check` (e `make docs-check` se tocchi docs).
 
 Stop. Non leggere tutto il fondativo «per abitudine»: aprilo solo se il compito
 tocca canone o §50.
