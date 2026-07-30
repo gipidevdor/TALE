@@ -11,6 +11,8 @@ Ultimo aggiornamento: 2026-07-30.
 | 0004 | Generazione Mach-O minima e punto d’ingresso | Accettata | [PNT-0004-mach-o-minimo.md](proposte/PNT-0004-mach-o-minimo.md) |
 | 0005 | Strumenti della catena scritti in TALE | Accettata | [PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) |
 | 0006 | TALE-Seed — nucleo minimo per bootstrap | Accettata | [PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) |
+| 0008 | Grammatica LL(1) di TALE-Seed v1 | Bozza | [PNT-0008-grammatica-ll1-seed.md](proposte/PNT-0008-grammatica-ll1-seed.md) |
+| 0009 | Forma dei moduli TALE-Seed v1 | Bozza | [PNT-0009-forma-moduli-seed.md](proposte/PNT-0009-forma-moduli-seed.md) |
 
 ## Stati ammessi
 
