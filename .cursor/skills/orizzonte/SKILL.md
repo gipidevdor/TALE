@@ -12,8 +12,9 @@ description: >-
 
 1. `AGENTS.md` — **metodo** (come lavorare)
 2. `docs/agentic/progetto-tale.md` — **prodotto** (vincoli TALE)
-3. `docs/agentic/mappa-ingresso.md` (+ `mappa-ingresso.yaml` se serve routing)
-4. `make agent-check`
+3. `docs/agentic/mandato-sviluppo.md` — **cultura** (spirito critico, leave-better)
+4. `docs/agentic/mappa-ingresso.md` (+ `mappa-ingresso.yaml` se serve routing)
+5. `make agent-check`
 
 ## Scegli un solo ramo
 

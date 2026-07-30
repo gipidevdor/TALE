@@ -7,15 +7,17 @@ Non è marketing: sono playbook, checklist e policy verificabili.
 
 1. [`../../AGENTS.md`](../../AGENTS.md) — **metodo** (come l’agente lavora)
 2. [`progetto-tale.md`](progetto-tale.md) — **prodotto** (vincoli TALE)
-3. [`mappa-ingresso.md`](mappa-ingresso.md) — routing 30 s (regola `agent-entrypoint`)
-4. `make agent-check` — completezza ambiente agentic
-5. Playbook adatto al compito (sotto)
+3. [`mandato-sviluppo.md`](mandato-sviluppo.md) — **cultura** (orizzonte, spirito critico, leave-better)
+4. [`mappa-ingresso.md`](mappa-ingresso.md) — routing 30 s (regola `agent-entrypoint`)
+5. `make agent-check` — completezza ambiente agentic
+6. Playbook adatto al compito (sotto)
 
 ## Playbook
 
 | Documento | Quando |
 | --- | --- |
 | [progetto-tale.md](progetto-tale.md) | Contesto prodotto / PNT / freeze / struttura |
+| [mandato-sviluppo.md](mandato-sviluppo.md) | Cultura operativa / leave-better / spirito critico |
 | [onboarding-agent.md](onboarding-agent.md) | Prima sessione / nuovo clone |
 | [mappa-ingresso.md](mappa-ingresso.md) | Routing compito → playbook |
 | [playbook-investigazione.md](playbook-investigazione.md) | Capire stato, gap, cause |

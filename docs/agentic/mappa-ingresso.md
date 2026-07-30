@@ -9,8 +9,9 @@ Forma macchina-leggibile: [`mappa-ingresso.yaml`](mappa-ingresso.yaml).
 
 1. [`AGENTS.md`](../../AGENTS.md) — metodo.
 2. [`progetto-tale.md`](progetto-tale.md) — prodotto / vincoli TALE.
-3. Questa mappa: albero sotto → apri **un** playbook.
-4. `make agent-check` (e `make docs-check` se tocchi docs).
+3. [`mandato-sviluppo.md`](mandato-sviluppo.md) — cultura (spirito critico, leave-better).
+4. Questa mappa: albero sotto → apri **un** playbook.
+5. `make agent-check` (e `make docs-check` se tocchi docs).
 
 Stop. Non leggere tutto il fondativo «per abitudine»: aprilo solo se il compito
 tocca canone o §50.

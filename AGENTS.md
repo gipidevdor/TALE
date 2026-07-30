@@ -303,6 +303,9 @@ In presenza di un errore correggibile, correggerlo.
 Interrompersi soltanto davanti a un impedimento reale, non davanti a una semplice
 incertezza.
 
+Cultura e leave-better in-scope (senza allargare §8):
+[`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md).
+
 ---
 
 ## Puntatori di questo repository
@@ -310,6 +313,7 @@ incertezza.
 | Ruolo | Percorso |
 | --- | --- |
 | Prodotto e vincoli TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
+| Mandato di sviluppo (cultura) | [`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md) |
 | Freeze onde / path caldi | [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md) (post-D · [#10](https://github.com/gpicchiarelli/TALE/issues/10) chiusa) |
 | Routing / playbook | [`docs/agentic/mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) |
 | Indice agentic | [`docs/agentic/README.md`](docs/agentic/README.md) |

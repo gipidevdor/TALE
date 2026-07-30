@@ -8,6 +8,8 @@ Una sessione/agent task è «fatta» solo se:
 - [ ] Affermazioni sostenute da evidenze nel repo (path / PNT / CI)
 - [ ] Distinzione chiara tra **approvato**, **aperto**, **proposta**
 - [ ] Nessuna API/formato/stato inventato
+- [ ] Difetti rilevati segnalati o risolti in-scope
+      ([`mandato-sviluppo.md`](mandato-sviluppo.md) §6/§9)
 - [ ] Routing: playbook/skill coerenti con [`mappa-ingresso.md`](mappa-ingresso.md)
       (non «tutto il fondativo» per abitudine)
 

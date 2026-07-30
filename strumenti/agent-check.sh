@@ -20,6 +20,7 @@ REQUIRED=(
   "strumenti/agent-check.sh"
   "docs/agentic/README.md"
   "docs/agentic/progetto-tale.md"
+  "docs/agentic/mandato-sviluppo.md"
   "docs/agentic/mappa-ingresso.md"
   "docs/agentic/mappa-ingresso.yaml"
   "docs/agentic/definition-of-done.md"

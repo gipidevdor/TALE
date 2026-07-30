@@ -6,12 +6,14 @@ aggiornata: 2026-07-30
 entrypoint:
   - AGENTS.md
   - docs/agentic/progetto-tale.md
+  - docs/agentic/mandato-sviluppo.md
   - docs/agentic/mappa-ingresso.md
   - docs/agentic/README.md
 
 percorso_30s:
   - AGENTS.md
   - docs/agentic/progetto-tale.md
+  - docs/agentic/mandato-sviluppo.md
   - docs/agentic/mappa-ingresso.md
   - make agent-check
 
