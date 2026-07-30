@@ -19,6 +19,7 @@ quando saranno rilasciati artefatti di toolchain.
 - Ambiente agentic (`docs/agentic/`, skills, hooks, `make agent-check`).
 - Onda B (Seed + nuclei macchina): sorgenti `src/seed/` (`.seed`), nuclei writer/encode in `src/bootstrap/nucleo/`, lessico/verifica Seed (`make verifica-seed`) — senza `TOOLCHAIN_READY`.
 - Onda C (PNT-0010 Accettata): interprete Seed host `strumenti/seed-interprete.py` + `make verifica-onda-c` (oracolo; byte-identico ai golden TALO/Mach-O pre); `TOOLCHAIN_READY` ancora non attivato.
+- Binario A: `make verifica-decode` — encode↔decode A64 minimo (catalogo + exit42), CI.
 
 ### Cambiato
 

@@ -14,8 +14,11 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
    Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
    TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa).
+   Onda C runtime: [`PNT-0010`](docs/normativa/proposte/PNT-0010-onda-c-runtime-seed.md) (Accettata; oracolo host).
+   Concorrenza / §50.15: [`playbook-concorrenza.md`](docs/agentic/playbook-concorrenza.md) (verifica INDICE).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
-   Agentic: [`docs/agentic/`](docs/agentic/README.md).
+   Agentic: [`docs/agentic/`](docs/agentic/README.md) —
+   [`mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) / skill `orizzonte`.
    Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
 4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
@@ -25,13 +28,14 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
 6. **CI onesta** — non fingere test del compilatore. Vedi `.github/workflows/ci.yml`.
 7. **PNT-0005 (Accettata):** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
    Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → [`src/seed/`](src/README.md) (TALE-Seed) → TALE.
-   Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-onda-c` (non sono `taleld`/`taleas`).
+   Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-decode`,
+   `make verifica-onda-c` (non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente.
    Onda C (PNT-0010): interprete Seed host sotto `strumenti/seed-interprete.py` — oracolo, non prodotto.
    Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B/C oracolo).
 8. **Freeze onde parallele:** non modificare senza sync
    `src/seed/**`, `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,
-   `docs/normativa/proposte/PNT-0007*`. Mappa owner e path consentiti (binari A–D):
+   `docs/normativa/proposte/PNT-*-concorrenza*` (se presente). Mappa owner e path consentiti (binari A–D):
    [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
    Terminologia: **piattaforma**, non «bersaglio».
 
