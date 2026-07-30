@@ -1,0 +1,37 @@
+; writer-macho.a64.txt — nucleo macchina writer Mach-O pre-firma (Onda B / B5)
+; Scrive 20480 byte = docs/normativa/vettori/exit42.macho.pre.bin su path fisso.
+; Syscall BSD macOS AArch64 (svc #0x80). NON è taleld.
+;
+; Path output: /tmp/tale-b5-exit42.macho.pre.bin
+; Payload: incorporato in __TEXT,__const (golden pre-firma).
+;
+; open(path, O_WRONLY|O_CREAT|O_TRUNC=0x601, 0755=0x1ed) ; SYS_open=5
+adr X0, path
+movz X1, #0x601
+movz X2, #0x1ed
+movz X16, #5
+svc #0x80
+; se fd < 0 → exit 1
+subs XZR, X0, #0
+b.mi fail
+mov X19, X0
+; write(fd, payload, 20480) ; SYS_write=4
+adr X1, payload
+movz X2, #0x5000
+movz X16, #4
+svc #0x80
+; close(fd) ; SYS_close=6
+mov X0, X19
+movz X16, #6
+svc #0x80
+b ok_exit
+fail:
+movz X0, #1
+b do_exit
+ok_exit:
+movz X0, #0
+do_exit:
+movz X16, #1
+svc #0x80
+; path: /tmp/tale-b5-exit42.macho.pre.bin
+; payload: 20480 byte golden exit42.macho.pre.bin

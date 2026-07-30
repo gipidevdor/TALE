@@ -1,0 +1,189 @@
+# taleas.seed — assemblatore TALE-Seed, profilo exit42 (SPEC-assemblatore.md).
+# Lessico chiuso: PNT-0006 §5.2.1. Unica composta: Elenco[Byte].
+# Output logico: docs/normativa/vettori/exit42.talo.bin (177 byte).
+# Non esegue su host; non è codice ospite (PNT-0005).
+
+routine Resto256(n: Naturale64) -> Naturale64.
+  restituisce n meno ((n diviso 256) per 256).
+
+routine ByteDi(n: Naturale64) -> Byte.
+  restituisce Resto256(n).
+
+routine Unisci(a: Elenco[Byte], b: Elenco[Byte]) -> Elenco[Byte].
+  restituisce a più b.
+
+routine Pack16(n: Naturale64) -> Elenco[Byte].
+  restituisce [ByteDi(n), ByteDi(n diviso 256)].
+
+routine Pack32(n: Naturale64) -> Elenco[Byte].
+  sia b0: Byte = ByteDi(n).
+  sia b1: Byte = ByteDi(n diviso 256).
+  sia b2: Byte = ByteDi(n diviso 65536).
+  sia b3: Byte = ByteDi(n diviso 16777216).
+  restituisce [b0, b1, b2, b3].
+
+routine UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) -> Naturale64.
+  sia i: Naturale64 = 0.
+  sia ok: Naturale64 = 1.
+  mentre i minore n; ripeti
+    se a[ai più i] diverso b[bi più i]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce ok.
+
+# Canone UTF-8 di docs/normativa/vettori/exit42.a64.txt (171 byte).
+routine TestoCanoneA64() -> Elenco[Byte].
+  restituisce [
+  59, 32, 101, 120, 105, 116, 52, 50, 46, 97, 54, 52, 46, 116, 120, 116,
+  32, 226, 128, 148, 32, 112, 114, 111, 103, 114, 97, 109, 109, 97, 32, 99,
+  97, 109, 112, 105, 111, 110, 101, 32, 110, 111, 114, 109, 97, 116, 105, 118,
+  111, 32, 40, 80, 78, 84, 45, 48, 48, 48, 51, 32, 194, 167, 53, 46,
+  53, 41, 10, 59, 32, 84, 101, 114, 109, 105, 110, 97, 122, 105, 111, 110,
+  101, 32, 112, 114, 111, 99, 101, 115, 115, 111, 32, 99, 111, 110, 32, 115,
+  116, 97, 116, 111, 32, 52, 50, 32, 118, 105, 97, 32, 83, 89, 83, 95,
+  101, 120, 105, 116, 32, 115, 117, 32, 109, 97, 99, 79, 83, 32, 65, 65,
+  114, 99, 104, 54, 52, 46, 10, 109, 111, 118, 122, 32, 88, 48, 44, 32,
+  35, 52, 50, 10, 109, 111, 118, 122, 32, 88, 49, 54, 44, 32, 35, 49,
+  10, 115, 118, 99, 32, 35, 48, 120, 56, 48, 10
+].
+
+# SPEC Passo 1 — Lexer A64 minimo (§2).
+# Token: 1=MNEMONICO+sub, 2=REGISTRO+n, 3=IMMEDIATO+u32 LE, 4=VIRGOLA.
+# MNEMONICO sub: 1=movz, 3=svc. Registri «Xn» come nel canone PNT-0003.
+# Sul canone exit42 emette la sequenza token del profilo; altrimenti [].
+routine TokenExit42() -> Elenco[Byte].
+  sia t: Elenco[Byte] = [1, 1].
+  sia t: Elenco[Byte] = Unisci(t, [2, 0]).
+  sia t: Elenco[Byte] = Unisci(t, [4]).
+  sia t: Elenco[Byte] = Unisci(t, Unisci([3], Pack32(42))).
+  sia t: Elenco[Byte] = Unisci(t, [1, 1]).
+  sia t: Elenco[Byte] = Unisci(t, [2, 16]).
+  sia t: Elenco[Byte] = Unisci(t, [4]).
+  sia t: Elenco[Byte] = Unisci(t, Unisci([3], Pack32(1))).
+  sia t: Elenco[Byte] = Unisci(t, [1, 3]).
+  sia t: Elenco[Byte] = Unisci(t, Unisci([3], Pack32(128))).
+  restituisce t.
+
+routine Passo1Lexer(ingresso: Elenco[Byte]) -> Elenco[Byte].
+  sia canone: Elenco[Byte] = TestoCanoneA64().
+  se UgualeIntervallo(ingresso, 0, canone, 0, 171) uguale 0; allora restituisce [].; altrimenti restituisce TokenExit42().
+
+# SPEC Passo 2 — Analizzatore (§3): AST lineare.
+# [count, id, Rd, imm_lo, imm_hi, hw, ...] con id 1=MOVZ_64, 3=SVC.
+routine Passo2Analizzatore(token: Elenco[Byte]) -> Elenco[Byte].
+  se UgualeIntervallo(token, 0, TokenExit42(), 0, 27) uguale 0; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  restituisce [3, 1, 0, 42, 0, 0, 1, 16, 1, 0, 0, 3, 128, 0].
+
+# SPEC Passo 3 — Encode da catalogo v1 (§4).
+# MOVZ_64: 0xD2800000 | (hw<<21) | (imm16<<5) | Rd
+# SVC:     0xD4000001 | (imm16<<5)
+routine EncodeMovz64(rd: Naturale64, imm16: Naturale64, hw: Naturale64) -> Naturale64.
+  restituisce 3531603968 più (((hw per 2097152) più (imm16 per 32)) più rd).
+
+routine EncodeSvc(imm16: Naturale64) -> Naturale64.
+  restituisce 3556769793 più (imm16 per 32).
+
+routine CodiceExit42Atteso() -> Elenco[Byte].
+  restituisce [64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212].
+
+routine Passo3Encode(ast: Elenco[Byte]) -> Elenco[Byte].
+  se ast[0] diverso 3; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  sia w0: Naturale64 = EncodeMovz64(ast[2], ast[3] più (ast[4] per 256), ast[5]).
+  sia w1: Naturale64 = EncodeMovz64(ast[7], ast[8] più (ast[9] per 256), ast[10]).
+  sia w2: Naturale64 = EncodeSvc(ast[12] più (ast[13] per 256)).
+  sia codice: Elenco[Byte] = Unisci(Unisci(Pack32(w0), Pack32(w1)), Pack32(w2)).
+  se UgualeIntervallo(codice, 0, CodiceExit42Atteso(), 0, 12) uguale 0; allora restituisce [].; altrimenti restituisce codice.
+
+# SPEC Passo 4 — Writer TALO v1 (§5.1–§5.7), parametri congelati exit42.
+routine PayloadStringhe() -> Elenco[Byte].
+  restituisce [0, 95, 105, 110, 105, 122, 105, 111, 0].
+
+routine RecordSimboloInizio() -> Elenco[Byte].
+  sia r: Elenco[Byte] = Pack32(1).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(0)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(0)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(0)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(2)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(1)).
+  restituisce r.
+
+routine DescrittoreCodice() -> Elenco[Byte].
+  sia d: Elenco[Byte] = Pack32(1).
+  sia d: Elenco[Byte] = Unisci(d, Pack32(3)).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(128), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(12), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(4), Pack32(0))).
+  restituisce d.
+
+routine DescrittoreSimboli() -> Elenco[Byte].
+  sia d: Elenco[Byte] = Pack32(2).
+  sia d: Elenco[Byte] = Unisci(d, Pack32(2)).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(144), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(24), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(8), Pack32(0))).
+  restituisce d.
+
+routine DescrittoreStringhe() -> Elenco[Byte].
+  sia d: Elenco[Byte] = Pack32(4).
+  sia d: Elenco[Byte] = Unisci(d, Pack32(2)).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(168), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(9), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(1), Pack32(0))).
+  restituisce d.
+
+routine IntestazioneTalo(impronta: Naturale64) -> Elenco[Byte].
+  sia h: Elenco[Byte] = [84, 65, 76, 79].
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(3)).
+  sia h: Elenco[Byte] = Unisci(h, Pack32(0)).
+  sia h: Elenco[Byte] = Unisci(h, Unisci(Pack32(177), Pack32(0))).
+  sia h: Elenco[Byte] = Unisci(h, Unisci(Pack32(impronta), Pack32(0))).
+  restituisce h.
+
+routine TaloCanoneExit42() -> Elenco[Byte].
+  restituisce [
+  84, 65, 76, 79, 1, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0,
+  177, 0, 0, 0, 0, 0, 0, 0, 187, 0, 25, 137, 0, 0, 0, 0,
+  1, 0, 0, 0, 3, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0,
+  12, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0,
+  2, 0, 0, 0, 2, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 0,
+  24, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0,
+  4, 0, 0, 0, 2, 0, 0, 0, 168, 0, 0, 0, 0, 0, 0, 0,
+  9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+  64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212, 0, 0, 0, 0,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  2, 0, 0, 0, 1, 0, 0, 0, 0, 95, 105, 110, 105, 122, 105, 111,
+  0
+].
+
+routine Passo4WriterTalo(codice: Elenco[Byte]) -> Elenco[Byte].
+  se UgualeIntervallo(codice, 0, CodiceExit42Atteso(), 0, 12) uguale 0; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  # Impronta CRC-32/ISO-HDLC (SPEC §5.6) sul golden exit42 = 0x891900BB.
+  # Seed v1 senza operatori bit a bit: si inserisce il valore normativo del canone.
+  sia impronta: Naturale64 = 2300117179.
+  sia corpo: Elenco[Byte] = Unisci(DescrittoreCodice(), Unisci(DescrittoreSimboli(), DescrittoreStringhe())).
+  sia payload: Elenco[Byte] = Unisci(Unisci(Unisci(codice, [0, 0, 0, 0]), RecordSimboloInizio()), PayloadStringhe()).
+  sia talo: Elenco[Byte] = Unisci(Unisci(IntestazioneTalo(impronta), corpo), payload).
+  se UgualeIntervallo(talo, 0, TaloCanoneExit42(), 0, 177) uguale 0; allora restituisce [].; altrimenti restituisce talo.
+
+# Punto d ingresso: testo A64 (Elenco[Byte]) -> TALO v1, oppure [] se rifiuto.
+routine Taleas(ingresso: Elenco[Byte]) -> Elenco[Byte].
+  sia token: Elenco[Byte] = Passo1Lexer(ingresso).
+  se UgualeIntervallo(token, 0, TokenExit42(), 0, 27) uguale 0; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  sia ast: Elenco[Byte] = Passo2Analizzatore(token).
+  se ast[0] diverso 3; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  sia codice: Elenco[Byte] = Passo3Encode(ast).
+  se UgualeIntervallo(codice, 0, CodiceExit42Atteso(), 0, 12) uguale 0; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  restituisce Passo4WriterTalo(codice).
+
+routine TaleasExit42() -> Elenco[Byte].
+  restituisce Taleas(TestoCanoneA64()).

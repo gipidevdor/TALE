@@ -14,15 +14,18 @@ quando saranno rilasciati artefatti di toolchain.
 - `CHANGELOG.md`, `CITATION.cff`, `REUSE.toml`, `Makefile`, `.github/SUPPORT.md`.
 - PNT-0002…0004 (TALO / AArch64 / Mach-O minimi, Accettate).
 - PNT-0005 (Accettata): strumenti della catena scritti in TALE; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa.
-- PNT-0006 (Accettata): TALE-Seed; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5).
+- PNT-0006 (Accettata): TALE-Seed; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa.
 - Vettori golden TALO/A64 + `src/bootstrap/` + `make verifica-vettori` / `make exit42-ref`.
 - Ambiente agentic (`docs/agentic/`, skills, hooks, `make agent-check`).
+- Onda B (Seed + nuclei macchina): sorgenti `src/seed/` (`.seed`), nuclei writer/encode in `src/bootstrap/nucleo/`, lessico/verifica Seed (`make verifica-seed`) — senza `TOOLCHAIN_READY`.
+- Nota Onda C: prossimo passo = interprete Seed o abbassamento Seed→A64; `TOOLCHAIN_READY` non ancora.
 
 ### Cambiato
 
 - Terminologia normativa: «bersaglio» sostituito da «piattaforma» (PNT-0001 e documenti correlati); in PNT-0002 i campi di rilocazione usano «destinazione».
 - Licenza del repository: da proprietaria a **BSD 3-Clause** (BSD-3-Clause).
 - `src/` riservato a prodotto TALE / bootstrap macchina (PNT-0005); niente toolchain C parallela.
+- `src/README.md` e `AGENTS.md`: puntatori a Seed Accettata, `src/seed/`, `src/bootstrap/nucleo/`.
 
 ## [0.0.0] — 2026-07-30
 

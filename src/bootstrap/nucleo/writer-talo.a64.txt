@@ -1,0 +1,31 @@
+# writer-talo — nucleo macchina (PNT-0006 §5.3)
+# Scrive 177 byte = docs/normativa/vettori/exit42.talo.bin su path fisso.
+# Syscall BSD macOS: open(5) / write(4) / close(6) / exit(1); svc #0x80.
+# Layout Mach-O: come exit42.macho.mappa.md (oracolo solo come layout, NON taleld).
+# Payload TALO incorporato dopo il path (stesso blob __text).
+#
+# Path di output (NUL-terminato): /tmp/tale-writer-talo.out
+# Allineamento: codice 68 byte; path 26+pad2 → payload a offset 0x60 nel blob.
+
+adr   X0, path              ; path C-string
+movz  X1, #0x601            ; O_WRONLY|O_CREAT|O_TRUNC
+movz  X2, #0x1A4            ; mode 0644
+movz  X16, #5               ; SYS_open
+svc   #0x80
+mov   X19, X0               ; fd (ORR X19, XZR, X0)
+mov   X0, X19
+adr   X1, payload           ; buffer TALO incorporato
+movz  X2, #177              ; dimensione golden
+movz  X16, #4               ; SYS_write
+svc   #0x80
+mov   X0, X19
+movz  X16, #6               ; SYS_close
+svc   #0x80
+movz  X0, #0                ; exit status 0
+movz  X16, #1               ; SYS_exit
+svc   #0x80
+
+path:
+  ; "/tmp/tale-writer-talo.out" + NUL + pad 4
+payload:
+  ; 177 byte = exit42.talo.bin (canone)

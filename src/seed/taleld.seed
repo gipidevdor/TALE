@@ -1,0 +1,342 @@
+routine Resto256(n: Naturale64) -> Naturale64.
+  restituisce n meno ((n diviso 256) per 256).
+
+routine ByteDi(n: Naturale64) -> Byte.
+  restituisce Resto256(n).
+
+routine Unisci(a: Elenco[Byte], b: Elenco[Byte]) -> Elenco[Byte].
+  restituisce a più b.
+
+routine Pack32(n: Naturale64) -> Elenco[Byte].
+  sia b0: Byte = ByteDi(n).
+  sia b1: Byte = ByteDi(n diviso 256).
+  sia b2: Byte = ByteDi(n diviso 65536).
+  sia b3: Byte = ByteDi(n diviso 16777216).
+  restituisce [b0, b1, b2, b3].
+
+routine Basso32(n: Naturale64) -> Naturale64.
+  restituisce n meno ((n diviso 4294967296) per 4294967296).
+
+routine Pack64(n: Naturale64) -> Elenco[Byte].
+  restituisce Unisci(Pack32(Basso32(n)), Pack32(n diviso 4294967296)).
+
+routine Zeri(n: Naturale64) -> Elenco[Byte].
+  sia e: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia e: Elenco[Byte] = Unisci(e, [0]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce e.
+
+routine Leggi16(e: Elenco[Byte], i: Naturale64) -> Naturale64.
+  sia a: Naturale64 = e[i].
+  sia b: Naturale64 = e[i più 1].
+  restituisce a più (b per 256).
+
+routine Leggi32(e: Elenco[Byte], i: Naturale64) -> Naturale64.
+  restituisce Leggi16(e, i) più (Leggi16(e, i più 2) per 65536).
+
+routine Leggi64(e: Elenco[Byte], i: Naturale64) -> Naturale64.
+  restituisce Leggi32(e, i) più (Leggi32(e, i più 4) per 4294967296).
+
+routine UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) -> Naturale64.
+  sia i: Naturale64 = 0.
+  sia ok: Naturale64 = 1.
+  mentre i minore n; ripeti
+    se a[ai più i] diverso b[bi più i]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce ok.
+
+routine TaloCanone() -> Elenco[Byte].
+  restituisce [
+  84, 65, 76, 79, 1, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0,
+  177, 0, 0, 0, 0, 0, 0, 0, 187, 0, 25, 137, 0, 0, 0, 0,
+  1, 0, 0, 0, 3, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0,
+  12, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0,
+  2, 0, 0, 0, 2, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 0,
+  24, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0,
+  4, 0, 0, 0, 2, 0, 0, 0, 168, 0, 0, 0, 0, 0, 0, 0,
+  9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+  64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212, 0, 0, 0, 0,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  2, 0, 0, 0, 1, 0, 0, 0, 0, 95, 105, 110, 105, 122, 105, 111,
+  0
+].
+
+routine ValidaTalo(ingresso: Elenco[Byte]) -> Naturale64.
+  sia canone: Elenco[Byte] = TaloCanone().
+  sia n: Naturale64 = 177.
+  se UgualeIntervallo(ingresso, 0, canone, 0, n) uguale 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 0) diverso 1330397524; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi16(ingresso, 4) diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi16(ingresso, 6) diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi16(ingresso, 8) diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi16(ingresso, 10) diverso 3; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 12) diverso 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi64(ingresso, 16) diverso 177; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 24) diverso 2300117179; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 32) diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 36) diverso 3; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi64(ingresso, 40) diverso 128; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi64(ingresso, 48) diverso 12; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[128] diverso 64; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[129] diverso 5; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[130] diverso 128; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[131] diverso 210; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[132] diverso 48; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[133] diverso 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[134] diverso 128; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[135] diverso 210; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[136] diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[137] diverso 16; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[138] diverso 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[139] diverso 212; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[169] diverso 95; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[170] diverso 105; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[171] diverso 110; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[172] diverso 105; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[173] diverso 122; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[174] diverso 105; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[175] diverso 111; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se ingresso[176] diverso 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 144) diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 148) diverso 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi64(ingresso, 152) diverso 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 160) diverso 2; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  se Leggi32(ingresso, 164) diverso 1; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
+  .
+  restituisce 1.
+
+routine NomeSegmentoPagezero() -> Elenco[Byte].
+  restituisce [95, 95, 80, 65, 71, 69, 90, 69, 82, 79, 0, 0, 0, 0, 0, 0].
+
+routine NomeSegmentoText() -> Elenco[Byte].
+  restituisce [95, 95, 84, 69, 88, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].
+
+routine NomeSezioneText() -> Elenco[Byte].
+  restituisce [95, 95, 116, 101, 120, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].
+
+routine NomeSegmentoLinkedit() -> Elenco[Byte].
+  restituisce [95, 95, 76, 73, 78, 75, 69, 68, 73, 84, 0, 0, 0, 0, 0, 0].
+
+routine PayloadCodice() -> Elenco[Byte].
+  restituisce [64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212].
+
+routine DylinkerPercorso() -> Elenco[Byte].
+  restituisce [47, 117, 115, 114, 47, 108, 105, 98, 47, 100, 121, 108, 100, 0, 0, 0, 0, 0, 0, 0].
+
+routine UuidFisso() -> Elenco[Byte].
+  restituisce [84, 65, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66].
+
+routine ComandoPagezero() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(25), Pack32(72)).
+  sia c: Elenco[Byte] = Unisci(c, NomeSegmentoPagezero()).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(4294967296)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  restituisce c.
+
+routine ComandoSezioneText() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(NomeSezioneText(), NomeSegmentoText()).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(4294971392)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(12)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(4096)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(2)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(2147484672)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  restituisce c.
+
+routine ComandoText() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(25), Pack32(152)).
+  sia c: Elenco[Byte] = Unisci(c, NomeSegmentoText()).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(4294967296)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(16384)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(16384)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(5)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(5)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(1)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, ComandoSezioneText()).
+  restituisce c.
+
+routine ComandoLinkedit() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(25), Pack32(72)).
+  sia c: Elenco[Byte] = Unisci(c, NomeSegmentoLinkedit()).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(4294983680)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(16384)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(16384)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(4096)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(1)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(1)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  restituisce c.
+
+routine ComandoDyldInfo() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(2147483682), Pack32(48)).
+  sia c: Elenco[Byte] = Unisci(c, Zeri(40)).
+  restituisce c.
+
+routine ComandoSymtab() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(2), Pack32(24)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(16384)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(16384)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(8)).
+  restituisce c.
+
+routine ComandoDysymtab() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(11), Pack32(80)).
+  sia c: Elenco[Byte] = Unisci(c, Zeri(72)).
+  restituisce c.
+
+routine ComandoDylinker() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(14), Pack32(32)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(12)).
+  sia c: Elenco[Byte] = Unisci(c, DylinkerPercorso()).
+  restituisce c.
+
+routine ComandoUuid() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(27), Pack32(24)).
+  sia c: Elenco[Byte] = Unisci(c, UuidFisso()).
+  restituisce c.
+
+routine ComandoBuildVersion() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(50), Pack32(24)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(1)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(851968)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(917504)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  restituisce c.
+
+routine ComandoSourceVersion() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(42), Pack32(16)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
+  restituisce c.
+
+routine ComandoMain() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Unisci(Pack32(2147483688), Pack32(24)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(4096)).
+  sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
+  restituisce c.
+
+routine IntestazioneMachO() -> Elenco[Byte].
+  sia c: Elenco[Byte] = Pack32(4277009103).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(16777228)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(2)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(11)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(568)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(2097285)).
+  sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
+  restituisce c.
+
+routine ComandiCaricamento() -> Elenco[Byte].
+  sia c: Elenco[Byte] = ComandoPagezero().
+  sia c: Elenco[Byte] = Unisci(c, ComandoText()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoLinkedit()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoDyldInfo()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoSymtab()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoDysymtab()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoDylinker()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoUuid()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoBuildVersion()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoSourceVersion()).
+  sia c: Elenco[Byte] = Unisci(c, ComandoMain()).
+  restituisce c.
+
+routine EmettiMachOPrefirma() -> Elenco[Byte].
+  sia testata: Elenco[Byte] = Unisci(IntestazioneMachO(), ComandiCaricamento()).
+  sia pagina: Elenco[Byte] = Unisci(Unisci(Unisci(testata, Zeri(3496)), PayloadCodice()), Zeri(12276)).
+  sia linkedit: Elenco[Byte] = Zeri(4096).
+  restituisce Unisci(pagina, linkedit).
+
+routine VerificaPrefirma(m: Elenco[Byte]) -> Naturale64.
+  se Leggi32(m, 0) diverso 4277009103; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se Leggi32(m, 12) diverso 2; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se Leggi32(m, 16) diverso 11; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4096] diverso 64; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4097] diverso 5; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4098] diverso 128; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4099] diverso 210; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4100] diverso 48; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4101] diverso 0; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4102] diverso 128; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4103] diverso 210; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4104] diverso 1; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4105] diverso 16; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4106] diverso 0; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se m[4107] diverso 212; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se Leggi64(m, 584) diverso 4096; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  restituisce 1.
+
+routine Taleld(ingresso: Elenco[Byte]) -> Elenco[Byte].
+  se ValidaTalo(ingresso) uguale 0; allora restituisce [].; altrimenti sia m: Elenco[Byte] = EmettiMachOPrefirma().
+  .
+  se VerificaPrefirma(m) uguale 0; allora restituisce [].; altrimenti restituisce m.

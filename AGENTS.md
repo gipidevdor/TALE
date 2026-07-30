@@ -13,7 +13,7 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
    Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
    Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
-   TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5)).
+   TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
    Agentic: [`docs/agentic/`](docs/agentic/README.md).
    Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
@@ -24,9 +24,9 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    incompatibili senza istruzione esplicita; non duplicare LICENSE.
 6. **CI onesta** — non fingere test del compilatore. Vedi `.github/workflows/ci.yml`.
 7. **PNT-0005 (Accettata):** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
-   Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → TALE-Seed → TALE.
+   Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → [`src/seed/`](src/README.md) (TALE-Seed) → TALE.
    Oracoli: `make exit42-ref`, `make verifica-vettori` (non sono `taleld`/`taleas`).
-   Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
+   Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente. Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B).
 
 ## Struttura rilevante
 
@@ -36,10 +36,13 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
 | `docs/agentic/` | Playbook e policy per agent |
 | `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
 | `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
-| `src/` | Prodotto TALE / `src/bootstrap/` hex documentato |
+| `src/` | Prodotto TALE; vedi [`src/README.md`](src/README.md) |
+| `src/bootstrap/` | Hex / SPEC documentate (pre-Seed) |
+| `src/bootstrap/nucleo/` | Nuclei macchina Onda B (writer / encode) |
+| `src/seed/` | Sorgenti ufficiali TALE-Seed (`.seed`) |
 | `prove/` | Policy prove (niente toolchain ospite parallela) |
 | `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
-| `strumenti/` | Script di supporto (docs, agent-check, oracoli) |
+| `strumenti/` | Script di supporto (docs, agent-check, oracoli, verifica-seed) |
 
 ## Commit e remote
 

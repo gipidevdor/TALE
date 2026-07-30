@@ -1,0 +1,19 @@
+# writer-talo — word AArch64 (little-endian, una word per riga)
+# 17 istruzioni; path+payload dopo le word (vedi .a64.txt / macho)
+20 02 00 10
+21 C0 80 D2
+82 34 80 D2
+B0 00 80 D2
+01 10 00 D4
+F3 03 00 AA
+E0 03 13 AA
+21 02 00 10
+22 16 80 D2
+90 00 80 D2
+01 10 00 D4
+E0 03 13 AA
+D0 00 80 D2
+01 10 00 D4
+00 00 80 D2
+30 00 80 D2
+01 10 00 D4
