@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-seed verifica-onda-c
+.PHONY: help docs-check agent-check exit42-ref prova-exit42-run verifica-vettori verifica-seed verifica-onda-c
 
 help:
 	@echo "Target disponibili:"
@@ -8,7 +8,8 @@ help:
 	@echo "  make verifica-vettori  — coerenza golden TALO/A64"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
-	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64)"
+	@echo "  make exit42-ref        — oracolo Mach-O genera+firma+run exit 42 (macOS arm64)"
+	@echo "  make prova-exit42-run  — firma ad hoc + run su Mach-O pre (golden/Seed; macOS arm64)"
 	@echo "  make help              — mostra questo messaggio"
 
 docs-check:
@@ -48,3 +49,9 @@ verifica-onda-c:
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py
 	python3 strumenti/macho42-ref.py --run
+
+# Binario G / PNT-0004 §5.8: firma ad hoc + run su pre-firma esistente (NON taleld).
+# Su non-Darwin/non-arm64 lo script SKIP (exit 0). CI: solo macOS ARM64.
+prova-exit42-run:
+	@chmod +x strumenti/prova-exit42-run.py
+	python3 strumenti/prova-exit42-run.py

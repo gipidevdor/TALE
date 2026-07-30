@@ -38,3 +38,13 @@ Lavoro parallelo ammesso su path disgiunti dai freeze:
 
 Oracoli e script di verifica host restano consentiti; non sono `taleas`/`taleld`
 (PNT-0005). Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
+
+## Post–Onda C — Binario G (path tipici)
+
+| Ambito | Path |
+| --- | --- |
+| Firma + run exit 42 | `strumenti/prova-exit42-run.py`, `make prova-exit42-run` |
+| Procedura / evidenze | `docs/normativa/vettori/firma-e-run-exit42.md` |
+| CI | solo `macos-align` con `runner.os == 'macOS' && runner.arch == 'ARM64'` |
+
+Non toccare path in freeze; non dichiarare certificazione né `TOOLCHAIN_READY`.

@@ -35,7 +35,9 @@ file in `docs/normativa/vettori/`.
 ## Gap verso post–Onda C (E∥F∥G)
 
 1. Prove dedicate `taleas`/`taleld` vs golden come job di prodotto (non solo oracolo).
-2. Firma ad hoc + esecuzione macOS stato 42 documentata (binario G).
+2. Firma ad hoc + esecuzione macOS stato 42: `make prova-exit42-run` ·
+   [`firma-e-run-exit42.md`](../../../docs/normativa/vettori/firma-e-run-exit42.md)
+   (oracolo; non certificazione).
 3. Abbassamento Seed→hex/A64 che riduca la dipendenza dall’interprete host.
 4. Marker `TOOLCHAIN_READY` solo con prodotto TALE riconosciuto (oltre il match
    oracolo).

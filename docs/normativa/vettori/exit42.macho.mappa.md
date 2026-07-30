@@ -29,6 +29,9 @@ Oracolo: [`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py
 ## Verifica
 
 ```bash
-make exit42-ref          # exit status 42
+make exit42-ref          # genera+firma+run (oracolo macho42-ref)
+make prova-exit42-run    # firma+run sul golden pre (Binario G; Darwin arm64)
 make verifica-vettori    # coerenza golden TALO / A64 / payload
 ```
+
+Procedura firma/run: [`firma-e-run-exit42.md`](firma-e-run-exit42.md).

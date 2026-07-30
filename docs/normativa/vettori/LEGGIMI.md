@@ -11,6 +11,7 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [exit42.macho.pre.hex](exit42.macho.pre.hex) / [.bin](exit42.macho.pre.bin) | Mach-O **pre-firma** (`MH_EXECUTE`, oracolo `--no-sign`) |
 | [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
+| [firma-e-run-exit42.md](firma-e-run-exit42.md) | Stadio firma ad hoc + run exit 42 (Binario G; non `taleld`) |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
 
 SPEC bootstrap (algoritmi, non implementazione host):
@@ -29,3 +30,8 @@ python3 strumenti/macho42-ref.py --no-sign \
 Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
 [`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
 (`make verifica-vettori`).
+
+Firma ad hoc + esecuzione del pre-firma (stadio separato, **non** `taleld`):
+[`firma-e-run-exit42.md`](firma-e-run-exit42.md) · `make prova-exit42-run`
+(solo Darwin arm64; su Linux lo script SKIP / CI con
+`if: runner.os == 'macOS' && runner.arch == 'ARM64'`).
