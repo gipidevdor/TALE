@@ -1,7 +1,7 @@
 # Vettori negativi
 
-Corpus di **rifiuto** per prove documentali Fase 1 (PNT-0001, PNT-0002 §7,
-PNT-0003, PNT-0004). I file qui **non** devono passare i controlli dei golden
+Corpus di **rifiuto** per le prove documentali di Fase 1 (PNT-0001, PNT-0002 §7,
+PNT-0003, PNT-0004). I file qui **non** devono superare i controlli dei golden
 positivi in `../`.
 
 | Cartella | Contenuto | Diagnosi tipiche |
@@ -9,7 +9,7 @@ positivi in `../`.
 | [`a64/`](a64/) | Word AArch64 rifiutate dal catalogo minimo | `TALE-E-A64-0001` / `0002` |
 | [`talo/`](talo/) | Oggetti TALO v1 malformati (≥ 10, PNT-0002 §7) | `TALE-E-TALO-0001`…`0004` |
 | [`macho/`](macho/) | Mach-O **pre-firma** invalidi vs golden exit42 | magic / `__text` / `entryoff` |
-| [`seed/`](seed/) | Fragmenti `.seed` malformati (PNT-0008) | `TALE-E-SEED-*` (documentali) |
+| [`seed/`](seed/) | Frammenti `.seed` malformati (PNT-0008) | `TALE-E-SEED-*` (documentali) |
 
 Indice: [`catalogo.yml`](catalogo.yml). Manifesto TALO: [`talo/manifesto.yml`](talo/manifesto.yml).
 

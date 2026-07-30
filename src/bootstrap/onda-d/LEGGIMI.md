@@ -39,7 +39,7 @@ Layout **flattened** (SPEC-seed-lower §5): un unico stream da `_ingresso` a
 3. `make seed-run-taleas` / `make seed-run-taleld` (Darwin arm64) — VM macchina
    su seedbc → golden TALO / Mach-O pre + exit 42.
 
-## Come far girare
+## Come eseguirlo
 
 ```bash
 make verifica-seed-lower

@@ -4,8 +4,9 @@ Sorgenti ufficiali **algoritmiche** degli strumenti della catena, in lessico
 [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) §5.2.1.
 Estensione file: **`.seed`**.
 
-Non sono eseguibili finché non esiste interprete/compilatore Seed (Onda C).
-Non sono implementazioni ospite (PNT-0005).
+Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
+(`make seed-run-*`); non sono ancora il prodotto `taleas`/`taleld` in TALE
+(PNT-0005). Non sono implementazioni ospite.
 
 ## Indice
 
@@ -32,9 +33,9 @@ Uscita logica byte-identica a
 [`exit42.talo.bin`](../../docs/normativa/vettori/exit42.talo.bin) (177 byte,
 CRC-32 `0x891900BB`).
 
-### Routine principali
+### Procedure principali
 
-| Routine | Ruolo |
+| Procedura | Ruolo |
 | --- | --- |
 | `Taleas(ingresso: Elenco[Byte]) -> Elenco[Byte]` | Punto d’ingresso: A64 testo → TALO, oppure `[]` se rifiuto |
 | `TaleasExit42() -> Elenco[Byte]` | Convenienza: assembla il canone `exit42.a64.txt` incorporato |
@@ -46,7 +47,7 @@ Ingresso atteso (traguardo 42): buffer byte-identico a
 
 ### Mappa sui passi SPEC
 
-| Passo SPEC | Routine Seed |
+| Passo SPEC | Procedura Seed |
 | --- | --- |
 | 1 Lexer A64 minimo | `Passo1Lexer`, `TokenExit42`, `TestoCanoneA64` |
 | 2 Analizzatore LL(1) | `Passo2Analizzatore` |

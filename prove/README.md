@@ -1,6 +1,6 @@
 # Prove
 
-Le prove della **catena ufficiale** saranno in TALE (e vettori golden
+Le prove della **catena ufficiale** saranno in TALE (e nei vettori golden
 documentali sotto `docs/normativa/vettori/`).
 
 **Non** si mantiene un’implementazione parallela in C/Zig/Rust degli strumenti
@@ -12,7 +12,7 @@ TALE-Seed → strumenti in TALE.
 ## Oracolo host ≠ `taleld`
 
 [`strumenti/macho42-ref.py`](../strumenti/macho42-ref.py) (`make exit42-ref`) è un
-**oracolo di prova** su host Python: genera/verifica un Mach-O di riferimento
+**oracolo di prova** su host Python: genera e verifica un Mach-O di riferimento
 allineato a PNT-0003/0004. **Non** è `taleld`, non sostituisce il collegatore
 ufficiale e non autorizza il marker `.github/TOOLCHAIN_READY`.
 
@@ -37,6 +37,15 @@ make verifica-negativi
 Policy: solo artefatti documentali e script host; **niente** sorgenti C/Zig/Rust
 sotto `prove/` o `src/` (già controllato da `make docs-check`).
 
+## Binario E — `taleas` profilo exit42
+
+```bash
+make prova-taleas-exit42
+```
+
+Oracolo Onda C: A64 → TALO golden bit-identico. Non è il prodotto `taleas`.
+Dettaglio: [taleas-exit42.md](taleas-exit42.md).
+
 ## Binario F — `taleld` profilo exit42
 
 Dopo Onda C (PNT-0010), la prova focalizzata sul collegatore Seed:
@@ -54,13 +63,6 @@ con riferimento alla mappa
 È un oracolo di verifica, **non** il prodotto `taleld`; non attiva
 `.github/TOOLCHAIN_READY`.
 
-## Binario E — `taleas` profilo exit42
-
-```bash
-make prova-taleas-exit42
-```
-
-Oracolo Onda C: A64 → TALO golden bit-identico. Non è il prodotto `taleas`.
 ## Oracoli host ≠ prodotti ufficiali
 
 | Comando | Cosa fa | È `taleld` / `taleas`? |
@@ -74,6 +76,7 @@ Procedura firma/run (Binario G):
 Solo Darwin arm64; CI Linux non lo esegue (condizione
 `runner.os == 'macOS' && runner.arch == 'ARM64'`). Nessuna certificazione né
 `TOOLCHAIN_READY`.
+
 ## Oracolo Onda C ≠ prodotto finale
 
 Finché gli strumenti non sono emessi in TALE, le prove sotto questa directory
