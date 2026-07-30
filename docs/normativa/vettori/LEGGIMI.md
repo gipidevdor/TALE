@@ -12,13 +12,19 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
+| [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma) |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
 [`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md).
 
-Oracolo Mach-O (prova host, **non** `taleld`):
-[`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py).
+## Oracolo Mach-O ≠ `taleld`
+
+[`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py) è un
+**oracolo host** (Python) per prova e riproduzione del golden pre-firma /
+esecuzione exit 42. **Non** è `taleld` e non fa parte della catena ufficiale
+(PNT-0005). Il collegatore ufficiale produrrà gli stessi byte in TALE dopo Seed.
+
 Vettore pre-firma riproducibile:
 
 ```bash
@@ -26,6 +32,11 @@ python3 strumenti/macho42-ref.py --no-sign \
   --out docs/normativa/vettori/exit42.macho.pre.bin
 ```
 
-Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
-[`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
-(`make verifica-vettori`).
+## Verifiche host (senza `TOOLCHAIN_READY`)
+
+| Target | Script | Cosa controlla |
+| --- | --- | --- |
+| `make verifica-vettori` | [`verifica-vettori.py`](../../../strumenti/verifica-vettori.py) | Golden positivi (TALO/A64 + magic/`__text`/`entryoff`) |
+| `make verifica-negativi` | [`verifica-negativi.py`](../../../strumenti/verifica-negativi.py) | Corpus [`negativi/`](negativi/LEGGIMI.md) effettivamente rifiutato |
+
+Nessuno di questi script è `taleas` o `taleld`.

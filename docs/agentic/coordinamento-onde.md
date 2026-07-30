@@ -32,8 +32,9 @@ Lavoro parallelo ammesso su path disgiunti dai freeze:
 | Binario | Ambito tipico |
 | --- | --- |
 | A | `docs/normativa/vettori/` (decode/roundtrip A64), `strumenti/verifica-*` |
-| B | validatore TALO, corpus sotto vettori / `strumenti/verifica-*` |
-| C | prove negative, chiarimenti oracolo vs `taleld` in `prove/` e docs vettori |
+| B | validatore TALO; corpus malformati in `vettori/negativi/talo/` |
+| C | prove negative A64/Mach-O + oracolo≠`taleld` (`prove/`, LEGGIMI, `make verifica-negativi`) |
+| B∩C | TALO malformati **solo** sotto `docs/normativa/vettori/negativi/talo/` |
 | D | PNT nuove (`PNT-0008` e successive), INDICE; non toccare body PNT-0007 |
 
 Oracoli e script di verifica host restano consentiti; non sono `taleas`/`taleld`

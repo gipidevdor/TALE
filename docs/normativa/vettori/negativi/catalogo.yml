@@ -1,0 +1,126 @@
+# Corpus negativo condiviso (Binario C; TALO riusabile da Binario B).
+# Policy: artefatti documentali / oracoli host — NON sono taleas né taleld (PNT-0005).
+# Verifica: make verifica-negativi → strumenti/verifica-negativi.py
+#
+# Path canonico: docs/normativa/vettori/negativi/
+# Binario B: riusare talo/ + manifesto-talo.yml (non creare talo-negativi/ parallelo).
+
+versione_catalogo: 1
+ambito: prove-negative-fase1
+golden_positivi:
+  codice: ../exit42.codice.bin
+  talo: ../exit42.talo.bin
+  macho_pre: ../exit42.macho.pre.bin
+
+oracolo_macho_ref: ../../../strumenti/macho42-ref.py
+nota_oracolo: >
+  macho42-ref.py produce/verifica Mach-O di riferimento su host Python.
+  Non è taleld; la catena ufficiale produrrà gli stessi byte via TALE (dopo Seed).
+
+a64:
+  - id: MOVZ-N1
+    file: a64/MOVZ-N1.bin
+    word_be: 0x52800540
+    diagnosi: TALE-E-A64-0001
+    motivo: "MOVZ 32 bit (sf=0); fuori sottoinsieme"
+  - id: MOVK-N1
+    file: a64/MOVK-N1.bin
+    word_be: 0x72800000
+    diagnosi: TALE-E-A64-0001
+    motivo: "MOVK 32 bit (sf=0)"
+  - id: SVC-N1
+    file: a64/SVC-N1.bin
+    word_be: 0xD4000000
+    diagnosi: TALE-E-A64-0001
+    motivo: "bit fissi SVC non soddisfatti"
+  - id: RET-N1
+    file: a64/RET-N1.bin
+    word_be: 0xD65F03E0
+    diagnosi: TALE-E-A64-0002
+    motivo: "Xn=31 vietato"
+  - id: RET-N2
+    file: a64/RET-N2.bin
+    word_be: 0xD65F0001
+    diagnosi: TALE-E-A64-0001
+    motivo: "bit fissi RET non soddisfatti"
+  - id: GLOB-N1
+    file: a64/GLOB-N1.bin
+    word_be: 0x00000000
+    diagnosi: TALE-E-A64-0001
+    motivo: "word nulla"
+  - id: GLOB-N2
+    file: a64/GLOB-N2.bin
+    word_be: 0xD503201F
+    diagnosi: TALE-E-A64-0001
+    motivo: "NOP fuori catalogo"
+  - id: BRK-fuori
+    file: a64/BRK-fuori.bin
+    word_be: 0xD4200000
+    diagnosi: TALE-E-A64-0001
+    motivo: "BRK fuori catalogo minimo"
+
+talo:
+  - id: TALO-N-magia
+    file: talo/magia-corrotta.bin
+    diagnosi: TALE-E-TALO-0001
+    motivo: "magia ≠ TALO"
+  - id: TALO-N-magia-quasi
+    file: talo/magia-quasi.bin
+    diagnosi: TALE-E-TALO-0001
+    motivo: "magia TAL0"
+  - id: TALO-N-versione
+    file: talo/versione-non-supportata.bin
+    diagnosi: TALE-E-TALO-0002
+    motivo: "versione_formato ≠ 1"
+  - id: TALO-N-arch
+    file: talo/architettura-errata.bin
+    diagnosi: TALE-E-TALO-0002
+    motivo: "architettura ≠ AArch64"
+  - id: TALO-N-endian
+    file: talo/endian-errato.bin
+    diagnosi: TALE-E-TALO-0002
+    motivo: "ordine_byte ≠ LE"
+  - id: TALO-N-dimensione
+    file: talo/dimensione-mentitrice.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "dimensione_file ≠ lunghezza reale"
+  - id: TALO-N-impronta
+    file: talo/impronta-corrotta.bin
+    diagnosi: TALE-E-TALO-0004
+    motivo: "CRC impronta non corrispondente"
+  - id: TALO-N-riservato
+    file: talo/riservato-nonzero.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "riservato header ≠ 0"
+  - id: TALO-N-corto
+    file: talo/troppo-corto.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "file più corto dell'intestazione"
+  - id: TALO-N-troncato
+    file: talo/troncato-meta.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "file troncato a metà"
+  - id: TALO-N-offset
+    file: talo/offset-fuori-limiti.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "offset sezione oltre fine file"
+
+macho_pre:
+  - id: MACHO-N-magia
+    file: macho/magia-corrotta.bin
+    motivo: "magic ≠ MH_MAGIC_64"
+  - id: MACHO-N-magic32
+    file: macho/magic-32bit.bin
+    motivo: "MH_MAGIC 32 bit, non 64"
+  - id: MACHO-N-text
+    file: macho/text-corrotto.bin
+    motivo: "__text ≠ payload exit42"
+  - id: MACHO-N-text0
+    file: macho/text-azzerato.bin
+    motivo: "__text azzerato"
+  - id: MACHO-N-entryoff
+    file: macho/entryoff-errato.bin
+    motivo: "LC_MAIN.entryoff ≠ 0x1000"
+  - id: MACHO-N-corto
+    file: macho/troppo-corto.bin
+    motivo: "file troppo corto per header+__text"

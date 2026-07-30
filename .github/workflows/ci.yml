@@ -35,6 +35,9 @@ jobs:
       - name: Verifica vettori golden
         run: make verifica-vettori
 
+      - name: Verifica corpus negativo
+        run: make verifica-negativi
+
       - name: Verifica lessico Seed
         run: make verifica-seed
 
@@ -66,6 +69,9 @@ jobs:
       - name: Verifica vettori golden su macOS
         run: make verifica-vettori
 
+      - name: Verifica corpus negativo su macOS
+        run: make verifica-negativi
+
       - name: Verifica lessico Seed su macOS
         run: make verifica-seed
 
@@ -74,7 +80,7 @@ jobs:
           chmod +x strumenti/agent-check.sh
           ./strumenti/agent-check.sh
 
-      - name: Oracolo exit 42 (solo macOS arm64)
+      - name: Oracolo exit 42 (solo macOS arm64; ≠ taleld)
         if: runner.arch == 'ARM64'
         run: make exit42-ref
 
