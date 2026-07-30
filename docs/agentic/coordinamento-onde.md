@@ -29,6 +29,7 @@ Vedi anche [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIM
 | `strumenti/seed-lower*` | Oracolo regressione — sync se cambia contratto |
 | `docs/normativa/proposte/PNT-0007*` | Accettata — non riscrivere il body |
 | `docs/assets/tale-hero.*` | Asset hero — ownership dedicata |
+| `docs/assets/tale-{og,square,banner,mark}.*` | Bundle manifesto (stesso stile hero) — sync con owner hero |
 
 ## Path scongelati (salvo sync strutturale)
 

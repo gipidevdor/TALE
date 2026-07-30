@@ -10,6 +10,10 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Bundle artwork manifesto (`docs/assets/`): lastre `tale-og` (1200×630),
+  `tale-square` (1080×1080), `tale-banner` (1500×500), `tale-mark` (512×512)
+  nello stile hero cream/Georgia; `strumenti/rasterizza-hero.py` genera tutto
+  il bundle PNG (opzione `--skip-hero`).
 - Onda E4/E5 (parziale): `abbassa.seedbc.*` strutturato (PNT-0012 Bozza WIP) +
   `make verifica-seed-lower-prodotto` = abbassa su seed-vm ≡ golden taleas;
   oracolo `seed-emit-strutturato.py`; hex E2 → `verifica-seed-lower-hex-e2`.
