@@ -15,10 +15,13 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
 | [talo-negativi/](talo-negativi/) | Corpus negativo TALO v1 (PNT-0002 §7) |
 | [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma) |
+| [seedbc-v1.md](seedbc-v1.md) | Formato bytecode Seed (seedbc v1: magia, LE, versionato) |
+| [seedbc-opcode.yml](seedbc-opcode.yml) | Lessico opcode seedbc v1 (id → mnemonico) |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
-[`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md).
+[`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md),
+[`../../../src/bootstrap/SPEC-seed-vm.md`](../../../src/bootstrap/SPEC-seed-vm.md).
 
 Oracolo Mach-O (prova host, **non** `taleld`):
 [`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py).

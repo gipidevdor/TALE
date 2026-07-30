@@ -1,0 +1,135 @@
+# Lessico opcode seedbc v1 — tabella id → mnemonico (Onda C / C1d)
+# Contiene solo il lessico numerico.
+# Semantica: src/bootstrap/SPEC-seed-vm.md
+# Contenitore: docs/normativa/vettori/seedbc-v1.md
+# Norma: docs/normativa/proposte/PNT-0007-seed-vm.md (Accettata)
+# Opcode minimi profilo exit42: push imm, pack/concat/Elenco, call/ret, confronta/salto, halt.
+# Congelato per C1: non aggiungere né rinumerare senza allineamento a PNT-0007 / SPEC.
+
+versione_opcode: 1
+formato: seedbc-v1
+endianness_operandi: little
+ambito: profilo-exit42
+
+# Classi operando (allineate a seedbc-v1.md § SezioneCodice):
+#   nessuno | imm8 | imm16 | imm32 | imm64 | rel32
+
+opcode:
+  # --- Push immediato ---
+  - id: 0x01
+    mnemonico: push_u8
+    classe: imm8
+    gruppo: push
+  - id: 0x02
+    mnemonico: push_u64
+    classe: imm64
+    gruppo: push
+
+  # --- Pack / concat / Elenco[Byte] ---
+  - id: 0x10
+    mnemonico: pack16
+    classe: nessuno
+    gruppo: elenco
+  - id: 0x11
+    mnemonico: pack32
+    classe: nessuno
+    gruppo: elenco
+  - id: 0x12
+    mnemonico: pack64
+    classe: nessuno
+    gruppo: elenco
+  - id: 0x13
+    mnemonico: concat
+    classe: nessuno
+    gruppo: elenco
+  - id: 0x14
+    mnemonico: elenco_vuoto
+    classe: nessuno
+    gruppo: elenco
+  - id: 0x15
+    mnemonico: da_byte
+    classe: nessuno
+    gruppo: elenco
+  - id: 0x16
+    mnemonico: indice
+    classe: nessuno
+    gruppo: elenco
+
+  # --- Call / ret (routine) ---
+  - id: 0x20
+    mnemonico: call
+    classe: rel32
+    gruppo: chiamata
+  - id: 0x21
+    mnemonico: ret
+    classe: nessuno
+    gruppo: chiamata
+
+  # --- Confronta ---
+  - id: 0x30
+    mnemonico: uguale
+    classe: nessuno
+    gruppo: confronta
+  - id: 0x31
+    mnemonico: diverso
+    classe: nessuno
+    gruppo: confronta
+  - id: 0x32
+    mnemonico: minore
+    classe: nessuno
+    gruppo: confronta
+  - id: 0x33
+    mnemonico: maggiore
+    classe: nessuno
+    gruppo: confronta
+
+  # --- Salto ---
+  - id: 0x34
+    mnemonico: salto
+    classe: rel32
+    gruppo: salto
+  - id: 0x35
+    mnemonico: salto_se_zero
+    classe: rel32
+    gruppo: salto
+  - id: 0x36
+    mnemonico: salto_se_nonzero
+    classe: rel32
+    gruppo: salto
+
+  # --- Aritmetica Naturale64 (usata da taleas/taleld exit42) ---
+  - id: 0x40
+    mnemonico: piu
+    classe: nessuno
+    gruppo: aritmetica
+  - id: 0x41
+    mnemonico: meno
+    classe: nessuno
+    gruppo: aritmetica
+  - id: 0x42
+    mnemonico: per
+    classe: nessuno
+    gruppo: aritmetica
+  - id: 0x43
+    mnemonico: diviso
+    classe: nessuno
+    gruppo: aritmetica
+
+  # --- Locali (sia / frame) ---
+  - id: 0x50
+    mnemonico: carica
+    classe: imm16
+    gruppo: locale
+  - id: 0x51
+    mnemonico: deposita
+    classe: imm16
+    gruppo: locale
+
+  # --- Halt (buffer uscita in memoria / stack → Elenco[Byte]) ---
+  - id: 0xFE
+    mnemonico: halt
+    classe: nessuno
+    gruppo: halt
+
+# Id riservati / non assegnati in v1: 0x00, 0x03–0x0F, 0x17–0x1F, 0x22–0x2F,
+# 0x37–0x3F, 0x44–0x4F, 0x52–0xFD, 0xFF.
