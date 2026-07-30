@@ -51,10 +51,13 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    **Accettate**; SPEC
    [`SPEC-seed-lower.md`](../../src/bootstrap/SPEC-seed-lower.md);
    oracolo `make verifica-seed-lower` (≠ prodotto).
+   **Onda E** (lower prodotto nucleo/hex): **aperta / WIP**
+   ([#21](https://github.com/gpicchiarelli/TALE/issues/21));
+   guida [`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
    Concorrenza (§50.15, Bozza):
    [`PNT-0011`](../normativa/proposte/PNT-0011-concorrenza-strutturata.md);
    playbook: [`playbook-concorrenza.md`](playbook-concorrenza.md).
-   Freeze / post-D: [`coordinamento-onde.md`](coordinamento-onde.md).
+   Freeze / E aperta: [`coordinamento-onde.md`](coordinamento-onde.md).
    Materiali ChatGPT: [`docs/chatgpt/`](../chatgpt/LEGGIMI.md).
    Agentic: [`README.md`](README.md) —
    [`mappa-ingresso.md`](mappa-ingresso.md) / skill `orizzonte`.
@@ -83,21 +86,23 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (smoke VM verdi; non
    per solo oracolo PNT-0010/D4; **non** = compilatore TALE completo).
 8. **Freeze / path caldi:** vedi
-   [`coordinamento-onde.md`](coordinamento-onde.md) (post-D: sync su lower
+   [`coordinamento-onde.md`](coordinamento-onde.md) (E aperta: sync su lower
    prodotto / body `.seed` / golden seedbc). Terminologia: **piattaforma**,
    non «bersaglio».
-9. **Mappa onde D→E→F** (orizzonte; E/F non implementati in tranche D):
+9. **Mappa onde D→E→F**:
 
    | Onda | Stato | Obiettivo |
    | --- | --- | --- |
    | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
-   | **E** | Orizzonte | Lower **prodotto** (nucleo/hex o Seed-su-VM); oracolo host solo regressione CI |
+   | **E** | **Aperta / WIP** (#21) | Lower **prodotto** hex/nucleo; oracolo host solo regressione CI |
    | **F** | Orizzonte | Fase 6 roadmap: TALE oltre Seed (`talec` / §50 residue) — solo norma, non codice qui |
 
    Catena e2e dimostrata (D5):
    `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.
-   Non aprire implementazione E finché D5 non è su `main`. Non chiudere §50
-   «di fatto» in 0008/0009; PNT-0011 resta Bozza fuori dal cammino exit42.
+   Catena attesa (E): stesso contratto con lower prodotto in `nucleo/`
+   ([`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md)). Gate D5-su-`main`
+   soddisfatto; spike nucleo = E2+. Non chiudere §50 «di fatto» in 0008/0009;
+   PNT-0011 resta Bozza fuori dal cammino exit42.
 
 ## Struttura rilevante
 
