@@ -1,0 +1,4 @@
+# Rifiuto: se senza allora.
+procedura F() restituisce Naturale64.
+  se 1 uguale 1; ripeti restituisce 0.
+  restituisce 1.
