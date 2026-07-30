@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 V = ROOT / "docs" / "normativa" / "vettori"
 GOLDEN = V / "exit42.talo.bin"
-NEG_DIR = V / "talo-negativi"
+NEG_DIR = V / "negativi" / "talo"
 MANIFESTO = NEG_DIR / "manifesto.yml"
 
 # Tipi sezione PNT-0002 §5.4

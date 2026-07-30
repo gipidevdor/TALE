@@ -13,8 +13,7 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
 | [firma-e-run-exit42.md](firma-e-run-exit42.md) | Stadio firma ad hoc + run exit 42 (Binario G; non `taleld`) |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
-| [talo-negativi/](talo-negativi/) | Corpus negativo TALO v1 (PNT-0002 §7) |
-| [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma) |
+| [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma; TALO in `negativi/talo/`) |
 | [seedbc-v1.md](seedbc-v1.md) | Formato bytecode Seed (seedbc v1: magia, LE, versionato) |
 | [seedbc-opcode.yml](seedbc-opcode.yml) | Lessico opcode seedbc v1 (id → mnemonico) |
 
@@ -38,7 +37,7 @@ python3 strumenti/macho42-ref.py --no-sign \
 | --- | --- | --- |
 | `make verifica-vettori` | [`verifica-vettori.py`](../../../strumenti/verifica-vettori.py) | Golden TALO/A64 + magic/`__text`/`entryoff` sul pre-firma |
 | `make verifica-decode` | [`verifica-decode.py`](../../../strumenti/verifica-decode.py) | Encode↔decode A64 (catalogo + exit42) |
-| `make verifica-talo` | [`verifica-talo.py`](../../../strumenti/verifica-talo.py) | Validatore TALO v1 + corpus `talo-negativi/` |
+| `make verifica-talo` | [`verifica-talo.py`](../../../strumenti/verifica-talo.py) | Validatore TALO v1 + corpus `negativi/talo/` |
 | `make verifica-negativi` | [`verifica-negativi.py`](../../../strumenti/verifica-negativi.py) | Corpus [`negativi/`](negativi/LEGGIMI.md) effettivamente rifiutato |
 | `make verifica-onda-c` | [`seed-interprete.py`](../../../strumenti/seed-interprete.py) | Seed exit42 vs golden TALO/Mach-O |
 
