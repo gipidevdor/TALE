@@ -15,15 +15,17 @@ SPDX-License-Identifier: BSD-3-Clause
 
 # TALE
 
-Linguaggio di programmazione **nativo italiano**: compilato, staticamente tipizzato,
-memory-safe, fondato su **italiano tecnico normato**. Catena di compilazione
-autonoma — senza LLVM, Clang o GCC obbligatori; senza runtime, VM o GC obbligatori.
+Linguaggio di programmazione **nativo italiano** — compilato, staticamente tipizzato,
+memory-safe — fondato su **italiano tecnico normato**.
+
+Catena di compilazione autonoma: niente LLVM, Clang o GCC obbligatori;
+niente runtime, VM o GC obbligatori.
 
 ```text
 TALE  →  TALE-0  →  RI  →  AArch64  →  TALO  →  Mach-O
 ```
 
-Primo bersaglio: **Apple Silicon** / eseguibili **Mach-O**.
+Primo bersaglio: **Apple Silicon** · eseguibili **Mach-O**.
 
 ---
 
@@ -34,8 +36,9 @@ Primo bersaglio: **Apple Silicon** / eseguibili **Mach-O**.
 | Documento fondativo ([PNT-0001](docs/normativa/proposte/PNT-0001-documento-fondativo.md)) | Accettata / Fondativa |
 | Processo normativo ([PNT-0000](docs/normativa/proposte/PNT-0000-processo.md)) | Accettata |
 | Bootstrap formato ([PNT-0002](docs/normativa/proposte/PNT-0002-talo-minimo.md) · [0003](docs/normativa/proposte/PNT-0003-aarch64-minimo.md) · [0004](docs/normativa/proposte/PNT-0004-mach-o-minimo.md)) | Accettate |
-| Strumenti in TALE ([PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md)) | Bozza |
-| Roadmap | Bootstrap macchina → TALE-Seed → exit **42** |
+| Strumenti in TALE ([PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md)) | Accettata |
+| TALE-Seed ([PNT-0006](docs/normativa/proposte/PNT-0006-tale-seed.md)) | Bozza |
+| Roadmap | Bootstrap hex → Seed → `taleas`/`taleld` in TALE → exit **42** |
 | Prodotto (`src/`) | Solo TALE / nucleo macchina documentato |
 
 Prossimo passo: nucleo di bootstrap e TALE-Seed; poi `taleas` e `taleld` in TALE.
