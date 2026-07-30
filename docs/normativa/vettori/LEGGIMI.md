@@ -11,6 +11,7 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [exit42.macho.pre.hex](exit42.macho.pre.hex) / [.bin](exit42.macho.pre.bin) | Mach-O **pre-firma** (`MH_EXECUTE`, oracolo `--no-sign`) |
 | [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
+| [firma-e-run-exit42.md](firma-e-run-exit42.md) | Stadio firma ad hoc + run exit 42 (Binario G; non `taleld`) |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
 | [talo-negativi/](talo-negativi/) | Corpus negativo TALO v1 (PNT-0002 §7) |
 | [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma) |
@@ -47,3 +48,7 @@ Binario F — `Taleld` Seed sul golden TALO ≡ Mach-O pre-firma + mappa:
 `make prova-taleld-exit42`
 ([`prova-taleld-exit42.py`](../../../strumenti/prova-taleld-exit42.py);
 oracolo Onda C, non prodotto `taleld`).
+Firma ad hoc + esecuzione del pre-firma (stadio separato, **non** `taleld`):
+[`firma-e-run-exit42.md`](firma-e-run-exit42.md) · `make prova-exit42-run`
+(solo Darwin arm64; su Linux lo script SKIP / CI con
+`if: runner.os == 'macOS' && runner.arch == 'ARM64'`).

@@ -30,6 +30,8 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → [`src/seed/`](src/README.md) (TALE-Seed) → TALE.
    Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-decode`,
    `make verifica-onda-c` (non sono `taleld`/`taleas`).
+   Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-onda-c`,
+   `make prova-exit42-run` (firma+run pre-firma; non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente.
    Onda C (PNT-0010): interprete Seed host sotto `strumenti/seed-interprete.py` — oracolo, non prodotto.
    Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B/C oracolo).

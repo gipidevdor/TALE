@@ -38,4 +38,9 @@ SHA-256 canone `exit42.macho.pre.bin` (20480 byte):
 
 ```text
 46c8ec584e935aa0ffdf97e32061591bd7cab22285339e24552dbb858aaa4679
+make exit42-ref          # genera+firma+run (oracolo macho42-ref)
+make prova-exit42-run    # firma+run sul golden pre (Binario G; Darwin arm64)
+make verifica-vettori    # coerenza golden TALO / A64 / payload
 ```
+
+Procedura firma/run: [`firma-e-run-exit42.md`](firma-e-run-exit42.md).

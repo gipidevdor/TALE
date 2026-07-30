@@ -100,6 +100,12 @@ jobs:
         if: runner.arch == 'ARM64'
         run: make exit42-ref
 
+      # Binario G: firma+run su Mach-O pre (golden). Non eseguibile su Linux
+      # (job docs Ubuntu non lo invoca). Skip chiaro anche nello script se non Darwin arm64.
+      - name: Prova exit42 firma+run (Mach-O pre, solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-exit42-run
+
   changes:
     name: Path filter
     runs-on: ubuntu-latest
