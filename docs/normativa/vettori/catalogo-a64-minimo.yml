@@ -1,0 +1,52 @@
+# Catalogo AArch64 minimo (PNT-0003)
+# Formato di lavoro YAML — fonte dichiarativa per encode/decode (non è taleas).
+# Word riportate come valore a 32 bit; in memoria little-endian.
+
+versione_catalogo: 1
+architettura: AArch64
+endianness: little
+ambito: traguardo-42
+
+forme:
+  - id: MOVZ_64
+    mnemonico: movz
+    mask: 0xFF800000
+    value: 0xD2800000
+    campi:
+      - { nome: hw, lsb: 21, larghezza: 2, valori: [0, 1, 2, 3] }  # shift 0,16,32,48
+      - { nome: imm16, lsb: 5, larghezza: 16 }
+      - { nome: Rd, lsb: 0, larghezza: 5 }
+    note: "Xd := ZeroExtend(imm16) << (hw*16)"
+
+  - id: MOVK_64
+    mnemonico: movk
+    mask: 0xFF800000
+    value: 0xF2800000
+    campi:
+      - { nome: hw, lsb: 21, larghezza: 2, valori: [0, 1, 2, 3] }
+      - { nome: imm16, lsb: 5, larghezza: 16 }
+      - { nome: Rd, lsb: 0, larghezza: 5 }
+    note: "aggiorna finestra 16 bit; non usata nel programma campione 42"
+
+  - id: SVC
+    mnemonico: svc
+    mask: 0xFFE0001F
+    value: 0xD4000001
+    campi:
+      - { nome: imm16, lsb: 5, larghezza: 16 }
+    note: "su macOS tipicamente svc #0x80 → word 0xD4001001"
+
+  - id: RET_Xn
+    mnemonico: ret
+    mask: 0xFFFFFC1F
+    value: 0xD65F0000
+    campi:
+      - { nome: Xn, lsb: 5, larghezza: 5 }
+    note: "ret senza operando ≡ ret X30 → 0xD65F03C0"
+
+vettori_golden:
+  exit42:
+    sorgente: exit42.a64.txt
+    words_be_hex: [0xD2800540, 0xD2800030, 0xD4001001]
+    payload_le_hex: "400580D2300080D2011000D4"
+    file_bin: exit42.codice.bin

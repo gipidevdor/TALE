@@ -1,16 +1,19 @@
 # Vettori di prova (golden)
 
 Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
-(PNT-0001 §36, PNT-0003 §5.5, PNT-0004).
+(PNT-0001 §36, PNT-0002, PNT-0003 §5.5, PNT-0004).
 
 | File | Contenuto |
 | --- | --- |
 | [exit42.a64.txt](exit42.a64.txt) | Sorgente assembly minimo (mnemonici PNT-0003) |
-| [exit42.codice.hex](exit42.codice.hex) | Payload `CODICE` TALO: 12 byte little-endian |
-| [exit42.codice.bin](exit42.codice.bin) | Stesso payload in binario |
+| [exit42.codice.hex](exit42.codice.hex) / [.bin](exit42.codice.bin) | Payload `CODICE` (12 byte LE) |
+| [exit42.talo.hex](exit42.talo.hex) / [.bin](exit42.talo.bin) | Oggetto **TALO v1** con `_inizio` |
+| [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
+| [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
 
-Generatore di riferimento Mach-O (prova host, **non** `taleld`):
+Oracolo Mach-O (prova host, **non** `taleld`):
 [`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py).
 
-È uno script di supporto del repository (stdlib Python), non un prodotto della
-catena e non un sostituto di `taleld` (PNT-0005).
+Verifica coerenza golden:
+[`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
+(`make verifica-vettori`).

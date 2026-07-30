@@ -15,7 +15,7 @@ Linguaggio nativo, compilato, staticamente tipizzato, memory-safe, su **italiano
 
 Catena: `TALE → TALE-0 → RI → AArch64 → TALO → Mach-O`. Primo bersaglio: Apple Silicon / Mach-O. Nessun LLVM/Clang/GCC obbligatorio; nessun runtime/VM/GC obbligatorio.
 
-**Strumenti in TALE** (PNT-0005): `talec`, `taleas`, `taleld`, … si implementano in **sorgente TALE**. **Non** scrivere scaffold C/Zig/Rust degli strumenti (neanche come «oracolo» sotto `src/` o `prove/`). Bootstrap ammesso: codice macchina documentato → TALE-Seed → TALE (PNT-0001 §35).
+**Strumenti in TALE** (PNT-0005 Accettata): vietato C/Zig/Rust per `taleas`/`taleld`/…. Bootstrap: `src/bootstrap/` (hex) → TALE-Seed (PNT-0006) → TALE.
 
 ## Principi
 

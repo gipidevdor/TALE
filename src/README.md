@@ -2,11 +2,14 @@
 
 Qui vivono solo:
 
-1. sorgenti **TALE** degli strumenti ufficiali (`talec`, `taleas`, `taleld`, …);
-2. eventuale **nucleo di bootstrap** in codice macchina / esadecimale
-   documentato (PNT-0001 §35), non una toolchain C.
+1. **`bootstrap/`** — nucleo esadecimale / macchina documentato (pre-Seed);
+2. sorgenti **TALE-Seed** / **TALE** degli strumenti ufficiali, quando esisteranno.
 
-**Vietato:** C, Zig, Rust, C++ come implementazione (anche «temporanea»)
-degli strumenti. Norma: [PNT-0005](../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md).
+**Vietato:** C, Zig, Rust, C++ come implementazione degli strumenti (PNT-0005 Accettata).
 
-Vettori golden (testo/hex): [`docs/normativa/vettori/`](../docs/normativa/vettori/).
+| Elemento | Dove |
+| --- | --- |
+| Bootstrap hex | [`bootstrap/`](bootstrap/LEGGIMI.md) |
+| Golden canone | [`docs/normativa/vettori/`](../docs/normativa/vettori/LEGGIMI.md) |
+| Seed (bozza) | [PNT-0006](../docs/normativa/proposte/PNT-0006-tale-seed.md) |
+| Strumenti in TALE | [PNT-0005](../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) Accettata |

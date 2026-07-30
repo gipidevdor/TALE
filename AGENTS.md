@@ -12,7 +12,8 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
    Processo: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
    Documento fondativo (Accettata / Fondativa): [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md).
    Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
-   Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Bozza).
+   Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata).
+   TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Bozza).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
    Agentic: [`docs/agentic/`](docs/agentic/README.md).
    Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
@@ -22,9 +23,10 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
 5. **Licenza BSD-3-Clause** — non introdurre dipendenze con licenze
    incompatibili senza istruzione esplicita; non duplicare LICENSE.
 6. **CI onesta** — non fingere test del compilatore. Vedi `.github/workflows/ci.yml`.
-7. **PNT-0005:** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
-   Bootstrap: macchina → TALE-Seed → TALE. `strumenti/macho42-ref.py` è solo
-   ispezione, non `taleld`. Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
+7. **PNT-0005 (Accettata):** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
+   Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → TALE-Seed → TALE.
+   Oracoli: `make exit42-ref`, `make verifica-vettori` (non sono `taleld`/`taleas`).
+   Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.
 
 ## Struttura rilevante
 
@@ -34,10 +36,10 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
 | `docs/agentic/` | Playbook e policy per agent |
 | `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
 | `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
-| `src/` | Solo prodotto TALE / bootstrap macchina documentato |
+| `src/` | Prodotto TALE / `src/bootstrap/` hex documentato |
 | `prove/` | Policy prove (niente toolchain ospite parallela) |
 | `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
-| `strumenti/` | Script di supporto (docs, agent-check, oracolo 42) |
+| `strumenti/` | Script di supporto (docs, agent-check, oracoli) |
 
 ## Commit e remote
 

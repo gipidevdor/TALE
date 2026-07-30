@@ -32,6 +32,9 @@ jobs:
           chmod +x strumenti/valida-docs.sh
           make docs-check
 
+      - name: Verifica vettori golden
+        run: make verifica-vettori
+
       - name: Agent-check
         run: |
           chmod +x strumenti/agent-check.sh
@@ -57,10 +60,17 @@ jobs:
       - name: Valida documentazione su macOS
         run: make docs-check
 
+      - name: Verifica vettori golden su macOS
+        run: make verifica-vettori
+
       - name: Agent-check su macOS
         run: |
           chmod +x strumenti/agent-check.sh
           ./strumenti/agent-check.sh
+
+      - name: Oracolo exit 42 (solo macOS arm64)
+        if: runner.arch == 'ARM64'
+        run: make exit42-ref
 
   changes:
     name: Path filter
@@ -89,7 +99,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Vietato ospite C/Zig in src/
+      - name: Vietato ospite C/Zig in src/; bootstrap hex ammesso
         run: |
           set -euo pipefail
           if find src -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \) 2>/dev/null | grep -q .; then
@@ -97,22 +107,29 @@ jobs:
             find src -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \)
             exit 1
           fi
+          # Ammessi senza TOOLCHAIN_READY: README e nucleo bootstrap esadecimale (PNT-0001 §35).
           shopt -s nullglob
-          files=(src/*)
-          solo_docs=1
-          for p in "${files[@]}"; do
-            base=$(basename "$p")
-            case "$base" in
+          while IFS= read -r -d '' f; do
+            rel="${f#src/}"
+            case "$rel" in
               README.md|LEGGIMI.md|.gitkeep) ;;
-              *) solo_docs=0; break ;;
+              bootstrap|bootstrap/*)
+                case "${f##*.}" in
+                  md|txt|hex|bin|yml|yaml) ;;
+                  *)
+                    echo "::error::src/bootstrap ammette solo md/txt/hex/bin/yml — trovato: $rel"
+                    exit 1
+                    ;;
+                esac
+                ;;
+              *)
+                if [[ ! -f .github/TOOLCHAIN_READY ]]; then
+                  echo "::error::src/ contiene '$rel' senza .github/TOOLCHAIN_READY (ammessi: docs + bootstrap/)"
+                  exit 1
+                fi
+                echo "Build prodotto TALE da cablare quando TOOLCHAIN_READY (file: $rel)."
+                exit 1
+                ;;
             esac
-          done
-          if [[ ${#files[@]} -gt 0 && "$solo_docs" -eq 0 ]]; then
-            if [[ ! -f .github/TOOLCHAIN_READY ]]; then
-              echo "::error::src/ ha prodotto senza .github/TOOLCHAIN_READY"
-              exit 1
-            fi
-            echo "Build prodotto TALE da cablare quando TOOLCHAIN_READY."
-            exit 1
-          fi
-          echo "src/ conforme (docs o TALE) — ok."
+          done < <(find src -type f -print0)
+          echo "src/ conforme (docs/bootstrap hex o TALE) — ok."

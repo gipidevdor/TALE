@@ -1,18 +1,19 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori
 
 help:
 	@echo "Target disponibili:"
-	@echo "  make docs-check   — valida documentazione (strumenti/valida-docs.sh)"
-	@echo "  make agent-check  — completezza ambiente agentic"
-	@echo "  make exit42-ref   — oracolo Mach-O exit 42 (richiede macOS arm64)"
-	@echo "  make help         — mostra questo messaggio"
+	@echo "  make docs-check        — valida documentazione"
+	@echo "  make agent-check       — completezza ambiente agentic"
+	@echo "  make verifica-vettori  — coerenza golden TALO/A64"
+	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64)"
+	@echo "  make help              — mostra questo messaggio"
 
 docs-check:
 	@chmod +x strumenti/valida-docs.sh
 	./strumenti/valida-docs.sh
 	@if find src prove -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \) 2>/dev/null | grep -q .; then \
-		echo "FAIL: sorgenti ospite sotto src/ o prove/ (vietati — PNT-0005: strumenti in TALE)"; \
+		echo "FAIL: sorgenti ospite sotto src/ o prove/ (vietati — PNT-0005)"; \
 		find src prove -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \) 2>/dev/null; \
 		exit 1; \
 	fi
@@ -21,6 +22,10 @@ docs-check:
 agent-check:
 	@chmod +x strumenti/agent-check.sh
 	./strumenti/agent-check.sh
+
+verifica-vettori:
+	@chmod +x strumenti/verifica-vettori.py
+	python3 strumenti/verifica-vettori.py
 
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py

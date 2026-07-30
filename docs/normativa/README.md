@@ -27,7 +27,8 @@ PNT-NNNN-titolo-breve-kebab-case.md
 | [proposte/PNT-0002-talo-minimo.md](proposte/PNT-0002-talo-minimo.md) | Formato oggetto TALO minimo *(Accettata)* |
 | [proposte/PNT-0003-aarch64-minimo.md](proposte/PNT-0003-aarch64-minimo.md) | Sottoinsieme AArch64 minimo *(Accettata)* |
 | [proposte/PNT-0004-mach-o-minimo.md](proposte/PNT-0004-mach-o-minimo.md) | Mach-O minimo e punto d’ingresso *(Accettata)* |
-| [proposte/PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) | Strumenti della catena in TALE *(Bozza)* |
+| [proposte/PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) | Strumenti della catena in TALE *(Accettata)* |
+| [proposte/PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) | TALE-Seed bootstrap *(Bozza)* |
 | [vettori/](vettori/LEGGIMI.md) | Vettori golden del traguardo 42 |
 | [template.md](template.md) | Modello obbligatorio per nuove proposte |
 | [INDICE.md](INDICE.md) | Elenco ufficiale delle proposte e relativi stati |
@@ -41,4 +42,5 @@ PNT-NNNN-titolo-breve-kebab-case.md
 
 Le regole complete sono in **PNT-0000**. Il quadro fondativo è **PNT-0001**.
 Il bootstrap binario minimo è coperto da **PNT-0002–0004** (Accettate).
-La regola «strumenti ufficiali in TALE» / ospite solo come oracolo è **PNT-0005** (Bozza).
+La regola «strumenti ufficiali in TALE» è **PNT-0005** (Accettata).
+TALE-Seed è **PNT-0006** (Bozza).

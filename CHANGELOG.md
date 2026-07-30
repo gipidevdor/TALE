@@ -13,8 +13,9 @@ quando saranno rilasciati artefatti di toolchain.
 - Infrastruttura GitHub (workflow security, scorecard, release, issue forms).
 - `CHANGELOG.md`, `CITATION.cff`, `REUSE.toml`, `Makefile`, `.github/SUPPORT.md`.
 - PNT-0002…0004 (TALO / AArch64 / Mach-O minimi, Accettate).
-- PNT-0005 (Bozza): strumenti della catena scritti in TALE.
-- Vettori golden (`docs/normativa/vettori/`) e oracolo `strumenti/macho42-ref.py` (exit 42).
+- PNT-0005 (Accettata): strumenti della catena scritti in TALE.
+- PNT-0006 (Bozza): TALE-Seed.
+- Vettori golden TALO/A64 + `src/bootstrap/` + `make verifica-vettori` / `make exit42-ref`.
 - Ambiente agentic (`docs/agentic/`, skills, hooks, `make agent-check`).
 
 ### Cambiato

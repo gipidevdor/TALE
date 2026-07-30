@@ -1,7 +1,7 @@
 ---
 pnt: 0005
 titolo: "Strumenti della catena scritti in TALE"
-stato: In discussione
+stato: Accettata
 tipo: Standard
 creata: 2026-07-30
 aggiornata: 2026-07-30
@@ -22,7 +22,7 @@ richiede:
 | --- | --- |
 | Numero | PNT-0005 |
 | Titolo | Strumenti della catena scritti in TALE |
-| Stato | In discussione |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Progetto TALE |
 | Creata | 2026-07-30 |
