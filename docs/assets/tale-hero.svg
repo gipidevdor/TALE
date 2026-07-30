@@ -1,11 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE">
-  <rect width="1600" height="900" fill="#f3e6c8"/>
-  <circle cx="800" cy="288" r="10" fill="#0b3d91"/>
-  <text x="800" y="470" text-anchor="middle"
-        font-family="Georgia, Times New Roman, Times, serif"
-        font-size="168" fill="#1a1a1a">TALE</text>
-  <text x="800" y="560" text-anchor="middle"
-        font-family="Georgia, Times New Roman, Times, serif"
-        font-size="28" fill="#3d3428">italiano tecnico normato &#183; AArch64 &#183; Mach-O</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE &#8212; linguaggio nativo italiano">
+  <rect width="1600" height="900" fill="#f7f4ef"/>
+  <text x="800" y="420" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="180" font-weight="700" fill="#111111" letter-spacing="0.08em">TALE<tspan fill="#0b3d91">.</tspan></text>
+  <text x="800" y="520" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#333333" letter-spacing="0.04em">Linguaggio nativo italiano &#183; compilato &#183; tipizzato &#183; memory-safe</text>
+  <text x="800" y="570" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#555555">TALE &#183; TALE-0 &#183; RI &#183; AArch64 &#183; TALO &#183; Mach-O</text>
 </svg>
