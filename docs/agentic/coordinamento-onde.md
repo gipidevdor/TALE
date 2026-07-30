@@ -1,0 +1,40 @@
+# Coordinamento onde parallele — freeze map
+
+Regole anti-collisione tra chat/agent che lavorano in parallelo sulla roadmap
+TALE (Onda B, PNT-0007/hero, binari A–D, Onda C). Prima di aprire PR su path
+«caldi», sincronizzare con la chat owner o attendere il merge della loro onda.
+
+## Path in freeze (non modificare senza sync)
+
+| Path / pattern | Motivo |
+| --- | --- |
+| `src/seed/**` | Onda B / Seed — sorgenti ufficiali |
+| `src/bootstrap/nucleo/**` | Onda B — nuclei macchina (writer / encode) |
+| `docs/assets/tale-hero.*` | Asset hero — ownership dedicata |
+| `docs/normativa/proposte/PNT-0007*` | PNT-0007 in corso — non riscrivere il body |
+
+## Owner chat
+
+| Ambito | Chat (id) |
+| --- | --- |
+| Onda B / Seed | `e4c074d6` |
+| PNT-0007 / hero | `004afb6e` |
+
+## Terminologia
+
+Usare **piattaforma** (non «bersaglio») per architettura / formato eseguibile.
+Allineato a PNT-0001 e alle regole agentic del repository.
+
+## Binari A–D — path consentiti (senza sync owner)
+
+Lavoro parallelo ammesso su path disgiunti dai freeze:
+
+| Binario | Ambito tipico |
+| --- | --- |
+| A | `docs/normativa/vettori/` (decode/roundtrip A64), `strumenti/verifica-*` |
+| B | validatore TALO, corpus sotto vettori / `strumenti/verifica-*` |
+| C | prove negative, chiarimenti oracolo vs `taleld` in `prove/` e docs vettori |
+| D | PNT nuove (`PNT-0008` e successive), INDICE; non toccare body PNT-0007 |
+
+Oracoli e script di verifica host restano consentiti; non sono `taleas`/`taleld`
+(PNT-0005). Marker `.github/TOOLCHAIN_READY` solo con prodotto reale.

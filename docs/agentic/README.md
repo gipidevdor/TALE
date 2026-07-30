@@ -22,6 +22,7 @@ Non è marketing: sono playbook, checklist e policy verificabili.
 | [template-brief-subagent.md](template-brief-subagent.md) | Brief per Task/subagent |
 | [policy-evidenze.md](policy-evidenze.md) | Evidenze, determinismo, no API inventate |
 | [mcp.md](mcp.md) | Quali MCP usare e quando |
+| [coordinamento-onde.md](coordinamento-onde.md) | Freeze path caldi e owner chat parallele |
 
 ## Skill di progetto
 

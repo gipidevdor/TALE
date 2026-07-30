@@ -27,6 +27,11 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → [`src/seed/`](src/README.md) (TALE-Seed) → TALE.
    Oracoli: `make exit42-ref`, `make verifica-vettori` (non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente. Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B).
+8. **Freeze onde parallele:** non modificare senza sync
+   `src/seed/**`, `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,
+   `docs/normativa/proposte/PNT-0007*`. Mappa owner e path consentiti (binari A–D):
+   [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
+   Terminologia: **piattaforma**, non «bersaglio».
 
 ## Struttura rilevante
 
