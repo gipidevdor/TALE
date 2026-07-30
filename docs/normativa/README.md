@@ -24,9 +24,10 @@ PNT-NNNN-titolo-breve-kebab-case.md
 | --- | --- |
 | [proposte/PNT-0000-processo.md](proposte/PNT-0000-processo.md) | Processo normativo (come scrivere, discutere, approvare, ritirare) |
 | [proposte/PNT-0001-documento-fondativo.md](proposte/PNT-0001-documento-fondativo.md) | Documento fondativo / generale di progetto |
-| [proposte/PNT-0002-talo-minimo.md](proposte/PNT-0002-talo-minimo.md) | Formato oggetto TALO minimo *(Bozza)* |
-| [proposte/PNT-0003-aarch64-minimo.md](proposte/PNT-0003-aarch64-minimo.md) | Sottoinsieme AArch64 minimo *(Bozza)* |
-| [proposte/PNT-0004-mach-o-minimo.md](proposte/PNT-0004-mach-o-minimo.md) | Mach-O minimo e punto d’ingresso *(Bozza)* |
+| [proposte/PNT-0002-talo-minimo.md](proposte/PNT-0002-talo-minimo.md) | Formato oggetto TALO minimo *(Accettata)* |
+| [proposte/PNT-0003-aarch64-minimo.md](proposte/PNT-0003-aarch64-minimo.md) | Sottoinsieme AArch64 minimo *(Accettata)* |
+| [proposte/PNT-0004-mach-o-minimo.md](proposte/PNT-0004-mach-o-minimo.md) | Mach-O minimo e punto d’ingresso *(Accettata)* |
+| [proposte/PNT-0005-strumenti-in-tale.md](proposte/PNT-0005-strumenti-in-tale.md) | Strumenti della catena in TALE *(Bozza)* |
 | [template.md](template.md) | Modello obbligatorio per nuove proposte |
 | [INDICE.md](INDICE.md) | Elenco ufficiale delle proposte e relativi stati |
 

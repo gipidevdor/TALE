@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
 #include "talo.h"
 #include "../fondazione/le.h"
+#include <stddef.h>
 
 int tale_talo_header_leggi(const uint8_t *buf, size_t len, tale_talo_header *out)
 {

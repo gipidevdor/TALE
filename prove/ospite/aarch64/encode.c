@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: BSD-3-Clause */
 #include "encode.h"
+#include <stddef.h>
 
 #define MOVZ64_BASE 0xD2800000u
 #define MOVK64_BASE 0xF2800000u

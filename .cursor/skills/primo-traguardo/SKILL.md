@@ -37,6 +37,8 @@ questa skill.
 ## Cosa non fare
 
 - Non creare stub di compilatore in `src/` «per far passare la CI».
+- Non implementare gli strumenti ufficiali in C/Zig sotto `src/` (PNT-0005):
+  ospite solo in `prove/ospite/`.
 - Non aggiungere job CI che fingono build/test del compilatore.
 - Non dichiarare il traguardo raggiunto senza binario ed evidenze riproducibili.
 

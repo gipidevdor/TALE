@@ -1,27 +1,31 @@
 ---
-description: Convenzioni per la futura area src/ della toolchain TALE
+description: Convenzioni per l’area src/ della toolchain TALE (prodotto ufficiale)
 globs: src/**/*
 alwaysApply: false
 ---
 
 # Toolchain / `src/`
 
-Questa regola si attiva quando esiste codice sotto `src/`.
+Questa regola si attiva quando esiste contenuto sotto `src/`.
 
 ## Principi
 
-- Catena proprietaria: nessun LLVM/Clang/GCC obbligatorio.
+- **Implementazione ufficiale in TALE** (PNT-0005): non espandere C/Zig/altro come prodotto qui.
+- Catena proprietaria: nessun LLVM/Clang/GCC obbligatorio per il prodotto.
 - Bersaglio iniziale: AArch64 / Mach-O su Apple Silicon.
 - Primo traguardo binario: eseguibile che restituisce **42** via `taleas` + `taleld`.
+- Bootstrap ammesso: codice macchina → assemblatore minimo → TALE-Seed (PNT-0001 §35).
 - Correttezza e determinismo prima delle ottimizzazioni.
-- Tipi e contratti espliciti; niente comportamento nascosto.
+- Oracoli host: solo in `prove/ospite/`, mai come binari di rilascio.
 
 ## CI
 
-- Non aggiungere job che fingono test finché non esistono build/test reali.
-- Il marker `.github/TOOLCHAIN_READY` esiste solo quando la CI di build è cablata.
+- Non aggiungere job che fingono test finché non esistono build/test reali del prodotto.
+- Il marker `.github/TOOLCHAIN_READY` esiste solo quando la CI di build del prodotto è cablata.
 - Path-filter: `src/**`, `strumenti/compilatore/**` — vedi `.github/workflows/ci.yml`.
+- Un `src/` con sola documentazione di riserva non richiede `TOOLCHAIN_READY`.
 
 ## Normativa
 
 Decisioni di formato (TALO), ISA, ABI, Mach-O: solo tramite PNT, non «come gli altri compilatori».
+Vincolo linguaggio strumenti: [PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md).

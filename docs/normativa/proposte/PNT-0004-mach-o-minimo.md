@@ -1,7 +1,7 @@
 ---
 pnt: 0004
 titolo: "Generazione Mach-O minima e punto d’ingresso"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-07-30
 aggiornata: 2026-07-30
@@ -24,7 +24,7 @@ richiede:
 | --- | --- |
 | Numero | PNT-0004 |
 | Titolo | Generazione Mach-O minima e punto d’ingresso |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Progetto TALE |
 | Creata | 2026-07-30 |

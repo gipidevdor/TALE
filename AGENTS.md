@@ -19,7 +19,13 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
 5. **Licenza BSD-3-Clause** — non introdurre dipendenze con licenze
    incompatibili senza istruzione esplicita; non duplicare LICENSE.
 6. **CI onesta** — non aggiungere job che fingono test del compilatore finché
-   non esiste codice sotto `src/` (o equivalente). Vedi `.github/workflows/ci.yml`.
+   non esiste codice di **prodotto** sotto `src/` (TALE / bootstrap macchina).
+   Vedi `.github/workflows/ci.yml`.
+7. **Strumenti ufficiali in TALE** — `talec`, `taleas`, `taleld`, … come prodotto
+   sono sorgente TALE (dopo TALE-Seed), non C/Zig/Rust. Vedi
+   [PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Bozza).
+   Host solo come oracolo in `prove/ospite/`. Non espandere scaffold ospite
+   come implementazione ufficiale.
 
 ## Struttura rilevante
 
@@ -29,6 +35,8 @@ toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
 | `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
 | `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
 | `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
+| `src/` | Prodotto ufficiale (TALE / bootstrap macchina); non ospite |
+| `prove/ospite/` | Oracoli host temporanei (non rilascio) |
 | `strumenti/` | Script di supporto (`valida-docs`, `agent-check`) |
 | `docs/agentic/` | Playbook operativi per agent |
 | `.cursor/` | Rules, skills e hooks Cursor |

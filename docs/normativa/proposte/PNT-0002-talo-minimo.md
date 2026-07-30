@@ -1,7 +1,7 @@
 ---
 pnt: 0002
 titolo: "Formato oggetto TALO minimo"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-07-30
 aggiornata: 2026-07-30
@@ -22,7 +22,7 @@ richiede:
 | --- | --- |
 | Numero | PNT-0002 |
 | Titolo | Formato oggetto TALO minimo |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Progetto TALE |
 | Creata | 2026-07-30 |

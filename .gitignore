@@ -142,3 +142,9 @@ temp/
 !default.mode2v3
 *.perspectivev3
 !default.perspectivev3
+
+# Artefatti prove Fase 1
+/prove/prova_fondazione
+/prove/prova_aarch64
+/prove/prova_talo
+/build/

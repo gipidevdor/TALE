@@ -80,12 +80,12 @@ jobs:
           filters: |
             toolchain:
               - 'src/**'
+              - 'prove/ospite/**'
               - 'strumenti/compilatore/**'
-              - 'Cargo.toml'
               - 'Makefile'
 
   toolchain:
-    name: Toolchain (Fase 1)
+    name: Oracolo ospite (macOS arm64)
     needs: changes
     if: needs.changes.outputs.toolchain == 'true'
     runs-on: macos-latest
@@ -93,5 +93,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Prove Fase 1 (C99)
-        run: make test
+      - name: Prove oracolo ospite (C99, non prodotto)
+        run: |
+          set -euo pipefail
+          make test

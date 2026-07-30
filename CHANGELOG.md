@@ -12,10 +12,13 @@ quando saranno rilasciati artefatti di toolchain.
 
 - Infrastruttura GitHub (workflow security, scorecard, release, issue forms).
 - `CHANGELOG.md`, `CITATION.cff`, `REUSE.toml`, `Makefile`, `.github/SUPPORT.md`.
+- PNT-0002…0004 (TALO / AArch64 / Mach-O minimi, Accettate).
+- PNT-0005 (Bozza): strumenti della catena scritti in TALE.
 
 ### Cambiato
 
 - Licenza del repository: da proprietaria a **BSD 3-Clause** (BSD-3-Clause).
+- Scaffold C riclassificato sotto `prove/ospite/` (oracolo); `src/` riservato a TALE / bootstrap.
 
 ## [0.0.0] — 2026-07-30
 

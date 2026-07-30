@@ -1,6 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE  linguaggio nativo italiano">
-  <rect width="1600" height="900" fill="#f7f4ef"/>
-  <text x="800" y="420" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="180" font-weight="700" fill="#111111" letter-spacing="0.08em">TALE<tspan fill="#0b3d91">.</tspan></text>
-  <text x="800" y="520" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="28" fill="#333333" letter-spacing="0.04em">Linguaggio nativo italiano · compilato · tipizzato · memory-safe</text>
-  <text x="800" y="570" text-anchor="middle" font-family="ui-monospace, Menlo, monospace" font-size="20" fill="#555555">TALE ’ TALE-0 ’ RI ’ AArch64 ’ TALO ’ Mach-O</text>
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE - italiano tecnico normato">
+  <defs>
+    <linearGradient id="piano" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f7f4ef"/>
+      <stop offset="100%" stop-color="#efe8de"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#piano)"/>
+  <line x1="280" y1="300" x2="1320" y2="300" stroke="#0b3d91" stroke-width="2" opacity="0.35"/>
+  <text x="800" y="455" text-anchor="middle"
+        font-family="Didot, 'Bodoni MT', 'Playfair Display', Georgia, serif"
+        font-size="200" font-weight="700" fill="#111111" letter-spacing="0.12em">TALE<tspan fill="#0b3d91">.</tspan></text>
+  <text x="800" y="545" text-anchor="middle"
+        font-family="Didot, 'Bodoni MT', Georgia, serif"
+        font-size="26" fill="#2a2a2a" letter-spacing="0.18em">italiano tecnico normato &#183; AArch64 &#183; Mach-O</text>
+  <line x1="280" y1="600" x2="1320" y2="600" stroke="#111111" stroke-width="1" opacity="0.2"/>
+  <text x="800" y="660" text-anchor="middle"
+        font-family="ui-monospace, Menlo, Consolas, monospace"
+        font-size="18" fill="#555555" letter-spacing="0.06em">TALE &#8594; TALE-0 &#8594; RI &#8594; AArch64 &#8594; TALO &#8594; Mach-O</text>
 </svg>

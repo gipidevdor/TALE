@@ -1,7 +1,7 @@
 ---
 pnt: 0003
 titolo: "Sottoinsieme AArch64 minimo"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-07-30
 aggiornata: 2026-07-30
@@ -22,7 +22,7 @@ richiede:
 | --- | --- |
 | Numero | PNT-0003 |
 | Titolo | Sottoinsieme AArch64 minimo |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Progetto TALE |
 | Creata | 2026-07-30 |
