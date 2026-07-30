@@ -13,7 +13,7 @@ Ultimo aggiornamento: 2026-07-30.
 | 0006 | TALE-Seed — nucleo minimo per bootstrap | Accettata | [PNT-0006-tale-seed.md](proposte/PNT-0006-tale-seed.md) |
 | 0007 | VM seedbc — bytecode Seed e interprete macchina | Accettata | [PNT-0007-seed-vm.md](proposte/PNT-0007-seed-vm.md) |
 | 0008 | Grammatica LL(1) di TALE-Seed v1 | Accettata | [PNT-0008-grammatica-ll1-seed.md](proposte/PNT-0008-grammatica-ll1-seed.md) |
-| 0009 | Forma dei moduli TALE-Seed v1 | Bozza | [PNT-0009-forma-moduli-seed.md](proposte/PNT-0009-forma-moduli-seed.md) |
+| 0009 | Forma dei moduli TALE-Seed v1 | Accettata | [PNT-0009-forma-moduli-seed.md](proposte/PNT-0009-forma-moduli-seed.md) |
 | 0010 | Onda C — runtime Seed (interprete host verificabile) | Accettata | [PNT-0010-onda-c-runtime-seed.md](proposte/PNT-0010-onda-c-runtime-seed.md) |
 | 0011 | Concorrenza strutturata di compiti con determinismo osservabile | Bozza | [PNT-0011-concorrenza-strutturata.md](proposte/PNT-0011-concorrenza-strutturata.md) |
 
