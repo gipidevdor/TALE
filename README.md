@@ -37,11 +37,15 @@ Prima piattaforma: **Apple Silicon** · eseguibili **Mach-O**.
 | Processo normativo ([PNT-0000](docs/normativa/proposte/PNT-0000-processo.md)) | Accettata |
 | Bootstrap formato ([PNT-0002](docs/normativa/proposte/PNT-0002-talo-minimo.md) · [0003](docs/normativa/proposte/PNT-0003-aarch64-minimo.md) · [0004](docs/normativa/proposte/PNT-0004-mach-o-minimo.md)) | Accettate |
 | Strumenti in TALE ([PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md)) | Accettata |
-| TALE-Seed ([PNT-0006](docs/normativa/proposte/PNT-0006-tale-seed.md)) | Bozza |
-| Roadmap | Bootstrap hex → Seed → `taleas`/`taleld` in TALE → exit **42** |
-| Prodotto (`src/`) | Solo TALE / nucleo macchina documentato |
+| TALE-Seed ([PNT-0006](docs/normativa/proposte/PNT-0006-tale-seed.md)) | Accettata |
+| Seed VM / seedbc ([PNT-0007](docs/normativa/proposte/PNT-0007-seed-vm.md)) | Accettata |
+| Lower Seed — norma ([PNT-0008](docs/normativa/proposte/PNT-0008-grammatica-ll1-seed.md) · [0009](docs/normativa/proposte/PNT-0009-forma-moduli-seed.md)) | Accettate (Onda D chiusa) |
+| Roadmap | Hex → Seed → oracoli/VM → lower **prodotto** (E) → TALE oltre Seed (F) |
+| Prodotto (`src/`) | Bootstrap + Seed + nuclei macchina; oracoli host ≠ prodotti ufficiali |
 
-Prossimo passo: nucleo di bootstrap e TALE-Seed; poi `taleas` e `taleld` in TALE.
+Prossimo passo: lower **prodotto** (Onda E) e, oltre Seed, `talec` / §50 residue
+solo per norma (Onda F). Il cammino dimostrabile exit **42** resta via
+`taleas`/`taleld` (Seed) e catena Mach-O.
 
 ---
 
@@ -66,6 +70,7 @@ Il corpo di PNT-0001 non si duplica fuori da quel file.
 | :--- | :--- |
 | Agent — metodo | [`AGENTS.md`](AGENTS.md) |
 | Agent — prodotto TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
+| Agent — cultura / leave-better | [`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md) |
 | Playbook operativi | [`docs/agentic/`](docs/agentic/README.md) |
 | Contributi | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Sicurezza | [`SECURITY.md`](SECURITY.md) |
