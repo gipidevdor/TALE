@@ -4,7 +4,7 @@ SPDX-License-Identifier: BSD-3-Clause
 -->
 
 <p align="center">
-  <img src="docs/assets/tale-hero.svg" alt="TALE — italiano tecnico normato" width="100%">
+  <img src="docs/assets/tale-hero.png" alt="TALE — italiano tecnico normato" width="100%">
 </p>
 
 <p align="center">
@@ -65,8 +65,6 @@ Il corpo di PNT-0001 non si duplica fuori da quel file.
 | Playbook operativi | [`docs/agentic/`](docs/agentic/README.md) |
 | Contributi | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | Sicurezza | [`SECURITY.md`](SECURITY.md) |
-
-Controlli locali:
 
 ```bash
 make docs-check
