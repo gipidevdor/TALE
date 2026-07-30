@@ -25,7 +25,8 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
 6. **CI onesta** — non fingere test del compilatore. Vedi `.github/workflows/ci.yml`.
 7. **PNT-0005 (Accettata):** vietato C/Zig/Rust per gli strumenti (anche sotto `prove/`).
    Percorso: [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) → [`src/seed/`](src/README.md) (TALE-Seed) → TALE.
-   Oracoli: `make exit42-ref`, `make verifica-vettori` (non sono `taleld`/`taleas`).
+   Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-decode`
+   (non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente. Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B).
 8. **Freeze onde parallele:** non modificare senza sync
    `src/seed/**`, `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,

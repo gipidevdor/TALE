@@ -29,3 +29,7 @@ python3 strumenti/macho42-ref.py --no-sign \
 Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
 [`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
 (`make verifica-vettori`).
+
+Verifica encode↔decode A64 (catalogo + exit42, PNT-0003 §7):
+[`../../../strumenti/verifica-decode.py`](../../../strumenti/verifica-decode.py)
+(`make verifica-decode`). Non è `taleas`.

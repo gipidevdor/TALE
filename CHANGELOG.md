@@ -19,6 +19,7 @@ quando saranno rilasciati artefatti di toolchain.
 - Ambiente agentic (`docs/agentic/`, skills, hooks, `make agent-check`).
 - Onda B (Seed + nuclei macchina): sorgenti `src/seed/` (`.seed`), nuclei writer/encode in `src/bootstrap/nucleo/`, lessico/verifica Seed (`make verifica-seed`) — senza `TOOLCHAIN_READY`.
 - Nota Onda C: prossimo passo = interprete Seed o abbassamento Seed→A64; `TOOLCHAIN_READY` non ancora.
+- Binario A: `make verifica-decode` — encode↔decode A64 minimo (catalogo + exit42), CI.
 
 ### Cambiato
 

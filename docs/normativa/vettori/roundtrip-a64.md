@@ -4,9 +4,11 @@ Documento di prova testuale per **encode → decode → encode** sul catalogo
 dichiarativo [`catalogo-a64-minimo.yml`](catalogo-a64-minimo.yml).
 
 Normativa: PNT-0003 §5.7–§7; PNT-0001 Fase 1 (codificatore / decodificatore /
-prove di corrispondenza). Questo file **non** è `taleas` né un oracolo
-eseguibile: è la tabella di prove documentali richiesta prima dell’implementazione
-in TALE-Seed / TALE.
+prove di corrispondenza). Questo file **non** è `taleas`: è la tabella di prove
+documentali. L’oracolo host eseguibile (non prodotto ufficiale) è
+[`../../../strumenti/verifica-decode.py`](../../../strumenti/verifica-decode.py)
+(`make verifica-decode`): applica le stesse formule, verifica i vettori del
+catalogo e le 3 istruzioni exit42 contro `exit42.codice.bin`.
 
 ## Invarianti
 

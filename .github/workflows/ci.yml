@@ -35,6 +35,9 @@ jobs:
       - name: Verifica vettori golden
         run: make verifica-vettori
 
+      - name: Verifica decode/round-trip A64
+        run: make verifica-decode
+
       - name: Verifica lessico Seed
         run: make verifica-seed
 
@@ -65,6 +68,9 @@ jobs:
 
       - name: Verifica vettori golden su macOS
         run: make verifica-vettori
+
+      - name: Verifica decode/round-trip A64 su macOS
+        run: make verifica-decode
 
       - name: Verifica lessico Seed su macOS
         run: make verifica-seed
