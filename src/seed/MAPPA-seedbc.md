@@ -12,7 +12,26 @@ sorgenti ufficiali `.seed` e le etichette / offset relativi nella
 | Lessico opcode | [`seedbc-opcode.yml`](../../docs/normativa/vettori/seedbc-opcode.yml) (`versione_opcode: 1`) |
 | Norma | [PNT-0007](../../docs/normativa/proposte/PNT-0007-seed-vm.md) (Accettata) |
 | Semantica VM | [`SPEC-seed-vm.md`](../bootstrap/SPEC-seed-vm.md) |
+| Lower (SPEC) | [`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md) (Onda D3) |
 | Artefatti C2 | `taleas.seedbc.bin`, `taleld.seedbc.bin` (+ `.hex`) — presenti in tree |
+
+## Contratto lower (Onda D3 / D4)
+
+Il lower `.seed` → seedbc è definito in
+[`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md). Contratto verso questa
+mappa e i golden:
+
+| Vincolo | Regola |
+| --- | --- |
+| Accettazione D4 | L’uscita del lower (oracolo incluso) deve essere **byte-identica** a `taleas.seedbc.bin` e `taleld.seedbc.bin` |
+| Layout attuale | **Flattened** C2: solo `_ingresso` a offset `0`; procedure nominate = `n/d` |
+| Layout strutturato | Previsto in questa mappa (catene `call` / offset per entry); **non** sostituisce i golden senza PNT esplicita di bump |
+| Formato | Nessuna estensione opcode/header in D3: seedbc v1 + `versione_opcode: 1` invariati |
+| Lessico Seed | `procedura` / `restituisce` (PNT-0006 / 0008 / 0009) |
+
+Preferire sempre il criterio **byte-identico** ai `.seedbc.bin` C2 esistenti.
+Equivalenza semantica VM (stesso `uscita` a `halt`) **non** basta per chiudere
+D4 se i byte differiscono.
 
 ## Nota sugli offset (stato post-C2)
 
@@ -35,7 +54,8 @@ Layout C2 effettivo: **stream flattened** da `_ingresso` (= header `ingresso` =
 
 La tabella «layout previsto» sotto resta vincolante per un lower strutturato
 successivo; gli offset per-procedura restano `n/d` finché il bin non espone
-entry separate. Non inventare offset fittizi.
+entry separate. Non inventare offset fittizi. Per l’accettazione Onda D vedi
+§ Contratto lower e [`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md) §0 / §5.
 
 ## Layout file seedbc (comune)
 
@@ -269,8 +289,10 @@ Con `taleas.seedbc.bin` / `taleld.seedbc.bin` nel tree:
    flattened (nessuna tabella simboli in seedbc v1).
 3. Confermare che lo stream termina con `halt` e che l’uscita attesa resta
    TALO 177 / Mach-O pre 20480 (smoke C3c/C3d).
-4. Ownership di questa mappa: solo il presente file Markdown; non modificare
-   `.bin`/`.hex` da qui.
+4. Lower (D4): `cmp`/SHA byte-identico verso questi `.bin` (SPEC-seed-lower §0);
+   non modificare `.bin`/`.hex` da questa mappa.
+5. Ownership di questa mappa: solo il presente file Markdown per il contratto
+   documentale; bump golden solo con PNT/issue espliciti.
 
 Validazione formato (senza eseguire la VM):
 `strumenti/verifica-seedbc.py`, `make verifica-seedbc`.
@@ -282,7 +304,10 @@ Validazione formato (senza eseguire la VM):
 - [PNT-0007](../../docs/normativa/proposte/PNT-0007-seed-vm.md) — VM seedbc, ABI stack, opcode minimi
 - [PNT-0005](../../docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) — vietato `taleas`/`taleld` ospite
 - [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) — sorgenti `.seed`; lessico `procedura` / `restituisce`
+- [PNT-0008](../../docs/normativa/proposte/PNT-0008-grammatica-ll1-seed.md) — grammatica LL(1) Seed
+- [PNT-0009](../../docs/normativa/proposte/PNT-0009-forma-moduli-seed.md) — forma moduli / ingressi
 - [`seedbc-v1.md`](../../docs/normativa/vettori/seedbc-v1.md) — contenitore LE, SezioneCodice, `rel32`
 - [`seedbc-opcode.yml`](../../docs/normativa/vettori/seedbc-opcode.yml) — id → mnemonico
 - [`SPEC-seed-vm.md`](../bootstrap/SPEC-seed-vm.md) — semantica, halt, criterio exit42
+- [`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md) — pipeline lower e criterio byte-identico
 - [`taleas.seed`](taleas.seed), [`taleld.seed`](taleld.seed), [`LEGGIMI.md`](LEGGIMI.md)
