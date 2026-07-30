@@ -140,6 +140,16 @@ Oracolo D (invariato, anche su Linux CI):
 make verifica-seed-lower
 ```
 
+Ponte host E3 (`abbassa.seed` via `seed-interprete`; **non** prodotto, **non**
+sostituisce hex E2; analogia PNT-0010):
+
+```bash
+make verifica-abbassa-host
+```
+
+Vedi [`src/seed/LEGGIMI.md`](../../seed/LEGGIMI.md) § abbassa. Emissione
+strutturata: PNT-0012 Bozza (norma parallela).
+
 ### Ambito dello spike (onesto)
 
 I nuclei E2 implementano la **emissione flattened** SPEC §5 con canone
@@ -156,10 +166,10 @@ golden. E2 **non** è il cammino di crescita.
 | --- | --- | --- |
 | **E0** | In main (#22) | Issue, freeze, LEGGIMI, puntatori |
 | **E1** | Documentata qui | design storico hex/nucleo; contratto; oracolo = regressione |
-| **E2** | In main (#23) | smoke intermedio: `taleas`+`taleld` nucleo ≡ golden |
-| **E3** | **In corso** | Seed (`abbassa`) + PNT seedbc strutturato; parse `.seed` reale |
-| **E4** | — | Make/CI prodotto + smoke invariati; abbassa su seed-vm |
-| **E5** | — | Deprecare hex E2 come path primario; chiusura / freeze post-E |
+| **E2** | In main (#23) | smoke intermedio: `taleas`+`taleld` nucleo ≡ golden; `verifica-seed-lower-prodotto` |
+| **E3** | **In corso** | Seed (`abbassa.seed`) + PNT seedbc strutturato; parse `.seed` reale; `make verifica-abbassa-host` (host); hex E2 resta |
+| **E4** | — | Make/CI prodotto + smoke invariati |
+| **E5** | — | Deprecare hex E2 come path primario; abbassa su seed-vm; chiusura / freeze post-E |
 
 ## Fuori scope
 
