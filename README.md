@@ -4,7 +4,10 @@ SPDX-License-Identifier: BSD-3-Clause
 -->
 
 <p align="center">
-  <img src="docs/assets/tale-hero.svg" alt="TALE — italiano tecnico normato" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/tale-hero-dark.svg">
+    <img src="docs/assets/tale-hero.svg" alt="TALE — linguaggio e toolchain: italiano tecnico normato, catena TALE→TALE-0→RI→AArch64→TALO→Mach-O" width="100%">
+  </picture>
 </p>
 
 <p align="center">
@@ -15,17 +18,18 @@ SPDX-License-Identifier: BSD-3-Clause
 
 # TALE
 
-Linguaggio di programmazione **nativo italiano** — compilato, staticamente tipizzato,
-memory-safe — fondato su **italiano tecnico normato**.
+**TALE** è un **linguaggio di programmazione** nativo in **italiano tecnico normato**
+e la relativa **toolchain** di compilazione (`taleas`, `taleld`, formato **TALO**)
+verso eseguibili **Mach-O** su **Apple Silicon** (**AArch64**).
 
-Catena di compilazione autonoma: niente LLVM, Clang o GCC obbligatori;
-niente runtime, VM o GC obbligatori.
+Compilato, staticamente tipizzato, memory-safe. Catena proprietaria — niente LLVM,
+Clang o GCC obbligatori; niente runtime, VM o GC obbligatori sul prodotto finale.
 
 ```text
 TALE  →  TALE-0  →  RI  →  AArch64  →  TALO  →  Mach-O
 ```
 
-Prima piattaforma: **Apple Silicon** · eseguibili **Mach-O**.
+Asset hero / Open Graph: [`docs/assets/LEGGIMI.md`](docs/assets/LEGGIMI.md).
 
 ---
 
