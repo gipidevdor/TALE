@@ -40,8 +40,18 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-talo` | [`verifica-talo.py`](../../../strumenti/verifica-talo.py) | Validatore TALO v1 + corpus `negativi/talo/` |
 | `make verifica-negativi` | [`verifica-negativi.py`](../../../strumenti/verifica-negativi.py) | Corpus [`negativi/`](negativi/LEGGIMI.md) effettivamente rifiutato |
 | `make verifica-onda-c` | [`seed-interprete.py`](../../../strumenti/seed-interprete.py) | Seed exit42 vs golden TALO/Mach-O |
+| `make verifica-seed-lower` | [`seed-lower.py`](../../../strumenti/seed-lower.py) | `.seed` ≡ golden `*.seedbc.bin` (Onda D; ≠ prodotto) |
 
 Nessuno di questi script è `taleas` o `taleld`.
+
+### Catena e2e (Onda D + C3)
+
+```text
+.seed --(verifica-seed-lower)--> ≡ .seedbc.bin
+     --(seed-run-taleas/taleld)--> golden TALO/Mach-O / exit 42
+```
+
+Dettaglio: [`src/bootstrap/onda-d/LEGGIMI.md`](../../../src/bootstrap/onda-d/LEGGIMI.md).
 Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
 [`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
 (`make verifica-vettori`).

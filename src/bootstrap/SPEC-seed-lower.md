@@ -308,8 +308,8 @@ di riproducibilità, non della VM.
 
 ## 7. Fuori ambito (questa SPEC)
 
-- Implementazione `strumenti/seed-lower.py` e target Make (Onda D4).
-- Job CI / smoke e2e (Onda D5).
+- Implementazione `strumenti/seed-lower.py` e target Make (Onda D4 — fatta).
+- Job CI / smoke e2e (Onda D5 — fatta; vedi `onda-d/LEGGIMI.md`).
 - Lower **prodotto** in nucleo/hex o Seed-su-VM (Onda E).
 - Estensione formato (nuova sezione, pool, `versione_formato` > 1): richiede
   PNT dedicata — **non** aperta da D3.

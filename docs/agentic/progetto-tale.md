@@ -44,15 +44,17 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    Onda C runtime (oracolo host):
    [`PNT-0010`](../normativa/proposte/PNT-0010-onda-c-runtime-seed.md)
    (Accettata; distinto da PNT-0007).
-   **Onda D** (lower `.seed`→seedbc — norma + oracolo):
-   tracking [#10](https://github.com/gpicchiarelli/TALE/issues/10);
+   **Onda D** (lower `.seed`→seedbc — norma + oracolo): chiusa
+   ([#10](https://github.com/gpicchiarelli/TALE/issues/10));
    [`PNT-0008`](../normativa/proposte/PNT-0008-grammatica-ll1-seed.md) e
-   [`PNT-0009`](../normativa/proposte/PNT-0009-forma-moduli-seed.md) ancora
-   **Bozza** (non canone finché Accettate).
+   [`PNT-0009`](../normativa/proposte/PNT-0009-forma-moduli-seed.md)
+   **Accettate**; SPEC
+   [`SPEC-seed-lower.md`](../../src/bootstrap/SPEC-seed-lower.md);
+   oracolo `make verifica-seed-lower` (≠ prodotto).
    Concorrenza (§50.15, Bozza):
    [`PNT-0011`](../normativa/proposte/PNT-0011-concorrenza-strutturata.md);
    playbook: [`playbook-concorrenza.md`](playbook-concorrenza.md).
-   Freeze onde: [`coordinamento-onde.md`](coordinamento-onde.md).
+   Freeze / post-D: [`coordinamento-onde.md`](coordinamento-onde.md).
    Materiali ChatGPT: [`docs/chatgpt/`](../chatgpt/LEGGIMI.md).
    Agentic: [`README.md`](README.md) —
    [`mappa-ingresso.md`](mappa-ingresso.md) / skill `orizzonte`.
@@ -67,23 +69,35 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    [`src/seed/`](../../src/README.md) (TALE-Seed) → TALE.
    Oracoli: `make exit42-ref`, `make verifica-vettori`, `make verifica-decode`,
    `make verifica-talo`, `make verifica-negativi`, `make verifica-onda-c`,
-   `make prova-taleas-exit42`, `make prova-taleld-exit42`,
-   `make prova-exit42-run` (firma+run pre-firma; non sono `taleld`/`taleas`).
+   `make verifica-seed-lower`, `make prova-taleas-exit42`,
+   `make prova-taleld-exit42`, `make prova-exit42-run` (firma+run pre-firma;
+   non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O,
    encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente.
    Onda C seedbc/VM (PNT-0007): `make verifica-seedbc`; smoke
    `make seed-run-taleas` / `make seed-run-taleld` (VM macchina, non ospite).
    Onda C (PNT-0010): interprete Seed host sotto `strumenti/seed-interprete.py` —
    oracolo, non prodotto.
+   Onda D: oracolo lower `strumenti/seed-lower.py` — riproducibilità golden
+   seedbc; non lower prodotto.
    Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (smoke VM verdi; non
-   per solo oracolo PNT-0010).
-8. **Freeze onde parallele (Onda D):** non modificare senza sync
-   `PNT-0008*`, `PNT-0009*`, futuro `SPEC-seed-lower.md`,
-   `strumenti/seed-lower*`, body `.seed` in scrittura (solo owner D),
-   `PNT-0007*` (body), `docs/assets/tale-hero.*`. Path `seed-vm*`
-   scongelati post-C3 salvo sync. Mappa owner:
-   [`coordinamento-onde.md`](coordinamento-onde.md).
-   Terminologia: **piattaforma**, non «bersaglio».
+   per solo oracolo PNT-0010/D4; **non** = compilatore TALE completo).
+8. **Freeze / path caldi:** vedi
+   [`coordinamento-onde.md`](coordinamento-onde.md) (post-D: sync su lower
+   prodotto / body `.seed` / golden seedbc). Terminologia: **piattaforma**,
+   non «bersaglio».
+9. **Mappa onde D→E→F** (orizzonte; E/F non implementati in tranche D):
+
+   | Onda | Stato | Obiettivo |
+   | --- | --- | --- |
+   | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
+   | **E** | Orizzonte | Lower **prodotto** (nucleo/hex o Seed-su-VM); oracolo host solo regressione CI |
+   | **F** | Orizzonte | Fase 6 roadmap: TALE oltre Seed (`talec` / §50 residue) — solo norma, non codice qui |
+
+   Catena e2e dimostrata (D5):
+   `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.
+   Non aprire implementazione E finché D5 non è su `main`. Non chiudere §50
+   «di fatto» in 0008/0009; PNT-0011 resta Bozza fuori dal cammino exit42.
 
 ## Struttura rilevante
 

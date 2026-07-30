@@ -48,11 +48,12 @@ questa skill.
 ## Riferimenti
 
 - PNT-0001 (roadmap e §36 traguardo)
-- PNT-0002 / 0003 / 0004 / 0005 / 0006 / 0007 / 0010 (Accettate — verifica `INDICE.md`)
-- PNT-0008 / 0009 grammatica e moduli Seed: ancora **Bozza** (Onda D · issue #10)
+- PNT-0002 / 0003 / 0004 / 0005 / 0006 / 0007 / 0008 / 0009 / 0010 (Accettate —
+  verifica `INDICE.md`)
 - Seed v1 senza concorrenza (PNT-0006); §50.15: `docs/agentic/playbook-concorrenza.md`
-- C3 Seed VM chiusa (#8); gap Onda D = lower `.seed`→seedbc (norma + oracolo)
+- C3 Seed VM chiusa (#8); Onda D lower chiusa (#10): oracolo
+  `make verifica-seed-lower`; lower prodotto = Onda E
 - `docs/normativa/vettori/` · `strumenti/macho42-ref.py`
 - `docs/agentic/playbook-investigazione.md` · `docs/agentic/mappa-ingresso.md`
 - `docs/agentic/progetto-tale.md` · `AGENTS.md` (metodo)
-- Freeze: `docs/agentic/coordinamento-onde.md`
+- Freeze / orizzonte E/F: `docs/agentic/coordinamento-onde.md`
