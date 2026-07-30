@@ -8,6 +8,12 @@ quando saranno rilasciati artefatti di toolchain.
 
 ## [Unreleased]
 
+### Added
+- Seed VM (Onda C): PNT-0007, seedbc, `SPEC-seed-vm`, `make verifica-seedbc`,
+  `seed-vm` Mach-O, smoke `seed-run-taleas` / `seed-run-taleld`.
+  Tracking: https://github.com/gpicchiarelli/TALE/issues/8
+- Marker `.github/TOOLCHAIN_READY` (smoke VM verdi su Apple Silicon: TALO 177 B + Mach-O pre + exit 42).
+
 ### Aggiunto
 
 - PNT-0011 (Bozza): concorrenza strutturata di compiti con determinismo osservabile (§50.15).

@@ -1,0 +1,5 @@
+# Marker: prodotto Seed VM reale verificato su Apple Silicon
+# Onda C merge: seed-vm Mach-O esegue taleas.seedbc / taleld.seedbc
+# Smoke: make seed-run-taleas (177B TALO) e make seed-run-taleld (20480B + exit 42)
+# Data: 2026-07-30
+# Non dichiarare catena TALE completa oltre questo gate documentato.

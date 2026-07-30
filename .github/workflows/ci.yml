@@ -46,6 +46,9 @@ jobs:
       - name: Verifica lessico Seed
         run: make verifica-seed
 
+      - name: Verifica formato seedbc (header/opcode; non esegue VM)
+        run: make verifica-seedbc
+
       - name: Verifica Onda C (Seed exit42 vs golden)
         run: make verifica-onda-c
 
@@ -88,6 +91,9 @@ jobs:
       - name: Verifica lessico Seed su macOS
         run: make verifica-seed
 
+      - name: Verifica formato seedbc su macOS
+        run: make verifica-seedbc
+
       - name: Verifica Onda C su macOS
         run: make verifica-onda-c
 
@@ -105,6 +111,16 @@ jobs:
       - name: Prova exit42 firma+run (Mach-O pre, solo macOS arm64)
         if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: make prova-exit42-run
+
+      # C3e: smoke VM seedbc (target da C3c/C3d). Falliscono onesti finché assenti.
+      # TOOLCHAIN_READY creato dall'orchestratore C3 solo dopo smoke verdi (non in questo job).
+      - name: Smoke seed-run-taleas (VM + seedbc → TALO; solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make seed-run-taleas
+
+      - name: Smoke seed-run-taleld (VM + seedbc → Mach-O + exit 42; solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make seed-run-taleld
 
   changes:
     name: Path filter
@@ -167,6 +183,7 @@ jobs:
                 esac
                 ;;
               seed|seed/*)
+                # .seed sorgente; .md note; *.seedbc.bin/*.seedbc.hex artefatti C2 (non prodotto TALE)
                 base="${f##*/}"
                 case "$base" in
                   *.seed|*.md|*.seedbc.bin|*.seedbc.hex) ;;
