@@ -1,7 +1,8 @@
 # Contribuire a TALE
 
-Repository **privato** e **proprietario**. I contributi sono riservati ai
-membri autorizzati del progetto.
+Repository **privato** (accesso ai membri autorizzati). Il codice e la
+documentazione sono rilasciati sotto **[BSD 3-Clause](LICENSE)**
+(SPDX: `BSD-3-Clause`).
 
 ## Principi
 
@@ -14,7 +15,10 @@ membri autorizzati del progetto.
    template path) restano in inglese dove richiesto.
 3. **Niente segreti** — nessun commit di `.env`, chiavi o credenziali.
 4. **CI verde** — le PR devono passare i job di documentazione/validazione
-   definiti in `.github/workflows/ci.yml`.
+   definiti in `.github/workflows/ci.yml` (quando Actions è operativo).
+5. **Licenza** — contribuendo, accetti che i contributi siano rilasciati sotto
+   la stessa BSD-3-Clause del progetto. Non introdurre dipendenze con licenze
+   incompatibili senza accordo esplicito.
 
 ## Flusso di lavoro
 
@@ -22,13 +26,14 @@ membri autorizzati del progetto.
 2. Per cambi normativi: copiare `docs/normativa/template.md`, aggiornare
    `INDICE.md`, rispettare gli stati ammessi (Bozza → …).
 3. Aprire una Pull Request usando il template; collegare issue/PNT se esistono.
-4. Richiedere review ai CODEOWNERS; merge solo su `main` dopo approvazione.
+4. Richiedere review ai CODEOWNERS; merge preferito: **squash** su `main`.
 
 ## Tipi di contributo
 
 | Tipo | Dove | Note |
 | --- | --- | --- |
-| Proposta normativa (PNT) | `docs/normativa/proposte/` | Usare issue template «Proposta normativa» |
+| Proposta normativa (PNT) | `docs/normativa/proposte/` | Usare issue form «Proposta normativa» |
+| Feature / evoluzione | issue form dedicato | Collegare PNT se cambia linguaggio/toolchain |
 | Documentazione | `docs/`, root `*.md` | Non duplicare PNT-0001 |
 | Tooling / CI | `.github/`, `strumenti/` | Mantenere CI onesta (niente test finti) |
 | Compilatore (futuro) | `src/` (quando esisterà) | Attivare path-filter CI codice |
@@ -47,10 +52,9 @@ feat(pnt): bozza PNT-0002 su …
 ## Sicurezza
 
 Vedi [SECURITY.md](SECURITY.md). Non discutere vulnerabilità sfruttabili in
-issue/PR pubbliche del mirror (se esistessero): usare canali privati.
+issue/PR: usare canali privati.
 
-## Licenza
+## Aiuto
 
-Contribuendo, accetti che il materiale rientri sotto la licenza proprietaria
-del progetto ([LICENSE](LICENSE)). Non è prevista riassegnazione open source
-senza accordo scritto.
+Vedi [.github/SUPPORT.md](.github/SUPPORT.md) e
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

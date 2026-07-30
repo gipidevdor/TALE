@@ -1,9 +1,13 @@
-# Owner del repository privato TALE
+# Owner del repository TALE
 * @gpicchiarelli
 
 # Normativa e documento fondativo
 /docs/normativa/ @gpicchiarelli
 /NORMATIVA.md @gpicchiarelli
 
-# CI e meta GitHub
+# Sicurezza e meta GitHub
 /.github/ @gpicchiarelli
+/SECURITY.md @gpicchiarelli
+/LICENSE @gpicchiarelli
+/REUSE.toml @gpicchiarelli
+/CITATION.cff @gpicchiarelli

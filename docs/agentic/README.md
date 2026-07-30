@@ -1,0 +1,43 @@
+# Sviluppo agentic — indice
+
+Infrastruttura operativa per agent (Cursor e compatibili) sul repository TALE.
+Non è marketing: sono playbook, checklist e policy verificabili.
+
+## Avvio rapido
+
+1. [`../../AGENTS.md`](../../AGENTS.md) — mappa mentale
+2. `make agent-check` — completezza ambiente agentic
+3. Playbook adatto al compito (sotto)
+
+## Playbook
+
+| Documento | Quando |
+| --- | --- |
+| [onboarding-agent.md](onboarding-agent.md) | Prima sessione / nuovo clone |
+| [playbook-investigazione.md](playbook-investigazione.md) | Capire stato, gap, cause |
+| [playbook-pnt.md](playbook-pnt.md) | Aprire o aggiornare una PNT |
+| [playbook-review.md](playbook-review.md) | Review di PR / diff |
+| [playbook-ci.md](playbook-ci.md) | CI locale e GitHub Actions |
+| [definition-of-done.md](definition-of-done.md) | Checklist DoD agentica |
+| [template-brief-subagent.md](template-brief-subagent.md) | Brief per Task/subagent |
+| [policy-evidenze.md](policy-evidenze.md) | Evidenze, determinismo, no API inventate |
+| [mcp.md](mcp.md) | Quali MCP usare e quando |
+
+## Skill di progetto
+
+| Skill | Percorso |
+| --- | --- |
+| `pnt` | [`.cursor/skills/pnt/`](../../.cursor/skills/pnt/SKILL.md) |
+| `tale-docs` | [`.cursor/skills/tale-docs/`](../../.cursor/skills/tale-docs/SKILL.md) |
+| `primo-traguardo` | [`.cursor/skills/primo-traguardo/`](../../.cursor/skills/primo-traguardo/SKILL.md) |
+
+## Tooling
+
+```bash
+make help
+make docs-check
+make agent-check
+```
+
+Script: [`../../strumenti/agent-check.sh`](../../strumenti/agent-check.sh),
+[`../../strumenti/valida-docs.sh`](../../strumenti/valida-docs.sh).

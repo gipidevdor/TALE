@@ -1,0 +1,5 @@
+; exit42.a64.txt — programma campione normativo (PNT-0003 §5.5)
+; Terminazione processo con stato 42 via SYS_exit su macOS AArch64.
+movz X0, #42
+movz X16, #1
+svc #0x80

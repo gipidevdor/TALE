@@ -10,6 +10,11 @@ Le decisioni progettuali formali vivono sotto [`normativa/`](normativa/README.md
 - [Indice PNT](normativa/INDICE.md)
 - [PNT-0000 — Processo](normativa/proposte/PNT-0000-processo.md)
 - [PNT-0001 — Documento fondativo](normativa/proposte/PNT-0001-documento-fondativo.md)
+- [PNT-0002 — TALO minimo](normativa/proposte/PNT-0002-talo-minimo.md) *(Bozza)*
+- [PNT-0003 — AArch64 minimo](normativa/proposte/PNT-0003-aarch64-minimo.md) *(Bozza)*
+- [PNT-0004 — Mach-O minimo](normativa/proposte/PNT-0004-mach-o-minimo.md) *(Bozza)*
+
+Elenco ufficiale degli stati: [Indice PNT](normativa/INDICE.md).
 
 Punto di ingresso anche dalla root: [`../NORMATIVA.md`](../NORMATIVA.md).
 

@@ -1,7 +1,7 @@
 # AGENTS.md — guida per agent Cursor
 
 Questo repository è **TALE**: linguaggio di programmazione nativo italiano e
-toolchain di compilazione proprietaria (bersaglio previsto AArch64 / Mach-O).
+toolchain di compilazione autonoma (bersaglio previsto AArch64 / Mach-O).
 
 ## Prima di modificare
 
@@ -16,8 +16,8 @@ toolchain di compilazione proprietaria (bersaglio previsto AArch64 / Mach-O).
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
 4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
    sotto `.github/`.
-5. **Licenza proprietaria** — non introdurre MIT/Apache o codice di terzi
-   incompatibile senza istruzione esplicita.
+5. **Licenza BSD-3-Clause** — non introdurre dipendenze con licenze
+   incompatibili senza istruzione esplicita; non duplicare LICENSE.
 6. **CI onesta** — non aggiungere job che fingono test del compilatore finché
    non esiste codice sotto `src/` (o equivalente). Vedi `.github/workflows/ci.yml`.
 
@@ -29,9 +29,12 @@ toolchain di compilazione proprietaria (bersaglio previsto AArch64 / Mach-O).
 | `docs/chatgpt/` | Istruzioni e guida per il progetto ChatGPT |
 | `documentazione/fondativi/` | Puntatore al fondativo (canone = PNT-0001) |
 | `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
-| `strumenti/` | Script di supporto (validazione docs, ecc.) |
+| `strumenti/` | Script di supporto (`valida-docs`, `agent-check`) |
+| `docs/agentic/` | Playbook operativi per agent |
+| `.cursor/` | Rules, skills e hooks Cursor |
 
 ## Commit e remote
 
 Commit solo se richiesto dall’utente. Non force-push su `main`. Non aggiornare
-la git config globale. Repository GitHub: **privato**.
+la git config globale. Repository GitHub: **privato**
+([gpicchiarelli/TALE](https://github.com/gpicchiarelli/TALE)).

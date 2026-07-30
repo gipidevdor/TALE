@@ -1,0 +1,3 @@
+# Marker: la CI toolchain esegue build/test reali (make test).
+# Rimuovere solo se si torna a un placeholder senza prove.
+ready=1

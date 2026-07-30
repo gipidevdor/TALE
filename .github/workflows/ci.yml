@@ -32,6 +32,11 @@ jobs:
           chmod +x strumenti/valida-docs.sh
           ./strumenti/valida-docs.sh
 
+      - name: Agent-check
+        run: |
+          chmod +x strumenti/agent-check.sh
+          ./strumenti/agent-check.sh
+
       - name: actionlint (workflow YAML)
         continue-on-error: false
         run: |
@@ -54,6 +59,11 @@ jobs:
           chmod +x strumenti/valida-docs.sh
           ./strumenti/valida-docs.sh
 
+      - name: Agent-check su macOS
+        run: |
+          chmod +x strumenti/agent-check.sh
+          ./strumenti/agent-check.sh
+
   changes:
     name: Path filter
     runs-on: ubuntu-latest
@@ -75,7 +85,7 @@ jobs:
               - 'Makefile'
 
   toolchain:
-    name: Toolchain (placeholder)
+    name: Toolchain (Fase 1)
     needs: changes
     if: needs.changes.outputs.toolchain == 'true'
     runs-on: macos-latest
@@ -83,17 +93,5 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Placeholder — nessun build finché non esiste codice
-        run: |
-          echo "Rilevato albero sorgente/toolchain."
-          echo "Quando il compilatore sarà presente, sostituire questo job con build + test reali."
-          if [[ -d src ]]; then
-            echo "src/ presente — aggiungere qui i comandi di build."
-          fi
-          # Fallisce volutamente se compare src/ senza workflow di build aggiornato:
-          # togliere l'exit 1 quando i test reali sono cablati.
-          if [[ -d src ]] && [[ ! -f .github/TOOLCHAIN_READY ]]; then
-            echo "::error::src/ esiste ma manca .github/TOOLCHAIN_READY — aggiornare la CI prima di fingere i test."
-            exit 1
-          fi
-          echo "Nessun build richiesto in questo commit."
+      - name: Prove Fase 1 (C99)
+        run: make test

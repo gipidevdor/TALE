@@ -1,0 +1,27 @@
+---
+description: Convenzioni per la futura area src/ della toolchain TALE
+globs: src/**/*
+alwaysApply: false
+---
+
+# Toolchain / `src/`
+
+Questa regola si attiva quando esiste codice sotto `src/`.
+
+## Principi
+
+- Catena proprietaria: nessun LLVM/Clang/GCC obbligatorio.
+- Bersaglio iniziale: AArch64 / Mach-O su Apple Silicon.
+- Primo traguardo binario: eseguibile che restituisce **42** via `taleas` + `taleld`.
+- Correttezza e determinismo prima delle ottimizzazioni.
+- Tipi e contratti espliciti; niente comportamento nascosto.
+
+## CI
+
+- Non aggiungere job che fingono test finché non esistono build/test reali.
+- Il marker `.github/TOOLCHAIN_READY` esiste solo quando la CI di build è cablata.
+- Path-filter: `src/**`, `strumenti/compilatore/**` — vedi `.github/workflows/ci.yml`.
+
+## Normativa
+
+Decisioni di formato (TALO), ISA, ABI, Mach-O: solo tramite PNT, non «come gli altri compilatori».

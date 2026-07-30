@@ -1,0 +1,28 @@
+---
+description: Sicurezza catena, no exploit, path pericolosi e secret
+alwaysApply: true
+---
+
+# Sicurezza e path pericolosi
+
+## Vietato
+
+- Scrivere exploit, PoC offensivi, malware o attacchi a sistemi (locali o remoti).
+- Committare secret: `.env`, chiavi (`*.pem`, `*.key`), token MCP, `credentials.json`.
+- Esporre credenziali in issue, PR, log o canvas.
+
+## Path da trattare con cautela
+
+| Path / pattern | Regola |
+| --- | --- |
+| `.env`, `.env.*` | Solo `.env.example` con placeholder; mai valori reali |
+| `secrets/`, `*.secret` | Non creare né leggere in commit |
+| `~/.ssh/`, `~/.gnupg/` | Fuori scope; non copiare nel repo |
+| `.cursor/` config utente con token | Non committare secret MCP |
+| Binari (`*.o`, `a.out`, Mach-O) | Non committare artefatti di build |
+
+## Consentito
+
+- Trovare e correggere vulnerabilità in codebase **locale** del progetto.
+- Test difensivi senza payload di exploit.
+- Documentare policy in `SECURITY.md` e `docs/agentic/`.

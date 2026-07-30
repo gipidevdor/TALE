@@ -18,7 +18,7 @@ razza, religione o orientamento sessuale.
 ## Comportamenti inaccettabili
 
 - Molestie, insulti, discriminazione o attacchi personali.
-- Condivisione non autorizzata di materiale proprietario del repository.
+- Condivisione non autorizzata di materiale riservato del repository.
 - Pubblicazione di informazioni private altrui senza consenso.
 - Sabotaggio deliberato di CI, branch protetti o documentazione normativa.
 
@@ -37,5 +37,5 @@ e quando si rappresenta ufficialmente TALE in contatti esterni autorizzati.
 ## Attribuzione
 
 Adattato dallo spirito del [Contributor Covenant](https://www.contributor-covenant.org/)
-per un team privato proprietario; non costituisce adozione formale della
-licenza o del testo completo del Covenant.
+per un team privato; non costituisce adozione formale della licenza o del
+testo completo del Covenant. Il software è distribuito sotto BSD-3-Clause.

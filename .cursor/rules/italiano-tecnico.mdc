@@ -1,0 +1,13 @@
+---
+description: Italiano tecnico normato — lessico chiuso, niente sinonimi arbitrari
+alwaysApply: true
+---
+
+# Italiano tecnico
+
+- Testi utente-facing, docs e PNT in **italiano**.
+- Path/tooling GitHub sotto `.github/` restano in inglese dove richiesto dalla piattaforma.
+- Lessico **chiuso**: non inventare sinonimi per termini già normati in PNT-0001.
+- Distinguere termini ufficiali da parafrasi informative: in caso di dubbio, citare la PNT.
+- Nomi propri/sigle ammessi: AArch64, Mach-O, UTF-8, macOS, ABI, Unicode, TALO, TALE-0, RI.
+- Evitare anglicismi non necessari quando esiste già un termine italiano ufficiale.

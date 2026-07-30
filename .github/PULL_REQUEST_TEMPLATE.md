@@ -20,10 +20,10 @@
 
 ## Checklist
 
-- [ ] `./strumenti/valida-docs.sh` passa in locale (se tocchi docs/meta)
+- [ ] `make docs-check` (o `./strumenti/valida-docs.sh`) passa in locale se tocchi docs/meta
 - [ ] Aggiornato `docs/normativa/INDICE.md` se aggiungi/modifichi stato PNT
 - [ ] Nessun segreto / `.env` / binario Mach-O committato
-- [ ] Rispettata licenza proprietaria (niente riassegnazione OSS improvvisata)
+- [ ] Contributi sotto BSD-3-Clause; nessuna dipendenza con licenza incompatibile senza accordo
 - [ ] Review richiesta ai CODEOWNERS
 
 ## Note per i revisori
