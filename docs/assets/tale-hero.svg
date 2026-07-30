@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE &#8212; italiano tecnico normato">
   <rect width="1600" height="900" fill="#f4ebd8"/>
+  <!-- Filetti tipografici (manifesto / frontespizio): sopra e sotto il wordmark -->
+  <line x1="640" y1="252" x2="960" y2="252" stroke="#1a1510" stroke-width="1.5" stroke-linecap="square"/>
   <text x="800" y="410" text-anchor="middle" font-family="Georgia, 'Times New Roman', Times, serif" font-size="180" font-weight="700" fill="#1a1510" letter-spacing="0.12em">TALE<tspan fill="#0b3d91">.</tspan></text>
+  <line x1="640" y1="448" x2="960" y2="448" stroke="#1a1510" stroke-width="1.5" stroke-linecap="square"/>
   <text x="800" y="510" text-anchor="middle" font-family="Georgia, 'Times New Roman', Times, serif" font-size="26" fill="#1a1510" letter-spacing="0.05em">italiano tecnico normato &#183; compilato &#183; tipizzato &#183; sicuro nella memoria</text>
   <text x="800" y="570" text-anchor="middle" font-family="Georgia, 'Times New Roman', Times, serif" font-size="18" fill="#5c5346" letter-spacing="0.18em">periodo &#183; punto &#183; norma</text>
 </svg>
