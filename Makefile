@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-seed
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-seed verifica-onda-c
 
 help:
 	@echo "Target disponibili:"
@@ -7,6 +7,7 @@ help:
 	@echo "  make agent-check       — completezza ambiente agentic"
 	@echo "  make verifica-vettori  — coerenza golden TALO/A64"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
+	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64)"
 	@echo "  make help              — mostra questo messaggio"
 
@@ -35,6 +36,14 @@ verifica-seed:
 		exit 1; \
 	}
 	python3 strumenti/verifica-seed.py
+
+# Onda C / PNT-0010: interprete Seed host = oracolo (NON taleas/taleld).
+verifica-onda-c:
+	@test -f strumenti/seed-interprete.py || { \
+		echo "FAIL: manca strumenti/seed-interprete.py (PNT-0010)"; \
+		exit 1; \
+	}
+	python3 strumenti/seed-interprete.py
 
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py

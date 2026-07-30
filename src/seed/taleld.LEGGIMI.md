@@ -12,14 +12,14 @@ in lessico [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md)
 **pre-firma** byte-identico a
 [`exit42.macho.pre.bin`](../../docs/normativa/vettori/exit42.macho.pre.bin).
 
-Non è eseguibile finché non esiste interprete/compilatore Seed (Onda C).
-Non è un collegatore ospite (PNT-0005).
+Eseguibile in Onda C via `make verifica-onda-c` (interprete host; PNT-0010).
+Non è un collegatore ospite (PNT-0005): l’oracolo non è `taleld`.
 
 ## Ingresso e uscita
 
 | Routine | Ruolo |
 | --- | --- |
-| `Taleld(ingresso: Elenco[Byte]) -> Elenco[Byte]` | Punto d’ingresso: TALO v1 → Mach-O pre-firma, oppure `[]` se rifiuto |
+| `Taleld(ingresso: Elenco[Byte]) restituisce Elenco[Byte]` | Punto d’ingresso: TALO v1 → Mach-O pre-firma, oppure `[]` se rifiuto |
 
 Ingresso atteso (traguardo 42): buffer byte-identico a
 `docs/normativa/vettori/exit42.talo.bin` (177 byte).

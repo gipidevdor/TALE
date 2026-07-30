@@ -18,10 +18,11 @@ quando saranno rilasciati artefatti di toolchain.
 - Vettori golden TALO/A64 + `src/bootstrap/` + `make verifica-vettori` / `make exit42-ref`.
 - Ambiente agentic (`docs/agentic/`, skills, hooks, `make agent-check`).
 - Onda B (Seed + nuclei macchina): sorgenti `src/seed/` (`.seed`), nuclei writer/encode in `src/bootstrap/nucleo/`, lessico/verifica Seed (`make verifica-seed`) — senza `TOOLCHAIN_READY`.
-- Nota Onda C: prossimo passo = interprete Seed o abbassamento Seed→A64; `TOOLCHAIN_READY` non ancora.
+- Onda C (PNT-0010 Accettata): interprete Seed host `strumenti/seed-interprete.py` + `make verifica-onda-c` (oracolo; byte-identico ai golden TALO/Mach-O pre); `TOOLCHAIN_READY` ancora non attivato.
 
 ### Cambiato
 
+- Nota Onda C precedente («prossimo passo») sostituita dall’implementazione oracolo sopra.
 - Terminologia normativa: «bersaglio» sostituito da «piattaforma» (PNT-0001 e documenti correlati); in PNT-0002 i campi di rilocazione usano «destinazione».
 - Licenza del repository: da proprietaria a **BSD 3-Clause** (BSD-3-Clause).
 - `src/` riservato a prodotto TALE / bootstrap macchina (PNT-0005); niente toolchain C parallela.

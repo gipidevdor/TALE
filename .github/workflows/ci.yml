@@ -38,6 +38,9 @@ jobs:
       - name: Verifica lessico Seed
         run: make verifica-seed
 
+      - name: Verifica Onda C (Seed exit42 vs golden)
+        run: make verifica-onda-c
+
       - name: Agent-check
         run: |
           chmod +x strumenti/agent-check.sh
@@ -68,6 +71,9 @@ jobs:
 
       - name: Verifica lessico Seed su macOS
         run: make verifica-seed
+
+      - name: Verifica Onda C su macOS
+        run: make verifica-onda-c
 
       - name: Agent-check su macOS
         run: |

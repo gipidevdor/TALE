@@ -4,8 +4,12 @@ Sorgenti ufficiali **algoritmiche** degli strumenti della catena, in lessico
 [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) §5.2.1.
 Estensione file: **`.seed`**.
 
-Non sono eseguibili finché non esiste interprete/compilatore Seed (Onda C).
-Non sono implementazioni ospite (PNT-0005).
+Sorgenti ufficiali Seed (PNT-0005): non sono implementazioni ospite.
+
+**Onda C (PNT-0010):** eseguibili tramite interprete host di verifica
+[`strumenti/seed-interprete.py`](../../strumenti/seed-interprete.py)
+(`make verifica-onda-c`). L’interprete **non** è `taleas`/`taleld` e **non**
+attiva `.github/TOOLCHAIN_READY`. Dettaglio: [`../bootstrap/onda-c/LEGGIMI.md`](../bootstrap/onda-c/LEGGIMI.md).
 
 ## Indice
 
@@ -16,7 +20,8 @@ Non sono implementazioni ospite (PNT-0005).
 | [`taleld.LEGGIMI.md`](taleld.LEGGIMI.md) | Sezione satellite: dettaglio `taleld` |
 
 Lessico machine-readable: [`lessico-seed-v1.yml`](../../docs/normativa/vettori/lessico-seed-v1.yml).
-Verifica (non esegue Seed): `make verifica-seed`.
+Verifica lessicale (non esegue Seed): `make verifica-seed`.  
+Esecuzione profilo exit42 + confronto golden: `make verifica-onda-c`.
 
 ## `taleas` (questo file / `taleas.seed`)
 
@@ -35,8 +40,8 @@ CRC-32 `0x891900BB`).
 
 | Routine | Ruolo |
 | --- | --- |
-| `Taleas(ingresso: Elenco[Byte]) -> Elenco[Byte]` | Punto d’ingresso: A64 testo → TALO, oppure `[]` se rifiuto |
-| `TaleasExit42() -> Elenco[Byte]` | Convenienza: assembla il canone `exit42.a64.txt` incorporato |
+| `Taleas(ingresso: Elenco[Byte]) restituisce Elenco[Byte]` | Punto d’ingresso: A64 testo → TALO, oppure `[]` se rifiuto |
+| `TaleasExit42() restituisce Elenco[Byte]` | Convenienza: assembla il canone `exit42.a64.txt` incorporato |
 | `Passo1Lexer` … `Passo4WriterTalo` | Passi SPEC 1–4 |
 | `TestoCanoneA64` | Byte UTF-8 del canone vettori (171 byte) |
 
