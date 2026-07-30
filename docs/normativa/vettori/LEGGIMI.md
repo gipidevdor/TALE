@@ -12,10 +12,13 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
+| [seedbc-v1.md](seedbc-v1.md) | Formato bytecode Seed (seedbc v1: magia, LE, versionato) |
+| [seedbc-opcode.yml](seedbc-opcode.yml) | Lessico opcode seedbc v1 (id → mnemonico) |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
-[`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md).
+[`../../../src/bootstrap/SPEC-collegatore.md`](../../../src/bootstrap/SPEC-collegatore.md),
+[`../../../src/bootstrap/SPEC-seed-vm.md`](../../../src/bootstrap/SPEC-seed-vm.md).
 
 Oracolo Mach-O (prova host, **non** `taleld`):
 [`../../../strumenti/macho42-ref.py`](../../../strumenti/macho42-ref.py).
