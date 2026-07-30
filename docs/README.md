@@ -32,6 +32,10 @@ Playbook e policy per agent: [`agentic/`](agentic/README.md).
 | [`chatgpt/LEGGIMI.md`](chatgpt/LEGGIMI.md) | Come caricare i materiali in un progetto ChatGPT |
 | [`chatgpt/ISTRUZIONI-PROGETTO.md`](chatgpt/ISTRUZIONI-PROGETTO.md) | Riassunto operativo (prevale sempre PNT-0001) |
 
+## Asset grafici
+
+Hero README / Open Graph GitHub (1280×640): [`assets/LEGGIMI.md`](assets/LEGGIMI.md).
+
 ## Altri alberi
 
 | Percorso | Ruolo |
