@@ -4,23 +4,26 @@
 
 Legge docs/normativa/vettori/negativi/catalogo.yml:
   - A64: decode catalogo minimo → diagnosi TALE-E-A64-*;
-  - TALO: controlli strutturali PNT-0002 minimi → TALE-E-TALO-*;
-  - Mach-O pre-firma: magic / __text / entryoff vs golden.
+  - TALO: riusa valida_talo (verifica-talo.py) → TALE-E-TALO-* (allineato a
+    talo/manifesto.yml, PNT-0002 §7);
+  - Mach-O pre-firma: magic / __text / entryoff / LC_MAIN / sizeofcmds vs golden.
 
 Oracolo macho42-ref.py ≠ taleld (PNT-0005). Nessun TOOLCHAIN_READY richiesto.
 """
 from __future__ import annotations
 
-import binascii
+import importlib.util
 import re
 import struct
 import sys
 from pathlib import Path
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 NEG = ROOT / "docs" / "normativa" / "vettori" / "negativi"
 CAT_PATH = NEG / "catalogo.yml"
 A64_CAT = ROOT / "docs" / "normativa" / "vettori" / "catalogo-a64-minimo.yml"
+VERIFICA_TALO = ROOT / "strumenti" / "verifica-talo.py"
 
 MH_MAGIC_64 = 0xFEEDFACF
 LC_MAIN = 0x80000000 | 0x28
@@ -132,34 +135,23 @@ def decode_a64(word: int, ordine: list[str], forms: list[dict]) -> str | None:
     return "TALE-E-A64-0001"
 
 
-def talo_rifiuto(data: bytes) -> str | None:
-    """None se strutturalmente accettabile; altrimenti codice diagnosi."""
-    if len(data) < 32:
-        return "TALE-E-TALO-0003"
-    if data[0:4] != b"TALO":
-        return "TALE-E-TALO-0001"
-    ver, arch, endian, nsect = struct.unpack_from("<HHHH", data, 4)
-    reserved0 = struct.unpack_from("<I", data, 12)[0]
-    size, imprint = struct.unpack_from("<QQ", data, 16)
-    if ver != 1 or arch != 1 or endian != 1:
-        return "TALE-E-TALO-0002"
-    if reserved0 != 0:
-        return "TALE-E-TALO-0003"
-    if size != len(data):
-        return "TALE-E-TALO-0003"
-    blob = bytearray(data)
-    blob[24:32] = b"\x00" * 8
-    if imprint != (binascii.crc32(blob) & 0xFFFFFFFF):
-        return "TALE-E-TALO-0004"
-    if nsect < 1 or 32 + 32 * nsect > len(data):
-        return "TALE-E-TALO-0003"
-    off = 32
-    for _ in range(nsect):
-        _t, _f, soff, sdim, _sa, sres = struct.unpack_from("<IIQQII", data, off)
-        off += 32
-        if sres != 0 or soff + sdim > len(data):
-            return "TALE-E-TALO-0003"
-    return None
+def _load_valida_talo() -> Callable[..., Any]:
+    """Carica valida_talo da verifica-talo.py (stesso oracolo Binario B)."""
+    spec = importlib.util.spec_from_file_location("verifica_talo", VERIFICA_TALO)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"impossibile caricare {VERIFICA_TALO}")
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules["verifica_talo"] = mod
+    spec.loader.exec_module(mod)
+    return mod.valida_talo
+
+
+def talo_rifiuto(data: bytes, valida_talo: Callable[..., Any]) -> str | None:
+    """None se strutturalmente accettabile; altrimenti codice diagnosi PNT-0002."""
+    esito = valida_talo(data, richiede_inizio=True)
+    if esito.ok:
+        return None
+    return esito.codice
 
 
 def macho_pre_rifiuto(data: bytes) -> str | None:
@@ -198,6 +190,11 @@ def main() -> int:
         fail("manca catalogo negativo o catalogo-a64-minimo.yml")
         return 1
 
+    if not VERIFICA_TALO.is_file():
+        fail(f"manca {VERIFICA_TALO}")
+        return 1
+    valida_talo = _load_valida_talo()
+
     cat = CAT_PATH.read_text(encoding="utf-8")
     ordine, forms = _load_a64_forms()
     if not forms:
@@ -207,6 +204,7 @@ def main() -> int:
     a64 = _parse_simple_yaml_list(cat, "a64")
     talo = _parse_simple_yaml_list(cat, "talo")
     macho = _parse_simple_yaml_list(cat, "macho_pre")
+    # PNT-0002 §7: ≥ 10 TALO; catalogo allineato a talo/manifesto.yml (16).
     if len(a64) < 1 or len(talo) < 10 or len(macho) < 1:
         fail(f"catalogo incompleto a64={len(a64)} talo={len(talo)} macho={len(macho)}")
         return 1
@@ -236,12 +234,12 @@ def main() -> int:
         if not path.is_file():
             fail(f"manca {path}")
             continue
-        diag = talo_rifiuto(path.read_bytes())
+        diag = talo_rifiuto(path.read_bytes(), valida_talo)
         attesa = e.get("diagnosi", "")
         if diag is None:
             fail(f"{e['id']}: accettato (atteso {attesa})")
         elif attesa and diag != attesa:
-            ok(f"{e['id']} rifiutato ({diag}; catalogo {attesa})")
+            fail(f"{e['id']}: {diag} ≠ {attesa}")
         else:
             ok(f"{e['id']} rifiutato ({diag})")
 
@@ -260,7 +258,7 @@ def main() -> int:
     print("-- Sanity golden positivi --")
     g_talo = ROOT / "docs" / "normativa" / "vettori" / "exit42.talo.bin"
     g_macho = ROOT / "docs" / "normativa" / "vettori" / "exit42.macho.pre.bin"
-    if talo_rifiuto(g_talo.read_bytes()) is not None:
+    if talo_rifiuto(g_talo.read_bytes(), valida_talo) is not None:
         fail("golden TALO rifiutato (bug)")
     else:
         ok("golden TALO accettato")

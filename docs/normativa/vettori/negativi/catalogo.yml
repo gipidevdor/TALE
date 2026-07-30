@@ -104,6 +104,26 @@ talo:
     file: talo/offset-fuori-limiti.bin
     diagnosi: TALE-E-TALO-0003
     motivo: "offset sezione oltre fine file"
+  - id: TALO-N-senza-inizio
+    file: talo/senza-simboli-inizio.bin
+    diagnosi: TALE-E-TALO-0006
+    motivo: "solo CODICE, senza _inizio"
+  - id: TALO-N-sezione-dup
+    file: talo/sezione-duplicata.bin
+    diagnosi: TALE-E-TALO-0005
+    motivo: "due sezioni di tipo CODICE"
+  - id: TALO-N-codice-align
+    file: talo/codice-non-allineato.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "payload CODICE non multiplo di 4"
+  - id: TALO-N-overlap
+    file: talo/overlap-sezioni.bin
+    diagnosi: TALE-E-TALO-0003
+    motivo: "payload sezioni sovrapposti"
+  - id: TALO-N-simbolo
+    file: talo/simbolo-inizio-assente.bin
+    diagnosi: TALE-E-TALO-0006
+    motivo: "stringa simbolo diversa da _inizio"
 
 macho_pre:
   - id: MACHO-N-magia
@@ -124,3 +144,9 @@ macho_pre:
   - id: MACHO-N-corto
     file: macho/troppo-corto.bin
     motivo: "file troppo corto per header+__text"
+  - id: MACHO-N-nolcmain
+    file: macho/senza-lc-main.bin
+    motivo: "manca LC_MAIN"
+  - id: MACHO-N-sizeofcmds
+    file: macho/sizeofcmds-oltre.bin
+    motivo: "sizeofcmds oltre fine file"

@@ -10,6 +10,10 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Corpus negativo Fase 1: `verifica-negativi` allineato a `talo/manifesto.yml`
+  (16 casi TALO via `valida_talo`); vettori Mach-O `senza-lc-main` e
+  `sizeofcmds-oltre`. Nessun bump golden Seed / path freeze Onda E.
+
 - Onda F0 (norma): PNT-0013 Bozza — perimetro primo `talec` / Fase 6;
   discussione https://github.com/gpicchiarelli/TALE/issues/33 (nessun codice
   compilatore).

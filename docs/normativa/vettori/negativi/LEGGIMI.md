@@ -7,17 +7,18 @@ positivi in `../`.
 | Cartella | Contenuto | Diagnosi tipiche |
 | --- | --- | --- |
 | [`a64/`](a64/) | Word AArch64 rifiutate dal catalogo minimo | `TALE-E-A64-0001` / `0002` |
-| [`talo/`](talo/) | Oggetti TALO v1 malformati (≥ 10, PNT-0002 §7) | `TALE-E-TALO-0001`…`0004` |
-| [`macho/`](macho/) | Mach-O **pre-firma** invalidi vs golden exit42 | magic / `__text` / `entryoff` |
+| [`talo/`](talo/) | Oggetti TALO v1 malformati (≥ 10, PNT-0002 §7) | `TALE-E-TALO-0001`…`0006` |
+| [`macho/`](macho/) | Mach-O **pre-firma** invalidi vs golden exit42 | magic / `__text` / `entryoff` / `LC_MAIN` / `sizeofcmds` |
 | [`seed/`](seed/) | Frammenti `.seed` malformati (PNT-0008) | `TALE-E-SEED-*` (documentali) |
 
-Indice: [`catalogo.yml`](catalogo.yml). Manifesto TALO: [`talo/manifesto.yml`](talo/manifesto.yml).
+Indice: [`catalogo.yml`](catalogo.yml). Manifesto TALO: [`talo/manifesto.yml`](talo/manifesto.yml)
+(allineato: `make verifica-negativi` riusa `valida_talo` di `verifica-talo.py`).
 
 ## Coordinamento Binario B / C
 
 Path canonico unico per TALO malformati: **`docs/normativa/vettori/negativi/talo/`**.
-Non creare un secondo albero `talo-negativi/`. Binario B (`verifica-talo`) deve
-puntare qui.
+Non creare un secondo albero `talo-negativi/`. Binario B (`verifica-talo`) e
+Binario C (`verifica-negativi`) puntano allo stesso corpus.
 
 ## Oracolo ≠ `taleld`
 
