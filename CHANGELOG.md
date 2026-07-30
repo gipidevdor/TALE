@@ -10,6 +10,10 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Slice 3 (pre-compilatore): encode catalogo A64 oltre exit42 in
+  `taleas.seed` (`EncodeMovk64`, `EncodeRet`, verifiche MOVZ-P3/MOVK/RET);
+  `make prova-taleas-catalogo` (host). Nessun bump golden C2 / `TaleasExit42`
+  invariato. Tracking: https://github.com/gpicchiarelli/TALE/issues/21
 - Bundle artwork manifesto (`docs/assets/`): lastre `tale-og` (1200×630),
   `tale-square` (1080×1080), `tale-banner` (1500×500), `tale-mark` (512×512)
   nello stile hero cream/Georgia; `strumenti/rasterizza-hero.py` genera tutto
