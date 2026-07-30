@@ -12,6 +12,7 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [catalogo-a64-minimo.yml](catalogo-a64-minimo.yml) | Catalogo dichiarativo AArch64 minimo |
 | [exit42.macho.mappa.md](exit42.macho.mappa.md) | Layout Mach-O dell’oracolo |
 | [roundtrip-a64.md](roundtrip-a64.md) | Prove documentali encode/decode A64 (Fase 1) |
+| [talo-negativi/](talo-negativi/) | Corpus negativo TALO v1 (PNT-0002 §7) |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
@@ -29,3 +30,7 @@ python3 strumenti/macho42-ref.py --no-sign \
 Verifica coerenza golden (TALO/A64 + magic/`__text`/`entryoff` sul pre-firma):
 [`../../../strumenti/verifica-vettori.py`](../../../strumenti/verifica-vettori.py)
 (`make verifica-vettori`).
+
+Validatore TALO v1 (magia, layout, CRC, `_inizio`, rifiuto malformati):
+[`../../../strumenti/verifica-talo.py`](../../../strumenti/verifica-talo.py)
+(`make verifica-talo`) — oracolo host, **non** `taleas`/`taleld`.

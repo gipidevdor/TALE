@@ -1,11 +1,12 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-seed
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-talo verifica-seed
 
 help:
 	@echo "Target disponibili:"
 	@echo "  make docs-check        — valida documentazione"
 	@echo "  make agent-check       — completezza ambiente agentic"
 	@echo "  make verifica-vettori  — coerenza golden TALO/A64"
+	@echo "  make verifica-talo     — validatore TALO v1 + corpus negativo (PNT-0002)"
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make exit42-ref        — oracolo Mach-O exit 42 (macOS arm64)"
 	@echo "  make help              — mostra questo messaggio"
@@ -27,6 +28,10 @@ agent-check:
 verifica-vettori:
 	@chmod +x strumenti/verifica-vettori.py
 	python3 strumenti/verifica-vettori.py
+
+verifica-talo:
+	@chmod +x strumenti/verifica-talo.py
+	python3 strumenti/verifica-talo.py
 
 # B3 fornisce strumenti/verifica-seed.py; qui solo il target CI.
 verifica-seed:
