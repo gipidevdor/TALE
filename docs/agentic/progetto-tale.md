@@ -51,9 +51,9 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    **Accettate**; SPEC
    [`SPEC-seed-lower.md`](../../src/bootstrap/SPEC-seed-lower.md);
    oracolo `make verifica-seed-lower` (≠ prodotto).
-   **Onda E** (lower prodotto): **aperta / WIP — E3 in corso**
+   **Onda E** (lower prodotto): **aperta / WIP — E4/E5 parziale**
    ([#21](https://github.com/gpicchiarelli/TALE/issues/21)); cammino =
-   Seed + PNT seedbc strutturato; hex E2 = smoke intermedio;
+   `abbassa` su seed-vm; hex E2 deprecato; PNT-0012 Bozza; gap taleld;
    guida [`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
    Concorrenza (§50.15, Bozza):
    [`PNT-0011`](../normativa/proposte/PNT-0011-concorrenza-strutturata.md);
@@ -95,13 +95,13 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    | Onda | Stato | Obiettivo |
    | --- | --- | --- |
    | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
-   | **E** | **Aperta / WIP** (#21); **E3 in corso** | Lower reale in Seed + PNT seedbc strutturato; hex E2 = smoke intermedio; oracolo host solo regressione |
+   | **E** | **Aperta / WIP** (#21); E4/E5 parziale | `abbassa`@VM; hex E2 deprecato; PNT-0012 Bozza; gap taleld via abbassa |
    | **F** | Orizzonte | Fase 6 roadmap: TALE oltre Seed (`talec` / §50 residue) — solo norma, non codice qui |
 
    Catena e2e dimostrata (D5):
    `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.
-   Catena attesa (E3+): stesso contratto con lower che parsifica `.seed` in Seed
-   (poi sulla VM); smoke hex E2 resta intermedio
+   Catena prodotto E (parziale): `abbassa.seedbc --(seed-vm)--> ≡ taleas.seedbc.bin`;
+   hex E2 deprecato come path primario
    ([`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md)). Gate D5-su-`main`
    soddisfatto. Non chiudere §50 «di fatto» in 0008/0009;
    PNT-0011 resta Bozza fuori dal cammino exit42.

@@ -21,8 +21,8 @@ Superficie ristretta di [PNT-0006](../../../docs/normativa/proposte/PNT-0006-tal
 | [writer-macho.words.hex](writer-macho.words.hex) | Word codice writer Mach-O |
 | [writer-macho.macho.pre.bin](writer-macho.macho.pre.bin) / [.hex](writer-macho.macho.pre.hex) | Mach-O arm64 pre-firma del writer Mach-O |
 | [seed-vm.macho.pre.bin](seed-vm.macho.pre.bin) / [.hex](seed-vm.macho.pre.hex) | Mach-O arm64 pre-firma VM seedbc (C3b) |
-| [seed-lower-taleas.*](seed-lower-taleas.a64.txt) | Lower prodotto taleas → seedbc (E2) |
-| [seed-lower-taleld.*](seed-lower-taleld.a64.txt) | Lower prodotto taleld → seedbc (E2) |
+| [seed-lower-taleas.*](seed-lower-taleas.a64.txt) | Lower hex E2 taleas (intermedio / deprecato path primario) |
+| [seed-lower-taleld.*](seed-lower-taleld.a64.txt) | Lower hex E2 taleld (intermedio; resta finché abbassa non emette taleld) |
 
 ## Writer TALO — prova locale (Apple Silicon)
 

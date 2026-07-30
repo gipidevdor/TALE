@@ -5,9 +5,9 @@ TALE. **Onda C3 (Seed VM) è chiusa** ([#8](https://github.com/gpicchiarelli/TAL
 **Onda D (lower Seed) è chiusa** ([#10](https://github.com/gpicchiarelli/TALE/issues/10)):
 norma 0008/0009 Accettate, SPEC lower, oracolo `verifica-seed-lower`, CI e
 smoke C3 invariati. **Onda E (lower prodotto) è aperta**
-([#21](https://github.com/gpicchiarelli/TALE/issues/21)): **E3 in corso** —
-cammino Seed (`abbassa`) + PNT seedbc strutturato; hex E2 = smoke intermedio
-in `src/bootstrap/nucleo/`; oracolo host solo regressione. Freeze attivo = path
+([#21](https://github.com/gpicchiarelli/TALE/issues/21)): **E4/E5 parziale** —
+`abbassa` su seed-vm; hex E2 deprecato come path primario; PNT-0012 Bozza;
+gap `taleld` via abbassa. Freeze attivo = path
 caldi **post-D / E**; sync prima di toccare lower, body `.seed` o golden.
 
 Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito.
@@ -23,7 +23,8 @@ Vedi anche [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIM
 | Path / pattern | Motivo |
 | --- | --- |
 | Body `src/seed/*.seed` (scrittura) | Sync — lower prodotto (Onda E) / bump lessico |
-| `src/seed/*.seedbc.*` | Golden C2 — read-only salvo bump esplicito (PNT/issue) |
+| `src/seed/taleas.seedbc.*` / `taleld.seedbc.*` | Golden C2 flattened — read-only salvo PNT Accettata |
+| `src/seed/abbassa.seedbc.*` | Golden strutturato WIP (PNT-0012 Bozza) — sync se si rigenera |
 | `src/bootstrap/SPEC-seed-lower.md` | Contratto lower — sync se cambia criterio byte-identico |
 | `strumenti/seed-lower*` | Oracolo regressione — sync se cambia contratto |
 | `docs/normativa/proposte/PNT-0007*` | Accettata — non riscrivere il body |
@@ -37,16 +38,16 @@ Vedi anche [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIM
 | `src/bootstrap/nucleo/**` (altri) | Nuclei writer/encode / **lower E** — sync strutturale |
 | `PNT-0008*` / `PNT-0009*` | Accettate (Onda D); non riscrivere body senza PNT |
 
-## Owner di ambito — Onda E (aperta; E3 in corso)
+## Owner di ambito — Onda E (aperta; E4/E5 parziale)
 
 | Ambito | Branch tipico | Stato |
 | --- | --- | --- |
 | **E0** Igiene / freeze / LEGGIMI | `main` (#22) | In main (#21) |
 | **E1** Design hex/nucleo (storico) | `main` (#22) | Documentato in `onda-e/LEGGIMI` |
-| **E2** Spike lower hex (intermedio) | `main` (#23) | Smoke: taleas+taleld nucleo ≡ golden |
-| **E3** Seed + PNT seedbc strutturato | `onda-e-e3-docs` / parallel PNT·abbassa | **In corso** — parse reale + PNT |
-| **E4** Make/CI + abbassa su VM | `onda-e-e4-integrazione` | — |
-| **E5** Chiusura / deprecare hex E2 | `onda-e-e5-chiusura` | — |
+| **E2** Spike lower hex (intermedio) | `main` (#23) | **Deprecato** path primario; `verifica-seed-lower-hex-e2` |
+| **E3** Seed + PNT seedbc strutturato | `main` (Slice 1) | `abbassa.seed` + PNT-0012 Bozza + host |
+| **E4** Make/CI + abbassa su VM | `onda-e-e4-abbassa-vm` | prodotto = VM/abbassa |
+| **E5** Chiusura / deprecare hex E2 | `onda-e-e4-abbassa-vm` | **Parziale** — gap taleld; #21 aperta |
 
 ## Owner di ambito (storico Onda D — chiusa)
 
@@ -81,13 +82,13 @@ Allineato a PNT-0001 e alle regole agentic del repository.
 Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
 (PNT-0005 / analogia PNT-0010).
 
-## Orizzonte (E aperta — E3 in corso; F documentata)
+## Orizzonte (E aperta — E4/E5 parziale; F documentata)
 
 | Onda | Stato | Obiettivo |
 | --- | --- | --- |
-| **E** | **Aperta** (#21); **E3 in corso** | Lower reale in Seed + PNT strutturato; hex E2 = smoke intermedio; oracolo host solo regressione |
+| **E** | **Aperta** (#21); E4/E5 parziale | `abbassa`@VM; hex E2 deprecato; gap taleld; PNT-0012 Bozza |
 | **F** | Orizzonte | Verso Fase 6 (`talec` / §50 residue) — solo norma/roadmap; non chiudere §50 in 0008/0009 |
 
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.
 Guida: [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
-Gate D5-su-`main` soddisfatto; smoke nucleo = E2 (intermedio); cammino = E3+.
+Path primario = `verifica-seed-lower-prodotto` (VM).

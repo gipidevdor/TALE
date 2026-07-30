@@ -2,69 +2,34 @@
 # SPDX-FileCopyrightText: 2026 Giacomo Picchiarelli
 # SPDX-License-Identifier: BSD-3-Clause
 #
-# verifica-seed-lower-prodotto — spike Onda E2: lower nucleo/hex ≡ golden C2.
-# NON è seed-lower.py (oracolo D). NON abilita TOOLCHAIN_READY.
-# Richiede macOS Darwin arm64 (firma ad hoc + esecuzione Mach-O pre).
-
+# verifica-seed-lower-prodotto — Onda E4/E5: abbassa su seed-vm ≡ golden taleas.
+# Cammino primario: abbassa.seedbc.bin strutturato --(seed-vm)--> ≡ taleas.seedbc.bin
+# Hex E2 deprecato: make verifica-seed-lower-hex-e2
 set -euo pipefail
-
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
-NUCLEO="$REPO/src/bootstrap/nucleo"
-BUILD="$REPO/build"
-mkdir -p "$BUILD"
-
+SEED_VM_PRE="$REPO/src/bootstrap/nucleo/seed-vm.macho.pre.bin"
+SEEDBC_ABBASSA="$REPO/src/seed/abbassa.seedbc.bin"
+GOLDEN_TALEAS="$REPO/src/seed/taleas.seedbc.bin"
+VM_IN="${SEED_VM_IN:-/tmp/tale-seed-vm.seedbc}"
+VM_OUT="${SEED_VM_OUT:-/tmp/tale-seed-vm.out}"
+VM_RUN="$REPO/build/seed-vm-abbassa-run"
 case "$(uname -s)-$(uname -m)" in
   Darwin-arm64|Darwin-aarch64) ;;
-  *)
-    echo "FAIL: verifica-seed-lower-prodotto richiede macOS Darwin arm64 (ora $(uname -s) $(uname -m))" >&2
-    exit 1
-    ;;
+  *) echo "FAIL: richiede macOS Darwin arm64 (ora $(uname -s) $(uname -m))" >&2; exit 1 ;;
 esac
-
-run_one() {
-  local name="$1"
-  local pre="$2"
-  local out="$3"
-  local golden="$4"
-  local run="$BUILD/${name}-run"
-
-  if [[ ! -f "$pre" ]]; then
-    echo "FAIL: manca $pre (atteso da Onda E2)" >&2
-    exit 1
-  fi
-  if [[ ! -f "$golden" ]]; then
-    echo "FAIL: manca $golden" >&2
-    exit 1
-  fi
-
-  cp "$pre" "$run"
-  chmod +x "$run"
-  codesign -s - --force "$run" >/dev/null 2>&1
-  rm -f "$out"
-  "$run"
-  if [[ ! -f "$out" ]]; then
-    echo "FAIL: $name non ha scritto $out" >&2
-    exit 1
-  fi
-  if ! cmp -s "$out" "$golden"; then
-    echo "FAIL: $name uscita ≠ $(basename "$golden") (TALE-E-SEEDLOW-0007)" >&2
-    exit 1
-  fi
-  echo "OK  $name: $out ≡ $(basename "$golden")"
-}
-
-echo "verifica-seed-lower-prodotto — nucleo/hex Onda E2 (≠ oracolo seed-lower.py)"
-
-run_one \
-  seed-lower-taleas \
-  "$NUCLEO/seed-lower-taleas.macho.pre.bin" \
-  /tmp/tale-seed-lower.seedbc \
-  "$REPO/src/seed/taleas.seedbc.bin"
-
-run_one \
-  seed-lower-taleld \
-  "$NUCLEO/seed-lower-taleld.macho.pre.bin" \
-  /tmp/tale-seed-lower-taleld.seedbc \
-  "$REPO/src/seed/taleld.seedbc.bin"
-
-echo "verifica-seed-lower-prodotto OK (oracolo D invariato; TOOLCHAIN_READY non toccato)"
+echo "verifica-seed-lower-prodotto — abbassa su seed-vm (E4/E5; ≠ hex E2; ≠ oracolo D)"
+test -f "$SEEDBC_ABBASSA" || { echo "FAIL: manca $SEEDBC_ABBASSA — python3 strumenti/seed-emit-strutturato.py --write" >&2; exit 1; }
+test -f "$SEED_VM_PRE" || { echo "FAIL: manca $SEED_VM_PRE" >&2; exit 1; }
+test -f "$GOLDEN_TALEAS" || { echo "FAIL: manca $GOLDEN_TALEAS" >&2; exit 1; }
+mkdir -p "$(dirname "$VM_RUN")"
+rm -f "$VM_OUT"
+cp "$SEEDBC_ABBASSA" "$VM_IN"
+cp "$SEED_VM_PRE" "$VM_RUN"
+chmod +x "$VM_RUN"
+codesign -s - --force "$VM_RUN" >/dev/null 2>&1
+echo "→ seed-vm: $SEEDBC_ABBASSA → $VM_OUT"
+"$VM_RUN" || { echo "FAIL: seed-vm uscito ≠ 0" >&2; exit 1; }
+test -f "$VM_OUT" || { echo "FAIL: VM non ha scritto $VM_OUT" >&2; exit 1; }
+cmp -s "$VM_OUT" "$GOLDEN_TALEAS" || { echo "FAIL: uscita ≠ taleas.seedbc.bin (TALE-E-SEEDLOW-0007)" >&2; exit 1; }
+echo "OK  abbassa@seed-vm: $VM_OUT ≡ taleas.seedbc.bin"
+echo "verifica-seed-lower-prodotto OK (cammino VM/abbassa; hex E2 = make verifica-seed-lower-hex-e2)"

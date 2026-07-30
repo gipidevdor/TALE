@@ -12,7 +12,8 @@ Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
 
 | File | Ruolo |
 | --- | --- |
-| [`abbassa.seed`](abbassa.seed) | Lower reale Seed (Passo 1–3 + emit flattened `taleas`); host di sviluppo |
+| [`abbassa.seed`](abbassa.seed) | Lower reale Seed (Passo 1–3 + emit flattened `taleas`) |
+| [`abbassa.seedbc.bin`](abbassa.seedbc.bin) / [`.hex`](abbassa.seedbc.hex) | Golden strutturato WIP (PNT-0012 Bozza); eseguito su seed-vm |
 | [`taleas.seed`](taleas.seed) | Assemblatore Seed, profilo exit42 → TALO v1 |
 | [`taleas.seedbc.bin`](taleas.seedbc.bin) / [`.hex`](taleas.seedbc.hex) | Abbassamento seedbc v1 di `TaleasExit42` (artefatto; non sostituisce `.seed`) |
 | [`taleld.seed`](taleld.seed) | Collegatore Seed, profilo exit42 → Mach-O pre-firma |
@@ -23,19 +24,15 @@ Verifica (non esegue Seed): `make verifica-seed`.
 
 ## `abbassa` (`abbassa.seed`)
 
-Lower **algoritmico** in Seed (Onda E3 / slice 1B): legge un modulo `.seed` come
-`Elenco[Byte]`, esegue Passo 1–3 di
-[`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md) (lexer / parser ridotto /
-controllo modulo PNT-0009) e, per profilo `taleas` (punto d’ingresso
-`TaleasExit42`), emette seedbc **flattened** byte-identico a
-`taleas.seedbc.bin`.
+Lower **algoritmico** in Seed (Onda E3–E5): Passo 1–3 SPEC + emit flattened
+taleas ≡ `taleas.seedbc.bin`.
 
-- **Host di sviluppo:** eseguibile via
-  [`seed-interprete.py`](../../strumenti/seed-interprete.py) (analogia Onda C).
-- **Non** è ancora un golden `abbassa.seedbc.*` né il path prodotto su seed-vm
-  (quello è slice 2 / E5). Non bumpare i `*.seedbc.*` di `taleas`/`taleld`.
-- **Non** è `taleas`/`taleld` (PNT-0005). Diagnosi documentali:
-  `TALE-E-SEEDLOW-*` (il Seed restituisce `[]` su rifiuto).
+- **Prodotto VM:** `abbassa.seedbc.*` strutturato (PNT-0012 Bozza WIP);
+  `make verifica-seed-lower-prodotto` (`AbbassaFixture` → halt).
+- **Host:** `make verifica-abbassa-host` (anche `taleas.seed` completo).
+- **Bootstrap:** `python3 strumenti/seed-emit-strutturato.py --write`.
+- **Gap:** `taleld` via abbassa non ancora (`verifica-seed-lower-hex-e2`).
+- **Non** è `taleas`/`taleld` (PNT-0005).
 
 ### Procedure principali
 
@@ -54,9 +51,7 @@ byte UTF-8 di `ingresso`.
 Hook di regressione:
 [`strumenti/verifica-abbassa-host.py`](../../strumenti/verifica-abbassa-host.py)
 — **host di sviluppo**, analogia PNT-0010 / `seed-lower.py`. **Non** è
-`taleas`/`taleld`/`abbassa` prodotto né path seed-vm (slice 2). **Non**
-sostituisce `make verifica-seed-lower-prodotto` (hex E2). Emissione
-strutturata: norma parallela PNT-0012 (Bozza).
+`taleas`/`taleld`/`abbassa` prodotto né path seed-vm (slice 2). Complemento host del path VM. Emissione strutturata: PNT-0012 Bozza + `abbassa.seedbc.*`.
 
 ```text
 load abbassa.seed

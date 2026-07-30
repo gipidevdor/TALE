@@ -1,6 +1,6 @@
 # abbassa.seed — lower Seed reale (SPEC-seed-lower Passo 1–3 + emit flattened taleas).
 # Lessico chiuso: PNT-0006 §5.2.1. Unica composta: Elenco[Byte].
-# Host di sviluppo via seed-interprete; non ancora seedbc VM (Onda E3 / slice 1B).
+# Prodotto: abbassa.seedbc strutturato su seed-vm (Onda E4/E5). Host: seed-interprete.
 # Non è taleas/taleld prodotto (PNT-0005). Diagnosi documentali: TALE-E-SEEDLOW-*.
 
 procedura Resto256(n: Naturale64) restituisce Naturale64.

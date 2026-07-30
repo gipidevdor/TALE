@@ -53,8 +53,8 @@ questa skill.
 - Seed v1 senza concorrenza (PNT-0006); §50.15: `docs/agentic/playbook-concorrenza.md`
 - C3 Seed VM chiusa (#8); Onda D lower chiusa (#10): oracolo
   `make verifica-seed-lower`
-- Onda E lower prodotto **aperta** (#21); **E3 in corso**: Seed + PNT
-  seedbc strutturato (hex E2 = smoke intermedio) —
+- Onda E lower prodotto **aperta** (#21); **E4/E5 parziale**: abbassa su
+  seed-vm (`make verifica-seed-lower-prodotto`); hex E2 deprecato —
   `src/bootstrap/onda-e/LEGGIMI.md`
 - `docs/normativa/vettori/` · `strumenti/macho42-ref.py`
 - `docs/agentic/playbook-investigazione.md` · `docs/agentic/mappa-ingresso.md`

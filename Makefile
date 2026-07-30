@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-abbassa-host seed-run-taleas seed-run-taleld
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-hex-e2 verifica-abbassa-host seed-run-taleas seed-run-taleld
 
 # Contratto smoke ↔ seed-vm (C3b VMmacho; stile path fissi come writer-* in nucleo):
 #   VM pre-firma:  src/bootstrap/nucleo/seed-vm.macho.pre.bin
@@ -25,7 +25,8 @@ help:
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-seedbc   — formato seedbc header/opcode (non esegue VM)"
 	@echo "  make verifica-seed-lower — oracolo .seed→seedbc ≡ golden (D4; non taleas/taleld)"
-	@echo "  make verifica-seed-lower-prodotto — nucleo/hex lower ≡ golden (E2; macOS arm64)"
+	@echo "  make verifica-seed-lower-prodotto — abbassa@seed-vm ≡ taleas.seedbc (E4/E5; macOS arm64)"
+	@echo "  make verifica-seed-lower-hex-e2 — nuclei hex E2 intermedio (deprecato; macOS arm64)"
 	@echo "  make verifica-abbassa-host — ponte host: Abbassa(taleas) ≡ golden (E3; NON prodotto)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
@@ -88,17 +89,30 @@ verifica-seed-lower:
 	}
 	python3 strumenti/seed-lower.py
 
-# Onda E2: lower prodotto nucleo/hex ≡ golden C2 (≠ oracolo; macOS arm64).
+# Onda E4/E5: cammino primario — abbassa.seedbc strutturato su seed-vm ≡ golden taleas.
 verifica-seed-lower-prodotto:
 	@test -f strumenti/verifica-seed-lower-prodotto.sh || { \
-		echo "FAIL: manca strumenti/verifica-seed-lower-prodotto.sh (atteso da Onda E2)"; \
+		echo "FAIL: manca strumenti/verifica-seed-lower-prodotto.sh (atteso da Onda E4/E5)"; \
+		exit 1; \
+	}
+	@test -f src/seed/abbassa.seedbc.bin || { \
+		echo "FAIL: manca src/seed/abbassa.seedbc.bin — python3 strumenti/seed-emit-strutturato.py --write"; \
 		exit 1; \
 	}
 	@chmod +x strumenti/verifica-seed-lower-prodotto.sh
 	./strumenti/verifica-seed-lower-prodotto.sh
 
+# Onda E2 (intermedio, deprecato come path primario): nuclei hex ≡ golden C2.
+verifica-seed-lower-hex-e2:
+	@test -f strumenti/verifica-seed-lower-hex-e2.sh || { \
+		echo "FAIL: manca strumenti/verifica-seed-lower-hex-e2.sh"; \
+		exit 1; \
+	}
+	@chmod +x strumenti/verifica-seed-lower-hex-e2.sh
+	./strumenti/verifica-seed-lower-hex-e2.sh
+
 # Onda E3 traccia C: ponte host abbassa.seed via interprete ≡ golden flattened.
-# NON sostituisce verifica-seed-lower-prodotto (hex E2). NON è seed-vm / prodotto.
+# NON sostituisce verifica-seed-lower-prodotto (VM). NON è seed-vm / prodotto.
 verifica-abbassa-host:
 	@test -f strumenti/verifica-abbassa-host.py || { \
 		echo "FAIL: manca strumenti/verifica-abbassa-host.py (atteso da Onda E3 / traccia C)"; \

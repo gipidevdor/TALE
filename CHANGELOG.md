@@ -10,10 +10,14 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Onda E4/E5 (parziale): `abbassa.seedbc.*` strutturato (PNT-0012 Bozza WIP) +
+  `make verifica-seed-lower-prodotto` = abbassa su seed-vm ≡ golden taleas;
+  oracolo `seed-emit-strutturato.py`; hex E2 → `verifica-seed-lower-hex-e2`.
+  Gap: `taleld` via abbassa. Tracking: https://github.com/gpicchiarelli/TALE/issues/21
 - Onda E2 (lower prodotto spike): nuclei `seed-lower-taleas` /
   `seed-lower-taleld` in `src/bootstrap/nucleo/` (hex/AArch64; emissione
   flattened SPEC-seed-lower §5 ≡ golden C2); target
-  `make verifica-seed-lower-prodotto` (macOS arm64; ≠ oracolo D).
+  `make verifica-seed-lower-hex-e2` (macOS arm64; ≠ oracolo D; path deprecato).
   Tracking: https://github.com/gpicchiarelli/TALE/issues/21
 - Seed VM (Onda C): PNT-0007, seedbc, `SPEC-seed-vm`, `make verifica-seedbc`,
   `seed-vm` Mach-O, smoke `seed-run-taleas` / `seed-run-taleld`.
@@ -56,6 +60,10 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Onda E4/E5 (parziale): `abbassa.seedbc.*` strutturato (PNT-0012 Bozza WIP) +
+  `make verifica-seed-lower-prodotto` = abbassa su seed-vm ≡ golden taleas;
+  oracolo `seed-emit-strutturato.py`; hex E2 → `verifica-seed-lower-hex-e2`.
+  Gap: `taleld` via abbassa. Tracking: https://github.com/gpicchiarelli/TALE/issues/21
 - Fondazione documentale: PNT-0000 (processo) e PNT-0001 (documento fondativo).
 - CI di validazione documentazione (`strumenti/valida-docs.sh`).
 - Template issue/PR, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT, Dependabot.

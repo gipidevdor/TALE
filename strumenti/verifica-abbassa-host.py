@@ -8,14 +8,14 @@ taleas.seed e confronta l’uscita byte-a-byte con taleas.seedbc.bin.
 Opzionale: corpus negativo seed/ — rifiuto = uscita vuota ([]).
 
 Classificazione (obbligatoria):
-  - Host di sviluppo / regressione — NON è il lower prodotto (hex E2 resta
-    make verifica-seed-lower-prodotto).
-  - NON è taleas. NON è taleld. NON è abbassa su seed-vm.
+  - Host di sviluppo / regressione — path primario prodotto =
+    make verifica-seed-lower-prodotto (abbassa@seed-vm).
+  - NON è taleas. NON è taleld.
   - NON abilita .github/TOOLCHAIN_READY.
   - Analogia: seed-interprete.py / PNT-0010 e seed-lower.py (PNT-0005 §5.5).
 
-Emissione seedbc strutturata (call/ret): norma parallela PNT-0012 (Bozza,
-PR #25) — fuori da questo smoke flattened.
+Emissione seedbc strutturata: PNT-0012 Bozza + golden WIP abbassa.seedbc.*;
+generatore host seed-emit-strutturato.py.
 """
 
 from __future__ import annotations
@@ -193,8 +193,7 @@ def run_verifica(verbose: bool = True, con_negativi: bool = True) -> int:
     if err == 0 and verbose:
         print(
             "verifica-abbassa-host OK "
-            "(host ≠ prodotto; TOOLCHAIN_READY non attivato; "
-            "hex E2 resta verifica-seed-lower-prodotto)"
+            "(host ≠ prodotto VM; TOOLCHAIN_READY non attivato)"
         )
     return err
 
