@@ -1,0 +1,204 @@
+# seed-lower-taleld — nucleo macchina lower prodotto (Onda E2 / SPEC-seed-lower §5.2)
+# Abbassa il profilo exit42 di taleld: emissione flattened seedbc v1 byte-identica
+# a src/seed/taleld.seedbc.bin. Payload Mach-O = canone exit42.macho.pre.bin
+# (≡ Taleld(TaloCanone)). Pack32 stream + cicli Zeri (rel32 +31 / −43).
+# PNT-0005: bootstrap macchina — non è taleld ospite; non è seed-lower.py.
+# Piattaforma: AArch64 / macOS (svc #0x80).
+#
+# Path di uscita (NUL-terminato): /tmp/tale-seed-lower-taleld.seedbc
+# Header: offset_codice=32, dim_codice=1898, dim_file=1930, ingresso=0.
+#
+# Encoding word: seed-lower-taleld.words.hex (LE). Mach-O: *.macho.pre.bin/.hex
+# (contenitore stile writer-macho, 36864 byte).
+
+.globl _main
+
+.align 2
+_main:
+    sub sp, sp, #2048
+    mov x20, sp
+
+    movz w0, #0x4253
+    movk w0, #0x7643, lsl #16
+    str w0, [x20]
+    movz x0, #0x0001
+    movk x0, #0x0001, lsl #16
+    str x0, [x20, #4]
+    movz w0, #32
+    str w0, [x20, #12]
+    movz w0, #1898
+    str w0, [x20, #16]
+    str wzr, [x20, #20]
+    movz x0, #1930
+    str x0, [x20, #24]
+
+    add x22, x20, #32        // code write ptr
+    adr x21, payload
+
+    // elenco_vuoto
+    mov w0, #0x14
+    strb w0, [x22], #1
+
+    // pack32_concat for first 600 bytes (150 words)
+    mov x23, xzr             // offset
+1:
+    cmp x23, #600
+    b.ge 2f
+    ldr w0, [x21, x23]       // LE word
+    // push_u64 (zero-extend w0)
+    mov w1, #0x02
+    strb w1, [x22], #1
+    str x0, [x22], #8        // stores 8 bytes of x0
+    mov w1, #0x11
+    strb w1, [x22], #1
+    mov w1, #0x13
+    strb w1, [x22], #1
+    add x23, x23, #4
+    b 1b
+2:
+    // emit_zeri 3496, salva=1, carica=1
+    mov x0, #3496
+    mov w1, #1
+    mov w2, #1
+    bl emit_zeri
+
+    // 12 byte payload at 600+3496 = 4096
+    mov x23, #4096
+    mov x24, #4108
+3:
+    cmp x23, x24
+    b.ge 4f
+    ldr w0, [x21, x23]
+    mov w1, #0x02
+    strb w1, [x22], #1
+    str x0, [x22], #8
+    mov w1, #0x11
+    strb w1, [x22], #1
+    mov w1, #0x13
+    strb w1, [x22], #1
+    add x23, x23, #4
+    b 3b
+4:
+    // emit_zeri 12276, salva=1, carica=0
+    movz x0, #12276
+    mov w1, #1
+    mov w2, #0
+    bl emit_zeri
+
+    // emit_zeri 4096, salva=0, carica=1
+    movz x0, #4096
+    mov w1, #0
+    mov w2, #1
+    bl emit_zeri
+
+    mov w0, #0xFE
+    strb w0, [x22], #1
+
+    // open/write/close/exit
+    adr x0, path
+    movz x1, #0x601
+    movz x2, #0x1A4
+    movz x16, #5
+    svc #0x80
+    mov x19, x0
+    mov x0, x19
+    mov x1, x20
+    movz x2, #1930
+    movz x16, #4
+    svc #0x80
+    mov x0, x19
+    movz x16, #6
+    svc #0x80
+    movz x0, #0
+    movz x16, #1
+    svc #0x80
+
+// emit_zeri(x0=n, w1=salva_lista, w2=carica_dopo)
+// uses x22 as write ptr; clobbers x0-x4
+.align 2
+emit_zeri:
+    cbz w1, 1f
+    // deposita 0
+    mov w3, #0x51
+    strb w3, [x22], #1
+    strh wzr, [x22], #2
+1:
+    // push_u64 0; deposita 1
+    mov w3, #0x02
+    strb w3, [x22], #1
+    str xzr, [x22], #8
+    mov w3, #0x51
+    strb w3, [x22], #1
+    mov w3, #1
+    strh w3, [x22], #2
+    // push_u64 n; deposita 2
+    mov w3, #0x02
+    strb w3, [x22], #1
+    str x0, [x22], #8
+    mov w3, #0x51
+    strb w3, [x22], #1
+    mov w3, #2
+    strh w3, [x22], #2
+    // carica 1; carica 2; minore
+    mov w3, #0x50
+    strb w3, [x22], #1
+    mov w3, #1
+    strh w3, [x22], #2
+    mov w3, #0x50
+    strb w3, [x22], #1
+    mov w3, #2
+    strh w3, [x22], #2
+    mov w3, #0x32
+    strb w3, [x22], #1
+    // salto_se_zero +31
+    mov w3, #0x35
+    strb w3, [x22], #1
+    mov w3, #31
+    str w3, [x22], #4
+    // carica 0; push_u8 0; da_byte; concat; deposita 0
+    mov w3, #0x50
+    strb w3, [x22], #1
+    strh wzr, [x22], #2
+    mov w3, #0x01
+    strb w3, [x22], #1
+    strb wzr, [x22], #1
+    mov w3, #0x15
+    strb w3, [x22], #1
+    mov w3, #0x13
+    strb w3, [x22], #1
+    mov w3, #0x51
+    strb w3, [x22], #1
+    strh wzr, [x22], #2
+    // carica 1; push_u64 1; piu; deposita 1
+    mov w3, #0x50
+    strb w3, [x22], #1
+    mov w3, #1
+    strh w3, [x22], #2
+    mov w3, #0x02
+    strb w3, [x22], #1
+    mov x3, #1
+    str x3, [x22], #8
+    mov w3, #0x40
+    strb w3, [x22], #1
+    mov w3, #0x51
+    strb w3, [x22], #1
+    mov w3, #1
+    strh w3, [x22], #2
+    // salto -43
+    mov w3, #0x34
+    strb w3, [x22], #1
+    mov w3, #-43
+    str w3, [x22], #4
+    cbz w2, 2f
+    mov w3, #0x50
+    strb w3, [x22], #1
+    strh wzr, [x22], #2
+2:
+    ret
+
+    .align 3
+path:
+    .asciz "/tmp/tale-seed-lower-taleld.seedbc"
+    .align 3
+payload:
+    ; 20480 byte = docs/normativa/vettori/exit42.macho.pre.bin

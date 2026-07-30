@@ -40,10 +40,10 @@ Vedi anche [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIM
 
 | Ambito | Branch tipico | Stato |
 | --- | --- | --- |
-| **E0** Igiene / freeze / LEGGIMI | `onda-e-e0-igiene` | WIP (#21) |
-| **E1** Design hex/nucleo | (stesso PR E0) | Documentato in `onda-e/LEGGIMI` |
-| **E2** Spike `taleas` prodotto | `onda-e-e2-spike-taleas` | Non iniziata |
-| **E3** `taleld` prodotto | `onda-e-e3-taleld` | — |
+| **E0** Igiene / freeze / LEGGIMI | `main` (#22) | In main (#21) |
+| **E1** Design hex/nucleo | `main` (#22) | Documentato in `onda-e/LEGGIMI` |
+| **E2** Spike lower prodotto | `main` (#23) | Spike: taleas+taleld nucleo ≡ golden |
+| **E3** Parser `.seed` / taleld oltre emissione | `onda-e-e3-taleld` | Emissione taleld già in E2; parser aperto |
 | **E4** Make/CI prodotto | `onda-e-e4-integrazione` | — |
 | **E5** Chiusura / freeze post-E | `onda-e-e5-chiusura` | — |
 

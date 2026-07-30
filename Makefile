@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower seed-run-taleas seed-run-taleld
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto seed-run-taleas seed-run-taleld
 
 # Contratto smoke ↔ seed-vm (C3b VMmacho; stile path fissi come writer-* in nucleo):
 #   VM pre-firma:  src/bootstrap/nucleo/seed-vm.macho.pre.bin
@@ -25,6 +25,7 @@ help:
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-seedbc   — formato seedbc header/opcode (non esegue VM)"
 	@echo "  make verifica-seed-lower — oracolo .seed→seedbc ≡ golden (D4; non taleas/taleld)"
+	@echo "  make verifica-seed-lower-prodotto — nucleo/hex lower ≡ golden (E2; macOS arm64)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
 	@echo "  make seed-run-taleld   — VM + taleld.seedbc → cmp macho pre + run 42 (macOS arm64)"
@@ -85,6 +86,15 @@ verifica-seed-lower:
 		exit 1; \
 	}
 	python3 strumenti/seed-lower.py
+
+# Onda E2: lower prodotto nucleo/hex ≡ golden C2 (≠ oracolo; macOS arm64).
+verifica-seed-lower-prodotto:
+	@test -f strumenti/verifica-seed-lower-prodotto.sh || { \
+		echo "FAIL: manca strumenti/verifica-seed-lower-prodotto.sh (atteso da Onda E2)"; \
+		exit 1; \
+	}
+	@chmod +x strumenti/verifica-seed-lower-prodotto.sh
+	./strumenti/verifica-seed-lower-prodotto.sh
 
 # Smoke C3c: esegue la VM macchina su taleas.seedbc (non reimplementa taleas — PNT-0005).
 seed-run-taleas:

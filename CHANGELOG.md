@@ -8,14 +8,17 @@ quando saranno rilasciati artefatti di toolchain.
 
 ## [Unreleased]
 
-### Added
+### Aggiunto
+
+- Onda E2 (lower prodotto spike): nuclei `seed-lower-taleas` /
+  `seed-lower-taleld` in `src/bootstrap/nucleo/` (hex/AArch64; emissione
+  flattened SPEC-seed-lower §5 ≡ golden C2); target
+  `make verifica-seed-lower-prodotto` (macOS arm64; ≠ oracolo D).
+  Tracking: https://github.com/gpicchiarelli/TALE/issues/21
 - Seed VM (Onda C): PNT-0007, seedbc, `SPEC-seed-vm`, `make verifica-seedbc`,
   `seed-vm` Mach-O, smoke `seed-run-taleas` / `seed-run-taleld`.
   Tracking: https://github.com/gpicchiarelli/TALE/issues/8
 - Marker `.github/TOOLCHAIN_READY` (smoke VM verdi su Apple Silicon: TALO 177 B + Mach-O pre + exit 42).
-
-### Aggiunto
-
 - Onda D (lower Seed): PNT-0008/0009 Accettate; `SPEC-seed-lower.md`;
   oracolo `strumenti/seed-lower.py` + `make verifica-seed-lower` (byte-identico
   ai golden seedbc; ≠ prodotto); CI Docs Ubuntu/macOS; catena e2e
