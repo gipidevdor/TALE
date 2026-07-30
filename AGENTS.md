@@ -15,10 +15,14 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
    TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa).
    Onda C runtime: [`PNT-0010`](docs/normativa/proposte/PNT-0010-onda-c-runtime-seed.md) (Accettata; oracolo host).
-   Concorrenza / freeze onde: [`coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
+   Concorrenza (§50.15, Bozza): [`PNT-0011`](docs/normativa/proposte/PNT-0011-concorrenza-strutturata.md);
+   playbook: [`playbook-concorrenza.md`](docs/agentic/playbook-concorrenza.md).
+   Freeze onde: [`coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
    Materiali ChatGPT: [`docs/chatgpt/`](docs/chatgpt/LEGGIMI.md).
-   Agentic: [`docs/agentic/`](docs/agentic/README.md).
-   Regola Cursor: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
+   Agentic: [`docs/agentic/`](docs/agentic/README.md) —
+   [`mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) / skill `orizzonte`;
+   regola [`.cursor/rules/agent-entrypoint.mdc`](.cursor/rules/agent-entrypoint.mdc).
+   Regola fondamenti: [`.cursor/rules/tale-fondamenti.mdc`](.cursor/rules/tale-fondamenti.mdc).
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
 4. **Italiano** nei testi utente-facing; path GitHub standard in inglese
    sotto `.github/`.

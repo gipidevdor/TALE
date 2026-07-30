@@ -10,6 +10,8 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- PNT-0011 (Bozza): concorrenza strutturata di compiti con determinismo osservabile (§50.15).
+- Regola Cursor `agent-entrypoint` e `make agent-check` rafforzato (mappa ingresso / drift).
 - Infrastruttura GitHub (workflow security, scorecard, release, issue forms).
 - `CHANGELOG.md`, `CITATION.cff`, `REUSE.toml`, `Makefile`, `.github/SUPPORT.md`.
 - PNT-0002…0004 (TALO / AArch64 / Mach-O minimi, Accettate).
@@ -28,6 +30,7 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Cambiato
 
+- Lessico Seed v1: `routine` / `->` sostituiti da `procedura` / `restituisce` (PNT-0006, `.seed`, interprete).
 - Corpus TALO negativo unificato sotto `docs/normativa/vettori/negativi/talo/` (rimosso `talo-negativi/`).
 - Nota Onda C precedente («prossimo passo») sostituita dall’implementazione oracolo sopra.
 - Terminologia normativa: «bersaglio» sostituito da «piattaforma» (PNT-0001 e documenti correlati); in PNT-0002 i campi di rilocazione usano «destinazione».

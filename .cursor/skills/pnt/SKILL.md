@@ -17,7 +17,8 @@ description: >-
 ## Procedura nuova PNT
 
 1. Leggi `docs/normativa/proposte/PNT-0000-processo.md` (stati e regole).
-2. Controlla `docs/normativa/INDICE.md` per il prossimo numero libero.
+2. Controlla `docs/normativa/INDICE.md` **e** i file in `proposte/` per il
+   prossimo numero libero (evitare collisioni con bozze parallele).
 3. Copia `docs/normativa/template.md` → `docs/normativa/proposte/PNT-NNNN-titolo-breve.md`.
 4. Compila frontmatter YAML **e** sezione metadati (allineati).
 5. Completa tutte le sezioni; se non applicabili: «Non applicabile» + motivazione.
@@ -32,15 +33,23 @@ description: >-
 3. Non elevare a «Accettata» senza processo esplicito del progetto.
 4. `make docs-check`.
 
+## Concorrenza / §50.15
+
+- Playbook: `docs/agentic/playbook-concorrenza.md`.
+- Individua la PNT da INDICE / glob `*concorrenza*`; se assente, §50.15 resta aperta.
+- Path in freeze: sync prima di riscrivere (`docs/agentic/coordinamento-onde.md`).
+
 ## Anti-pattern
 
 - Chiudere il §50 di PNT-0001 «di fatto» senza PNT.
 - Trattare una Bozza come canone.
 - Inventare stati non previsti da PNT-0000.
 - Duplicare il documento fondativo fuori da PNT-0001.
+- Riusare un numero PNT già assegnato (controllare file + INDICE).
 
 ## Riferimenti
 
 - Processo: `docs/normativa/proposte/PNT-0000-processo.md`
 - Fondativo: `docs/normativa/proposte/PNT-0001-documento-fondativo.md`
 - Playbook: `docs/agentic/playbook-pnt.md`
+- Routing: `docs/agentic/mappa-ingresso.md` · skill `orizzonte`

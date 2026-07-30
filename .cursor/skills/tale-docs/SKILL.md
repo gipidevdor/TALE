@@ -32,4 +32,6 @@ make docs-check
 ## Note
 
 - Non aggiunge test finti del compilatore.
-- Per l’infrastruttura agentic completa usa anche `make agent-check`.
+- Per l’infrastruttura agentic completa usa anche `make agent-check`
+  (skill orfane, mappa ingresso, playbook obbligatori).
+- Routing: `docs/agentic/mappa-ingresso.md`.

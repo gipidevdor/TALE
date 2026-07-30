@@ -73,7 +73,7 @@ Il Seed deve poter esprimere programmi che:
 1. leggono e scrivono file come sequenze di byte;
 2. manipolano interi senza segno a 8/16/32/64 bit little-endian;
 3. eseguono cicli `mentre` / alternative `se` deterministici;
-4. chiamano routine con parametri e risultato espliciti;
+4. chiamano procedure con parametri e risultato espliciti;
 5. producono gli artefatti golden di `docs/normativa/vettori/` (TALO, e in seguito Mach-O).
 
 Fuori ambito Seed v1: concorrenza, GC, generici avanzati, I/O di rete, UI.
@@ -90,18 +90,23 @@ aggiungono né sostituiscono parole senza nuova PNT. Sinonimi vietati.
 
 | Categoria | Parole ammesse |
 | --- | --- |
-| Strutturali | `routine`, `sia`, `se`, `allora`, `altrimenti`, `mentre`, `ripeti`, `restituisce` |
+| Strutturali | `procedura`, `sia`, `se`, `allora`, `altrimenti`, `mentre`, `ripeti`, `restituisce` |
 | Tipi | `Naturale8`, `Naturale16`, `Naturale32`, `Naturale64`, `Byte`, `Elenco` |
 | Operatori testuali | `uguale`, `diverso`, `minore`, `maggiore`, `più`, `meno`, `per`, `diviso` |
 | Punteggiatura | `.` `;` `,` `:` `(` `)` `[` `]` |
 
-Sinonimi vietati (esempi): `ritorna` per `restituisce`; `funzione` per `routine`;
+Il lessico strutturale è **solo italiano**: niente prestiti (`routine`) né
+frecce ASCII (`->`) in firma. Il tipo di risultato si annuncia con
+`restituisce Tipo` subito dopo i parametri.
+
+Sinonimi vietati (esempi): `routine` (prestito) e `funzione` per `procedura`;
+`ritorna` per `restituisce`; `->` al posto di `restituisce` in firma;
 `while` / `if` inglesi; ogni altro termine non presente nella tabella.
 
 Forme minime:
 
 ```text
-routine Nome(parametro: Tipo) -> Tipo.
+procedura Nome(parametro: Tipo) restituisce Tipo.
   corpo.
 ```
 

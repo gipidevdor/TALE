@@ -88,15 +88,10 @@ def tokenizza(src: str) -> list[tuple[str, str]]:
     tokens: list[tuple[str, str]] = []
     i = 0
     n = len(s)
-    # Segni multi-carattere prima (solo "->" in Seed v1 forme minime).
     while i < n:
         ch = s[i]
         if ch.isspace():
             i += 1
-            continue
-        if s.startswith("->", i):
-            tokens.append(("segno", "->"))
-            i += 2
             continue
         m = _WORD.match(s, i)
         if m:

@@ -48,7 +48,8 @@ questa skill.
 ## Riferimenti
 
 - PNT-0001 (roadmap e §36 traguardo)
-- PNT-0002 / 0003 / 0004 (Accettate) · PNT-0005 (Bozza)
+- PNT-0002 / 0003 / 0004 / 0005 / 0006 / 0010 (Accettate — verifica `INDICE.md`)
+- Seed v1 senza concorrenza (PNT-0006); §50.15: `docs/agentic/playbook-concorrenza.md`
 - `docs/normativa/vettori/` · `strumenti/macho42-ref.py`
-- `docs/agentic/playbook-investigazione.md`
+- `docs/agentic/playbook-investigazione.md` · `docs/agentic/mappa-ingresso.md`
 - `AGENTS.md`

@@ -6,14 +6,18 @@ Una sessione/agent task è «fatta» solo se:
 
 - [ ] Obiettivo dell’utente soddisfatto o blocco esplicito documentato
 - [ ] Affermazioni sostenute da evidenze nel repo (path / PNT / CI)
-- [ ] Distinzione chiaro tra approvato, aperto, proposta
+- [ ] Distinzione chiara tra **approvato**, **aperto**, **proposta**
 - [ ] Nessuna API/formato/stato inventato
+- [ ] Routing: playbook/skill coerenti con [`mappa-ingresso.md`](mappa-ingresso.md)
+      (non «tutto il fondativo» per abitudine)
 
 ## Normativa e lingua
 
 - [ ] Decisioni nuove → PNT (o issue PNT) se di ambito normativo
 - [ ] Nessuna duplicazione di PNT-0001
-- [ ] Testi utente-facing in italiano tecnico coerente
+- [ ] Stati PNT allineati a [`INDICE.md`](../normativa/INDICE.md) (Bozza ≠ Accettata)
+- [ ] Testi utente-facing in italiano tecnico coerente (lessico chiuso)
+- [ ] Terminologia: **piattaforma**, non «bersaglio»
 
 ## Qualità repo
 
@@ -21,7 +25,8 @@ Una sessione/agent task è «fatta» solo se:
 - [ ] `make agent-check` OK se toccata infrastruttura agentic
 - [ ] Nessun secret / `.env` reale / chiave privata
 - [ ] Nessun codice compilatore fittizio; CI non bugiarda
-- [ ] Coordinamento con lavori paralleli (LICENSE, badge, PNT altrui)
+- [ ] Freeze rispettato o sync documentato
+      ([coordinamento-onde.md](coordinamento-onde.md))
 
 ## Git
 

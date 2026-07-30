@@ -1,26 +1,26 @@
-routine Resto256(n: Naturale64) -> Naturale64.
+procedura Resto256(n: Naturale64) restituisce Naturale64.
   restituisce n meno ((n diviso 256) per 256).
 
-routine ByteDi(n: Naturale64) -> Byte.
+procedura ByteDi(n: Naturale64) restituisce Byte.
   restituisce Resto256(n).
 
-routine Unisci(a: Elenco[Byte], b: Elenco[Byte]) -> Elenco[Byte].
+procedura Unisci(a: Elenco[Byte], b: Elenco[Byte]) restituisce Elenco[Byte].
   restituisce a più b.
 
-routine Pack32(n: Naturale64) -> Elenco[Byte].
+procedura Pack32(n: Naturale64) restituisce Elenco[Byte].
   sia b0: Byte = ByteDi(n).
   sia b1: Byte = ByteDi(n diviso 256).
   sia b2: Byte = ByteDi(n diviso 65536).
   sia b3: Byte = ByteDi(n diviso 16777216).
   restituisce [b0, b1, b2, b3].
 
-routine Basso32(n: Naturale64) -> Naturale64.
+procedura Basso32(n: Naturale64) restituisce Naturale64.
   restituisce n meno ((n diviso 4294967296) per 4294967296).
 
-routine Pack64(n: Naturale64) -> Elenco[Byte].
+procedura Pack64(n: Naturale64) restituisce Elenco[Byte].
   restituisce Unisci(Pack32(Basso32(n)), Pack32(n diviso 4294967296)).
 
-routine Zeri(n: Naturale64) -> Elenco[Byte].
+procedura Zeri(n: Naturale64) restituisce Elenco[Byte].
   sia e: Elenco[Byte] = [].
   sia i: Naturale64 = 0.
   mentre i minore n; ripeti
@@ -29,18 +29,18 @@ routine Zeri(n: Naturale64) -> Elenco[Byte].
   .
   restituisce e.
 
-routine Leggi16(e: Elenco[Byte], i: Naturale64) -> Naturale64.
+procedura Leggi16(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
   sia a: Naturale64 = e[i].
   sia b: Naturale64 = e[i più 1].
   restituisce a più (b per 256).
 
-routine Leggi32(e: Elenco[Byte], i: Naturale64) -> Naturale64.
+procedura Leggi32(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
   restituisce Leggi16(e, i) più (Leggi16(e, i più 2) per 65536).
 
-routine Leggi64(e: Elenco[Byte], i: Naturale64) -> Naturale64.
+procedura Leggi64(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
   restituisce Leggi32(e, i) più (Leggi32(e, i più 4) per 4294967296).
 
-routine UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) -> Naturale64.
+procedura UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) restituisce Naturale64.
   sia i: Naturale64 = 0.
   sia ok: Naturale64 = 1.
   mentre i minore n; ripeti
@@ -50,7 +50,7 @@ routine UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: N
   .
   restituisce ok.
 
-routine TaloCanone() -> Elenco[Byte].
+procedura TaloCanone() restituisce Elenco[Byte].
   restituisce [
   84, 65, 76, 79, 1, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0,
   177, 0, 0, 0, 0, 0, 0, 0, 187, 0, 25, 137, 0, 0, 0, 0,
@@ -66,7 +66,7 @@ routine TaloCanone() -> Elenco[Byte].
   0
 ].
 
-routine ValidaTalo(ingresso: Elenco[Byte]) -> Naturale64.
+procedura ValidaTalo(ingresso: Elenco[Byte]) restituisce Naturale64.
   sia canone: Elenco[Byte] = TaloCanone().
   sia n: Naturale64 = 177.
   se UgualeIntervallo(ingresso, 0, canone, 0, n) uguale 0; allora restituisce 0.; altrimenti sia n: Naturale64 = n.
@@ -147,28 +147,28 @@ routine ValidaTalo(ingresso: Elenco[Byte]) -> Naturale64.
   .
   restituisce 1.
 
-routine NomeSegmentoPagezero() -> Elenco[Byte].
+procedura NomeSegmentoPagezero() restituisce Elenco[Byte].
   restituisce [95, 95, 80, 65, 71, 69, 90, 69, 82, 79, 0, 0, 0, 0, 0, 0].
 
-routine NomeSegmentoText() -> Elenco[Byte].
+procedura NomeSegmentoText() restituisce Elenco[Byte].
   restituisce [95, 95, 84, 69, 88, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].
 
-routine NomeSezioneText() -> Elenco[Byte].
+procedura NomeSezioneText() restituisce Elenco[Byte].
   restituisce [95, 95, 116, 101, 120, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].
 
-routine NomeSegmentoLinkedit() -> Elenco[Byte].
+procedura NomeSegmentoLinkedit() restituisce Elenco[Byte].
   restituisce [95, 95, 76, 73, 78, 75, 69, 68, 73, 84, 0, 0, 0, 0, 0, 0].
 
-routine PayloadCodice() -> Elenco[Byte].
+procedura PayloadCodice() restituisce Elenco[Byte].
   restituisce [64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212].
 
-routine DylinkerPercorso() -> Elenco[Byte].
+procedura DylinkerPercorso() restituisce Elenco[Byte].
   restituisce [47, 117, 115, 114, 47, 108, 105, 98, 47, 100, 121, 108, 100, 0, 0, 0, 0, 0, 0, 0].
 
-routine UuidFisso() -> Elenco[Byte].
+procedura UuidFisso() restituisce Elenco[Byte].
   restituisce [84, 65, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66].
 
-routine ComandoPagezero() -> Elenco[Byte].
+procedura ComandoPagezero() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(25), Pack32(72)).
   sia c: Elenco[Byte] = Unisci(c, NomeSegmentoPagezero()).
   sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
@@ -181,7 +181,7 @@ routine ComandoPagezero() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
   restituisce c.
 
-routine ComandoSezioneText() -> Elenco[Byte].
+procedura ComandoSezioneText() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(NomeSezioneText(), NomeSegmentoText()).
   sia c: Elenco[Byte] = Unisci(c, Pack64(4294971392)).
   sia c: Elenco[Byte] = Unisci(c, Pack64(12)).
@@ -195,7 +195,7 @@ routine ComandoSezioneText() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
   restituisce c.
 
-routine ComandoText() -> Elenco[Byte].
+procedura ComandoText() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(25), Pack32(152)).
   sia c: Elenco[Byte] = Unisci(c, NomeSegmentoText()).
   sia c: Elenco[Byte] = Unisci(c, Pack64(4294967296)).
@@ -209,7 +209,7 @@ routine ComandoText() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, ComandoSezioneText()).
   restituisce c.
 
-routine ComandoLinkedit() -> Elenco[Byte].
+procedura ComandoLinkedit() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(25), Pack32(72)).
   sia c: Elenco[Byte] = Unisci(c, NomeSegmentoLinkedit()).
   sia c: Elenco[Byte] = Unisci(c, Pack64(4294983680)).
@@ -222,12 +222,12 @@ routine ComandoLinkedit() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
   restituisce c.
 
-routine ComandoDyldInfo() -> Elenco[Byte].
+procedura ComandoDyldInfo() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(2147483682), Pack32(48)).
   sia c: Elenco[Byte] = Unisci(c, Zeri(40)).
   restituisce c.
 
-routine ComandoSymtab() -> Elenco[Byte].
+procedura ComandoSymtab() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(2), Pack32(24)).
   sia c: Elenco[Byte] = Unisci(c, Pack32(16384)).
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
@@ -235,23 +235,23 @@ routine ComandoSymtab() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, Pack32(8)).
   restituisce c.
 
-routine ComandoDysymtab() -> Elenco[Byte].
+procedura ComandoDysymtab() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(11), Pack32(80)).
   sia c: Elenco[Byte] = Unisci(c, Zeri(72)).
   restituisce c.
 
-routine ComandoDylinker() -> Elenco[Byte].
+procedura ComandoDylinker() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(14), Pack32(32)).
   sia c: Elenco[Byte] = Unisci(c, Pack32(12)).
   sia c: Elenco[Byte] = Unisci(c, DylinkerPercorso()).
   restituisce c.
 
-routine ComandoUuid() -> Elenco[Byte].
+procedura ComandoUuid() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(27), Pack32(24)).
   sia c: Elenco[Byte] = Unisci(c, UuidFisso()).
   restituisce c.
 
-routine ComandoBuildVersion() -> Elenco[Byte].
+procedura ComandoBuildVersion() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(50), Pack32(24)).
   sia c: Elenco[Byte] = Unisci(c, Pack32(1)).
   sia c: Elenco[Byte] = Unisci(c, Pack32(851968)).
@@ -259,18 +259,18 @@ routine ComandoBuildVersion() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
   restituisce c.
 
-routine ComandoSourceVersion() -> Elenco[Byte].
+procedura ComandoSourceVersion() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(42), Pack32(16)).
   sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
   restituisce c.
 
-routine ComandoMain() -> Elenco[Byte].
+procedura ComandoMain() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(Pack32(2147483688), Pack32(24)).
   sia c: Elenco[Byte] = Unisci(c, Pack64(4096)).
   sia c: Elenco[Byte] = Unisci(c, Pack64(0)).
   restituisce c.
 
-routine IntestazioneMachO() -> Elenco[Byte].
+procedura IntestazioneMachO() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = Pack32(4277009103).
   sia c: Elenco[Byte] = Unisci(c, Pack32(16777228)).
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
@@ -281,7 +281,7 @@ routine IntestazioneMachO() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, Pack32(0)).
   restituisce c.
 
-routine ComandiCaricamento() -> Elenco[Byte].
+procedura ComandiCaricamento() restituisce Elenco[Byte].
   sia c: Elenco[Byte] = ComandoPagezero().
   sia c: Elenco[Byte] = Unisci(c, ComandoText()).
   sia c: Elenco[Byte] = Unisci(c, ComandoLinkedit()).
@@ -295,13 +295,13 @@ routine ComandiCaricamento() -> Elenco[Byte].
   sia c: Elenco[Byte] = Unisci(c, ComandoMain()).
   restituisce c.
 
-routine EmettiMachOPrefirma() -> Elenco[Byte].
+procedura EmettiMachOPrefirma() restituisce Elenco[Byte].
   sia testata: Elenco[Byte] = Unisci(IntestazioneMachO(), ComandiCaricamento()).
   sia pagina: Elenco[Byte] = Unisci(Unisci(Unisci(testata, Zeri(3496)), PayloadCodice()), Zeri(12276)).
   sia linkedit: Elenco[Byte] = Zeri(4096).
   restituisce Unisci(pagina, linkedit).
 
-routine VerificaPrefirma(m: Elenco[Byte]) -> Naturale64.
+procedura VerificaPrefirma(m: Elenco[Byte]) restituisce Naturale64.
   se Leggi32(m, 0) diverso 4277009103; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
   .
   se Leggi32(m, 12) diverso 2; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
@@ -336,7 +336,7 @@ routine VerificaPrefirma(m: Elenco[Byte]) -> Naturale64.
   .
   restituisce 1.
 
-routine Taleld(ingresso: Elenco[Byte]) -> Elenco[Byte].
+procedura Taleld(ingresso: Elenco[Byte]) restituisce Elenco[Byte].
   se ValidaTalo(ingresso) uguale 0; allora restituisce [].; altrimenti sia m: Elenco[Byte] = EmettiMachOPrefirma().
   .
   se VerificaPrefirma(m) uguale 0; allora restituisce [].; altrimenti restituisce m.

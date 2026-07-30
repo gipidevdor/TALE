@@ -1,6 +1,8 @@
 # Lessico Seed v1 — machine-readable (PNT-0006 §5.2.1)
 # Congelato: non aggiungere né sostituire parole senza nuova PNT.
 # Usato da strumenti/verifica-seed.py (solo lessico; NON esegue Seed; NON è taleas).
+# Solo frasi e parole italiane nelle forme strutturali; niente prestiti (es. routine)
+# né frecce ASCII (->) in firma.
 
 versione_lessico: 1
 fonte: "PNT-0006 §5.2.1"
@@ -9,7 +11,7 @@ struttura_composta_unica: "Elenco[Byte]"  # §5.2.2
 
 # Parole strutturali (tabella §5.2.1)
 strutturali:
-  - routine
+  - procedura
   - sia
   - se
   - allora
@@ -52,12 +54,12 @@ punteggiatura:
 # Segni delle forme minime §5.2.1 (presenti negli esempi, fuori dalla riga
 # «Punteggiatura» della tabella; ammessi dal verificatore lessicale).
 segni_forma:
-  - "->"
   - "="
 
 # Esempi di sinonimi vietati (PNT-0006 §5.2.1); lista non esaustiva —
 # ogni parola riservata/straniera non in lessico resta errore se usata come keyword.
 sinonimi_vietati:
+  - routine
   - ritorna
   - funzione
   - while
@@ -76,5 +78,5 @@ sinonimi_vietati:
   - const
 
 # Policy identificatori (non sono «parole del lessico»):
-# nomi di routine/parametri/variabili ammessi se non coincidono con una
+# nomi di procedure/parametri/variabili ammessi se non coincidono con una
 # parola del lessico né con un sinonimo vietato. Letterali numerici ammessi.

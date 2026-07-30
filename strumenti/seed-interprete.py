@@ -27,7 +27,7 @@ OPS_MUL = {"per", "diviso"}
 OPS_ADD = {"più", "meno"}
 OPS_CMP = {"uguale", "diverso", "minore", "maggiore"}
 KEYWORDS = {
-    "routine",
+    "procedura",
     "sia",
     "se",
     "allora",
@@ -236,12 +236,12 @@ class Parser:
     def parse_program(self) -> Program:
         prog = Program()
         while not self.peek_eof():
-            if self.peek_id("routine"):
+            if self.peek_id("procedura"):
                 r = self.parse_routine()
                 prog.routines[r.name] = r
             else:
                 t = self.cur()
-                raise SeedError(f"atteso routine, trovato {t.value!r} @ {t.line}:{t.col}")
+                raise SeedError(f"atteso procedura, trovato {t.value!r} @ {t.line}:{t.col}")
         return prog
 
     def peek_eof(self) -> bool:
@@ -257,7 +257,7 @@ class Parser:
         return self.eat_id()
 
     def parse_routine(self) -> Routine:
-        self.eat_id("routine")
+        self.eat_id("procedura")
         name = self.eat_id()
         self.eat_sym("(")
         params: list[tuple[str, str]] = []
@@ -272,7 +272,7 @@ class Parser:
                     continue
                 break
         self.eat_sym(")")
-        self.eat_op("->")
+        self.eat_id("restituisce")
         ret = self.parse_type()
         self.eat_sym(".")
         body = self.parse_stmt_list_until_routine()
@@ -280,7 +280,7 @@ class Parser:
 
     def parse_stmt_list_until_routine(self) -> list[Any]:
         stmts: list[Any] = []
-        while not self.peek_eof() and not self.peek_id("routine"):
+        while not self.peek_eof() and not self.peek_id("procedura"):
             stmts.append(self.parse_statement())
         return stmts
 
@@ -344,7 +344,7 @@ class Parser:
             if self.peek_sym("."):
                 self.eat_sym(".")
                 break
-            if self.peek_eof() or self.peek_id("routine"):
+            if self.peek_eof() or self.peek_id("procedura"):
                 raise SeedError("mentre senza chiusura '.'")
             body.append(self.parse_statement())
         return Mentre(cond, body)
@@ -452,7 +452,7 @@ class Interpreter:
 
     def call(self, name: str, args: list[Any] | None = None) -> Any:
         if name not in self.program.routines:
-            raise SeedError(f"routine sconosciuta: {name}")
+            raise SeedError(f"procedura sconosciuta: {name}")
         routine = self.program.routines[name]
         args = args or []
         if len(args) != len(routine.params):
@@ -628,7 +628,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--call",
         metavar="ROUTINE",
-        help="esegui una routine senza argomenti e stampa lunghezza/hash (debug)",
+        help="esegui una procedura senza argomenti e stampa lunghezza/hash (debug)",
     )
     ap.add_argument(
         "--seed",

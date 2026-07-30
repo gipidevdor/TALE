@@ -5,17 +5,20 @@ Non è marketing: sono playbook, checklist e policy verificabili.
 
 ## Avvio rapido
 
-1. [`../../AGENTS.md`](../../AGENTS.md) — mappa mentale
-2. `make agent-check` — completezza ambiente agentic
-3. Playbook adatto al compito (sotto)
+1. [`mappa-ingresso.md`](mappa-ingresso.md) — routing 30 s (regola `agent-entrypoint`)
+2. [`../../AGENTS.md`](../../AGENTS.md) — mappa mentale
+3. `make agent-check` — completezza ambiente agentic
+4. Playbook adatto al compito (sotto)
 
 ## Playbook
 
 | Documento | Quando |
 | --- | --- |
 | [onboarding-agent.md](onboarding-agent.md) | Prima sessione / nuovo clone |
+| [mappa-ingresso.md](mappa-ingresso.md) | Routing compito → playbook |
 | [playbook-investigazione.md](playbook-investigazione.md) | Capire stato, gap, cause |
 | [playbook-pnt.md](playbook-pnt.md) | Aprire o aggiornare una PNT |
+| [playbook-concorrenza.md](playbook-concorrenza.md) | §50.15 / PNT-0011 |
 | [playbook-review.md](playbook-review.md) | Review di PR / diff |
 | [playbook-ci.md](playbook-ci.md) | CI locale e GitHub Actions |
 | [definition-of-done.md](definition-of-done.md) | Checklist DoD agentica |
@@ -28,6 +31,7 @@ Non è marketing: sono playbook, checklist e policy verificabili.
 
 | Skill | Percorso |
 | --- | --- |
+| `orizzonte` | [`.cursor/skills/orizzonte/`](../../.cursor/skills/orizzonte/SKILL.md) |
 | `pnt` | [`.cursor/skills/pnt/`](../../.cursor/skills/pnt/SKILL.md) |
 | `tale-docs` | [`.cursor/skills/tale-docs/`](../../.cursor/skills/tale-docs/SKILL.md) |
 | `primo-traguardo` | [`.cursor/skills/primo-traguardo/`](../../.cursor/skills/primo-traguardo/SKILL.md) |

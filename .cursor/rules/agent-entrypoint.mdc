@@ -1,0 +1,15 @@
+---
+description: Entrypoint agentic — mappa routing senza duplicare il fondativo
+alwaysApply: true
+---
+
+# Entrypoint agentic
+
+Se il compito è ambiguo o è l’inizio sessione: leggi
+[`docs/agentic/mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) (30 s) e
+apri **un** playbook. Skill: `.cursor/skills/orizzonte/SKILL.md`.
+
+- Canone: solo PNT-0001 e PNT **Accettate** in `docs/normativa/INDICE.md`.
+- Non duplicare il fondativo; cita sezioni.
+- Freeze: vedi `docs/agentic/coordinamento-onde.md` e `AGENTS.md` § Freeze.
+- Concorrenza / §50.15: `docs/agentic/playbook-concorrenza.md` (verifica INDICE).
