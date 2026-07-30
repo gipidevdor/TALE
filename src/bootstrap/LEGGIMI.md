@@ -20,6 +20,8 @@ hex / codice macchina documentato
 | [exit42.a64.txt](exit42.a64.txt) | Assembly minimo (mnemonici PNT-0003) |
 | [exit42.codice.hex](exit42.codice.hex) | 12 byte CODICE AArch64 |
 | [exit42.talo.hex](exit42.talo.hex) | Oggetto TALO v1 golden (copia di lavoro) |
+| [SPEC-assemblatore.md](SPEC-assemblatore.md) | Specifica algoritmica testo → TALO v1 |
+| [SPEC-collegatore.md](SPEC-collegatore.md) | Specifica algoritmica TALO → Mach-O |
 
 **Canone autoritativo:** [`docs/normativa/vettori/`](../../docs/normativa/vettori/LEGGIMI.md).
 In caso di divergenza, vincono i file sotto `vettori/`.
@@ -32,7 +34,9 @@ In caso di divergenza, vincono i file sotto `vettori/`.
 
 ## Prossimo passo tecnico
 
-1. Assemblatore minimo (macchina o Seed) che legge `exit42.a64.txt` e produce
-   TALO byte-identico a `exit42.talo.hex`.
-2. Collegatore minimo che emette Mach-O con stato di uscita 42.
+1. Implementare l’assemblatore minimo (macchina o Seed) secondo
+   [SPEC-assemblatore.md](SPEC-assemblatore.md): legge `exit42.a64.txt` e produce
+   TALO byte-identico a `docs/normativa/vettori/exit42.talo.bin`.
+2. Implementare il collegatore minimo secondo
+   [SPEC-collegatore.md](SPEC-collegatore.md): emette Mach-O con stato di uscita 42.
 3. Riscrivere entrambi in TALE-Seed, poi in TALE.
