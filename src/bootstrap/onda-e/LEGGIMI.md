@@ -32,10 +32,11 @@ Motivazione:
 | Cosa | Percorso |
 | --- | --- |
 | Specifica | [`SPEC-seed-lower.md`](../SPEC-seed-lower.md) |
-| Prodotto (WIP) | `src/bootstrap/nucleo/` — lower hex/AArch64 (E2+) |
+| Prodotto (E2 spike) | [`nucleo/seed-lower-taleas.*`](../nucleo/seed-lower-taleas.a64.txt), [`seed-lower-taleld.*`](../nucleo/seed-lower-taleld.a64.txt) |
 | Oracolo regressione | [`strumenti/seed-lower.py`](../../../strumenti/seed-lower.py) |
 | Golden C2 | [`taleas.seedbc.bin`](../../seed/taleas.seedbc.bin), [`taleld.seedbc.bin`](../../seed/taleld.seedbc.bin) |
 | Verifica oracolo | `make verifica-seed-lower` (resta; ≠ prodotto) |
+| Verifica prodotto | `make verifica-seed-lower-prodotto` (macOS arm64; ≠ oracolo) |
 | Freeze | [`docs/agentic/coordinamento-onde.md`](../../../docs/agentic/coordinamento-onde.md) |
 
 ### Interfaccia prevista
@@ -86,14 +87,59 @@ parallelo CI:
 Oracolo D + smoke C3 restano invariati (`make verifica-seed-lower`,
 `seed-run-taleas` / `seed-run-taleld`).
 
+## Come lanciare lo spike E2
+
+Richiede **macOS Darwin arm64** (firma ad hoc + esecuzione Mach-O pre-firma).
+
+```bash
+make verifica-seed-lower-prodotto
+```
+
+Esito atteso:
+
+```text
+OK  seed-lower-taleas: /tmp/tale-seed-lower.seedbc ≡ taleas.seedbc.bin
+OK  seed-lower-taleld: /tmp/tale-seed-lower-taleld.seedbc ≡ taleld.seedbc.bin
+verifica-seed-lower-prodotto OK …
+```
+
+Manuale (equivalente):
+
+```bash
+cp src/bootstrap/nucleo/seed-lower-taleas.macho.pre.bin /tmp/sl-taleas
+chmod +x /tmp/sl-taleas && codesign -s - --force /tmp/sl-taleas
+rm -f /tmp/tale-seed-lower.seedbc && /tmp/sl-taleas
+cmp /tmp/tale-seed-lower.seedbc src/seed/taleas.seedbc.bin
+
+cp src/bootstrap/nucleo/seed-lower-taleld.macho.pre.bin /tmp/sl-taleld
+chmod +x /tmp/sl-taleld && codesign -s - --force /tmp/sl-taleld
+rm -f /tmp/tale-seed-lower-taleld.seedbc && /tmp/sl-taleld
+cmp /tmp/tale-seed-lower-taleld.seedbc src/seed/taleld.seedbc.bin
+```
+
+Oracolo D (invariato, anche su Linux CI):
+
+```bash
+make verifica-seed-lower
+```
+
+### Ambito dello spike (onesto)
+
+I nuclei implementano la **emissione flattened** SPEC §5 con canone
+incorporato (TALO 177 / Mach-O 20480), equivalente al risultato di
+`TaleasExit42` / `Taleld(TaloCanone)`. **Non** includono ancora lexer/parser
+LL(1) sul testo `.seed` (Passo 1–3 della pipeline SPEC §1): quello resta
+lavoro E3/E4 verso lettura ingresso UTF-8. Accettazione E2 = `cmp` sul
+seedbc emesso ≡ golden C2; nessun bump golden.
+
 ## Checklist E0–E5
 
 | Slice | Stato | Nota |
 | --- | --- | --- |
-| **E0** | WIP (questa igiene) | Issue, freeze, LEGGIMI, puntatori |
+| **E0** | Fatta (PR #22) | Issue, freeze, LEGGIMI, puntatori |
 | **E1** | Documentata qui | hex/nucleo; contratto; oracolo = regressione |
-| **E2** | Non iniziata | Spike `taleas.seed` ≡ golden |
-| **E3** | — | `taleld.seed` ≡ golden |
+| **E2** | Spike fatto | `taleas`+`taleld` nucleo ≡ golden; `verifica-seed-lower-prodotto` |
+| **E3** | Parziale in E2 | emissione taleld sì; parser `.seed` ancora no |
 | **E4** | — | Make/CI prodotto + smoke invariati |
 | **E5** | — | Chiusura / freeze post-E |
 

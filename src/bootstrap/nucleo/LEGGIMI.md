@@ -2,9 +2,10 @@
 
 Superficie ristretta di [PNT-0006](../../../docs/normativa/proposte/PNT-0006-tale-seed.md)
 §5.3: **encode** (sottoinsieme exit42), **writer TALO**, **writer Mach-O**,
-più **seed-vm** (Onda C / PNT-0007 — Mach-O che carica seedbc).
+**seed-vm** (Onda C / PNT-0007 — Mach-O che carica seedbc), più **seed-lower-***
+(Onda E2 — emissione flattened seedbc, SPEC-seed-lower §5).
 
-**Non** sono `taleas` / `taleld`. Layout Mach-O allineato a
+**Non** sono `taleas` / `taleld` in TALE. Layout Mach-O allineato a
 [`exit42.macho.mappa.md`](../../../docs/normativa/vettori/exit42.macho.mappa.md)
 (oracolo solo come riferimento di layout).
 
@@ -20,6 +21,8 @@ più **seed-vm** (Onda C / PNT-0007 — Mach-O che carica seedbc).
 | [writer-macho.words.hex](writer-macho.words.hex) | Word codice writer Mach-O |
 | [writer-macho.macho.pre.bin](writer-macho.macho.pre.bin) / [.hex](writer-macho.macho.pre.hex) | Mach-O arm64 pre-firma del writer Mach-O |
 | [seed-vm.macho.pre.bin](seed-vm.macho.pre.bin) / [.hex](seed-vm.macho.pre.hex) | Mach-O arm64 pre-firma VM seedbc (C3b) |
+| [seed-lower-taleas.*](seed-lower-taleas.a64.txt) | Lower prodotto taleas → seedbc (E2) |
+| [seed-lower-taleld.*](seed-lower-taleld.a64.txt) | Lower prodotto taleld → seedbc (E2) |
 
 ## Writer TALO — prova locale (Apple Silicon)
 
@@ -86,4 +89,21 @@ rm -f /tmp/tale-seed-vm.out
 /tmp/seed-vm-run
 cmp /tmp/tale-seed-vm.out docs/normativa/vettori/exit42.talo.bin
 ```
+
+## Seed-lower prodotto — Mach-O pre-firma (Onda E2)
+
+Emissione flattened SPEC-seed-lower §5 con canone incorporato
+(`exit42.talo.bin` / `exit42.macho.pre.bin`). **Non** è l’oracolo
+`strumenti/seed-lower.py` (resta `make verifica-seed-lower`).
+
+| Path | Ruolo |
+| --- | --- |
+| `/tmp/tale-seed-lower.seedbc` | Uscita taleas ≡ `src/seed/taleas.seedbc.bin` |
+| `/tmp/tale-seed-lower-taleld.seedbc` | Uscita taleld ≡ `src/seed/taleld.seedbc.bin` |
+
+```bash
+make verifica-seed-lower-prodotto   # macOS Darwin arm64
+```
+
+Guida onda: [`../onda-e/LEGGIMI.md`](../onda-e/LEGGIMI.md).
 
