@@ -1,59 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE — italiano tecnico normato">
-  <defs>
-    <linearGradient id="campo" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5f7fa"/>
-      <stop offset="100%" stop-color="#e8edf3"/>
-    </linearGradient>
-  </defs>
-
-  <rect width="1600" height="900" fill="url(#campo)"/>
-
-  <!-- griglia tipografica leggera -->
-  <g stroke="#0b3d91" stroke-width="1" opacity="0.06">
-    <line x1="120" y1="0" x2="120" y2="900"/>
-    <line x1="1480" y1="0" x2="1480" y2="900"/>
-    <line x1="0" y1="120" x2="1600" y2="120"/>
-    <line x1="0" y1="780" x2="1600" y2="780"/>
-  </g>
-
-  <!-- cornice -->
-  <rect x="120" y="120" width="1360" height="660" fill="none" stroke="#1a2332" stroke-width="1.25" opacity="0.22"/>
-
-  <!-- testatina -->
-  <text x="160" y="176" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        font-size="13" fill="#5a6575" letter-spacing="0.34em">LINGUAGGIO</text>
-  <text x="1440" y="176" text-anchor="end"
-        font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        font-size="13" fill="#5a6575" letter-spacing="0.34em">NORMATO</text>
-
-  <line x1="160" y1="208" x2="768" y2="208" stroke="#1a2332" stroke-width="1" opacity="0.18"/>
-  <circle cx="800" cy="208" r="4.5" fill="#0b3d91"/>
-  <line x1="832" y1="208" x2="1440" y2="208" stroke="#1a2332" stroke-width="1" opacity="0.18"/>
-
-  <!-- brand -->
-  <text x="800" y="430" text-anchor="middle"
-        font-family="'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif"
-        font-size="176" font-weight="600" fill="#11151c" letter-spacing="0.06em">TALE<tspan fill="#0b3d91">.</tspan></text>
-
-  <text x="800" y="502" text-anchor="middle"
-        font-family="'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif"
-        font-size="22" font-weight="400" fill="#3a4452" letter-spacing="0.22em">italiano tecnico normato</text>
-
-  <text x="800" y="548" text-anchor="middle"
-        font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        font-size="15" fill="#0b3d91" letter-spacing="0.28em">AArch64 &#183; Mach-O</text>
-
-  <line x1="400" y1="592" x2="1200" y2="592" stroke="#1a2332" stroke-width="1" opacity="0.14"/>
-
-  <text x="800" y="648" text-anchor="middle"
-        font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        font-size="16" fill="#5a6575" letter-spacing="0.06em">TALE &#8594; TALE-0 &#8594; RI &#8594; AArch64 &#8594; TALO &#8594; Mach-O</text>
-
-  <!-- piede -->
-  <text x="160" y="740" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        font-size="12" fill="#7a8494" letter-spacing="0.24em">PNT-0001</text>
-  <text x="1440" y="740" text-anchor="end"
-        font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
-        font-size="12" fill="#7a8494" letter-spacing="0.24em">APPLE SILICON</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-label="TALE">
+  <rect width="1600" height="900" fill="#f3e6c8"/>
+  <circle cx="800" cy="288" r="10" fill="#0b3d91"/>
+  <text x="800" y="470" text-anchor="middle"
+        font-family="Georgia, Times New Roman, Times, serif"
+        font-size="168" fill="#1a1a1a">TALE</text>
+  <text x="800" y="560" text-anchor="middle"
+        font-family="Georgia, Times New Roman, Times, serif"
+        font-size="28" fill="#3d3428">italiano tecnico normato &#183; AArch64 &#183; Mach-O</text>
 </svg>
