@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: 2026 Giacomo Picchiarelli
 SPDX-License-Identifier: BSD-3-Clause
 -->
 
-![TALE](docs/assets/tale-hero.svg)
+![TALE — italiano tecnico normato](docs/assets/tale-hero.svg)
 
 # TALE
 
