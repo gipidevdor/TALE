@@ -49,7 +49,14 @@ controllo modulo PNT-0009) e, per profilo `taleas` (punto d’ingresso
 Seed v1 non espone un operatore lunghezza: il chiamante passa `n` = numero di
 byte UTF-8 di `ingresso`.
 
-### Interfaccia attesa per il ponte host (traccia C)
+### Ponte host (traccia C)
+
+Hook di regressione:
+[`strumenti/verifica-abbassa-host.py`](../../strumenti/verifica-abbassa-host.py)
+— **host di sviluppo**, analogia PNT-0010 / `seed-lower.py`. **Non** è
+`taleas`/`taleld`/`abbassa` prodotto né path seed-vm (slice 2). **Non**
+sostituisce `make verifica-seed-lower-prodotto` (hex E2). Emissione
+strutturata: norma parallela PNT-0012 (Bozza).
 
 ```text
 load abbassa.seed
@@ -58,9 +65,8 @@ uscita  ← Abbassa(ingresso, len(ingresso))
 cmp uscita ≡ src/seed/taleas.seedbc.bin
 ```
 
-Smoke locale senza ponte C:
-
 ```bash
+make verifica-abbassa-host
 python3 strumenti/seed-interprete.py --seed src/seed/abbassa.seed --call AbbassaFixture
 python3 strumenti/seed-interprete.py --seed src/seed/abbassa.seed --call EmettiSeedbcTaleasCanone
 ```

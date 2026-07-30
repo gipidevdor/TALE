@@ -123,6 +123,16 @@ Oracolo D (invariato, anche su Linux CI):
 make verifica-seed-lower
 ```
 
+Ponte host E3 (`abbassa.seed` via `seed-interprete`; **non** prodotto, **non**
+sostituisce hex E2; analogia PNT-0010):
+
+```bash
+make verifica-abbassa-host
+```
+
+Vedi [`src/seed/LEGGIMI.md`](../../seed/LEGGIMI.md) § abbassa. Emissione
+strutturata: PNT-0012 Bozza (norma parallela).
+
 ### Ambito dello spike (onesto)
 
 I nuclei implementano la **emissione flattened** SPEC §5 con canone
@@ -139,9 +149,9 @@ seedbc emesso ≡ golden C2; nessun bump golden.
 | **E0** | In main (#22) | Issue, freeze, LEGGIMI, puntatori |
 | **E1** | Documentata qui | hex/nucleo; contratto; oracolo = regressione |
 | **E2** | In main (#23) | `taleas`+`taleld` nucleo ≡ golden; `verifica-seed-lower-prodotto` |
-| **E3** | Parziale in E2 | emissione taleld sì; parser `.seed` ancora no |
+| **E3** | In corso | `abbassa.seed` + `make verifica-abbassa-host` (host); hex E2 resta; seed-vm = E5 |
 | **E4** | — | Make/CI prodotto + smoke invariati |
-| **E5** | — | Chiusura / freeze post-E |
+| **E5** | — | Chiusura / freeze post-E / abbassa su seed-vm |
 
 ## Fuori scope
 

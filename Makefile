@@ -1,5 +1,5 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto seed-run-taleas seed-run-taleld
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-abbassa-host seed-run-taleas seed-run-taleld
 
 # Contratto smoke ↔ seed-vm (C3b VMmacho; stile path fissi come writer-* in nucleo):
 #   VM pre-firma:  src/bootstrap/nucleo/seed-vm.macho.pre.bin
@@ -26,6 +26,7 @@ help:
 	@echo "  make verifica-seedbc   — formato seedbc header/opcode (non esegue VM)"
 	@echo "  make verifica-seed-lower — oracolo .seed→seedbc ≡ golden (D4; non taleas/taleld)"
 	@echo "  make verifica-seed-lower-prodotto — nucleo/hex lower ≡ golden (E2; macOS arm64)"
+	@echo "  make verifica-abbassa-host — ponte host: Abbassa(taleas) ≡ golden (E3; NON prodotto)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
 	@echo "  make seed-run-taleld   — VM + taleld.seedbc → cmp macho pre + run 42 (macOS arm64)"
@@ -95,6 +96,23 @@ verifica-seed-lower-prodotto:
 	}
 	@chmod +x strumenti/verifica-seed-lower-prodotto.sh
 	./strumenti/verifica-seed-lower-prodotto.sh
+
+# Onda E3 traccia C: ponte host abbassa.seed via interprete ≡ golden flattened.
+# NON sostituisce verifica-seed-lower-prodotto (hex E2). NON è seed-vm / prodotto.
+verifica-abbassa-host:
+	@test -f strumenti/verifica-abbassa-host.py || { \
+		echo "FAIL: manca strumenti/verifica-abbassa-host.py (atteso da Onda E3 / traccia C)"; \
+		exit 1; \
+	}
+	@test -f strumenti/seed-interprete.py || { \
+		echo "FAIL: manca strumenti/seed-interprete.py (PNT-0010)"; \
+		exit 1; \
+	}
+	@test -f src/seed/abbassa.seed || { \
+		echo "FAIL: manca src/seed/abbassa.seed"; \
+		exit 1; \
+	}
+	python3 strumenti/verifica-abbassa-host.py
 
 # Smoke C3c: esegue la VM macchina su taleas.seedbc (non reimplementa taleas — PNT-0005).
 seed-run-taleas:
