@@ -4,10 +4,18 @@ Regole anti-collisione tra chat/agent che lavorano in parallelo sulla roadmap
 TALE. **Onda C3 (Seed VM) è chiusa** ([#8](https://github.com/gpicchiarelli/TALE/issues/8)).
 **Onda D (lower Seed) è chiusa** ([#10](https://github.com/gpicchiarelli/TALE/issues/10)):
 norma 0008/0009 Accettate, SPEC lower, oracolo `verifica-seed-lower`, CI e
-smoke C3 invariati. Freeze attivo = path caldi **post-D** (orizzonte E/F);
-sync prima di toccare lower prodotto o golden.
+smoke C3 invariati. **Onda E (lower prodotto) è aperta**
+([#21](https://github.com/gpicchiarelli/TALE/issues/21)): nucleo/hex in
+`src/bootstrap/nucleo/`; oracolo host solo regressione. Freeze attivo = path
+caldi **post-D / E**; sync prima di toccare lower prodotto o golden.
 
 Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito.
+
+## Nota umana — CI Actions / billing
+
+Actions su `main` risulta bloccata da **billing/spending** (job non avviati),
+non da regressione codice. Sblocco a carico umano; agent verificano in locale.
+Vedi anche [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
 
 ## Path in freeze (non modificare senza sync)
 
@@ -25,8 +33,19 @@ Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito.
 | Path / pattern | Nota |
 | --- | --- |
 | `src/bootstrap/nucleo/seed-vm*` | C3 chiusa; sync prima di modifiche strutturali |
-| `src/bootstrap/nucleo/**` (altri) | Nuclei writer/encode — sync prima di toccare |
+| `src/bootstrap/nucleo/**` (altri) | Nuclei writer/encode / **lower E** — sync strutturale |
 | `PNT-0008*` / `PNT-0009*` | Accettate (Onda D); non riscrivere body senza PNT |
+
+## Owner di ambito — Onda E (aperta)
+
+| Ambito | Branch tipico | Stato |
+| --- | --- | --- |
+| **E0** Igiene / freeze / LEGGIMI | `onda-e-e0-igiene` | WIP (#21) |
+| **E1** Design hex/nucleo | (stesso PR E0) | Documentato in `onda-e/LEGGIMI` |
+| **E2** Spike `taleas` prodotto | `onda-e-e2-spike-taleas` | Non iniziata |
+| **E3** `taleld` prodotto | `onda-e-e3-taleld` | — |
+| **E4** Make/CI prodotto | `onda-e-e4-integrazione` | — |
+| **E5** Chiusura / freeze post-E | `onda-e-e5-chiusura` | — |
 
 ## Owner di ambito (storico Onda D — chiusa)
 
@@ -39,8 +58,9 @@ Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito.
 | **D4** Oracolo lower | `onda-d-d4-lower-oracolo` | Merged |
 | **D5** Integrazione | `onda-d-d5-integrazione` | CI + chiusura #10 |
 
-`seed-lower.py` ≠ `taleas`/`taleld` (PNT-0005). Marker
-`.github/TOOLCHAIN_READY` resta (smoke C3); non = compilatore TALE completo.
+`seed-lower.py` ≠ `taleas`/`taleld` (PNT-0005); resta oracolo regressione sotto
+Onda E. Marker `.github/TOOLCHAIN_READY` resta (smoke C3); non = compilatore
+TALE completo.
 
 ## Terminologia
 
@@ -53,18 +73,20 @@ Allineato a PNT-0001 e alle regole agentic del repository.
 | --- | --- |
 | Vettori / oracoli esistenti | `docs/normativa/vettori/`, `strumenti/verifica-*`, smoke C3 |
 | Prove negative | `prove/`, `vettori/negativi/` (senza bump golden seedbc) |
+| Docs / freeze E0–E1 | `onda-e/LEGGIMI`, coordinamento, puntatori agentic |
 | PNT oltre Seed | nuove PNT / INDICE — sync se tocca lower / Fase 6 |
 | Hero | solo owner `docs/assets/tale-hero.*` |
 
 Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
 (PNT-0005 / analogia PNT-0010).
 
-## Orizzonte post-D (E/F — documentato, non WIP contemporaneo a D)
+## Orizzonte (E aperta; F documentata)
 
-| Onda | Obiettivo |
-| --- | --- |
-| **E** | Lower **prodotto** (bootstrap/hex o Seed-su-VM); oracolo host solo regressione CI |
-| **F** | Verso Fase 6 (`talec` / §50 residue) — solo norma/roadmap; non chiudere §50 in 0008/0009 |
+| Onda | Stato | Obiettivo |
+| --- | --- | --- |
+| **E** | **Aperta** (#21) | Lower **prodotto** hex/nucleo; oracolo host solo regressione CI |
+| **F** | Orizzonte | Verso Fase 6 (`talec` / §50 residue) — solo norma/roadmap; non chiudere §50 in 0008/0009 |
 
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.
-Non aprire implementazione E finché D5 non è su `main`.
+Guida: [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
+Gate D5-su-`main` soddisfatto; implementazione nucleo = E2+ (branch dedicato).

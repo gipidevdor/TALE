@@ -52,8 +52,10 @@ questa skill.
   verifica `INDICE.md`)
 - Seed v1 senza concorrenza (PNT-0006); §50.15: `docs/agentic/playbook-concorrenza.md`
 - C3 Seed VM chiusa (#8); Onda D lower chiusa (#10): oracolo
-  `make verifica-seed-lower`; lower prodotto = Onda E
+  `make verifica-seed-lower`
+- Onda E lower prodotto **aperta** (#21): hex/nucleo —
+  `src/bootstrap/onda-e/LEGGIMI.md`
 - `docs/normativa/vettori/` · `strumenti/macho42-ref.py`
 - `docs/agentic/playbook-investigazione.md` · `docs/agentic/mappa-ingresso.md`
 - `docs/agentic/progetto-tale.md` · `AGENTS.md` (metodo)
-- Freeze / orizzonte E/F: `docs/agentic/coordinamento-onde.md`
+- Freeze / E aperta: `docs/agentic/coordinamento-onde.md`

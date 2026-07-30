@@ -32,11 +32,20 @@ In caso di divergenza, vincono i file sotto `vettori/`.
 - [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) — TALE-Seed (Accettata)
 - PNT-0002 / 0003 / 0004 — TALO, AArch64, Mach-O
 
+## Onde bootstrap
+
+| Onda | Guida | Stato |
+| --- | --- | --- |
+| D (oracolo lower) | [onda-d/LEGGIMI.md](onda-d/LEGGIMI.md) | Chiusa (#10) |
+| E (lower prodotto) | [onda-e/LEGGIMI.md](onda-e/LEGGIMI.md) | Aperta / WIP (#21) |
+
 ## Prossimo passo tecnico
 
-1. Implementare l’assemblatore minimo (macchina o Seed) secondo
-   [SPEC-assemblatore.md](SPEC-assemblatore.md): legge `exit42.a64.txt` e produce
-   TALO byte-identico a `docs/normativa/vettori/exit42.talo.bin`.
-2. Implementare il collegatore minimo secondo
-   [SPEC-collegatore.md](SPEC-collegatore.md): emette Mach-O con stato di uscita 42.
-3. Riscrivere entrambi in TALE-Seed, poi in TALE.
+1. Completare il lower **prodotto** (Onda E, nucleo/hex) secondo
+   [SPEC-seed-lower.md](SPEC-seed-lower.md) e [onda-e/LEGGIMI.md](onda-e/LEGGIMI.md);
+   oracolo D resta regressione CI.
+2. Mantenere assemblatore e collegatore allineati a
+   [SPEC-assemblatore.md](SPEC-assemblatore.md) e
+   [SPEC-collegatore.md](SPEC-collegatore.md) (TALO / Mach-O byte-identici ai
+   golden in `docs/normativa/vettori/`).
+3. Portare gli strumenti oltre Seed in TALE (orizzonte Onda F / Fase 6).

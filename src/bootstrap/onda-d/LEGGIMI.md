@@ -24,8 +24,8 @@ Layout **flattened** (SPEC-seed-lower §5): un unico stream da `_ingresso` a
 - **Non** abilita da solo `.github/TOOLCHAIN_READY` (il marker resta giustificato
   dagli smoke C3 VM; non è «compilatore TALE completo»).
 - È un oracolo di **riproducibilità** del lower (prova CI / locale), analogo a
-  `seed-interprete.py` / PNT-0010 — non il lower **prodotto** (Onda E:
-  nucleo/hex o Seed-su-VM).
+  `seed-interprete.py` / PNT-0010 — non il lower **prodotto** (Onda E aperta:
+  nucleo/hex — [`onda-e/LEGGIMI.md`](../onda-e/LEGGIMI.md), [#21](https://github.com/gpicchiarelli/TALE/issues/21)).
 
 ## Catena e2e (D5)
 
@@ -55,5 +55,6 @@ Seed (codici `TALE-E-SEED-*` del catalogo).
 
 - Issue [#10](https://github.com/gpicchiarelli/TALE/issues/10) (Onda D)
 - PNT-0005, PNT-0008, PNT-0009, PNT-0007
-- Freeze / orizzonte: [`docs/agentic/coordinamento-onde.md`](../../../docs/agentic/coordinamento-onde.md)
+- Freeze / E aperta: [`docs/agentic/coordinamento-onde.md`](../../../docs/agentic/coordinamento-onde.md)
+- Onda E: [`onda-e/LEGGIMI.md`](../onda-e/LEGGIMI.md) · [#21](https://github.com/gpicchiarelli/TALE/issues/21)
 - Mappa D→E→F: [`docs/agentic/progetto-tale.md`](../../../docs/agentic/progetto-tale.md)
