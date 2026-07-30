@@ -38,6 +38,9 @@ jobs:
       - name: Verifica decode/round-trip A64
         run: make verifica-decode
 
+      - name: Verifica TALO v1 (golden + corpus negativo)
+        run: make verifica-talo
+
       - name: Verifica lessico Seed
         run: make verifica-seed
 
@@ -74,6 +77,9 @@ jobs:
 
       - name: Verifica decode/round-trip A64 su macOS
         run: make verifica-decode
+
+      - name: Verifica TALO v1 su macOS
+        run: make verifica-talo
 
       - name: Verifica lessico Seed su macOS
         run: make verifica-seed
