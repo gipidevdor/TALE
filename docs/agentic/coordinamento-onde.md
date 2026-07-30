@@ -87,7 +87,7 @@ Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
 | Onda | Stato | Obiettivo |
 | --- | --- | --- |
 | **E** | **Aperta** (#21); E4/E5 parziale | `abbassa`@VM; hex E2 deprecato; gap taleld; PNT-0012 Bozza |
-| **F** | Orizzonte | Verso Fase 6 (`talec` / §50 residue) — solo norma/roadmap; non chiudere §50 in 0008/0009 |
+| **F** | **Aperta (norma)** | PNT-0013 Bozza — perimetro `talec` / Fase 6 ([#33](https://github.com/gpicchiarelli/TALE/issues/33)); non chiudere §50; niente codice `talec` in F0 |
 
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.
 Guida: [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).

@@ -10,6 +10,9 @@ quando saranno rilasciati artefatti di toolchain.
 
 ### Aggiunto
 
+- Onda F0 (norma): PNT-0013 Bozza — perimetro primo `talec` / Fase 6;
+  discussione https://github.com/gpicchiarelli/TALE/issues/33 (nessun codice
+  compilatore).
 - Onda E4/E5 (parziale): `abbassa.seedbc.*` strutturato (PNT-0012 Bozza WIP) +
   `make verifica-seed-lower-prodotto` = abbassa su seed-vm ≡ golden taleas;
   oracolo `seed-emit-strutturato.py`; hex E2 → `verifica-seed-lower-hex-e2`.
