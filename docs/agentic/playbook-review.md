@@ -2,7 +2,7 @@
 
 ## Obiettivo
 
-Revisionare un diff/PR con criteri TALE (correttezza, normativa, onestà CI).
+Revisionare un diff o una PR con i criteri TALE: correttezza, normativa, onestà della CI.
 
 ## Checklist
 
@@ -25,4 +25,4 @@ Revisionare un diff/PR con criteri TALE (correttezza, normativa, onestà CI).
 | --- | --- |
 | Bloccante | Viola fondamenti, secret, CI bugiarda, distruzione docs |
 | Maggiore | Lacuna normativa, link spezzati, DoD incompleto |
-| Minore | Stile, chiarezza, nicety |
+| Minore | Stile, chiarezza, dettaglio non bloccante |

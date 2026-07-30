@@ -2,7 +2,7 @@
 
 ## Obiettivo
 
-Mettere un agent in condizione di lavorare senza reinventare il contesto TALE.
+Mettere un agent in condizione di lavorare senza dover reinventare il contesto TALE.
 
 ## Percorso 30 secondi
 
@@ -31,4 +31,4 @@ Mettere un agent in condizione di lavorare senza reinventare il contesto TALE.
 - Contesto normativo caricato quanto basta per il compito
 - Ambiente agentic verificato
 - Ambito chiaro (docs / PNT / CI / bootstrap / freeze)
-- `git status` controllato: non mischiare lavoro altrui senza sync
+- `git status` controllato: non mischiare il lavoro altrui senza sync

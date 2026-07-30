@@ -2,8 +2,8 @@
 
 ## Obiettivo
 
-Rispondere a una domanda sullo stato del progetto con **evidenze** nel repo,
-non con ipotesi presentate come fatti.
+Rispondere a una domanda sullo stato del progetto con **evidenze** presenti
+nel repository, non con ipotesi presentate come fatti.
 
 ## Metodo
 

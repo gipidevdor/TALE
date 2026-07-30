@@ -3,7 +3,7 @@
 Indice operativo per scegliere **cosa leggere prima**. Non sostituisce
 [`AGENTS.md`](../../AGENTS.md) (metodo),
 [`progetto-tale.md`](progetto-tale.md) (prodotto) né PNT-0001.
-Forma macchina-leggibile: [`mappa-ingresso.yaml`](mappa-ingresso.yaml).
+Versione macchina-leggibile: [`mappa-ingresso.yaml`](mappa-ingresso.yaml).
 
 ## Percorso a 30 secondi
 

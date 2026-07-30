@@ -3,7 +3,7 @@
 ## Principio
 
 Usare MCP solo quando serve evidenza esterna o automazione IDE/browser.
-La fonte normativa resta in-tree (`docs/normativa/`).
+La fonte normativa resta nel repository (`docs/normativa/`).
 
 ## Server tipici in Cursor
 

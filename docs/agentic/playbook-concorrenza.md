@@ -2,8 +2,8 @@
 
 ## Obiettivo
 
-Orientare un agent sul modello di **concorrenza strutturata** senza elevare
-una Bozza a canone e senza inventare numeri PNT.
+Orientare un agent sul modello di **concorrenza strutturata**, senza elevare
+una Bozza a canone e senza inventare numeri di PNT.
 
 ## Come individuare la PNT
 

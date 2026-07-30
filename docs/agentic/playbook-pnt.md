@@ -2,7 +2,7 @@
 
 ## Obiettivo
 
-Aprire o aggiornare una Proposta Normativa TALE in modo process-compliant.
+Aprire o aggiornare una Proposta Normativa TALE in modo conforme al processo.
 
 ## Passi
 

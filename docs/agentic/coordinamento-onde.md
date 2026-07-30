@@ -1,11 +1,11 @@
-# Coordinamento onde parallele — freeze map
+# Coordinamento onde parallele — mappa freeze
 
-Regole anti-collisione tra chat/agent che lavorano in parallelo sulla roadmap
+Regole anti-collisione tra chat e agent che lavorano in parallelo sulla roadmap
 TALE. **Onda C3 (Seed VM) è chiusa** ([#8](https://github.com/gpicchiarelli/TALE/issues/8)).
 **Onda D (lower Seed) è chiusa** ([#10](https://github.com/gpicchiarelli/TALE/issues/10)):
 norma 0008/0009 Accettate, SPEC lower, oracolo `verifica-seed-lower`, CI e
-smoke C3 invariati. Freeze attivo = path caldi **post-D** (orizzonte E/F);
-sync prima di toccare lower prodotto o golden.
+smoke C3 invariati. Il freeze attivo riguarda i path caldi **post-D**
+(orizzonte E/F): sincronizzare prima di toccare lower prodotto o golden.
 
 Prima di aprire PR su path «caldi», sincronizzare con l’owner dell’ambito.
 

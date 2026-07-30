@@ -1,7 +1,7 @@
 # Policy evidenze
 
 Ogni affermazione operativa (CI verde, binario che restituisce 42, PNT
-Accettata, link valido) deve avere un’**evidenza riproducibile**.
+Accettata, link valido) deve poggiare su un’**evidenza riproducibile**.
 
 ## Cosa conta come evidenza
 

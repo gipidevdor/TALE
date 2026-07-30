@@ -1,6 +1,6 @@
 # Definition of Done — agentica
 
-Una sessione/agent task è «fatta» solo se:
+Una sessione o un task agent è «fatto» solo se:
 
 ## Contenuto
 

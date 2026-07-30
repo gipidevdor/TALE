@@ -19,8 +19,8 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
 
 ## Prima di modificare (prodotto)
 
-1. **Non distruggere documentazione esistente.** Esplorare `docs/`, `NORMATIVA.md`,
-   `documentazione/` e proposte PNT prima di riscrivere.
+1. **Non distruggere la documentazione esistente.** Esplorare `docs/`, `NORMATIVA.md`,
+   `documentazione/` e le proposte PNT prima di riscrivere.
 2. **Normativa:** le decisioni di linguaggio/toolchain passano da PNT.
    Entrata: [`docs/normativa/README.md`](../normativa/README.md).
    Processo: [`PNT-0000`](../normativa/proposte/PNT-0000-processo.md).
@@ -117,9 +117,9 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
 
 ## Commit e remote (prodotto)
 
-Commit solo se richiesto dall’utente (vedi anche `AGENTS.md` §14). Non force-push
-su `main`. Non aggiornare la git config globale. Repository GitHub: **privato**
-([gpicchiarelli/TALE](https://github.com/gpicchiarelli/TALE)).
+Commit solo se richiesto dall’utente (vedi anche `AGENTS.md` §14). Non fare
+force-push su `main`. Non aggiornare la git config globale. Repository GitHub:
+**privato** ([gpicchiarelli/TALE](https://github.com/gpicchiarelli/TALE)).
 
 ## Avvio rapido agent
 
