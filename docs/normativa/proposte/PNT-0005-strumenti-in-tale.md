@@ -1,13 +1,13 @@
 ---
 pnt: 0005
 titolo: "Strumenti della catena scritti in TALE"
-stato: Bozza
+stato: In discussione
 tipo: Standard
 creata: 2026-07-30
 aggiornata: 2026-07-30
 autori:
   - Progetto TALE
-discussione: null
+discussione: https://github.com/gpicchiarelli/TALE/issues/4
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -22,12 +22,12 @@ richiede:
 | --- | --- |
 | Numero | PNT-0005 |
 | Titolo | Strumenti della catena scritti in TALE |
-| Stato | Bozza |
+| Stato | In discussione |
 | Tipo | Standard |
 | Autori | Progetto TALE |
 | Creata | 2026-07-30 |
 | Aggiornata | 2026-07-30 |
-| Discussione | — |
+| Discussione | https://github.com/gpicchiarelli/TALE/issues/4 |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001 |
