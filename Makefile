@@ -1,5 +1,18 @@
 # Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc
+.PHONY: help docs-check agent-check exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c prova-taleas-exit42 prova-taleld-exit42 prova-exit42-run verifica-seedbc seed-run-taleas seed-run-taleld
+
+# Contratto smoke ↔ seed-vm (C3b VMmacho; stile path fissi come writer-* in nucleo):
+#   VM pre-firma:  src/bootstrap/nucleo/seed-vm.macho.pre.bin
+#   Seedbc ingresso (NUL path in VM): /tmp/tale-seed-vm.seedbc
+#   Uscita HALT (buffer Elenco[Byte]): /tmp/tale-seed-vm.out
+#   Exit status processo VM: 0 su halt OK; ≠0 su trappola
+# Host (questo target): stage seedbc → path fisso; firma ad hoc; esegue; cmp vs golden.
+SEED_VM_PRE      := src/bootstrap/nucleo/seed-vm.macho.pre.bin
+SEEDBC_TALEAS    := src/seed/taleas.seedbc.bin
+GOLDEN_TALO      := docs/normativa/vettori/exit42.talo.bin
+SEED_VM_RUN      := build/seed-vm-run
+SEED_VM_SEEDBC   := /tmp/tale-seed-vm.seedbc
+SEED_VM_OUT      := /tmp/tale-seed-vm.out
 
 help:
 	@echo "Target disponibili:"
@@ -12,6 +25,8 @@ help:
 	@echo "  make verifica-seed     — lessico TALE-Seed nei .seed (non esegue Seed)"
 	@echo "  make verifica-seedbc   — formato seedbc header/opcode (non esegue VM)"
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
+	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
+	@echo "  make seed-run-taleld   — VM + taleld.seedbc → cmp macho pre + run 42 (macOS arm64)"
 	@echo "  make prova-taleas-exit42 — ramo taleas → exit42.talo.bin (oracolo)"
 	@echo "  make prova-taleld-exit42 — Taleld Seed su TALO golden ≡ Mach-O pre (Binario F)"
 	@echo "  make prova-exit42-run  — firma ad hoc + run su Mach-O pre (golden/Seed; macOS arm64)"
@@ -62,6 +77,37 @@ verifica-seedbc:
 	}
 	python3 strumenti/verifica-seedbc.py
 
+# Smoke C3c: esegue la VM macchina su taleas.seedbc (non reimplementa taleas — PNT-0005).
+seed-run-taleas:
+	@test -f "$(SEED_VM_PRE)" || { \
+		echo "FAIL: manca $(SEED_VM_PRE) (atteso da C3b VMmacho; path fisso seedbc=$(SEED_VM_SEEDBC) uscita=$(SEED_VM_OUT))"; \
+		exit 1; \
+	}
+	@test -f "$(SEEDBC_TALEAS)" || { \
+		echo "FAIL: manca $(SEEDBC_TALEAS)"; \
+		exit 1; \
+	}
+	@test -f "$(GOLDEN_TALO)" || { \
+		echo "FAIL: manca $(GOLDEN_TALO)"; \
+		exit 1; \
+	}
+	@case "$$(uname -s)-$$(uname -m)" in \
+		Darwin-arm64|Darwin-aarch64) ;; \
+		*) echo "FAIL: seed-run-taleas richiede macOS Darwin arm64 (ora $$(uname -s) $$(uname -m))"; exit 1 ;; \
+	esac
+	@mkdir -p build
+	@cp "$(SEED_VM_PRE)" "$(SEED_VM_RUN)"
+	@chmod +x "$(SEED_VM_RUN)"
+	@codesign -s - --force "$(SEED_VM_RUN)"
+	@cp "$(SEEDBC_TALEAS)" "$(SEED_VM_SEEDBC)"
+	@rm -f "$(SEED_VM_OUT)"
+	@"$(SEED_VM_RUN)"
+	@test -f "$(SEED_VM_OUT)" || { \
+		echo "FAIL: VM non ha scritto $(SEED_VM_OUT) (contratto C3b: path uscita HALT)"; \
+		exit 1; \
+	}
+	@cmp "$(SEED_VM_OUT)" "$(GOLDEN_TALO)"
+	@echo "OK  seed-run-taleas: $(SEED_VM_OUT) ≡ $(GOLDEN_TALO)"
 
 verifica-onda-c:
 	@test -f strumenti/seed-interprete.py || { \
@@ -91,6 +137,16 @@ prova-taleld-exit42:
 prova-exit42-run:
 	@chmod +x strumenti/prova-exit42-run.py
 	python3 strumenti/prova-exit42-run.py
+
+# Smoke C3d: VM macchina + taleld.seedbc → cmp golden; firma+run → 42.
+# Fallisce con messaggio chiaro se manca seed-vm.macho.pre.bin (C3b).
+seed-run-taleld:
+	@test -f strumenti/seed-run-taleld.sh || { \
+		echo "FAIL: manca strumenti/seed-run-taleld.sh (smoke C3d)"; \
+		exit 1; \
+	}
+	@chmod +x strumenti/seed-run-taleld.sh
+	./strumenti/seed-run-taleld.sh
 
 exit42-ref:
 	@chmod +x strumenti/macho42-ref.py

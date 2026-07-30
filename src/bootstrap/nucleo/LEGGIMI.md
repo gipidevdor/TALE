@@ -1,9 +1,10 @@
 # Nucleo macchina pre-Seed
 
 Superficie ristretta di [PNT-0006](../../../docs/normativa/proposte/PNT-0006-tale-seed.md)
-§5.3: **encode** (sottoinsieme exit42), **writer TALO**, **writer Mach-O**.
+§5.3: **encode** (sottoinsieme exit42), **writer TALO**, **writer Mach-O**,
+più **seed-vm** (Onda C / PNT-0007 — Mach-O che carica seedbc).
 
-**Non** sono `taleas` / `taleld`. Layout Mach-O dei writer allineato a
+**Non** sono `taleas` / `taleld`. Layout Mach-O allineato a
 [`exit42.macho.mappa.md`](../../../docs/normativa/vettori/exit42.macho.mappa.md)
 (oracolo solo come riferimento di layout).
 
@@ -18,6 +19,7 @@ Superficie ristretta di [PNT-0006](../../../docs/normativa/proposte/PNT-0006-tal
 | [writer-macho.a64.txt](writer-macho.a64.txt) | Sorgente A64 del writer Mach-O pre |
 | [writer-macho.words.hex](writer-macho.words.hex) | Word codice writer Mach-O |
 | [writer-macho.macho.pre.bin](writer-macho.macho.pre.bin) / [.hex](writer-macho.macho.pre.hex) | Mach-O arm64 pre-firma del writer Mach-O |
+| [seed-vm.macho.pre.bin](seed-vm.macho.pre.bin) / [.hex](seed-vm.macho.pre.hex) | Mach-O arm64 pre-firma VM seedbc (C3b) |
 
 ## Writer TALO — prova locale (Apple Silicon)
 
@@ -55,3 +57,33 @@ cp /tmp/tale-b5-exit42.macho.pre.bin /tmp/exit42-from-writer
 codesign -s - --force /tmp/exit42-from-writer
 /tmp/exit42-from-writer; echo "stato=$?"   # atteso 42
 ```
+
+## Seed-VM — Mach-O pre-firma (Onda C3b)
+
+Scelta di caricamento seedbc: **path fisso** (non incorporato).
+
+| Path | Ruolo |
+| --- | --- |
+| `/tmp/tale-seed-vm.seedbc` | Ingresso: file seedbc-v1 da eseguire |
+| `/tmp/tale-seed-vm.out` | Uscita: buffer di `HALT` (dopo interprete) |
+
+Layout: stesso scheletro di `exit42.macho.pre.bin` / writer-talo (20480 byte,
+`__text` a `fileoff=0x1000`, `LC_MAIN.entryoff=0x1000`, UUID `TALESVM…01`).
+**Non** è `taleas`/`taleld` (PNT-0005): nucleo macchina hex.
+
+### Interprete (C3a + contenitore)
+
+Il `__text` esegue gli opcode seedbc v1 (PNT-0007 / SPEC-seed-vm). Ingresso
+`/tmp/tale-seed-vm.seedbc` → buffer HALT in `/tmp/tale-seed-vm.out` (exit 0).
+Word documentate in `seed-vm.words.hex`; sorgente in `seed-vm.a64.txt`.
+
+```bash
+cp src/bootstrap/nucleo/seed-vm.macho.pre.bin /tmp/seed-vm-run
+chmod +x /tmp/seed-vm-run
+codesign -s - --force /tmp/seed-vm-run
+cp src/seed/taleas.seedbc.bin /tmp/tale-seed-vm.seedbc
+rm -f /tmp/tale-seed-vm.out
+/tmp/seed-vm-run
+cmp /tmp/tale-seed-vm.out docs/normativa/vettori/exit42.talo.bin
+```
+

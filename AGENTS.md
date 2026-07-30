@@ -14,7 +14,9 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    Bootstrap binario: PNT-0002 (TALO), PNT-0003 (AArch64), PNT-0004 (Mach-O) — Accettate.
    Strumenti ufficiali in TALE: [`PNT-0005`](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) (Accettata; discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) chiusa).
    TALE-Seed: [`PNT-0006`](docs/normativa/proposte/PNT-0006-tale-seed.md) (Accettata; discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) chiusa).
-   Onda C runtime: [`PNT-0010`](docs/normativa/proposte/PNT-0010-onda-c-runtime-seed.md) (Accettata; oracolo host).
+   Seed VM / seedbc: [`PNT-0007`](docs/normativa/proposte/PNT-0007-seed-vm.md) (Accettata; discussione [#6](https://github.com/gpicchiarelli/TALE/issues/6) chiusa).
+   SPEC VM: [`src/bootstrap/SPEC-seed-vm.md`](src/bootstrap/SPEC-seed-vm.md); formato [`seedbc-v1`](docs/normativa/vettori/seedbc-v1.md) / [`seedbc-opcode.yml`](docs/normativa/vettori/seedbc-opcode.yml).
+   Onda C runtime (oracolo host): [`PNT-0010`](docs/normativa/proposte/PNT-0010-onda-c-runtime-seed.md) (Accettata; distinto da PNT-0007).
    Concorrenza (§50.15, Bozza): [`PNT-0011`](docs/normativa/proposte/PNT-0011-concorrenza-strutturata.md);
    playbook: [`playbook-concorrenza.md`](docs/agentic/playbook-concorrenza.md).
    Freeze onde: [`coordinamento-onde.md`](docs/agentic/coordinamento-onde.md).
@@ -36,8 +38,9 @@ toolchain di compilazione autonoma (piattaforma prevista AArch64 / Mach-O).
    `make prova-taleas-exit42`, `make prova-taleld-exit42`,
    `make prova-exit42-run` (firma+run pre-firma; non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O, encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente.
+   Onda C seedbc/VM (PNT-0007): `make verifica-seedbc`; smoke `make seed-run-taleas` / `make seed-run-taleld` (VM macchina, non ospite).
    Onda C (PNT-0010): interprete Seed host sotto `strumenti/seed-interprete.py` — oracolo, non prodotto.
-   Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (non in Onda B/C oracolo).
+   Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (smoke VM verdi; non per solo oracolo PNT-0010).
 8. **Freeze onde parallele:** non modificare senza sync
    `src/seed/**`, `src/bootstrap/nucleo/**`, `docs/assets/tale-hero.*`,
    `docs/normativa/proposte/PNT-0007*`. Mappa owner e path consentiti (binari A–D):
