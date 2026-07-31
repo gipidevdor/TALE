@@ -1,0 +1,3 @@
+; exit42-lit-catena52.tale.txt — programma canone F3gz (PNT-0224 Accettata)
+; Zero binding; catena a cinquantadue letterali → 42.
+restituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

@@ -1,0 +1,3 @@
+; tipo diverso da Intero
+sia uscita: Byte = 42.
+restituisce uscita.

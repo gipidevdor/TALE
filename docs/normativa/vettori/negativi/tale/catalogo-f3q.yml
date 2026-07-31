@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3q (PNT-0033 Accettata).
+# Oracolo: verifica-f3q-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3q-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3q-quinto-non-lit.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: quinto operando non letterale
+
+- file: f3q-senza-quarto-op.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3q richiede quattro OP (tre OP = F3p)

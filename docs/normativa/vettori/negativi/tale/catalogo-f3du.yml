@@ -1,0 +1,10 @@
+# Catalogo negativo — F3du (PNT-0141 Accettata).
+- file: f3du-trentunesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentunesimo nome non bound
+- file: f3du-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3du-senza-trentunesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trenta operandi

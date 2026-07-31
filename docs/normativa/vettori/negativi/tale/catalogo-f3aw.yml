@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3aw (PNT-0065 Accettata).
+# Oracolo: verifica-f3aw-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3aw-dodicesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: dodicesimo nome non bound
+
+- file: f3aw-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3aw-senza-dodicesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3aw richiede dodici operandi (undici = F3as)

@@ -1,0 +1,10 @@
+# Catalogo negativo — F3fe (PNT-0177 Accettata).
+- file: f3fe-quarantesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quarantesimo nome non bound
+- file: f3fe-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3fe-senza-quarantesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trentanove operandi (F3fa)

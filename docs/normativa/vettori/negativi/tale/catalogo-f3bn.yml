@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3bn (PNT-0082 Accettata).
+# Oracolo: verifica-f3bn-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3bn-sedicesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: sedicesimo nome non bound
+
+- file: f3bn-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3bn-senza-sedicesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3bn richiede sedici operandi (quindici = F3bj)

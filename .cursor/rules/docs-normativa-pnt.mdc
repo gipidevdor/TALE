@@ -1,0 +1,28 @@
+---
+description: Come scrivere e aggiornare Proposte Normative TALE (PNT)
+globs: docs/normativa/**/*
+alwaysApply: false
+---
+
+# Documentazione normativa (PNT)
+
+## Processo
+
+1. Leggere [PNT-0000](docs/normativa/proposte/PNT-0000-processo.md).
+2. Copiare [template.md](docs/normativa/template.md) → `proposte/PNT-NNNN-titolo-breve.md`.
+3. Aggiornare [INDICE.md](docs/normativa/INDICE.md) con numero, titolo, stato.
+4. Stati ammessi solo quelli del processo (Bozza → …); non inventare stati.
+5. Skill operativa: `.cursor/skills/pnt/SKILL.md`.
+
+## Vincoli
+
+- Non duplicare il testo di PNT-0001 fuori da quel file.
+- Non chiudere il §50 di PNT-0001 senza PNT dedicata.
+- Sezioni obbligatorie del template: se non applicabili → «Non applicabile» + motivazione.
+- Frontmatter YAML allineato alla tabella metadati nel corpo.
+- Dopo modifiche: `make docs-check`.
+
+## Distinzioni
+
+- **Accettata / Fondativa** = solo dove l’indice e il file lo dichiarano.
+- **Bozza** ≠ approvato: non trattarla come canone.

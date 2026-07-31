@@ -1,0 +1,10 @@
+# Catalogo negativo — F3eh (PNT-0154 Accettata).
+- file: f3eh-trentaquattresimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentaquattresimo nome non bound
+- file: f3eh-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3eh-senza-trentaquattresimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trentatré operandi

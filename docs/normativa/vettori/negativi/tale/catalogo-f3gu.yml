@@ -1,0 +1,10 @@
+# Catalogo negativo — F3gu (PNT-0219 Accettata).
+- file: f3gu-cinquantesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: cinquantesimo nome non bound
+- file: f3gu-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3gu-senza-cinquantesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: quarantanove operandi (F3go/gp/gq)

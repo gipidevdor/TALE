@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3dt (PNT-0140 Accettata).
+# Oracolo: verifica-f3dt-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3dt-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3dt-senza-trentunesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3dt richiede trentuno operandi (trenta = F3dp)
+
+- file: f3dt-trentunesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3dt ammette solo letterali (nome = F3du+)

@@ -1,0 +1,25 @@
+# Playbook — PNT
+
+## Obiettivo
+
+Aprire o aggiornare una Proposta Normativa TALE in modo conforme al processo.
+
+## Passi
+
+1. Applicare la skill [`.cursor/skills/pnt/SKILL.md`](../../.cursor/skills/pnt/SKILL.md).
+2. Verificare il prossimo numero in [`../normativa/INDICE.md`](../normativa/INDICE.md).
+3. Copiare [`../normativa/template.md`](../normativa/template.md).
+4. Compilare frontmatter + sezioni; aggiornare l’indice.
+5. `make docs-check` (include `talenorma`: frontmatter ↔ INDICE).
+6. Aprire PR con tipo «Normativa (PNT)» e issue collegata se esiste.
+
+## Regole d’oro
+
+- PNT-0001 non si duplica.
+- §50 non si chiude di nascosto.
+- Stato iniziale tipico: **Bozza**.
+- **Bozza ≠ Accettata** (PNT-0000; PNT-0015).
+- `grado` / «Stato attuativo» sono **opzionali** (PNT-0015); non sono valori di
+  `stato` e **non** vanno in INDICE come colonna attuativa.
+- Ciclo di vita (`stato`, tipi, numerazione): canone **PNT-0000**.
+- `talenorma` controlla, **non** accetta PNT (`make talenorma` o via docs-check).

@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3bf (PNT-0074 Accettata).
+# Oracolo: verifica-f3bf-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3bf-quattordicesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quattordicesimo nome non bound
+
+- file: f3bf-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3bf-senza-quattordicesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3bf richiede quattordici operandi (tredici = F3bb)

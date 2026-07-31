@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3bw (PNT-0091 Accettata).
+# Oracolo: verifica-f3bw-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3bw-diciottesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: diciottesimo nome non bound
+
+- file: f3bw-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3bw-senza-diciottesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3bw richiede diciotto operandi (diciassette = F3bs)

@@ -1,0 +1,5 @@
+; exit42-due-sia-piu-lit.tale.txt — programma canone F3i (PNT-0025 Accettata)
+; Due binding; restituisce a più 2 (40+2=42); b inutilizzato.
+sia a: Intero = 40.
+sia b: Intero = 0.
+restituisce a più 2.

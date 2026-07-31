@@ -1,0 +1,10 @@
+# Catalogo negativo — F3eu (PNT-0167 Accettata).
+- file: f3eu-trentasettesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentasettesimo nome non bound
+- file: f3eu-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3eu-senza-trentasettesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trentasei operandi

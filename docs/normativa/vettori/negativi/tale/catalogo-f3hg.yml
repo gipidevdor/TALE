@@ -1,0 +1,10 @@
+# Catalogo negativo — F3hg (PNT-0231 Accettata).
+- file: f3hg-cinquantatresimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: cinquantatresimo nome non bound
+- file: f3hg-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3hg-senza-cinquantatresimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: cinquantadue operandi (F3ha/hb/hc)

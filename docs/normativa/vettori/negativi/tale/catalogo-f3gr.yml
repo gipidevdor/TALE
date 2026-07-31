@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3gr (PNT-0216 Accettata).
+- file: f3gr-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3gr-senza-cinquantesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3gr richiede cinquanta operandi (quarantanove = F3gn)
+- file: f3gr-cinquantesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3gr ammette solo letterali (nome = F3gs+)

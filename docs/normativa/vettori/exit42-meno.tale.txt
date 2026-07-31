@@ -1,0 +1,5 @@
+; exit42-meno.tale.txt — programma canone F3d (PNT-0020 Accettata)
+; Due binding; restituisce a meno b (44−2=42).
+sia a: Intero = 44.
+sia b: Intero = 2.
+restituisce a meno b.

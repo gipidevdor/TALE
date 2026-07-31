@@ -1,0 +1,23 @@
+; writer-macho.words.hex — word AArch64 LE del writer (una word per riga, big-hex = valore)
+; In file Mach-O ogni word è little-endian. Allineato a writer-macho.a64.txt.
+100002A0  ; adr_path
+D280C021
+D2803DA2
+D28000B0
+D4001001
+F100001F
+54000144  ; b_mi_fail
+AA0003F3
+10000301  ; adr_payload
+D28A0002
+D2800090
+D4001001
+AA1303E0
+D28000D0
+D4001001
+14000003  ; b_ok
+D2800020  ; fail
+14000002
+D2800000  ; ok_exit
+D2800030  ; do_exit
+D4001001

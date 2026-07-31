@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3ad (PNT-0046 Accettata).
+# Oracolo: verifica-f3ad-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3ad-settimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: settimo nome non bound
+
+- file: f3ad-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3ad-senza-settimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3ad richiede sette operandi (sei = F3z)

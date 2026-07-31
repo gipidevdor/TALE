@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3w (PNT-0039 Accettata).
+# Oracolo: verifica-f3w-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3w-quinto-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quinto nome non bound
+
+- file: f3w-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3w-senza-quinto.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3w richiede cinque operandi

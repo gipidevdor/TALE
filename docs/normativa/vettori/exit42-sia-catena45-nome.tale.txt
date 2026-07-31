@@ -1,0 +1,4 @@
+; exit42-sia-catena45-nome.tale.txt — programma canone F3fy (PNT-0197 Accettata)
+; Un binding; (0 più 0 più 0 più 1…) più a → 42.
+sia a: Intero = 1.
+restituisce 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

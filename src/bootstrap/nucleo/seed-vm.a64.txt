@@ -1,0 +1,667 @@
+# seed-vm — nucleo macchina interprete seedbc v1 (Onda C / C3a)
+# Norma: PNT-0007 Accettata; semantica SPEC-seed-vm.md; formato seedbc-v1;
+#        lessico docs/normativa/vettori/seedbc-opcode.yml (versione_opcode: 1).
+# PNT-0005: codice macchina/bootstrap — non è taleas/taleld in linguaggio ospite.
+# Piattaforma: AArch64 / macOS (svc #0x80). Heap via SYS_mmap (197), 256 MiB.
+#
+# Path fissi (contratto smoke C3):
+#   ingresso seedbc: /tmp/tale-seed-vm.seedbc
+#   uscita HALT:     /tmp/tale-seed-vm.out
+#
+# Opcode C1 coperti: push_u8(0x01), push_u64(0x02), pack16/32/64(0x10–12),
+# concat(0x13), elenco_vuoto(0x14), da_byte(0x15), indice(0x16),
+# call(0x20), ret(0x21), uguale/diverso/minore/maggiore(0x30–33),
+# salto/salto_se_zero/salto_se_nonzero(0x34–36), piu/meno/per/diviso(0x40–43),
+# carica/deposita(0x50–51), halt(0xFE).
+# CALL: frame nuovo con slot locali; arity 0 (seedbc-v1 senza tabella routine);
+#       argomenti restano sulla pila operandi (PNT «parametri via stack»).
+# Encoding word: seed-vm.words.hex (LE, una word per riga).
+#
+# Modello: valore {tag:u64, payload:u64} (0=NAT, 1=ELENCO, 2=UNINIT);
+#          Elenco heap {len:u64, bytes...}; pila operandi + frame locali.
+# Sorgente AArch64 (sintassi assemblatore Darwin / illuminativa):
+
+.set SYS_exit, 1
+.set SYS_read, 3
+.set SYS_write, 4
+.set SYS_open, 5
+.set SYS_close, 6
+.set O_RDONLY, 0
+.set O_WCT, 0x601
+.set MODE_0644, 0x1A4
+.set PROT_RW, 3
+.set MAP_PA, 0x1002
+.set TAG_NAT, 0
+.set TAG_ELENCO, 1
+.set TAG_UNINIT, 2
+.set MAX_STACK, 4096
+.set MAX_FRAMES, 64
+.set MAX_SLOTS, 64
+.set VAL_SIZE, 16
+.set FRAME_HDR, 16
+.set FRAME_SIZE, 1040
+.set FILE_CAP, 0x10000
+
+# Callee-saved VM state:
+#   x19=code_base x20=IP x21=code_size x22=vstack_ptr x23=frame_ptr
+#   x24=heap_ptr x25=heap_end x26=scratch x27=step_left x28=misc
+
+_main:
+    stp x29, x30, [sp, #-16]!
+    mov x29, sp
+    ;save callee-saved we'll use
+    stp x19, x20, [sp, #-16]!
+    stp x21, x22, [sp, #-16]!
+    stp x23, x24, [sp, #-16]!
+    stp x25, x26, [sp, #-16]!
+    stp x27, x28, [sp, #-16]!
+
+    ;mmap(NULL, 256MiB, PROT_RW, MAP_PRIVATE|ANON, -1, 0)
+    mov x0, #0
+    movz x1, #0
+    movk x1, #0x1000, lsl #16
+    mov x2, #PROT_RW
+    movz x3, #MAP_PA
+    mov x4, #-1
+    mov x5, #0
+    mov x16, #197                   ;SYS_mmap
+    svc #0x80
+    cmp x0, #0
+    b.le L_die
+    mov x24, x0
+    movz x1, #0
+    movk x1, #0x1000, lsl #16
+    add x25, x0, x1
+    adrp x8, g_heap_base@page
+    str x0, [x8, g_heap_base@pageoff]
+
+    ;open input
+    adrp x0, path_in@page
+    add x0, x0, path_in@pageoff
+    mov x1, #O_RDONLY
+    mov x2, #0
+    mov x16, #SYS_open
+    svc #0x80
+    cmp x0, #0
+    b.lt L_die
+    mov x19, x0
+
+    adrp x1, file_buf@page
+    add x1, x1, file_buf@pageoff
+    movz x2, #0
+    movk x2, #1, lsl #16
+    mov x0, x19
+    mov x16, #SYS_read
+    svc #0x80
+    cmp x0, #32
+    b.lt L_die
+    mov x28, x0                    ;file_len
+    mov x0, x19
+    mov x16, #SYS_close
+    svc #0x80
+
+    adrp x19, file_buf@page
+    add x19, x19, file_buf@pageoff ;x19 = file base temporarily
+    ;magia SBCv
+    ldr w0, [x19]
+    movz w1, #0x4253
+    movk w1, #0x7643, lsl #16
+    cmp w0, w1
+    b.ne L_die
+    ldrh w0, [x19, #4]
+    cmp w0, #1
+    b.ne L_die
+    ldrh w0, [x19, #6]
+    cmp w0, #1
+    b.ne L_die
+    ldr w0, [x19, #8]
+    cbnz w0, L_die
+    ldr w8, [x19, #12]             ;off_code
+    ldr w9, [x19, #16]             ;dim_code
+    ldr w10, [x19, #20]            ;ingresso
+    ldr x0, [x19, #24]
+    cmp x0, x28
+    b.ne L_die
+    add x1, x8, x9
+    cmp x1, x28
+    b.hi L_die
+    cbz w9, 1f
+    cmp w10, w9
+    b.hs L_die
+    b 2f
+1:
+    cbnz w10, L_die
+2:
+    add x0, x19, x8                ;code_base
+    mov x19, x0
+    mov x20, x10                   ;IP
+    mov x21, x9                    ;code_size
+
+    ;vstack
+    adrp x22, vstack@page
+    add x22, x22, vstack@pageoff
+    adrp x8, g_vstack_base@page
+    str x22, [x8, g_vstack_base@pageoff]
+
+    ;root frame
+    adrp x23, frames@page
+    add x23, x23, frames@pageoff
+    mov x0, #-1
+    str x0, [x23]
+    str xzr, [x23, #8]
+    add x0, x23, #FRAME_HDR
+    mov x1, #MAX_SLOTS
+3:
+    cbz x1, 4f
+    mov x2, #TAG_UNINIT
+    str x2, [x0]
+    str xzr, [x0, #8]
+    add x0, x0, #VAL_SIZE
+    sub x1, x1, #1
+    b 3b
+4:
+    add x0, x23, #FRAME_SIZE
+    adrp x8, g_frame_next@page
+    str x0, [x8, g_frame_next@pageoff]
+
+    movz x27, #0
+    movk x27, #0x100, lsl #32
+
+L_loop:
+    cbz x27, L_die
+    sub x27, x27, #1
+    cmp x20, x21
+    b.hs L_die
+    ldrb w0, [x19, x20]
+    add x20, x20, #1
+
+    cmp w0, #0x01
+    b.eq L_push_u8
+    cmp w0, #0x02
+    b.eq L_push_u64
+    cmp w0, #0x10
+    b.eq L_pack16
+    cmp w0, #0x11
+    b.eq L_pack32
+    cmp w0, #0x12
+    b.eq L_pack64
+    cmp w0, #0x13
+    b.eq L_concat
+    cmp w0, #0x14
+    b.eq L_elenco_vuoto
+    cmp w0, #0x15
+    b.eq L_da_byte
+    cmp w0, #0x16
+    b.eq L_indice
+    cmp w0, #0x20
+    b.eq L_call
+    cmp w0, #0x21
+    b.eq L_ret
+    cmp w0, #0x30
+    b.eq L_uguale
+    cmp w0, #0x31
+    b.eq L_diverso
+    cmp w0, #0x32
+    b.eq L_minore
+    cmp w0, #0x33
+    b.eq L_maggiore
+    cmp w0, #0x34
+    b.eq L_salto
+    cmp w0, #0x35
+    b.eq L_salto0
+    cmp w0, #0x36
+    b.eq L_salto1
+    cmp w0, #0x40
+    b.eq L_piu
+    cmp w0, #0x41
+    b.eq L_meno
+    cmp w0, #0x42
+    b.eq L_per
+    cmp w0, #0x43
+    b.eq L_diviso
+    cmp w0, #0x50
+    b.eq L_carica
+    cmp w0, #0x51
+    b.eq L_deposita
+    cmp w0, #0xFE
+    b.eq L_halt
+    b L_die
+
+;---- stack helpers (leaf / near-leaf) ----
+;push_nat: x0 = value
+push_nat:
+    adrp x8, g_vstack_base@page
+    ldr x1, [x8, g_vstack_base@pageoff]
+    movz x2, #0
+    movk x2, #1, lsl #16           ;65536 = MAX_STACK*16
+    add x1, x1, x2
+    cmp x22, x1
+    b.hs L_die
+    mov x1, #TAG_NAT
+    str x1, [x22]
+    str x0, [x22, #8]
+    add x22, x22, #VAL_SIZE
+    ret
+
+push_elenco:
+    adrp x8, g_vstack_base@page
+    ldr x1, [x8, g_vstack_base@pageoff]
+    movz x2, #0
+    movk x2, #1, lsl #16
+    add x1, x1, x2
+    cmp x22, x1
+    b.hs L_die
+    mov x1, #TAG_ELENCO
+    str x1, [x22]
+    str x0, [x22, #8]
+    add x22, x22, #VAL_SIZE
+    ret
+
+;pop → x0=tag, x1=payload
+pop_val:
+    adrp x8, g_vstack_base@page
+    ldr x2, [x8, g_vstack_base@pageoff]
+    cmp x22, x2
+    b.ls L_die
+    sub x22, x22, #VAL_SIZE
+    ldr x0, [x22]
+    ldr x1, [x22, #8]
+    ret
+
+;alloc: x0=len → x0=handle; preserves x19-x28 except x24
+alloc_elenco:
+    add x1, x0, #15
+    and x1, x1, #0xfffffffffffffff8
+    add x2, x24, x1
+    cmp x2, x25
+    b.hi L_die
+    str x0, [x24]
+    mov x0, x24
+    mov x24, x2
+    ret
+
+need_imm8:
+    cmp x20, x21
+    b.hs L_die
+    ldrb w0, [x19, x20]
+    add x20, x20, #1
+    ret
+
+need_imm16:
+    add x1, x20, #2
+    cmp x1, x21
+    b.hi L_die
+    ldrh w0, [x19, x20]
+    add x20, x20, #2
+    ret
+
+need_imm64:
+    add x1, x20, #8
+    cmp x1, x21
+    b.hi L_die
+    ldr x0, [x19, x20]
+    add x20, x20, #8
+    ret
+
+need_rel32:
+    add x1, x20, #4
+    cmp x1, x21
+    b.hi L_die
+    ldrsw x0, [x19, x20]
+    add x20, x20, #4
+    add x0, x20, x0
+    ret
+
+;---- opcodes ----
+L_push_u8:
+    bl need_imm8
+    bl push_nat
+    b L_loop
+
+L_push_u64:
+    bl need_imm64
+    bl push_nat
+    b L_loop
+
+L_elenco_vuoto:
+    mov x0, #0
+    bl alloc_elenco
+    bl push_elenco
+    b L_loop
+
+L_da_byte:
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    and x26, x1, #0xff
+    mov x0, #1
+    bl alloc_elenco
+    strb w26, [x0, #8]
+    bl push_elenco
+    b L_loop
+
+L_pack16:
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    mov x26, x1
+    mov x0, #2
+    bl alloc_elenco
+    strb w26, [x0, #8]
+    lsr x1, x26, #8
+    strb w1, [x0, #9]
+    bl push_elenco
+    b L_loop
+
+L_pack32:
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    mov x26, x1
+    mov x0, #4
+    bl alloc_elenco
+    str w26, [x0, #8]
+    bl push_elenco
+    b L_loop
+
+L_pack64:
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    mov x26, x1
+    mov x0, #8
+    bl alloc_elenco
+    str x26, [x0, #8]
+    bl push_elenco
+    b L_loop
+
+L_concat:
+    bl pop_val
+    cmp x0, #TAG_ELENCO
+    b.ne L_die
+    mov x26, x1                    ;b
+    bl pop_val
+    cmp x0, #TAG_ELENCO
+    b.ne L_die
+    mov x28, x1                    ;a — x28 ok: file_base no longer needed
+    ldr x2, [x28]
+    ldr x3, [x26]
+    add x0, x2, x3
+    mov x4, #1
+    lsl x4, x4, #24
+    cmp x0, x4
+    b.hi L_die
+    mov x15, x2                    ;len a — use x15 caller-saved ok between bl
+    mov x14, x3                    ;len b
+    bl alloc_elenco
+    mov x13, x0                    ;new
+    ;copy a
+    mov x1, #0
+5:
+    cmp x1, x15
+    b.eq 6f
+    add x2, x28, #8
+    ldrb w3, [x2, x1]
+    add x2, x13, #8
+    strb w3, [x2, x1]
+    add x1, x1, #1
+    b 5b
+6:
+    mov x1, #0
+7:
+    cmp x1, x14
+    b.eq 8f
+    add x2, x26, #8
+    ldrb w3, [x2, x1]
+    add x2, x13, #8
+    add x2, x2, x15
+    strb w3, [x2, x1]
+    add x1, x1, #1
+    b 7b
+8:
+    mov x0, x13
+    bl push_elenco
+    b L_loop
+
+L_indice:
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    mov x26, x1
+    bl pop_val
+    cmp x0, #TAG_ELENCO
+    b.ne L_die
+    ldr x2, [x1]
+    cmp x26, x2
+    b.hs L_die
+    add x3, x1, #8
+    ldrb w0, [x3, x26]
+    bl push_nat
+    b L_loop
+
+pop_two_nat:
+    stp x30, xzr, [sp, #-16]!
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    mov x26, x1                    ;b
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    mov x28, x1                    ;a
+    ldp x30, xzr, [sp], #16
+    ret
+
+L_piu:
+    bl pop_two_nat
+    add x0, x28, x26
+    bl push_nat
+    b L_loop
+L_meno:
+    bl pop_two_nat
+    sub x0, x28, x26
+    bl push_nat
+    b L_loop
+L_per:
+    bl pop_two_nat
+    mul x0, x28, x26
+    bl push_nat
+    b L_loop
+L_diviso:
+    bl pop_two_nat
+    cbz x26, L_die
+    udiv x0, x28, x26
+    bl push_nat
+    b L_loop
+
+L_uguale:
+    bl pop_two_nat
+    cmp x28, x26
+    cset x0, eq
+    bl push_nat
+    b L_loop
+L_diverso:
+    bl pop_two_nat
+    cmp x28, x26
+    cset x0, ne
+    bl push_nat
+    b L_loop
+L_minore:
+    bl pop_two_nat
+    cmp x28, x26
+    cset x0, lo
+    bl push_nat
+    b L_loop
+L_maggiore:
+    bl pop_two_nat
+    cmp x28, x26
+    cset x0, hi
+    bl push_nat
+    b L_loop
+
+L_salto:
+    bl need_rel32
+    mov x20, x0
+    cmp x20, x21
+    b.hs L_die
+    b L_loop
+
+L_salto0:
+    bl need_rel32
+    mov x26, x0
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    cbnz x1, L_loop
+    mov x20, x26
+    cmp x20, x21
+    b.hs L_die
+    b L_loop
+
+L_salto1:
+    bl need_rel32
+    mov x26, x0
+    bl pop_val
+    cmp x0, #TAG_NAT
+    b.ne L_die
+    cbz x1, L_loop
+    mov x20, x26
+    cmp x20, x21
+    b.hs L_die
+    b L_loop
+
+L_carica:
+    bl need_imm16
+    mov x26, x0
+    cmp x26, #MAX_SLOTS
+    b.hs L_die
+    add x1, x23, #FRAME_HDR
+    mov x2, #VAL_SIZE
+    mul x3, x26, x2
+    add x1, x1, x3
+    ldr x0, [x1]
+    cmp x0, #TAG_UNINIT
+    b.eq L_die
+    ldr x2, [x1, #8]
+    cmp x0, #TAG_NAT
+    b.eq 9f
+    mov x0, x2
+    bl push_elenco
+    b L_loop
+9:
+    mov x0, x2
+    bl push_nat
+    b L_loop
+
+L_deposita:
+    bl need_imm16
+    mov x26, x0
+    cmp x26, #MAX_SLOTS
+    b.hs L_die
+    bl pop_val
+    add x2, x23, #FRAME_HDR
+    mov x3, #VAL_SIZE
+    mul x4, x26, x3
+    add x2, x2, x4
+    str x0, [x2]
+    str x1, [x2, #8]
+    b L_loop
+
+L_call:
+    bl need_rel32
+    mov x26, x0
+    cmp x26, x21
+    b.hs L_die
+    adrp x8, g_frame_next@page
+    ldr x0, [x8, g_frame_next@pageoff]
+    adrp x9, frames@page
+    add x9, x9, frames@pageoff
+    movz x1, #1040
+    movz x2, #64
+    mul x1, x1, x2
+    add x9, x9, x1
+    cmp x0, x9
+    b.hs L_die
+    str x20, [x0]
+    str x23, [x0, #8]
+    add x1, x0, #FRAME_HDR
+    mov x2, #MAX_SLOTS
+10:
+    cbz x2, 11f
+    mov x3, #TAG_UNINIT
+    str x3, [x1]
+    str xzr, [x1, #8]
+    add x1, x1, #VAL_SIZE
+    sub x2, x2, #1
+    b 10b
+11:
+    mov x23, x0
+    add x1, x0, #FRAME_SIZE
+    str x1, [x8, g_frame_next@pageoff]
+    mov x20, x26
+    b L_loop
+
+L_ret:
+    adrp x8, g_vstack_base@page
+    ldr x0, [x8, g_vstack_base@pageoff]
+    cmp x22, x0
+    b.ls L_die
+    ldr x1, [x23]
+    cmp x1, #-1
+    b.eq L_die
+    ldr x2, [x23, #8]
+    adrp x8, g_frame_next@page
+    str x23, [x8, g_frame_next@pageoff]
+    mov x23, x2
+    mov x20, x1
+    b L_loop
+
+L_halt:
+    bl pop_val
+    cmp x0, #TAG_ELENCO
+    b.ne L_die
+    mov x26, x1
+    ldr x28, [x26]                 ;len
+    adrp x0, path_out@page
+    add x0, x0, path_out@pageoff
+    movz x1, #O_WCT
+    movz x2, #MODE_0644
+    mov x16, #SYS_open
+    svc #0x80
+    cmp x0, #0
+    b.lt L_die
+    mov x19, x0
+    mov x0, x19
+    add x1, x26, #8
+    mov x2, x28
+    mov x16, #SYS_write
+    svc #0x80
+    cmp x0, x28
+    b.ne L_die
+    mov x0, x19
+    mov x16, #SYS_close
+    svc #0x80
+    mov x0, #0
+    mov x16, #SYS_exit
+    svc #0x80
+
+L_die:
+    mov x0, #1
+    mov x16, #SYS_exit
+    svc #0x80
+
+
+.data
+path_in:
+    .asciz "/tmp/tale-seed-vm.seedbc"
+path_out:
+    .asciz "/tmp/tale-seed-vm.out"
+
+
+.bss
+g_heap_base:   .space 8
+g_vstack_base: .space 8
+g_frame_next:  .space 8
+file_buf: .space FILE_CAP
+vstack:   .space (MAX_STACK * VAL_SIZE)
+frames:   .space (MAX_FRAMES * FRAME_SIZE)

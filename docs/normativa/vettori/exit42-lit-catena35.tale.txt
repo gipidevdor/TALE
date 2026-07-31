@@ -1,0 +1,3 @@
+; exit42-lit-catena35.tale.txt — programma canone F3ej (PNT-0156 Accettata)
+; Zero binding; ((((((((((((((((((((((((((((((((((8 più 1)…) più 1) → 42.
+restituisce 8 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

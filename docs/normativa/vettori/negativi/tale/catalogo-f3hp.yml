@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3hp (PNT-0240 Accettata).
+- file: f3hp-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3hp-senza-cinquantaseiesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3hp richiede cinquantasei operandi (cinquantacinque = F3hl)
+- file: f3hp-cinquantaseiesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3hp ammette solo letterali (nome = F3hq+)

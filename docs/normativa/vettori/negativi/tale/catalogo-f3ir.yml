@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3ir (PNT-0268 Accettata).
+- file: f3ir-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3ir-senza-sessantatresimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3ir richiede sessantatre operandi (sessantadue = F3in)
+- file: f3ir-sessantatresimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3ir ammette solo letterali (nome = F3is+)

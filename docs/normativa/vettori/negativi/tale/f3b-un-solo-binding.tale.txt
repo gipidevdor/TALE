@@ -1,0 +1,2 @@
+sia solo: Intero = 42.
+restituisce solo.

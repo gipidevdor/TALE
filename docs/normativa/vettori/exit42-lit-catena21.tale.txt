@@ -1,0 +1,3 @@
+; exit42-lit-catena21.tale.txt — programma canone F3cf (PNT-0100 Accettata)
+; Zero binding; ((((((((((((((((((((22 più 1)…) più 1) → 42.
+restituisce 22 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

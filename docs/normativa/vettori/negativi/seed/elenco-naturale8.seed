@@ -1,0 +1,3 @@
+# Rifiuto: unica composta ammessa Elenco[Byte].
+procedura F() restituisce Elenco[Naturale8].
+  restituisce [].

@@ -1,0 +1,3 @@
+; mismatch nome binding / restituisce
+sia uscita: Intero = 42.
+restituisce altro.

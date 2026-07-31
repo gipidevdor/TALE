@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3an (PNT-0056 Accettata).
+# Oracolo: verifica-f3an-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3an-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3an-decimo-non-lit.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: decimo operando non letterale
+
+- file: f3an-senza-nono-op.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3an richiede nove OP (otto OP = F3aj)

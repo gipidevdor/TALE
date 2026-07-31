@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3ce (PNT-0099 Accettata).
+# Oracolo: verifica-f3ce-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3ce-ventesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: ventesimo nome non bound
+
+- file: f3ce-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3ce-senza-ventesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3ce richiede venti operandi (diciannove = F3ca)

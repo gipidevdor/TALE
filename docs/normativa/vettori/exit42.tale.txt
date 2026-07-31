@@ -1,0 +1,3 @@
+; exit42.tale.txt — programma canone F2 (PNT-0016 Accettata)
+; Unico periodo del modulo di ingresso; abbassa a exit42.a64.txt / TALO `_inizio`.
+restituisce 42.

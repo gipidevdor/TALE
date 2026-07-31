@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3az (PNT-0068 Accettata).
+# Oracolo: verifica-f3az-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3az-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3az-tredicesimo-non-lit.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: tredicesimo operando non letterale
+
+- file: f3az-senza-dodicesimo-op.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3az richiede dodici OP (undici OP = F3av)

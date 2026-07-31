@@ -1,0 +1,10 @@
+# Catalogo negativo — F3fz (PNT-0198 Accettata).
+- file: f3fz-quarantacinquesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quarantacinquesimo nome non bound
+- file: f3fz-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3fz-senza-quarantacinquesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: quarantaquattro operandi (F3fv)

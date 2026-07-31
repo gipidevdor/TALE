@@ -1,0 +1,3 @@
+# Rifiuto: freccia ASCII vietata in firma (PNT-0006 / PNT-0008).
+procedura F() -> Naturale64.
+  restituisce 0.

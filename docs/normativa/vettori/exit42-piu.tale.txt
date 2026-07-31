@@ -1,0 +1,5 @@
+; exit42-piu.tale.txt — programma canone F3c (PNT-0019 Accettata)
+; Due binding; restituisce a più b (40+2=42).
+sia a: Intero = 40.
+sia b: Intero = 2.
+restituisce a più b.

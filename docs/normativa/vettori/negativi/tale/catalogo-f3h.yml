@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3h (PNT-0024 Accettata).
+# Oracolo: verifica-f3h-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3h-operando-assente.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: operando nome non bound (con letterale sinistro)
+
+- file: f3h-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: 200+200 fuori 0…255
+
+- file: f3h-senza-letterale.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3h richiede ≥1 letterale (a più a)

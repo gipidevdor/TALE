@@ -1,0 +1,5 @@
+; exit42-due-sia-catena45-nome.tale.txt — programma canone F3fz (PNT-0198 Accettata)
+; Due binding; b inutilizzato.
+sia a: Intero = 1.
+sia b: Intero = 0.
+restituisce 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

@@ -1,0 +1,4 @@
+; exit42-sia-catena8-nome.tale.txt — programma canone F3ag (PNT-0049 Accettata)
+; Un binding; (((((((35 più 1)…) più a) → 42.
+sia a: Intero = 1.
+restituisce 35 più 1 più 1 più 1 più 1 più 1 più 1 più a.

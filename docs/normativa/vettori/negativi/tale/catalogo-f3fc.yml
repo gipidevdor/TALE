@@ -1,0 +1,10 @@
+# Catalogo negativo — F3fc (PNT-0175 Accettata).
+- file: f3fc-trentanovesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentanovesimo nome non bound
+- file: f3fc-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3fc-senza-trentanovesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trentotto operandi (F3ey)

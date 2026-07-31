@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3by (PNT-0093 Accettata).
+# Oracolo: verifica-f3by-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3by-diciannovesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: diciannovesimo nome non bound
+
+- file: f3by-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3by-senza-diciannovesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3by richiede diciannove operandi (diciotto = F3bu)

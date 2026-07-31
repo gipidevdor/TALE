@@ -1,0 +1,6 @@
+; exit42-tre-sia-catena15-nome.tale.txt — programma canone F3bk (PNT-0079 Accettata)
+; Tre binding; ((((((((((((((28 più 1)…) più a) → 42; b/c inutilizzati.
+sia a: Intero = 1.
+sia b: Intero = 0.
+sia c: Intero = 0.
+restituisce 28 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

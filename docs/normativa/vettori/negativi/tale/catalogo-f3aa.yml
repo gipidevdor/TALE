@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3aa (PNT-0043 Accettata).
+# Oracolo: verifica-f3aa-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3aa-sesto-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: sesto nome non bound
+
+- file: f3aa-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3aa-senza-sesto.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3aa richiede sei operandi (cinque = F3x)

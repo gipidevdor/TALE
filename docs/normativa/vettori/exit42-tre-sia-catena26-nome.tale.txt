@@ -1,0 +1,6 @@
+; exit42-tre-sia-catena26-nome.tale.txt — programma canone F3dc (PNT-0123 Accettata)
+; Tre binding; (((((((((((((((((((((((((17 più 1)…) più a) → 42; b/c inutilizzati.
+sia a: Intero = 1.
+sia b: Intero = 0.
+sia c: Intero = 0.
+restituisce 17 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

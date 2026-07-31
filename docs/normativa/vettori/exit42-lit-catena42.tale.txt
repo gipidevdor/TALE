@@ -1,0 +1,3 @@
+; exit42-lit-catena42.tale.txt — programma canone F3fl (PNT-0184 Accettata)
+; Zero binding; (((((((((((((((((((((((((((((((((((((((((1 più 1)…) più 1) → 42.
+restituisce 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

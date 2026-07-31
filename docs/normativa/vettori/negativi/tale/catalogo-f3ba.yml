@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3ba (PNT-0069 Accettata).
+# Oracolo: verifica-f3ba-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3ba-tredicesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: tredicesimo nome non bound
+
+- file: f3ba-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3ba-senza-tredicesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3ba richiede tredici operandi (dodici = F3aw)

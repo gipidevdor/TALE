@@ -1,0 +1,2 @@
+sia a: Intero = 1.
+restituisce 36 più 1 più 1 più 1 più 1 più 1 più b.

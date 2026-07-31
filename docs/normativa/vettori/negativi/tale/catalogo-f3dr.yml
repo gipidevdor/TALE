@@ -1,0 +1,10 @@
+# Catalogo negativo — F3dr (PNT-0138 Accettata).
+- file: f3dr-trentesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentesimo nome non bound
+- file: f3dr-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3dr-senza-trentesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: ventinove operandi

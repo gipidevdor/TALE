@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3bk (PNT-0079 Accettata).
+# Oracolo: verifica-f3bk-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3bk-quindicesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quindicesimo nome non bound
+
+- file: f3bk-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3bk-senza-quindicesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3bk richiede quindici operandi (quattordici = F3bg)

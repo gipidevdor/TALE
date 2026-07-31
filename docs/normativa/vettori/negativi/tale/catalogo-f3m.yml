@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3m (PNT-0029 Accettata).
+# Oracolo: verifica-f3m-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3m-operando-assente.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: terzo operando nome non bound
+
+- file: f3m-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: (200+200) fuori 0…255 al primo passo
+
+- file: f3m-senza-secondo-op.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3m richiede due OP (un OP = F3j)

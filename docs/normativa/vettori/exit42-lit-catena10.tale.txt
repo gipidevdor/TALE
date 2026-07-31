@@ -1,0 +1,3 @@
+; exit42-lit-catena10.tale.txt — programma canone F3an (PNT-0056 Accettata)
+; Zero binding; (((((((((33 più 1)…) più 1) → 42.
+restituisce 33 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

@@ -1,0 +1,17 @@
+---
+description: Autonomia operativa — mandato, no-ask, quando chiedere
+alwaysApply: true
+---
+
+# Autonomia
+
+Fonte completa: [`AGENTS.md`](../../AGENTS.md) (§1, §4, §7, §15, §18).
+
+- Procedere dall’analisi alla conclusione verificata senza chiedere conferme su
+  scelte tecniche ordinarie o alternative equivalenti.
+- Informazione mancante: cercare → dedurre → ipotesi prudente → documentare →
+  proseguire.
+- Chiedere solo se non deducibile, o per conseguenze esterne / irreversibili /
+  non autorizzate (§7).
+- Completare attività collegate in sequenza; non fermarsi al primo problema.
+- Le conferme imposte da sicurezza/ambiente/terminale restano vincolanti.

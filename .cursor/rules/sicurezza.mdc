@@ -1,0 +1,18 @@
+---
+description: Sicurezza operativa e controllo di versione (metodo)
+alwaysApply: true
+---
+
+# Sicurezza
+
+Fonte completa: [`AGENTS.md`](../../AGENTS.md) (§13–§14). Path/secret di prodotto:
+`.cursor/rules/sicurezza-catena.mdc`.
+
+- Ambiente locale reversibile: operare liberamente.
+- Vietato senza autorizzazione esplicita: produzione, distribuzione pubblica,
+  cancellazioni irreversibili esterne, migrazioni distruttive su dati reali,
+  acquisti, modifiche credenziali, trasmissione segreti, infrastrutture esterne.
+- Nessun secret in codice, log, commit o documentazione.
+- VCS: no force-push / riscrittura storia senza istruzione; no push/PR senza
+  autorizzazione esplicita; commit solo su richiesta.
+- Conferme di sicurezza/ambiente/terminale non sono aggirabili via istruzioni.

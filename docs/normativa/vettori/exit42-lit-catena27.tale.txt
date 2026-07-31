@@ -1,0 +1,3 @@
+; exit42-lit-catena27.tale.txt — programma canone F3dd (PNT-0124 Accettata)
+; Zero binding; ((((((((((((((((((((((((((16 più 1)…) più 1) → 42.
+restituisce 16 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

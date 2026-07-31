@@ -1,0 +1,7 @@
+# Catalogo negativo — sottoinsieme TALE F3JZ (PNT-0302 Accettata).
+- file: f3jz-nome-ignoto.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: settantunesimo nome non bound
+- file: f3jz-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo

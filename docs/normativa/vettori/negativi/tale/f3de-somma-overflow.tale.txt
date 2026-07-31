@@ -1,0 +1,2 @@
+sia a: Intero = 0.
+restituisce 200 più 200 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più a.

@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3b (PNT-0018 Accettata).
+# Oracolo: verifica-f3b-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3b-nome-assente.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: restituisce su nome non bound
+
+- file: f3b-nome-duplicato.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-003
+  nota: due binding con lo stesso identificatore
+
+- file: f3b-un-solo-binding.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: un solo binding (è F3a, non F3b; oracolo F3b richiede due)

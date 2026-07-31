@@ -1,0 +1,10 @@
+# Catalogo negativo — F3gl (PNT-0210 Accettata).
+- file: f3gl-quarantottesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quarantottesimo nome non bound
+- file: f3gl-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3gl-senza-quarantottesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: quarantasette operandi (F3gg/gh/gi)

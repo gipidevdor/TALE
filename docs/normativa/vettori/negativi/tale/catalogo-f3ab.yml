@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3ab (PNT-0044 Accettata).
+# Oracolo: verifica-f3ab-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3ab-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3ab-settimo-non-lit.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: settimo operando non letterale
+
+- file: f3ab-senza-sesto-op.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3ab richiede sei OP (cinque OP = F3r)

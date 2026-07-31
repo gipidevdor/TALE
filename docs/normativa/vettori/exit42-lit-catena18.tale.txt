@@ -1,0 +1,3 @@
+; exit42-lit-catena18.tale.txt — programma canone F3bt (PNT-0088 Accettata)
+; Zero binding; (((((((((((((((((25 più 1)…) più 1) → 42.
+restituisce 25 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

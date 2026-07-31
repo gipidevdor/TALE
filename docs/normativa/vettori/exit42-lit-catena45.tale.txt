@@ -1,0 +1,3 @@
+; exit42-lit-catena45.tale.txt — programma canone F3fx (PNT-0196 Accettata)
+; Zero binding; ((((((((((((((((((((((((((((((((((((((((((((0 più 0) più 0) più 1)…) → 42.
+restituisce 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.
