@@ -336,6 +336,9 @@ PNT-0013+0016 Accettate. Issue [#39](https://github.com/gpicchiarelli/TALE/issue
 | `make verifica-f3kh-tale` | oracolo F3kh (`exit42-due-sia-catena73-nome`; ≠ talec) |
 | `make verifica-f3ki-tale` | oracolo F3ki (`exit42-tre-sia-catena73-nome`; ≠ talec) |
 | `make verifica-f3kj-tale` | oracolo F3kj (`exit42-lit-catena74`; ≠ talec) |
+| `make verifica-f3kk-tale` | oracolo F3kk (`exit42-sia-catena74-nome`; ≠ talec) |
+| `make verifica-f3kl-tale` | oracolo F3kl (`exit42-due-sia-catena74-nome`; ≠ talec) |
+| `make verifica-f3km-tale` | oracolo F3km (`exit42-tre-sia-catena74-nome`; ≠ talec) |
 | `make seed-run-talec` / `-talo` | VM ≡ A64 / TALO canone |
 | `make seed-run-taleld-strutturato` | VM algoritmo CRC ≡ macho (≠ C2) |
 | `make prova-talec-e2e-vm` | VM A64+TALO+Mach-O + run 42 (solo seed-vm) |

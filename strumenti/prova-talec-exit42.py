@@ -11726,6 +11726,117 @@ def main() -> int:
         else:
             print(f"OK  DiagnosticaTale F3kj → {want.decode()}")
 
+    # F3kk (PNT-0313 Accettata)
+    f3kk_path = ROOT / "docs" / "normativa" / "vettori" / "exit42-sia-catena74-nome.tale.txt"
+    f3kk_bytes = list(f3kk_path.read_bytes())
+    a64_f3kk = si.elenco_to_bytes(ic.call("Talec", [f3kk_bytes, len(f3kk_bytes)]))
+    if a64_f3kk != want_a64:
+        print("FAIL: Talec(exit42-sia-catena74-nome.tale.txt) ≠ exit42.a64.txt", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  Talec(exit42-sia-catena74-nome.tale.txt) ≡ exit42.a64.txt")
+    if si.elenco_to_bytes(ic.call("TalecCodice", [f3kk_bytes, len(f3kk_bytes)])) != want42c:
+        print("FAIL: TalecCodice(exit42-sia-catena74-nome.tale.txt) ≠ canone 12 byte", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  TalecCodice(exit42-sia-catena74-nome.tale.txt) ≡ canone 12 byte")
+    nome_f3kk = list(("sia a: Intero = 1.\nrestituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.").encode())
+    if si.elenco_to_bytes(ic.call("TalecCodice", [nome_f3kk, len(nome_f3kk)])) != want42c:
+        print("FAIL: TalecCodice(F3kk nome a=42)", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  TalecCodice(F3kk nome a=42)")
+    for raw, want in (
+        (
+            ("sia a: Intero = 1.\nrestituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più z.\n").encode(),
+            b"TALE-E-TALEC-SEMANTICA-002",
+        ),
+        (
+            ("sia a: Intero = 1.\nrestituisce 200 più 200 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0.\n").encode(),
+            b"TALE-E-TALEC-SEMANTICA-001",
+        ),
+    ):
+        got = si.elenco_to_bytes(ic.call("DiagnosticaTale", [list(raw), len(raw)]))
+        if got != want:
+            print(f"FAIL: DiagnosticaTale F3kk {raw!r} → {got!r}", file=sys.stderr)
+            err = 1
+        else:
+            print(f"OK  DiagnosticaTale F3kk → {want.decode()}")
+
+    # F3kl (PNT-0314 Accettata)
+    f3kl_path = ROOT / "docs" / "normativa" / "vettori" / "exit42-due-sia-catena74-nome.tale.txt"
+    f3kl_bytes = list(f3kl_path.read_bytes())
+    a64_f3kl = si.elenco_to_bytes(ic.call("Talec", [f3kl_bytes, len(f3kl_bytes)]))
+    if a64_f3kl != want_a64:
+        print("FAIL: Talec(exit42-due-sia-catena74-nome.tale.txt) ≠ exit42.a64.txt", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  Talec(exit42-due-sia-catena74-nome.tale.txt) ≡ exit42.a64.txt")
+    if si.elenco_to_bytes(ic.call("TalecCodice", [f3kl_bytes, len(f3kl_bytes)])) != want42c:
+        print("FAIL: TalecCodice(exit42-due-sia-catena74-nome.tale.txt) ≠ canone 12 byte", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  TalecCodice(exit42-due-sia-catena74-nome.tale.txt) ≡ canone 12 byte")
+    nome_f3kl = list(("sia a: Intero = 1.\nsia b: Intero = 0.\nrestituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.").encode())
+    if si.elenco_to_bytes(ic.call("TalecCodice", [nome_f3kl, len(nome_f3kl)])) != want42c:
+        print("FAIL: TalecCodice(F3kl nome b=42)", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  TalecCodice(F3kl nome b=42)")
+    for raw, want in (
+        (
+            ("sia a: Intero = 1.\nsia b: Intero = 0.\nrestituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più z.\n").encode(),
+            b"TALE-E-TALEC-SEMANTICA-002",
+        ),
+        (
+            ("sia a: Intero = 1.\nsia b: Intero = 0.\nrestituisce 200 più 200 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0.\n").encode(),
+            b"TALE-E-TALEC-SEMANTICA-001",
+        ),
+    ):
+        got = si.elenco_to_bytes(ic.call("DiagnosticaTale", [list(raw), len(raw)]))
+        if got != want:
+            print(f"FAIL: DiagnosticaTale F3kl {raw!r} → {got!r}", file=sys.stderr)
+            err = 1
+        else:
+            print(f"OK  DiagnosticaTale F3kl → {want.decode()}")
+
+    # F3km (PNT-0315 Accettata)
+    f3km_path = ROOT / "docs" / "normativa" / "vettori" / "exit42-tre-sia-catena74-nome.tale.txt"
+    f3km_bytes = list(f3km_path.read_bytes())
+    a64_f3km = si.elenco_to_bytes(ic.call("Talec", [f3km_bytes, len(f3km_bytes)]))
+    if a64_f3km != want_a64:
+        print("FAIL: Talec(exit42-tre-sia-catena74-nome.tale.txt) ≠ exit42.a64.txt", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  Talec(exit42-tre-sia-catena74-nome.tale.txt) ≡ exit42.a64.txt")
+    if si.elenco_to_bytes(ic.call("TalecCodice", [f3km_bytes, len(f3km_bytes)])) != want42c:
+        print("FAIL: TalecCodice(exit42-tre-sia-catena74-nome.tale.txt) ≠ canone 12 byte", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  TalecCodice(exit42-tre-sia-catena74-nome.tale.txt) ≡ canone 12 byte")
+    nome_f3km = list(("sia a: Intero = 1.\nsia b: Intero = 0.\nsia c: Intero = 0.\nrestituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.").encode())
+    if si.elenco_to_bytes(ic.call("TalecCodice", [nome_f3km, len(nome_f3km)])) != want42c:
+        print("FAIL: TalecCodice(F3km nome c=42)", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  TalecCodice(F3km nome c=42)")
+    for raw, want in (
+        (
+            ("sia a: Intero = 1.\nsia b: Intero = 0.\nsia c: Intero = 0.\nrestituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più z.\n").encode(),
+            b"TALE-E-TALEC-SEMANTICA-002",
+        ),
+        (
+            ("sia a: Intero = 1.\nsia b: Intero = 0.\nsia c: Intero = 0.\nrestituisce 200 più 200 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0.\n").encode(),
+            b"TALE-E-TALEC-SEMANTICA-001",
+        ),
+    ):
+        got = si.elenco_to_bytes(ic.call("DiagnosticaTale", [list(raw), len(raw)]))
+        if got != want:
+            print(f"FAIL: DiagnosticaTale F3km {raw!r} → {got!r}", file=sys.stderr)
+            err = 1
+        else:
+            print(f"OK  DiagnosticaTale F3km → {want.decode()}")
+
     # F2b-4: TalecTalo + CRC-32
     talo42 = si.elenco_to_bytes(
         ic.call("TalecTalo", [list(b"restituisce 42."), 15])

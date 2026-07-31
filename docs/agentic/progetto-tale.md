@@ -97,7 +97,7 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    | --- | --- | --- |
    | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
    | **E** | **Chiusa** (#21) | `abbassa`@VM taleas+taleld; host ≡ golden; hex E2 deprecato; PNT-0012 Accettata |
-   | **F** | **F3kk** | PNT-0017…0312 Accettate; prossimo F3kk (settantaquattresimo nome); [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md) |
+   | **F** | **F3kn** | PNT-0017…0315 Accettate; prossimo F3kn (catena a settantacinque letterali); [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md) |
 
    Catena e2e dimostrata (D5):
    `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.

@@ -186,7 +186,7 @@ Prefisso `TALE-E-TALEC-*` (PNT-0013 §5.6.5). Set minimo F2:
 | --- | --- | --- |
 | F2a | Norma PNT-0016 | **Chiuso** — Accettata |
 | F2b | Codice `talec` verso §5.1 | [#39](https://github.com/gpicchiarelli/TALE/issues/39) |
-| F3 | Estensione sottoinsieme | [PNT-0017](PNT-0017-sottoinsieme-talec-f3-sia.md)…[PNT-0312](PNT-0312-sottoinsieme-talec-f3kj-catena74.md) **Accettate** · prossimo F3kk (settantaquattresimo nome) |
+| F3 | Estensione sottoinsieme | [PNT-0017](PNT-0017-sottoinsieme-talec-f3-sia.md)…[PNT-0315](PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md) **Accettate** · prossimo F3kn (catena a settantacinque letterali) |
 
 ### 5.10 Decisioni chiuse (ex questioni)
 

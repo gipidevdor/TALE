@@ -340,5 +340,8 @@ Sottoinsieme F3kg (settantatresimo nome, un binding): **PNT-0309** (Accettata).
 Sottoinsieme F3kh (settantatresimo nome, due binding): **PNT-0310** (Accettata).
 Sottoinsieme F3ki (settantatresimo nome, tre binding): **PNT-0311** (Accettata).
 Sottoinsieme F3kj (catena settantaquattro letterali): **PNT-0312** (Accettata).
+Sottoinsieme F3kk (settantaquattresimo nome, un binding): **PNT-0313** (Accettata).
+Sottoinsieme F3kl (settantaquattresimo nome, due binding): **PNT-0314** (Accettata).
+Sottoinsieme F3km (settantaquattresimo nome, tre binding): **PNT-0315** (Accettata).
 Governo PNT incrementale: **PNT-0015** (Accettata; non sostituisce 0000).
 Ottimizzazione su intero ISA di piattaforma: **PNT-0014** (Bozza — non canone).

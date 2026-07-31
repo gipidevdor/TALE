@@ -317,6 +317,9 @@ Ultimo aggiornamento: 2026-07-30.
 | 0310 | Sottoinsieme TALE F3kh — settantatresimo operando nome su due binding | Accettata | [PNT-0310-sottoinsieme-talec-f3kh-due-sia-settantatresimo-nome.md](proposte/PNT-0310-sottoinsieme-talec-f3kh-due-sia-settantatresimo-nome.md) |
 | 0311 | Sottoinsieme TALE F3ki — settantatresimo operando nome su tre binding | Accettata | [PNT-0311-sottoinsieme-talec-f3ki-tre-sia-settantatresimo-nome.md](proposte/PNT-0311-sottoinsieme-talec-f3ki-tre-sia-settantatresimo-nome.md) |
 | 0312 | Sottoinsieme TALE F3kj — catena a settantaquattro operandi letterali | Accettata | [PNT-0312-sottoinsieme-talec-f3kj-catena74.md](proposte/PNT-0312-sottoinsieme-talec-f3kj-catena74.md) |
+| 0313 | Sottoinsieme TALE F3kk — settantaquattresimo operando nome su un binding | Accettata | [PNT-0313-sottoinsieme-talec-f3kk-settantaquattresimo-nome.md](proposte/PNT-0313-sottoinsieme-talec-f3kk-settantaquattresimo-nome.md) |
+| 0314 | Sottoinsieme TALE F3kl — settantaquattresimo operando nome su due binding | Accettata | [PNT-0314-sottoinsieme-talec-f3kl-due-sia-settantaquattresimo-nome.md](proposte/PNT-0314-sottoinsieme-talec-f3kl-due-sia-settantaquattresimo-nome.md) |
+| 0315 | Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding | Accettata | [PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md](proposte/PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md) |
 
 ## Stati ammessi
 

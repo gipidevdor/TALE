@@ -16268,6 +16268,14 @@ procedura AnalizzaTaleF3kjDopoSettantatresimoOp(ingresso: Elenco[Byte], n: Natur
   sia lit74: Naturale64 = ECifra(c0).
   se lit74 uguale 1; allora restituisce AnalizzaTaleF3kjConSettantaquattresimoLit(ingresso, n, p, opk73, mid, nome_i, nome_f, val, has_bind, nome2_i, nome2_f, val2, nome3_i, nome3_f, val3).; altrimenti sia go_nm: Naturale64 = 1.
   .
+  se has_bind uguale 0; allora restituisce 1006.; altrimenti sia go_b: Naturale64 = 1.
+  .
+  se has_bind uguale 1; allora restituisce AnalizzaTaleF3kkConSettantaquattresimoNome(ingresso, n, p, opk73, mid, nome_i, nome_f, val).; altrimenti sia go_kl: Naturale64 = 1.
+  .
+  se has_bind uguale 2; allora restituisce AnalizzaTaleF3klConSettantaquattresimoNome(ingresso, n, p, opk73, mid, nome_i, nome_f, val, nome2_i, nome2_f, val2).; altrimenti sia go_km: Naturale64 = 1.
+  .
+  se has_bind uguale 3; allora restituisce AnalizzaTaleF3kmConSettantaquattresimoNome(ingresso, n, p, opk73, mid, nome_i, nome_f, val, nome2_i, nome2_f, val2, nome3_i, nome3_f, val3).; altrimenti sia go_out: Naturale64 = 1.
+  .
   restituisce 1006.
 
 procedura AnalizzaTaleF3kjConSettantaquattresimoLit(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64, opk73: Naturale64, mid: Naturale64, nome_i: Naturale64, nome_f: Naturale64, val: Naturale64, has_bind: Naturale64, nome2_i: Naturale64, nome2_f: Naturale64, val2: Naturale64, nome3_i: Naturale64, nome3_f: Naturale64, val3: Naturale64) restituisce Naturale64.
@@ -16296,6 +16304,98 @@ procedura AnalizzaTaleF3kjConSettantaquattresimoLit(ingresso: Elenco[Byte], n: N
   se val74 maggiore 255; allora restituisce 1004.; altrimenti sia ok2: Naturale64 = 1.
   .
   restituisce AnalizzaTaleF3kjChiudi(ingresso, n, p, opk73, mid, val74, nome_i, nome_f, val, has_bind, nome2_i, nome2_f, val2, nome3_i, nome3_f, val3).
+
+# F3kk (PNT-0313): settantaquattresimo operando = nome del binding.
+procedura AnalizzaTaleF3kkConSettantaquattresimoNome(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64, opk73: Naturale64, mid: Naturale64, nome_i: Naturale64, nome_f: Naturale64, val: Naturale64) restituisce Naturale64.
+  sia nlen: Naturale64 = nome_f meno nome_i.
+  sia p: Naturale64 = p0.
+  sia nome74_i: Naturale64 = p.
+  sia nome74_f: Naturale64 = FineIdent(ingresso, p, n).
+  se nome74_f uguale nome74_i; allora restituisce 1006.; altrimenti sia ok_id: Naturale64 = 1.
+  .
+  sia p: Naturale64 = nome74_f.
+  sia dig74: Naturale64 = 0.
+  se p minore n; allora sia dig74: Naturale64 = ECifra(ingresso[p]).; altrimenti sia dig74: Naturale64 = 0.
+  .
+  se dig74 uguale 1; allora restituisce 1001.; altrimenti sia ok_r: Naturale64 = 1.
+  .
+  sia n74len: Naturale64 = nome74_f meno nome74_i.
+  sia m: Naturale64 = 0.
+  se n74len uguale nlen; allora sia m: Naturale64 = UgualeIntervallo(ingresso, nome_i, ingresso, nome74_i, nlen).; altrimenti sia m: Naturale64 = 0.
+  .
+  se m uguale 0; allora restituisce 1005.; altrimenti sia ok: Naturale64 = 1.
+  .
+  restituisce AnalizzaTaleF3kjChiudi(ingresso, n, p, opk73, mid, val, nome_i, nome_f, val, 1, 0, 0, 0, 0, 0, 0).
+
+# F3kl (PNT-0314): settantaquattresimo operando = uno dei due nomi bound.
+procedura AnalizzaTaleF3klConSettantaquattresimoNome(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64, opk73: Naturale64, mid: Naturale64, nome1_i: Naturale64, nome1_f: Naturale64, val1: Naturale64, nome2_i: Naturale64, nome2_f: Naturale64, val2: Naturale64) restituisce Naturale64.
+  sia nlen1: Naturale64 = nome1_f meno nome1_i.
+  sia nlen2: Naturale64 = nome2_f meno nome2_i.
+  sia p: Naturale64 = p0.
+  sia nome74_i: Naturale64 = p.
+  sia nome74_f: Naturale64 = FineIdent(ingresso, p, n).
+  se nome74_f uguale nome74_i; allora restituisce 1006.; altrimenti sia ok_id: Naturale64 = 1.
+  .
+  sia p: Naturale64 = nome74_f.
+  sia dig74: Naturale64 = 0.
+  se p minore n; allora sia dig74: Naturale64 = ECifra(ingresso[p]).; altrimenti sia dig74: Naturale64 = 0.
+  .
+  se dig74 uguale 1; allora restituisce 1001.; altrimenti sia ok_r: Naturale64 = 1.
+  .
+  sia n74len: Naturale64 = nome74_f meno nome74_i.
+  sia m1: Naturale64 = 0.
+  se n74len uguale nlen1; allora sia m1: Naturale64 = UgualeIntervallo(ingresso, nome1_i, ingresso, nome74_i, nlen1).; altrimenti sia m1: Naturale64 = 0.
+  .
+  sia m2: Naturale64 = 0.
+  se n74len uguale nlen2; allora sia m2: Naturale64 = UgualeIntervallo(ingresso, nome2_i, ingresso, nome74_i, nlen2).; altrimenti sia m2: Naturale64 = 0.
+  .
+  se m1 uguale 0; allora sia tkl: Naturale64 = m2.; altrimenti sia tkl: Naturale64 = 1.
+  .
+  se tkl uguale 0; allora restituisce 1005.; altrimenti sia ok: Naturale64 = 1.
+  .
+  sia val74n: Naturale64 = val2.
+  se m1 uguale 1; allora sia val74n: Naturale64 = val1.; altrimenti sia val74n: Naturale64 = val74n.
+  .
+  restituisce AnalizzaTaleF3kjChiudi(ingresso, n, p, opk73, mid, val74n, nome1_i, nome1_f, val1, 2, nome2_i, nome2_f, val2, 0, 0, 0).
+
+# F3km (PNT-0315): settantaquattresimo operando = uno dei tre nomi bound.
+procedura AnalizzaTaleF3kmConSettantaquattresimoNome(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64, opk73: Naturale64, mid: Naturale64, nome1_i: Naturale64, nome1_f: Naturale64, val1: Naturale64, nome2_i: Naturale64, nome2_f: Naturale64, val2: Naturale64, nome3_i: Naturale64, nome3_f: Naturale64, val3: Naturale64) restituisce Naturale64.
+  sia nlen1: Naturale64 = nome1_f meno nome1_i.
+  sia nlen2: Naturale64 = nome2_f meno nome2_i.
+  sia nlen3: Naturale64 = nome3_f meno nome3_i.
+  sia p: Naturale64 = p0.
+  sia nome74_i: Naturale64 = p.
+  sia nome74_f: Naturale64 = FineIdent(ingresso, p, n).
+  se nome74_f uguale nome74_i; allora restituisce 1006.; altrimenti sia ok_id: Naturale64 = 1.
+  .
+  sia p: Naturale64 = nome74_f.
+  sia dig74: Naturale64 = 0.
+  se p minore n; allora sia dig74: Naturale64 = ECifra(ingresso[p]).; altrimenti sia dig74: Naturale64 = 0.
+  .
+  se dig74 uguale 1; allora restituisce 1001.; altrimenti sia ok_r: Naturale64 = 1.
+  .
+  sia n74len: Naturale64 = nome74_f meno nome74_i.
+  sia m1: Naturale64 = 0.
+  se n74len uguale nlen1; allora sia m1: Naturale64 = UgualeIntervallo(ingresso, nome1_i, ingresso, nome74_i, nlen1).; altrimenti sia m1: Naturale64 = 0.
+  .
+  sia m2: Naturale64 = 0.
+  se n74len uguale nlen2; allora sia m2: Naturale64 = UgualeIntervallo(ingresso, nome2_i, ingresso, nome74_i, nlen2).; altrimenti sia m2: Naturale64 = 0.
+  .
+  sia m3: Naturale64 = 0.
+  se n74len uguale nlen3; allora sia m3: Naturale64 = UgualeIntervallo(ingresso, nome3_i, ingresso, nome74_i, nlen3).; altrimenti sia m3: Naturale64 = 0.
+  .
+  se m1 uguale 0; allora sia t74: Naturale64 = m2.; altrimenti sia t74: Naturale64 = 1.
+  .
+  se t74 uguale 0; allora sia tkm: Naturale64 = m3.; altrimenti sia tkm: Naturale64 = 1.
+  .
+  se tkm uguale 0; allora restituisce 1005.; altrimenti sia ok: Naturale64 = 1.
+  .
+  sia val74nn: Naturale64 = val3.
+  se m2 uguale 1; allora sia val74nn: Naturale64 = val2.; altrimenti sia val74nn: Naturale64 = val74nn.
+  .
+  se m1 uguale 1; allora sia val74nn: Naturale64 = val1.; altrimenti sia val74nn: Naturale64 = val74nn.
+  .
+  restituisce AnalizzaTaleF3kjChiudi(ingresso, n, p, opk73, mid, val74nn, nome1_i, nome1_f, val1, 3, nome2_i, nome2_f, val2, nome3_i, nome3_f, val3).
 
 # F3kj: applica OP73 e chiude con «.» (niente settantacinquesimo operando).
 procedura AnalizzaTaleF3kjChiudi(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64, opk: Naturale64, valL: Naturale64, valR: Naturale64, nome_i: Naturale64, nome_f: Naturale64, val: Naturale64, has_bind: Naturale64, nome2_i: Naturale64, nome2_f: Naturale64, val2: Naturale64, nome3_i: Naturale64, nome3_f: Naturale64, val3: Naturale64) restituisce Naturale64.
