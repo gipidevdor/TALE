@@ -4,9 +4,10 @@ Sorgenti ufficiali **algoritmiche** degli strumenti della catena, in lessico
 [PNT-0006](../../docs/normativa/proposte/PNT-0006-tale-seed.md) §5.2.1.
 Estensione file: **`.seed`**.
 
-Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
-(`make seed-run-*`); non sono ancora il prodotto `taleas`/`taleld` in TALE
-(PNT-0005). Non sono implementazioni ospite.
+Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e come prodotto
+seedbc sulla Seed VM (`make seed-run-*`). Gli script Python di confronto sono
+oracoli ospite; i file `.seed` sono le implementazioni ufficiali previste da
+PNT-0005.
 
 ## Indice
 
@@ -19,7 +20,7 @@ Sono eseguibili via oracolo Onda C (`make verifica-onda-c`) e via VM seedbc
 | [`abbassa-taleld-strutturato.seedbc.*`](abbassa-taleld-strutturato.seedbc.bin) | Seedbc VM fixture → ≡ taleld-strutturato (F2b-11) |
 | [`taleas.seed`](taleas.seed) | Assemblatore Seed: profilo exit42 + encode catalogo (MOVK/RET/MOVZ-P3) |
 | [`taleas.seedbc.bin`](taleas.seedbc.bin) / [`.hex`](taleas.seedbc.hex) | Abbassamento seedbc v1 di `TaleasExit42` (artefatto; non sostituisce `.seed`) |
-| [`talec.seed`](talec.seed) | F2: LL(1); `Talec`/`TalecTalo`/`TalecTaloExit42` (N∈0…255 / canone) |
+| [`talec.seed`](talec.seed) | F2/F3a…F3km: parser LL(1) consolidato, diagnostiche, A64 e TALO |
 | [`talec.seedbc.*`](talec.seedbc.bin) | Seedbc VM ingresso `TalecExit42` → A64 |
 | [`talec-talo.seedbc.*`](talec-talo.seedbc.bin) | Seedbc VM ingresso `TalecTaloExit42` → TALO |
 | [`taleld.seed`](taleld.seed) | Collegatore Seed: CRC + CODICE N∈0…255; `TaleldExit42` (VM strutturato) |
@@ -39,7 +40,8 @@ taleas ≡ `taleas.seedbc.bin`.
   (PNT-0012 Accettata); `make verifica-seed-lower-prodotto` (fixture taleas+taleld).
 - **Host:** `make verifica-abbassa-host` (`Abbassa(taleas)` e `Abbassa(taleld)` ≡ golden).
 - **Bootstrap:** `python3 strumenti/seed-emit-strutturato.py --write`.
-- **Non** è `taleas`/`taleld` (PNT-0005).
+- Gli emettitori Python sono oracoli di bootstrap; il lower prodotto è
+  `abbassa.seedbc` eseguito dalla Seed VM.
 
 ### Procedure principali
 
@@ -83,6 +85,33 @@ python3 strumenti/seed-interprete.py --seed src/seed/abbassa.seed --call EmettiS
 | 2 Parser | `Passo2Parser` (valida tabella) |
 | 3 Controllo modulo | `Passo3ControlloModulo` (univocità + `TaleasExit42`) |
 | 4 Emissione flattened taleas | `EmettiSeedbcFlattenedTaleas` / `EmettiSeedbcTaleasCanone` |
+
+## `talec` (`talec.seed`)
+
+Il compilatore Seed attua il sottoinsieme F2 e i profili F3a…F3km accettati
+(PNT-0016…0315). Un solo analizzatore gestisce da zero a tre binding e da uno
+a 74 operandi, con valutazione sinistra-associativa di `più`, `meno` e `per`.
+Conserva i codici diagnostici normativi per lessico, sintassi, tipo e
+semantica.
+
+| Procedura | Ruolo |
+| --- | --- |
+| `AnalizzaTale` | ingresso pubblico del parser consolidato |
+| `Talec` / `TalecCodice` | sorgente TALE → A64 testuale / 12 byte di codice |
+| `TalecTalo` | sorgente TALE → oggetto TALO v1 |
+| `DiagnosticaTale` | codice diagnostico stabile oppure elenco vuoto |
+| `TalecExit42` / `TalecTaloExit42` | ingressi deterministici degli artefatti VM |
+
+Gli artefatti strutturati misurano 8.123 byte (`talec.seedbc`) e 9.028 byte
+(`talec-talo.seedbc`); la fixture `abbassa-talec.seedbc` misura 32.538 byte.
+Sono quindi tutti sotto il limite seedbc di 65.536 byte e vengono verificati
+dalla VM senza salti condizionali.
+
+```bash
+make verifica-profili-f3-tale   # 299 canoni + 841 negativi, oracolo
+make verifica-talec-seedbc      # riproducibilità degli artefatti
+make verifica-seed-lower-talec  # abbassa-talec sulla Seed VM
+```
 
 ## `taleas` (questo file / `taleas.seed`)
 
@@ -174,7 +203,8 @@ La riproducibilità `.seed` → seedbc è verificata da
 [`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md).
 
 - **Oracolo ≠ prodotto:** lo script host **non** è `taleas`/`taleld`
-  (PNT-0005); non abilita da solo `TOOLCHAIN_READY`. Il lower prodotto è Onda E.
+  (PNT-0005) e non abilita da solo `TOOLCHAIN_READY`. Onda E è chiusa: il
+  lower prodotto è `abbassa` eseguito dalla Seed VM.
 - Criterio: uscita **byte-identica** a `taleas.seedbc.bin` /
   `taleld.seedbc.bin` (layout flattened C2).
 - Catena e2e: `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin

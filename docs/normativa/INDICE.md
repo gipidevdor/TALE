@@ -1,6 +1,6 @@
 # Indice delle Proposte Normative TALE (PNT)
 
-Ultimo aggiornamento: 2026-07-30.
+Ultimo aggiornamento: 2026-08-01.
 
 | Numero | Titolo | Stato | File |
 | ---: | --- | --- | --- |
@@ -320,6 +320,13 @@ Ultimo aggiornamento: 2026-07-30.
 | 0313 | Sottoinsieme TALE F3kk — settantaquattresimo operando nome su un binding | Accettata | [PNT-0313-sottoinsieme-talec-f3kk-settantaquattresimo-nome.md](proposte/PNT-0313-sottoinsieme-talec-f3kk-settantaquattresimo-nome.md) |
 | 0314 | Sottoinsieme TALE F3kl — settantaquattresimo operando nome su due binding | Accettata | [PNT-0314-sottoinsieme-talec-f3kl-due-sia-settantaquattresimo-nome.md](proposte/PNT-0314-sottoinsieme-talec-f3kl-due-sia-settantaquattresimo-nome.md) |
 | 0315 | Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding | Accettata | [PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md](proposte/PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md) |
+| 0316 | Granularità, consolidamento e leggibilità delle PNT | Bozza | [PNT-0316-granularita-consolidamento-pnt.md](proposte/PNT-0316-granularita-consolidamento-pnt.md) |
+| 0317 | Profilo aritmetico consolidato di talec | Bozza | [PNT-0317-profilo-aritmetico-talec-consolidato.md](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) |
+
+La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
+**Bozze** di razionalizzazione: non sostituiscono la serie vigente e non
+autorizzano estensioni implicite. Ogni modifica osservabile continua a
+richiedere il processo previsto da PNT-0000.
 
 ## Stati ammessi
 

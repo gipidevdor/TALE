@@ -18,7 +18,13 @@ REQUIRED_PATHS=(
   "LICENSE"
   "NORMATIVA.md"
   "docs/README.md"
+  "docs/progetto/README.md"
+  "docs/progetto/ARCHITETTURA.md"
+  "docs/progetto/STATO.md"
+  "docs/linguaggio/README.md"
+  "docs/linguaggio/profilo-aritmetico.md"
   "docs/normativa/README.md"
+  "docs/normativa/PANORAMICA.md"
   "docs/normativa/INDICE.md"
   "docs/normativa/template.md"
   "docs/normativa/proposte/PNT-0000-processo.md"
@@ -113,6 +119,51 @@ for md in sorted(files):
 if err:
     sys.exit(1)
 print("OK  tutti i link relativi risolti")
+PY
+
+# --- Coerenza fra stato dichiarato, implementazione e artefatti Onda F ---
+echo
+echo "== Coerenza stato Onda F =="
+python3 - <<'PY'
+from pathlib import Path
+import sys
+
+errors: list[str] = []
+
+def require(condition: bool, message: str) -> None:
+    if not condition:
+        errors.append(message)
+
+talec = Path("src/seed/talec.seed").read_text(encoding="utf-8")
+readme = Path("README.md").read_text(encoding="utf-8")
+makefile = Path("Makefile").read_text(encoding="utf-8")
+
+require("F3a…F3km" in talec.splitlines()[0],
+        "talec.seed: intestazione non allineata a F3km")
+require("F3a…F3km" in readme or "F2–F3km" in readme,
+        "README.md: stato Onda F non allineato a F3km")
+require("verifica-f3%-tale:" in makefile,
+        "Makefile: manca compatibilità parametrica verifica-f3X-tale")
+require("verifica-profili-f3-tale.py --all" in makefile,
+        "Makefile: manca aggregato dell’oracolo F3")
+require(Path("strumenti/verifica-profili-f3-tale.py").is_file(),
+        "manca l’oracolo F3 consolidato")
+legacy = sorted(Path("strumenti").glob("verifica-f3*-tale.py"))
+require(not legacy,
+        f"oracoli F3 duplicati residui: {len(legacy)}")
+
+for name in ("talec", "talec-talo", "abbassa-talec"):
+    path = Path("src/seed") / f"{name}.seedbc.bin"
+    require(path.is_file(), f"manca artefatto {path}")
+    if path.is_file():
+        require(path.stat().st_size <= 65_536,
+                f"{path}: supera FILE_CAP ({path.stat().st_size} byte)")
+
+if errors:
+    for error in errors:
+        print(f"FAIL {error}", file=sys.stderr)
+    raise SystemExit(1)
+print("OK  stato F3km, oracolo unico e artefatti sotto FILE_CAP")
 PY
 
 # --- Coerenza PNT (talenorma: frontmatter ↔ INDICE; PNT-0015 §5.5) ---

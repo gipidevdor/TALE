@@ -6,7 +6,9 @@ TALE. **Onda C3 (Seed VM) è chiusa** ([#8](https://github.com/gpicchiarelli/TAL
 norma 0008/0009 Accettate, SPEC lower, oracolo `verifica-seed-lower`, CI e
 smoke C3 invariati. **Onda E (lower prodotto) è chiusa**
 ([#21](https://github.com/gpicchiarelli/TALE/issues/21)): **E4/E5** —
-`abbassa` su seed-vm (taleas+taleld); hex E2 deprecato come path primario; PNT-0012 Accettata.
+`abbassa` su seed-vm (taleas+taleld); hex E2 deprecato come path primario;
+PNT-0012 Accettata. **Onda F è attuata fino a F3km**: PNT-0013 e
+PNT-0016…0315 Accettate, con catena prodotto verificabile fino a Mach-O/exit 42.
 Freeze attivo = path
 caldi **post-E**; sync prima di toccare lower, body `.seed` o golden.
 
@@ -81,7 +83,7 @@ Allineato a PNT-0001 e alle regole agentic del repository.
 | Docs / freeze E0–E1 | `onda-e/LEGGIMI`, coordinamento, puntatori agentic |
 | PNT oltre Seed | nuove PNT / INDICE — sync se tocca lower / Fase 6 |
 | Hero | solo owner `docs/assets/tale-hero.*` |
-| F2b `talec` (nuovo) | `src/seed/talec*` nuovo; sync freeze prima di modificare `.seed` esistenti |
+| `talec` F2/F3 | `src/seed/talec*`; sync freeze prima di modificare `.seed` o rigenerare seedbc |
 | Oracolo PNT-0016 | `verifica-exit42-tale`, `exit42.tale.txt`, `negativi/tale/` |
 
 Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
@@ -92,9 +94,9 @@ Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
 | Onda | Stato | Obiettivo |
 | --- | --- | --- |
 | **E** | **Chiusa** (#21) | `abbassa`@VM taleas+taleld; host ≡ golden; hex E2 deprecato; PNT-0012 Accettata |
-| **F** | **F2b+10** | PNT-0013+0016 Accettate; e2e seed-vm → exit 42 [#39](https://github.com/gpicchiarelli/TALE/issues/39); `onda-f/LEGGIMI` |
+| **F** | **F3km attuato** | PNT-0013 e PNT-0016…0315 Accettate; 299 profili verificati; e2e seed-vm → exit 42; `onda-f/LEGGIMI` |
 
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.
 Guida E (chiusa): [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
-Guida F0: [`src/bootstrap/onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md).
+Guida F: [`src/bootstrap/onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md).
 Path primario lower = `verifica-seed-lower-prodotto` (VM).

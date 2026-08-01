@@ -1,60 +1,142 @@
 # Contribuire a TALE
 
-Repository **privato** (accesso ai membri autorizzati). Il codice e la
-documentazione sono rilasciati sotto **[BSD 3-Clause](LICENSE)**
-(SPDX: `BSD-3-Clause`).
+TALE accoglie contributi che rendano il linguaggio, la catena degli strumenti
+e le relative evidenze più corretti, comprensibili e riproducibili. Il deposito
+è privato e l’accesso è riservato alle persone autorizzate; codice e
+documentazione sono distribuiti secondo la licenza
+[BSD 3-Clause](LICENSE), identificatore SPDX `BSD-3-Clause`.
 
-## Principi
+Contribuire non significa soltanto aggiungere codice. Nel progetto una modifica
+è completa quando è coerente con la norma vigente, è accompagnata da prove
+proporzionate al rischio e lascia una spiegazione comprensibile anche senza la
+conversazione che l’ha originata.
 
-1. **Normativa prima del codice** — le decisioni rilevanti su linguaggio,
-   toolchain, profili e governance passano dalle **PNT**
-   (*Proposte Normative TALE*). Vedi [`docs/normativa/`](docs/normativa/README.md)
-   e il processo in [PNT-0000](docs/normativa/proposte/PNT-0000-processo.md).
-2. **Italiano dove ha senso** — messaggi utente, documentazione e proposte
-   normative in italiano; identificatori di piattaforma GitHub (workflow,
-   template path) restano in inglese dove richiesto.
-3. **Niente segreti** — nessun commit di `.env`, chiavi o credenziali.
-4. **CI verde** — le PR devono passare i job di documentazione/validazione
-   definiti in `.github/workflows/ci.yml` (quando Actions è operativo).
-5. **Licenza** — contribuendo, accetti che i contributi siano rilasciati sotto
-   la stessa BSD-3-Clause del progetto. Non introdurre dipendenze con licenze
-   incompatibili senza accordo esplicito.
+## Prima di iniziare
+
+Per orientarsi senza leggere l’intero deposito:
+
+1. consultare [`docs/progetto/STATO.md`](docs/progetto/STATO.md) per sapere che
+   cosa esiste davvero;
+2. consultare [`docs/progetto/ARCHITETTURA.md`](docs/progetto/ARCHITETTURA.md)
+   per individuare il componente responsabile;
+3. se cambia un comportamento osservabile, verificare lo stato delle PNT in
+   [`docs/normativa/INDICE.md`](docs/normativa/INDICE.md);
+4. leggere [`AGENTS.md`](AGENTS.md) quando il lavoro è svolto o assistito da un
+   agente automatico.
+
+La regola decisiva è semplice: **codice, documentazione e prove non creano da
+soli una norma**. Sintassi, semantica, tipi, formati, contratti della catena e
+processo normativo cambiano attraverso una PNT secondo
+[PNT-0000](docs/normativa/proposte/PNT-0000-processo.md).
+
+## Principi del contributo
+
+1. **Correttezza prima dell’ampiezza.** È preferibile un incremento piccolo ma
+   completamente verificato a una trasformazione vasta e opaca.
+2. **Normativa prima del comportamento nuovo.** Una Bozza può guidare una
+   sperimentazione dichiarata, ma non va presentata come canone.
+3. **Italiano tecnico naturale.** I testi rivolti alle persone devono essere in
+   italiano corrente, preciso e leggibile. I termini stranieri si mantengono
+   soltanto quando sono identificatori tecnici, nomi propri o convenzioni della
+   piattaforma; alla prima occorrenza vanno spiegati se possono risultare
+   ambigui.
+4. **Una responsabilità per ogni luogo.** Le guide spiegano, le PNT normano, i
+   sorgenti attuano e le prove producono evidenze. Evitare copie quasi uguali
+   della medesima informazione.
+5. **Nessun segreto.** Non inserire credenziali, chiavi, file `.env` o dati
+   sensibili in sorgenti, registri, artefatti, documentazione o commit.
+6. **Prove oneste.** Un oracolo ospite può confrontare il prodotto, ma non deve
+   essere presentato come sostituto di uno strumento ufficiale scritto in TALE
+   o TALE-Seed.
+
+## Dove intervenire
+
+| Tipo di contributo | Percorso principale | Criterio |
+| --- | --- | --- |
+| Visione, architettura, stato | `docs/progetto/` | Descrivere lo stato effettivo senza creare norma |
+| Guida al linguaggio attuato | `docs/linguaggio/` | Restare allineati alle PNT Accettate e ai sorgenti verificati |
+| Proposta normativa | `docs/normativa/proposte/` | Usare il modello e aggiornare l’indice ufficiale |
+| Vettori e casi negativi normativi | `docs/normativa/vettori/` | Conservare determinismo e tracciabilità alla PNT |
+| Compilatore e strumenti ufficiali | `src/` | Rispettare PNT-0005 e la catena di avvio |
+| Oracoli e controlli di sviluppo | `strumenti/` | Non introdurre una catena prodotto parallela |
+| Politica e materiali di prova | `prove/` | Documentare che cosa dimostra ogni verifica |
+| Automazione del deposito | `.github/` | Mantenere i controlli riproducibili e non cosmetici |
+
+I percorsi `documentazione/` e `chatgpt/` sono mantenuti per compatibilità e
+materiali storici. I nuovi testi di riferimento appartengono alla struttura
+principale sotto `docs/`.
+
+## Proposte normative
+
+Per una nuova PNT:
+
+1. copiare [`docs/normativa/template.md`](docs/normativa/template.md);
+2. scegliere il primo identificatore libero verificando sia i file sia
+   l’indice;
+3. compilare i metadati iniziali e tutte le sezioni obbligatorie;
+4. indicare soltanto dipendenze normative dirette e necessarie;
+5. aggiornare [`docs/normativa/INDICE.md`](docs/normativa/INDICE.md) nello stesso
+   cambiamento;
+6. eseguire `make docs-check`.
+
+Una PNT dovrebbe rappresentare una decisione autonoma o un contratto
+riconoscibile, non un singolo caso di prova di una regola già parametrica. La
+[PNT-0316](docs/normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+propone di rendere esplicito questo criterio, ma resta una **Bozza** finché il
+processo non ne determina l’accettazione.
+
+Una PNT Accettata non si riscrive per cambiarne il contenuto normativo. Si
+prepara una nuova proposta che dichiari con precisione quali testi sostituisce,
+quali contratti conserva e quali migrazioni richiede.
 
 ## Flusso di lavoro
 
-1. Creare un branch da `main` (`feat/…`, `fix/…`, `docs/…`, `pnt/…`).
-2. Per cambi normativi: copiare `docs/normativa/template.md`, aggiornare
-   `INDICE.md`, rispettare gli stati ammessi (Bozza → …).
-3. Aprire una Pull Request usando il template; collegare issue/PNT se esistono.
-4. Richiedere review ai CODEOWNERS; merge preferito: **squash** su `main`.
+1. Partire da `main` aggiornato e lavorare su un ramo dedicato.
+2. Limitare le modifiche alla responsabilità dell’incarico e preservare il
+   lavoro locale già presente.
+3. Aggiungere o aggiornare le prove insieme al comportamento.
+4. Eseguire almeno i controlli pertinenti indicati sotto.
+5. Riesaminare l’intera differenza prima di proporre l’integrazione.
+6. Aprire una richiesta di integrazione collegando le PNT e le questioni
+   interessate; su `main` si preferisce condensare il lavoro in un unico commit
+   coerente al momento dell’integrazione.
 
-## Tipi di contributo
-
-| Tipo | Dove | Note |
-| --- | --- | --- |
-| Proposta normativa (PNT) | `docs/normativa/proposte/` | Usare issue form «Proposta normativa» |
-| Feature / evoluzione | issue form dedicato | Collegare PNT se cambia linguaggio/toolchain |
-| Documentazione | `docs/`, root `*.md` | Non duplicare PNT-0001 |
-| Tooling / CI | `.github/`, `strumenti/` | Mantenere CI onesta (niente test finti) |
-| Compilatore / strumenti | `src/` | Solo TALE / Seed / nucleo macchina (PNT-0005) |
-
-## Stile commit
-
-Preferire [Conventional Commits](https://www.conventionalcommits.org/) con
-messaggio chiaro, in italiano o inglese coerente col branch:
+I nomi dei rami possono seguire le famiglie `feat/`, `fix/`, `docs/` e `pnt/`.
+I commit devono essere piccoli, coerenti e descrittivi. Sono adatti, per esempio:
 
 ```text
-docs: collega README alla normativa PNT
-ci: aggiungi controllo UTF-8 e struttura docs
-feat(pnt): bozza PNT-0002 su …
+docs: chiarisce il confine fra norma e guida
+fix(seed): valida la lunghezza prima della lettura
+feat(pnt): propone il profilo aritmetico consolidato
 ```
 
-## Sicurezza
+## Verifiche
 
-Vedi [SECURITY.md](SECURITY.md). Non discutere vulnerabilità sfruttabili in
-issue/PR: usare canali privati.
+Per modifiche documentali o normative:
 
-## Aiuto
+```bash
+make docs-check
+make agent-check
+```
 
-Vedi [.github/SUPPORT.md](.github/SUPPORT.md) e
-[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Per interventi sull’Onda F e su `talec`:
+
+```bash
+make verifica-onda-f-host
+make verifica-onda-f-vm
+```
+
+La seconda verifica richiede macOS su Apple Silicon perché esegue gli artefatti
+Mach-O del prodotto. Se l’ambiente non consente una prova necessaria, il limite
+va dichiarato esplicitamente: non si presenta come eseguito ciò che è stato
+soltanto dedotto.
+
+## Sicurezza e segnalazioni
+
+Le vulnerabilità sfruttabili non vanno descritte in questioni o richieste di
+integrazione pubblicamente visibili. Seguire [`SECURITY.md`](SECURITY.md) e
+usare i canali privati indicati dal progetto. Per assistenza non relativa alla
+sicurezza, consultare [`.github/SUPPORT.md`](.github/SUPPORT.md).
+
+Ogni contributo è inoltre soggetto al
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).

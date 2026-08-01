@@ -16,6 +16,7 @@ import argparse
 import re
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -240,10 +241,18 @@ def check_pnt(
         rep.fail(f"{rel}: richiede non è elenco")
         file_ok = False
         richiede = []
+    normalized_requirements = [normalize_ref(item) for item in richiede]
+    present_requirements = [ref for ref in normalized_requirements if ref is not None]
+    if len(present_requirements) != len(set(present_requirements)):
+        rep.fail(f"{rel}: richiede contiene riferimenti duplicati")
+        file_ok = False
     for item in richiede:
         ref = normalize_ref(item)
         if ref is None:
             rep.fail(f"{rel}: richiede contiene riferimento vuoto ({item!r})")
+            file_ok = False
+        elif ref == num:
+            rep.fail(f"{rel}: richiede contiene un autoriferimento a PNT-{num}")
             file_ok = False
         elif ref not in all_nums:
             rep.fail(f"{rel}: richiede punta a PNT-{ref} assente")
@@ -305,6 +314,41 @@ def check_indice_bijection(
             rep.fail(f"proposte/{p.name}: assente da INDICE")
 
 
+def check_indice_date(indice_text: str, files: list[Path], rep: Reporter) -> None:
+    """L’INDICE non può dichiarare una data anteriore alle PNT elencate."""
+    match = re.search(
+        r"^Ultimo aggiornamento:\s*(\d{4}-\d{2}-\d{2})\.$",
+        indice_text,
+        re.M,
+    )
+    if not match:
+        rep.fail("INDICE.md: manca «Ultimo aggiornamento: YYYY-MM-DD.»")
+        return
+    try:
+        index_date = date.fromisoformat(match.group(1))
+    except ValueError:
+        rep.fail(f"INDICE.md: data non valida ({match.group(1)!r})")
+        return
+
+    newest: date | None = None
+    for path in files:
+        fm = parse_frontmatter(path.read_text(encoding="utf-8"))
+        if not fm or not fm.get("aggiornata"):
+            continue
+        try:
+            updated = date.fromisoformat(str(fm["aggiornata"]))
+        except ValueError:
+            rep.fail(f"{rel_path(path)}: data aggiornata non valida")
+            continue
+        newest = updated if newest is None else max(newest, updated)
+    if newest is not None and index_date < newest:
+        rep.fail(
+            f"INDICE.md: aggiornato al {index_date}, ma una PNT arriva al {newest}"
+        )
+    else:
+        rep.ok(f"INDICE: data {index_date} non anteriore alle PNT")
+
+
 def run_corpus(paths: list[Path] | None = None) -> int:
     rep = Reporter()
     if not INDICE.is_file():
@@ -336,6 +380,7 @@ def run_corpus(paths: list[Path] | None = None) -> int:
 
     print("== talenorma: coerenza PNT (PNT-0015 §5.5) ==")
     check_indice_bijection(indice, proposte, rep)
+    check_indice_date(indice_text, proposte, rep)
     for p in files:
         if not p.is_file():
             rep.fail(f"file assente: {p}")

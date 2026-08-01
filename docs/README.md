@@ -1,47 +1,54 @@
 # Documentazione TALE
 
-Indice dei materiali documentali del repository.
+La documentazione è organizzata per responsabilità. Questa pagina è una mappa,
+non una seconda fonte normativa: quando una guida riassume una decisione, la
+PNT Accettata citata conserva l’autorità.
 
-## Normativa (PNT)
+## Progetto
 
-Le decisioni progettuali formali vivono sotto [`normativa/`](normativa/README.md).
+[`progetto/`](progetto/README.md) risponde alle domande di orientamento generale:
+che cosa vuole essere TALE, come è costruita la catena e quali parti sono oggi
+realmente disponibili.
 
-- [README normativa](normativa/README.md)
-- [Indice PNT](normativa/INDICE.md)
-- [PNT-0000 — Processo](normativa/proposte/PNT-0000-processo.md)
-- [PNT-0001 — Documento fondativo](normativa/proposte/PNT-0001-documento-fondativo.md)
-- [PNT-0002 — TALO minimo](normativa/proposte/PNT-0002-talo-minimo.md)
-- [PNT-0003 — AArch64 minimo](normativa/proposte/PNT-0003-aarch64-minimo.md)
-- [PNT-0004 — Mach-O minimo](normativa/proposte/PNT-0004-mach-o-minimo.md)
-- [PNT-0005 — Strumenti in TALE (Accettata)](normativa/proposte/PNT-0005-strumenti-in-tale.md) — discussione [#4](https://github.com/gpicchiarelli/TALE/issues/4) (chiusa)
-- [PNT-0006 — TALE-Seed (Accettata)](normativa/proposte/PNT-0006-tale-seed.md) — discussione [#5](https://github.com/gpicchiarelli/TALE/issues/5) (chiusa)
-- [PNT-0007 — Seed VM (Accettata)](normativa/proposte/PNT-0007-seed-vm.md)
-- [PNT-0008 / 0009 — grammatica e moduli Seed (Accettate)](normativa/INDICE.md) — Onda D
-- [Vettori golden](normativa/vettori/LEGGIMI.md)
-
-Punto di ingresso anche dalla root: [`../NORMATIVA.md`](../NORMATIVA.md).
-
-## Agentic
-
-Playbook e policy per agent: [`agentic/`](agentic/README.md).
-
-## ChatGPT / istruzioni operative
-
-| Percorso | Ruolo |
+| Documento | Contenuto |
 | --- | --- |
-| [`chatgpt/LEGGIMI.md`](chatgpt/LEGGIMI.md) | Come caricare i materiali in un progetto ChatGPT / Codex |
-| [`chatgpt/ISTRUZIONI-PROGETTO.md`](chatgpt/ISTRUZIONI-PROGETTO.md) | Prompt fondativo generale (prevale sempre PNT-0001) |
-| [`chatgpt/PROMPT-GOVERNO-PNT.md`](chatgpt/PROMPT-GOVERNO-PNT.md) | Governo normativo PNT (canone + fuori canone) |
-| [`chatgpt/PROMPT-DEPOSITO.md`](chatgpt/PROMPT-DEPOSITO.md) | Orientamento del deposito esistente |
+| [`progetto/README.md`](progetto/README.md) | Identità, criteri progettuali e confini |
+| [`progetto/ARCHITETTURA.md`](progetto/ARCHITETTURA.md) | Componenti, flussi e fonti di verità |
+| [`progetto/STATO.md`](progetto/STATO.md) | Stato verificabile, limiti e prossimo incremento sensato |
 
-## Altri alberi
+## Linguaggio
 
-| Percorso | Ruolo |
+[`linguaggio/`](linguaggio/README.md) contiene spiegazioni informative rivolte
+a chi vuole comprendere il linguaggio senza attraversare centinaia di proposte
+incrementali. Il profilo attualmente riconosciuto da `talec` è riassunto in
+[`profilo-aritmetico.md`](linguaggio/profilo-aritmetico.md).
+
+## Normativa
+
+[`normativa/`](normativa/README.md) contiene il processo PNT, l’indice
+ufficiale, tutte le proposte e i vettori di conformità.
+
+| Documento | Autorità |
 | --- | --- |
-| [`../documentazione/fondativi/`](../documentazione/fondativi/LEGGIMI.md) | Puntatore al fondativo ufficiale (non sostituisce PNT-0001) |
-| [`../chatgpt/`](../chatgpt/README.md) | Appunti / esportazioni di lavoro |
-| [`../prove/`](../prove/README.md) | Prove / policy (niente toolchain ospite parallela) |
-| [`RELEASE.md`](RELEASE.md) | Politica di release |
+| [`normativa/INDICE.md`](normativa/INDICE.md) | Fonte ufficiale per stati e percorsi |
+| [`normativa/proposte/PNT-0000-processo.md`](normativa/proposte/PNT-0000-processo.md) | Processo normativo Accettato |
+| [`normativa/proposte/PNT-0001-documento-fondativo.md`](normativa/proposte/PNT-0001-documento-fondativo.md) | Documento fondativo Accettato |
+| [`normativa/PANORAMICA.md`](normativa/PANORAMICA.md) | Guida informativa per temi |
+| [`normativa/vettori/LEGGIMI.md`](normativa/vettori/LEGGIMI.md) | Vettori positivi, negativi e formati di prova |
 
-Il testo normativo ufficiale del documento fondativo resta in **PNT-0001**;
-non duplicarlo fuori da quel file.
+## Attuazione e sviluppo
+
+- [`../src/`](../src/README.md) contiene il prodotto, la catena di avvio e i
+  sorgenti TALE-Seed.
+- [`../prove/`](../prove/README.md) contiene la politica delle prove.
+- [`agentic/`](agentic/README.md) contiene procedure operative per agenti.
+- [`chatgpt/`](chatgpt/LEGGIMI.md) contiene materiali di contesto per ambienti
+  ChatGPT e Codex; non è canone.
+- [`RELEASE.md`](RELEASE.md) descrive la politica di rilascio.
+
+## Alberi storici e ausiliari
+
+[`../documentazione/`](../documentazione/README.md) e
+[`../chatgpt/`](../chatgpt/README.md) sono puntatori o aree ausiliarie
+conservate per compatibilità. I nuovi documenti stabili devono trovare posto
+sotto `docs/`, nella sezione corrispondente alla loro responsabilità.

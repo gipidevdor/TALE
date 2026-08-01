@@ -15,76 +15,103 @@ SPDX-License-Identifier: BSD-3-Clause
 
 # TALE
 
-Linguaggio di programmazione **nativo italiano** — compilato, staticamente tipizzato,
-memory-safe — fondato su **italiano tecnico normato**.
+TALE è un progetto di linguaggio di programmazione nativo che assume
+l’**italiano tecnico normato** come parte della propria architettura, non come
+semplice traduzione superficiale di parole chiave inglesi. Il disegno mira a un
+linguaggio compilato, staticamente tipizzato e sicuro rispetto alla memoria,
+con una catena di strumenti controllabile dal progetto e priva di dipendenze
+obbligatorie da LLVM, Clang o GCC.
 
-Catena di compilazione autonoma: niente LLVM, Clang o GCC obbligatori;
-niente runtime, VM o GC obbligatori.
+La prima piattaforma è Apple Silicon con formato eseguibile Mach-O. Il cammino
+architetturale previsto è:
 
 ```text
-TALE  →  TALE-0  →  RI  →  AArch64  →  TALO  →  Mach-O
+TALE → TALE-0 → RI → AArch64 → TALO → Mach-O
 ```
 
-Prima piattaforma: **Apple Silicon** · eseguibili **Mach-O**.
+Questa è la direzione del prodotto completo. Il deposito contiene già una
+catena di avvio funzionante, una macchina Seed, strumenti scritti in TALE-Seed
+e un primo compilatore `talec` su un profilo deliberatamente ristretto. Non
+contiene ancora l’intero linguaggio descritto dal documento fondativo. La
+distinzione tra **visione**, **norma accettata**, **attuazione** ed **evidenza**
+è essenziale per leggere correttamente il progetto.
 
----
+## Stato in breve
 
-## Stato
+| Piano | Stato effettivo |
+| --- | --- |
+| Identità e principi | Definiti dalla [PNT-0001](docs/normativa/proposte/PNT-0001-documento-fondativo.md), Accettata / Fondativa |
+| Processo normativo | Operativo tramite PNT, [indice ufficiale](docs/normativa/INDICE.md) e controllo `talenorma` |
+| Formati minimi | TALO, AArch64 e Mach-O definiti e verificati nel profilo del primo traguardo |
+| Avvio della catena | TALE-Seed, seedbc, macchina Seed e abbassamento Seed presenti |
+| `taleas` e `taleld` | Presenti in TALE-Seed per il profilo dimostrato; non sono ancora strumenti generali |
+| `talec` | Presente in TALE-Seed; riconosce il profilo aritmetico consolidato F2–F3km |
+| Prodotto TALE completo | Non ancora raggiunto: restano aperte parti del linguaggio, TALE-0 completo, RI e autocompilazione |
 
-| Area | Stato |
-| :--- | :--- |
-| Documento fondativo ([PNT-0001](docs/normativa/proposte/PNT-0001-documento-fondativo.md)) | Accettata / Fondativa |
-| Processo normativo ([PNT-0000](docs/normativa/proposte/PNT-0000-processo.md)) | Accettata |
-| Bootstrap formato ([PNT-0002](docs/normativa/proposte/PNT-0002-talo-minimo.md) · [0003](docs/normativa/proposte/PNT-0003-aarch64-minimo.md) · [0004](docs/normativa/proposte/PNT-0004-mach-o-minimo.md)) | Accettate |
-| Strumenti in TALE ([PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md)) | Accettata |
-| TALE-Seed ([PNT-0006](docs/normativa/proposte/PNT-0006-tale-seed.md)) | Accettata |
-| Seed VM / seedbc ([PNT-0007](docs/normativa/proposte/PNT-0007-seed-vm.md)) | Accettata |
-| Lower Seed — norma ([PNT-0008](docs/normativa/proposte/PNT-0008-grammatica-ll1-seed.md) · [0009](docs/normativa/proposte/PNT-0009-forma-moduli-seed.md)) | Accettate (Onda D chiusa) |
-| Roadmap | Hex → Seed → oracoli/VM → lower **prodotto** (E) → TALE oltre Seed (F) |
-| Prodotto (`src/`) | Bootstrap + Seed + nuclei macchina; oracoli host ≠ prodotti ufficiali |
+Il risultato più forte oggi riproducibile è la catena che parte da un piccolo
+programma TALE, ne calcola il valore, genera AArch64 o TALO, costruisce un
+Mach-O e termina il processo con codice di uscita `42`. È un traguardo reale e
+verificato, ma circoscritto: non va confuso con un compilatore di uso generale.
 
-Prossimo passo: lower **prodotto** (Onda E) e, oltre Seed, `talec` / §50 residue
-solo per norma (Onda F). Il cammino dimostrabile exit **42** resta via
-`taleas`/`taleld` (Seed) e catena Mach-O.
+La spiegazione estesa e aggiornata è in
+[`docs/progetto/STATO.md`](docs/progetto/STATO.md). Il profilo F2–F3km è
+descritto in prosa in
+[`docs/linguaggio/profilo-aritmetico.md`](docs/linguaggio/profilo-aritmetico.md).
 
----
+## Come orientarsi
 
-## Documentazione
+| Se vuoi capire… | Parti da… |
+| --- | --- |
+| che cosa vuole essere TALE | [`docs/progetto/README.md`](docs/progetto/README.md) |
+| che cosa esiste davvero oggi | [`docs/progetto/STATO.md`](docs/progetto/STATO.md) |
+| come sono disposti i componenti | [`docs/progetto/ARCHITETTURA.md`](docs/progetto/ARCHITETTURA.md) |
+| quale linguaggio accetta oggi `talec` | [`docs/linguaggio/README.md`](docs/linguaggio/README.md) |
+| quali decisioni sono vincolanti | [`NORMATIVA.md`](NORMATIVA.md) e [`docs/normativa/INDICE.md`](docs/normativa/INDICE.md) |
+| come contribuire | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
+| come deve operare un agente | [`AGENTS.md`](AGENTS.md) |
 
-| Risorsa | Percorso |
-| :--- | :--- |
-| Ingresso normativa | [`NORMATIVA.md`](NORMATIVA.md) |
-| Indice PNT | [`docs/normativa/INDICE.md`](docs/normativa/INDICE.md) |
-| Processo | [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md) |
-| Documento fondativo | [`PNT-0001`](docs/normativa/proposte/PNT-0001-documento-fondativo.md) |
-| Panoramica docs | [`docs/README.md`](docs/README.md) |
+## Struttura del deposito
 
-Le decisioni di linguaggio e toolchain passano da **PNT**.
-Il corpo di PNT-0001 non si duplica fuori da quel file.
+| Percorso | Responsabilità |
+| --- | --- |
+| [`docs/progetto/`](docs/progetto/README.md) | Visione leggibile, architettura e stato del prodotto |
+| [`docs/linguaggio/`](docs/linguaggio/README.md) | Guide informative al linguaggio e ai profili attuati |
+| [`docs/normativa/`](docs/normativa/README.md) | Processo PNT, indice ufficiale, proposte e vettori normativi |
+| [`src/bootstrap/`](src/bootstrap/LEGGIMI.md) | Nuclei macchina e specifiche della catena di avvio |
+| [`src/seed/`](src/seed/LEGGIMI.md) | Sorgenti ufficiali in TALE-Seed e relativi artefatti seedbc |
+| [`strumenti/`](strumenti/) | Oracoli, generatori e controlli di sviluppo; non sono il prodotto TALE |
+| [`prove/`](prove/README.md) | Politica e materiali di prova |
+| [`docs/agentic/`](docs/agentic/README.md) | Metodo operativo per agenti e automazioni |
 
----
+La disposizione segue una regola semplice: la norma dice **che cosa deve
+valere**; i sorgenti realizzano quella norma; le prove producono evidenze; le
+guide spiegano il sistema senza acquisire autorità normativa.
 
-## Collaborazione
-
-| Ruolo | Riferimento |
-| :--- | :--- |
-| Agent — metodo | [`AGENTS.md`](AGENTS.md) |
-| Agent — prodotto TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
-| Agent — cultura / leave-better | [`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md) |
-| Playbook operativi | [`docs/agentic/`](docs/agentic/README.md) |
-| Contributi | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
-| Sicurezza | [`SECURITY.md`](SECURITY.md) |
+## Verifiche locali
 
 ```bash
 make docs-check
 make agent-check
+make verifica-onda-f-host
 ```
 
-> Se la fatturazione GitHub Actions è sospesa, i workflow restano in-tree
-> ma i run possono non partire.
+Le prove che eseguono direttamente binari Mach-O richiedono macOS su Apple
+Silicon. Gli oracoli scritti in Python sono strumenti di confronto e diagnosi:
+non sostituiscono `talec`, `taleas`, `taleld` o la macchina Seed ufficiale.
 
----
+## Governo del progetto
+
+Le decisioni osservabili su sintassi, semantica, tipi, formati e catena degli
+strumenti passano attraverso le **Proposte Normative TALE (PNT)**. Solo una PNT
+indicata come **Accettata** nell’indice ufficiale è vincolante nel proprio
+ambito; una Bozza resta un’ipotesi, anche quando descrive una direzione
+ragionevole o possiede già un prototipo.
+
+Il corpo del documento fondativo non viene duplicato nelle guide. In caso di
+contrasto, prevalgono la PNT-0001 e le PNT Accettate secondo le regole del
+processo normativo.
 
 ## Licenza
 
-**BSD 3-Clause** — [`LICENSE`](LICENSE) · SPDX `BSD-3-Clause`.
+TALE è distribuito con licenza [BSD 3-Clause](LICENSE), identificatore SPDX
+`BSD-3-Clause`.

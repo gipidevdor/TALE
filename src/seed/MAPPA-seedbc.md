@@ -1,4 +1,4 @@
-# MAPPA-seedbc — procedure Seed ↔ offset SezioneCodice (profilo exit42)
+# MAPPA-seedbc — sorgenti Seed ↔ artefatti seedbc
 
 Abbassamento **documentato** (Onda C / C2): corrispondenza tra le procedure dei
 sorgenti ufficiali `.seed` e le etichette / offset relativi nella
@@ -25,7 +25,7 @@ mappa e i golden:
 | --- | --- |
 | Accettazione D4 | L’uscita del lower (oracolo incluso) deve essere **byte-identica** a `taleas.seedbc.bin` e `taleld.seedbc.bin` |
 | Layout attuale | **Flattened** C2: solo `_ingresso` a offset `0`; procedure nominate = `n/d` |
-| Layout strutturato | Ufficiale per `abbassa*` (PNT-0012 Accettata, affiancamento); C2 flattened invariati |
+| Layout strutturato | Ufficiale per `abbassa*`, `talec*` e `taleld-strutturato` (PNT-0012 Accettata); C2 flattened invariati |
 | Formato | Nessuna estensione opcode/header in D3: seedbc v1 + `versione_opcode: 1` invariati |
 | Lessico Seed | `procedura` / `restituisce` (PNT-0006 / 0008 / 0009) |
 
@@ -217,7 +217,6 @@ Header (bin): `versione_formato=1`, `ordine_byte=1`, `offset_codice=32`,
 | 5 | `Basso32` | `Basso32` | `n/d` | 1 → 1 | maschera 32 bit via div/mul/sub |
 | 6 | `Pack64` | `Pack64` | `n/d` | 1 → 1 | `pack64` (`0x12`) o due `Pack32` |
 | 7 | `Zeri` | `Zeri` | `n/d` | 1 → 1 | ciclo: `n` byte zero |
-| 8 | `Leggi16` | `Leggi16` | `n/d` | 2 → 1 | due `indice` + `piu`/`per` |
 | 9 | `Leggi32` | `Leggi32` | `n/d` | 2 → 1 | due `Leggi16` |
 | 10 | `Leggi64` | `Leggi64` | `n/d` | 2 → 1 | due `Leggi32` |
 | 11 | `UgualeIntervallo` | `UgualeIntervallo` | `n/d` | 5 → 1 | come taleas |
@@ -279,29 +278,35 @@ Nel bin C2 attuale la catena è collassata in un unico stream di
 
 ---
 
-## 3. Layout strutturato ufficiale (`abbassa`, PNT-0012 Accettata)
+## 3. Layout strutturato ufficiale (PNT-0012 Accettata)
 
-Artefatti di prova/prodotto lower (**non** golden C2; nessun bump flattened):
+Artefatti misurati nel deposito. Non sostituiscono i golden C2 flattened:
 
-| Artefatto | `_ingresso` chiama | `uscita` a `halt` ≡ | `dimensione_file` (misurata) |
-| --- | --- | --- | --- |
-| [`abbassa.seedbc.bin`](abbassa.seedbc.bin) | `AbbassaFixture` | `taleas.seedbc.bin` | 9397 |
-| [`abbassa-taleld.seedbc.bin`](abbassa-taleld.seedbc.bin) | `AbbassaFixtureTaleld` | `taleld.seedbc.bin` | 9397 |
+| Artefatto | Ingresso | Uscita a `halt` | Byte |
+| --- | --- | --- | ---: |
+| [`abbassa.seedbc.bin`](abbassa.seedbc.bin) | `AbbassaFixture` | `taleas.seedbc.bin` | 8.745 |
+| [`abbassa-taleld.seedbc.bin`](abbassa-taleld.seedbc.bin) | `AbbassaFixtureTaleld` | `taleld.seedbc.bin` | 8.809 |
+| [`talec.seedbc.bin`](talec.seedbc.bin) | `TalecExit42` | A64 canonico | 8.123 |
+| [`talec-talo.seedbc.bin`](talec-talo.seedbc.bin) | `TalecTaloExit42` | TALO canonico | 9.028 |
+| [`abbassa-talec.seedbc.bin`](abbassa-talec.seedbc.bin) | `AbbassaFixtureTalec` | `talec.seedbc.bin` | 32.538 |
+| [`taleld-strutturato.seedbc.bin`](taleld-strutturato.seedbc.bin) | `TaleldExit42` | Mach-O pre-firma | 5.533 |
+| [`abbassa-taleld-strutturato.seedbc.bin`](abbassa-taleld-strutturato.seedbc.bin) | fixture `taleld` | `taleld-strutturato.seedbc.bin` | 22.178 |
 
-Rigenerazione deterministica: `python3 strumenti/seed-emit-strutturato.py --write`.  
-Verifica: `make verifica-seed-lower-prodotto`.  
-Norma: [PNT-0012](../../docs/normativa/proposte/PNT-0012-seedbc-strutturato.md) (Accettata; affiancamento, non bump C2).
+Tutti sono sotto il `FILE_CAP` di 65.536 byte. Le procedure raggiungibili hanno
+entry dedicate e usano `call`/`ret`; gli offset sono proprietà dell’emissione
+deterministica e vengono controllati meccanicamente, non duplicati qui.
 
-Offset call da `_ingresso` (relativi alla SezioneCodice, misurati):
+Rigenerazione e verifica:
 
-| Artefatto | Target call iniziale (offset) |
-| --- | --- |
-| `abbassa.seedbc.bin` | 8401 (`AbbassaFixture`) |
-| `abbassa-taleld.seedbc.bin` | 9230 (`AbbassaFixtureTaleld`) |
+```bash
+python3 strumenti/seed-emit-strutturato.py --write
+python3 strumenti/seed-emit-strutturato.py --talec --write
+python3 strumenti/seed-emit-strutturato.py --talec-talo --write
+make verifica-talec-seedbc verifica-seed-lower-prodotto verifica-seed-lower-talec
+```
 
-Le altre `procedura` di `abbassa.seed` hanno entry dedicate + `call`/`ret` nel
-binario strutturato (PNT-0012 §5.2); tabulare ogni offset per-procedura non è
-richiesto finché i golden C2 restano flattened.
+Norma: [PNT-0012](../../docs/normativa/proposte/PNT-0012-seedbc-strutturato.md)
+(Accettata; affiancamento, non bump C2).
 
 ---
 
@@ -337,4 +342,6 @@ Validazione formato (senza eseguire la VM):
 - [`seedbc-opcode.yml`](../../docs/normativa/vettori/seedbc-opcode.yml) — id → mnemonico
 - [`SPEC-seed-vm.md`](../bootstrap/SPEC-seed-vm.md) — semantica, halt, criterio exit42
 - [`SPEC-seed-lower.md`](../bootstrap/SPEC-seed-lower.md) — pipeline lower e criterio byte-identico
-- [`taleas.seed`](taleas.seed), [`taleld.seed`](taleld.seed), [`abbassa.seed`](abbassa.seed), [`LEGGIMI.md`](LEGGIMI.md)
+- [`taleas.seed`](taleas.seed), [`talec.seed`](talec.seed),
+  [`taleld.seed`](taleld.seed), [`abbassa.seed`](abbassa.seed),
+  [`LEGGIMI.md`](LEGGIMI.md)

@@ -5,7 +5,7 @@ SPDX-License-Identifier: BSD-3-Clause
 
 # Contesto di prodotto — TALE
 
-Questo documento governa il **prodotto** TALE (linguaggio, toolchain, normativa).
+Questo documento governa il **prodotto** TALE (linguaggio, catena degli strumenti, normativa).
 Il **metodo** di lavoro degli agenti è in [`AGENTS.md`](../../AGENTS.md).
 
 Regole Cursor di prodotto: `.cursor/rules/tale-fondamenti.mdc`,
@@ -21,7 +21,7 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
 
 1. **Non distruggere la documentazione esistente.** Esplorare `docs/`, `NORMATIVA.md`,
    `documentazione/` e le proposte PNT prima di riscrivere.
-2. **Normativa:** le decisioni di linguaggio/toolchain passano da PNT.
+2. **Normativa:** le decisioni di linguaggio e della catena degli strumenti passano da PNT.
    Entrata: [`docs/normativa/README.md`](../normativa/README.md).
    Processo: [`PNT-0000`](../normativa/proposte/PNT-0000-processo.md).
    Documento fondativo (Accettata / Fondativa):
@@ -40,20 +40,20 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    [`seedbc-opcode.yml`](../normativa/vettori/seedbc-opcode.yml).
    Onda C3 runtime prodotto: chiusa
    ([#8](https://github.com/gpicchiarelli/TALE/issues/8)); marker
-   `.github/TOOLCHAIN_READY` giustificato dagli smoke VM.
-   Onda C runtime (oracolo host):
+   `.github/TOOLCHAIN_READY` giustificato dalle prove minime sulla macchina Seed.
+   Onda C di esecuzione (oracolo nell’ambiente ospite):
    [`PNT-0010`](../normativa/proposte/PNT-0010-onda-c-runtime-seed.md)
    (Accettata; distinto da PNT-0007).
-   **Onda D** (lower `.seed`→seedbc — norma + oracolo): chiusa
+   **Onda D** (abbassamento `.seed`→seedbc — norma e oracolo): chiusa
    ([#10](https://github.com/gpicchiarelli/TALE/issues/10));
    [`PNT-0008`](../normativa/proposte/PNT-0008-grammatica-ll1-seed.md) e
    [`PNT-0009`](../normativa/proposte/PNT-0009-forma-moduli-seed.md)
    **Accettate**; SPEC
    [`SPEC-seed-lower.md`](../../src/bootstrap/SPEC-seed-lower.md);
    oracolo `make verifica-seed-lower` (≠ prodotto).
-   **Onda E** (lower prodotto): **chiusa**
+   **Onda E** (abbassamento nel prodotto): **chiusa**
    ([#21](https://github.com/gpicchiarelli/TALE/issues/21)); `abbassa` su
-   seed-vm (taleas+taleld); host ≡ golden; hex E2 deprecato; PNT-0012 Accettata;
+   seed-vm (taleas+taleld); ambiente ospite ≡ riferimento binario; esadecimale E2 deprecato; PNT-0012 Accettata;
    guida [`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
    Concorrenza (§50.15, Bozza):
    [`PNT-0011`](../normativa/proposte/PNT-0011-concorrenza-strutturata.md);
@@ -64,7 +64,7 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    Agentic: [`README.md`](README.md) —
    [`mappa-ingresso.md`](mappa-ingresso.md) / skill `orizzonte`.
 3. **Non duplicare** il documento fondativo fuori da PNT-0001.
-4. **Italiano** nei testi utente-facing; path GitHub standard in inglese sotto
+4. **Italiano** nei testi rivolti alle persone; percorsi GitHub standard in inglese sotto
    `.github/`.
 5. **Licenza BSD-3-Clause** — non introdurre dipendenze con licenze incompatibili
    senza istruzione esplicita; non duplicare LICENSE.
@@ -79,31 +79,34 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
    non sono `taleld`/`taleas`).
    Onda B: algoritmi Seed in `src/seed/`; nuclei macchina (writer TALO/Mach-O,
    encode) in `src/bootstrap/nucleo/`; `make verifica-seed` quando presente.
-   Onda C seedbc/VM (PNT-0007): `make verifica-seedbc`; smoke
+   Onda C seedbc/VM (PNT-0007): `make verifica-seedbc`; prove minime
    `make seed-run-taleas` / `make seed-run-taleld` (VM macchina, non ospite).
-   Onda C (PNT-0010): interprete Seed host sotto `strumenti/seed-interprete.py` —
+   Onda C (PNT-0010): interprete Seed nell’ambiente ospite sotto `strumenti/seed-interprete.py` —
    oracolo, non prodotto.
-   Onda D: oracolo lower `strumenti/seed-lower.py` — riproducibilità golden
-   seedbc; non lower prodotto.
-   Marker `.github/TOOLCHAIN_READY` solo con prodotto reale (smoke VM verdi; non
+   Onda D: oracolo di abbassamento `strumenti/seed-lower.py` — riproducibilità
+   del riferimento seedbc; non è l’abbassatore del prodotto.
+   Onda F: `talec.seed` attua F2 e i profili F3a…F3km accettati. L’oracolo
+   consolidato `make verifica-profili-f3-tale` copre 299 canoni e 841 negativi;
+   `make verifica-onda-f-vm` verifica la catena prodotto su Apple Silicon.
+   Marcatore `.github/TOOLCHAIN_READY` solo con prodotto reale (prove minime sulla macchina verdi; non
    per solo oracolo PNT-0010/D4; **non** = compilatore TALE completo).
-8. **Freeze / path caldi:** vedi
-   [`coordinamento-onde.md`](coordinamento-onde.md) (post-E: sync su lower
-   prodotto / body `.seed` / golden seedbc). Terminologia: **piattaforma**,
+8. **Freeze — congelamento dei percorsi critici:** vedi
+   [`coordinamento-onde.md`](coordinamento-onde.md) (post-E: coordinamento su abbassatore
+   del prodotto, corpi `.seed` e riferimenti seedbc). Terminologia: **piattaforma**,
    non «bersaglio».
 9. **Mappa onde D→E→F**:
 
    | Onda | Stato | Obiettivo |
    | --- | --- | --- |
-   | **D** | Chiusa (#10) | Norma 0008/0009; SPEC lower; oracolo `verifica-seed-lower`; CI + smoke C3 |
-   | **E** | **Chiusa** (#21) | `abbassa`@VM taleas+taleld; host ≡ golden; hex E2 deprecato; PNT-0012 Accettata |
-   | **F** | **F3kn** | PNT-0017…0315 Accettate; prossimo F3kn (catena a settantacinque letterali); [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md) |
+   | **D** | Chiusa (#10) | Norma 0008/0009; specifica dell’abbassamento; oracolo `verifica-seed-lower`; integrazione continua e prove minime C3 |
+   | **E** | **Chiusa** (#21) | `abbassa` sulla macchina per taleas e taleld; ambiente ospite ≡ riferimento; esadecimale E2 deprecato; PNT-0012 Accettata |
+   | **F** | **F3km attuato** | PNT-0013 e PNT-0016…0315 Accettate; analizzatore consolidato fino a 74 operandi; ogni estensione ulteriore richiede una nuova PNT; [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md) |
 
    Catena e2e dimostrata (D5):
-   `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> golden / exit 42`.
+   `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> riferimento / uscita 42`.
    Catena prodotto E: `abbassa.seedbc --(seed-vm)--> ≡ taleas.seedbc.bin`;
    `abbassa-taleld.seedbc --(seed-vm)--> ≡ taleld.seedbc.bin`;
-   hex E2 deprecato come path primario
+   esadecimale E2 deprecato come percorso primario
    ([`onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md)). Gate D5-su-`main`
    soddisfatto. Non chiudere §50 «di fatto» in 0008/0009;
    PNT-0011 resta Bozza fuori dal cammino exit42.
@@ -112,6 +115,8 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
 
 | Percorso | Ruolo |
 | --- | --- |
+| `docs/progetto/` | Architettura, stato effettivo e orientamento umano al prodotto |
+| `docs/linguaggio/` | Guide informative ai profili di linguaggio realmente attuati |
 | `docs/normativa/` | PNT, template, indice, vettori |
 | `docs/agentic/` | Playbook e policy per agent |
 | `docs/chatgpt/` | Prompt ChatGPT/Codex (ISTRUZIONI, governo PNT, deposito) |
@@ -120,8 +125,8 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
 | `src/bootstrap/` | Hex / SPEC documentate (pre-Seed) |
 | `src/bootstrap/nucleo/` | Nuclei macchina Onda B (writer / encode) |
 | `src/seed/` | Sorgenti ufficiali TALE-Seed (`.seed`) |
-| `prove/` | Policy prove (niente toolchain ospite parallela) |
-| `.github/` | CI, template issue/PR, Dependabot, CODEOWNERS |
+| `prove/` | Politica delle prove; nessuna catena parallela nell’ambiente ospite |
+| `.github/` | Integrazione continua, modelli per segnalazioni e richieste, Dependabot, CODEOWNERS |
 | `strumenti/` | Script di supporto (docs, agent-check, oracoli, verifica-seed) |
 
 ## Commit e remote (prodotto)

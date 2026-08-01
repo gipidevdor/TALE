@@ -43,10 +43,10 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-negativi` | [`verifica-negativi.py`](../../../strumenti/verifica-negativi.py) | Corpus [`negativi/`](negativi/LEGGIMI.md) effettivamente rifiutato |
 | `make verifica-onda-c` | [`seed-interprete.py`](../../../strumenti/seed-interprete.py) | Seed exit42 vs golden TALO/Mach-O |
 | `make verifica-exit42-tale` | [`verifica-exit42-tale.py`](../../../strumenti/verifica-exit42-tale.py) | PNT-0016 canone + negativi `tale/` (≠ `talec`) |
-| `make verifica-f3a-tale` | [`verifica-f3a-tale.py`](../../../strumenti/verifica-f3a-tale.py) | PNT-0017 canone+negativi F3a (≠ `talec`) |
+| `make verifica-profili-f3-tale` | [`verifica-profili-f3-tale.py`](../../../strumenti/verifica-profili-f3-tale.py) | PNT-0017…0315: 299 canoni e 841 negativi F3a…F3km (≠ `talec`) |
 | `make verifica-seed-lower` | [`seed-lower.py`](../../../strumenti/seed-lower.py) | `.seed` ≡ golden `*.seedbc.bin` (Onda D; ≠ prodotto) |
 
-Nessuno di questi script è `taleas` o `taleld`.
+Nessuno di questi script è `talec`, `taleas` o `taleld`.
 
 ### Catena e2e (Onda D + C3)
 

@@ -4,7 +4,7 @@
 #
 # verifica-seed-lower-talec — F2b-7: abbassa-talec@seed-vm ≡ talec.seedbc.bin.
 # Fixture Seed (non lower algoritmico completo); ≠ bump C2 taleas/taleld.
-# Se l’emit supera FILE_CAP (64 KiB), skip VM (PNT-0024 §5.8; host obbligatorio).
+# FILE_CAP (64 KiB) è un requisito verificato: nessun salto della prova VM.
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
 SEED_VM_PRE="$REPO/src/bootstrap/nucleo/seed-vm.macho.pre.bin"
@@ -34,9 +34,8 @@ print(len(mod.emit_abbassa_talec(write=False, verbose=False)))
 PY
 )"
 if [ "$EMIT_SIZE" -gt 65536 ]; then
-  echo "OK  SKIP abbassa-talec@seed-vm (emit ${EMIT_SIZE} B > FILE_CAP; host AbbassaFixtureTalec)"
-  echo "verifica-seed-lower-talec OK (skip FILE_CAP)"
-  exit 0
+  echo "FAIL: abbassa-talec ${EMIT_SIZE} B > FILE_CAP 65536" >&2
+  exit 1
 fi
 test -f "$SEEDBC_ABBASSA" || {
   echo "FAIL: manca $SEEDBC_ABBASSA — python3 strumenti/seed-emit-strutturato.py --abbassa-talec --write" >&2
