@@ -1,5 +1,5 @@
-# Makefile — target di supporto (nessun build compilatore finché manca prodotto TALE)
-.PHONY: FORCE help docs-check agent-check talenorma exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c verifica-onda-f-host verifica-onda-f-vm prova-taleas-exit42 prova-taleas-catalogo prova-taleld-exit42 prova-talec-exit42 prova-talec-catena-vm prova-talec-talo-catena-vm prova-talec-e2e-vm prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-talec verifica-seed-lower-taleld-strutturato verifica-seed-lower-hex-e2 verifica-abbassa-host verifica-exit42-tale verifica-profili-f3-tale verifica-talec-seedbc seed-run-taleas seed-run-taleld seed-run-taleld-strutturato seed-run-talec seed-run-talec-talo
+# Makefile — target di supporto della catena TALE
+.PHONY: FORCE help docs-check agent-check talenorma exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c verifica-onda-f-host verifica-onda-f-vm verifica-funzioni-tale verifica-frontend-funzioni-seed prova-talec-funzioni-vm prova-taleas-exit42 prova-taleas-catalogo prova-taleld-exit42 prova-talec-exit42 prova-talec-catena-vm prova-talec-talo-catena-vm prova-talec-e2e-vm prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-talec verifica-seed-lower-taleld-strutturato verifica-seed-lower-hex-e2 verifica-abbassa-host verifica-exit42-tale verifica-profili-f3-tale verifica-talec-seedbc seed-run-taleas seed-run-taleld seed-run-taleld-strutturato seed-run-talec seed-run-talec-talo
 
 FORCE:
 
@@ -45,6 +45,9 @@ help:
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make verifica-onda-f-host — F2b/F3 host: oracoli tale + talec emit + prova-talec"
 	@echo "  make verifica-onda-f-vm — F2b VM (macOS arm64): seed-run-* + lower fixture + e2e"
+	@echo "  make verifica-funzioni-tale — PNT-0318 Bozza: oracolo funzioni + Mach-O uscita 42"
+	@echo "  make verifica-frontend-funzioni-seed — parser/TALE-0/semantica funzioni nel prodotto Seed"
+	@echo "  make prova-talec-funzioni-vm — backend funzioni Seed su VM + smoke Mach-O"
 	@echo "  make seed-run-taleas   — VM + taleas.seedbc → cmp exit42.talo.bin (macOS arm64)"
 	@echo "  make seed-run-talec    — VM + talec.seedbc → cmp exit42.a64.txt (F2b-1; macOS arm64)"
 	@echo "  make seed-run-talec-talo — VM + talec-talo.seedbc → cmp exit42.talo.bin (F2b-6)"
@@ -385,6 +388,19 @@ prova-talec-e2e-vm:
 # F2b-12: aggregato host (nessuna VM; OK Ubuntu CI).
 verifica-onda-f-host: verifica-exit42-tale verifica-profili-f3-tale verifica-talec-seedbc prova-talec-exit42
 	@echo "verifica-onda-f-host OK"
+
+# PNT-0318 Bozza: prodotto Seed e oracolo distinti; non estende il canone.
+verifica-funzioni-tale: verifica-frontend-funzioni-seed
+	@chmod +x strumenti/verifica-funzioni-tale.py
+	python3 strumenti/verifica-funzioni-tale.py --run
+
+verifica-frontend-funzioni-seed:
+	@chmod +x strumenti/verifica-frontend-funzioni-seed.py
+	python3 strumenti/verifica-frontend-funzioni-seed.py
+
+prova-talec-funzioni-vm:
+	@chmod +x strumenti/prova-talec-funzioni-vm.py
+	python3 strumenti/prova-talec-funzioni-vm.py
 
 # F2b-12: aggregato seed-vm (richiede Darwin arm64).
 verifica-onda-f-vm: seed-run-talec seed-run-talec-talo seed-run-taleld-strutturato \

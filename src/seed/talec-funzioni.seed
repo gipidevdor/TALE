@@ -1,0 +1,713 @@
+# talec-funzioni.seed — backend prodotto candidato PNT-0318 (Bozza).
+# Produce AArch64 con BL/RET reali e TALO multi-simbolo. I valori sono
+# parametri del backend; 20/22 compaiono soltanto nell'ingresso di prova VM.
+
+procedura Resto256Funzioni(n: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso 256) per 256).
+
+procedura ByteFunzioni(n: Naturale64) restituisce Byte.
+  restituisce Resto256Funzioni(n).
+
+procedura UnisciFunzioni(a: Elenco[Byte], b: Elenco[Byte]) restituisce Elenco[Byte].
+  restituisce a più b.
+
+procedura Pack32Funzioni(n: Naturale64) restituisce Elenco[Byte].
+  restituisce [ByteFunzioni(n), ByteFunzioni(n diviso 256), ByteFunzioni(n diviso 65536), ByteFunzioni(n diviso 16777216)].
+
+procedura Pack64Funzioni(n: Naturale64) restituisce Elenco[Byte].
+  restituisce UnisciFunzioni(Pack32Funzioni(n), Pack32Funzioni(n diviso 4294967296)).
+
+procedura ZeriFunzioni(n: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia r: Elenco[Byte] = UnisciFunzioni(r, [0]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura EncodeMovzFunzioni(rd: Naturale64, imm16: Naturale64) restituisce Naturale64.
+  restituisce 3531603968 più (imm16 per 32) più rd.
+
+# Layout (48 byte): _inizio@0, principale@12, somma@40.
+# _inizio chiama principale; principale chiama somma; somma esegue ADD+RET.
+procedura TalecFunzioniCodice(a: Naturale64, b: Naturale64) restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = Pack32Funzioni(2483027971).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(3531604016)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(3556773889)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2847898621)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2432697341)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(EncodeMovzFunzioni(0, a))).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(EncodeMovzFunzioni(1, b))).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2483027971)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2831252477)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(3596551104)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2332098560)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(3596551104)).
+  restituisce c.
+
+procedura And1Funzioni(n: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso 2) per 2).
+
+procedura Xor32Funzioni(a: Naturale64, b: Naturale64) restituisce Naturale64.
+  sia r: Naturale64 = 0.
+  sia aa: Naturale64 = a.
+  sia bb: Naturale64 = b.
+  sia pot: Naturale64 = 1.
+  sia i: Naturale64 = 0.
+  mentre i minore 32; ripeti
+    sia ba: Naturale64 = And1Funzioni(aa).
+    sia bc: Naturale64 = And1Funzioni(bb).
+    sia bit: Naturale64 = 0.
+    se ba diverso bc; allora sia bit: Naturale64 = 1.; altrimenti sia bit: Naturale64 = 0.
+    .
+    se bit uguale 1; allora sia r: Naturale64 = r più pot.; altrimenti sia r: Naturale64 = r.
+    .
+    sia aa: Naturale64 = aa diviso 2.
+    sia bb: Naturale64 = bb diviso 2.
+    sia pot: Naturale64 = pot per 2.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura CrcAggiornaFunzioni(crc: Naturale64, b: Naturale64) restituisce Naturale64.
+  sia c: Naturale64 = Xor32Funzioni(crc, b).
+  sia i: Naturale64 = 0.
+  mentre i minore 8; ripeti
+    sia bit: Naturale64 = And1Funzioni(c).
+    sia c: Naturale64 = c diviso 2.
+    se bit uguale 1; allora sia c: Naturale64 = Xor32Funzioni(c, 3988292384).; altrimenti sia c: Naturale64 = c.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce c.
+
+procedura CrcFunzioni(dati: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia crc: Naturale64 = 4294967295.
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia crc: Naturale64 = CrcAggiornaFunzioni(crc, dati[i]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce Xor32Funzioni(crc, 4294967295).
+
+procedura DescrittoreFunzioni(tipo: Naturale64, flag: Naturale64, offset: Naturale64, dimensione: Naturale64, allineamento: Naturale64) restituisce Elenco[Byte].
+  sia d: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(tipo), Pack32Funzioni(flag)).
+  sia d: Elenco[Byte] = UnisciFunzioni(d, Pack64Funzioni(offset)).
+  sia d: Elenco[Byte] = UnisciFunzioni(d, Pack64Funzioni(dimensione)).
+  sia d: Elenco[Byte] = UnisciFunzioni(d, Pack32Funzioni(allineamento)).
+  restituisce UnisciFunzioni(d, Pack32Funzioni(0)).
+
+procedura SimboloFunzioni(indice_nome: Naturale64, valore: Naturale64) restituisce Elenco[Byte].
+  sia s: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(indice_nome), Pack32Funzioni(0)).
+  sia s: Elenco[Byte] = UnisciFunzioni(s, Pack64Funzioni(valore)).
+  sia s: Elenco[Byte] = UnisciFunzioni(s, Pack32Funzioni(2)).
+  restituisce UnisciFunzioni(s, Pack32Funzioni(1)).
+
+procedura TalecFunzioniTalo(a: Naturale64, b: Naturale64) restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = TalecFunzioniCodice(a, b).
+  sia stringhe: Elenco[Byte] = [0, 95, 105, 110, 105, 122, 105, 111, 0, 112, 114, 105, 110, 99, 105, 112, 97, 108, 101, 0, 115, 111, 109, 109, 97, 0].
+  sia simboli: Elenco[Byte] = SimboloFunzioni(1, 0).
+  sia simboli: Elenco[Byte] = UnisciFunzioni(simboli, SimboloFunzioni(9, 12)).
+  sia simboli: Elenco[Byte] = UnisciFunzioni(simboli, SimboloFunzioni(20, 40)).
+  sia testata: Elenco[Byte] = [84, 65, 76, 79, 1, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0].
+  sia testata: Elenco[Byte] = UnisciFunzioni(testata, Pack64Funzioni(274)).
+  sia testata: Elenco[Byte] = UnisciFunzioni(testata, ZeriFunzioni(8)).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 48, 4).
+  sia sezioni: Elenco[Byte] = UnisciFunzioni(sezioni, DescrittoreFunzioni(2, 2, 176, 72, 8)).
+  sia sezioni: Elenco[Byte] = UnisciFunzioni(sezioni, DescrittoreFunzioni(4, 2, 248, 26, 1)).
+  sia senza: Elenco[Byte] = UnisciFunzioni(UnisciFunzioni(UnisciFunzioni(testata, sezioni), codice), simboli).
+  sia senza: Elenco[Byte] = UnisciFunzioni(senza, stringhe).
+  sia crc: Naturale64 = CrcFunzioni(senza, 274).
+  # Ricostruisce il file sostituendo i byte 24..31 dell'impronta.
+  sia prefisso: Elenco[Byte] = [84, 65, 76, 79, 1, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0].
+  sia prefisso: Elenco[Byte] = UnisciFunzioni(prefisso, Pack64Funzioni(274)).
+  sia oggetto: Elenco[Byte] = UnisciFunzioni(prefisso, Pack64Funzioni(crc)).
+  sia oggetto: Elenco[Byte] = UnisciFunzioni(oggetto, sezioni).
+  sia oggetto: Elenco[Byte] = UnisciFunzioni(oggetto, codice).
+  sia oggetto: Elenco[Byte] = UnisciFunzioni(oggetto, simboli).
+  restituisce UnisciFunzioni(oggetto, stringhe).
+
+procedura TalecFunzioniTaloExit42() restituisce Elenco[Byte].
+  restituisce TalecFunzioniTalo(20, 22).
+
+# --- collegamento prodotto candidato: TALO funzioni → Mach-O pre-firma ---
+
+procedura NomePagezeroFunzioni() restituisce Elenco[Byte].
+  restituisce [95, 95, 80, 65, 71, 69, 90, 69, 82, 79, 0, 0, 0, 0, 0, 0].
+
+procedura NomeTextFunzioni() restituisce Elenco[Byte].
+  restituisce [95, 95, 84, 69, 88, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].
+
+procedura NomeSezioneTextFunzioni() restituisce Elenco[Byte].
+  restituisce [95, 95, 116, 101, 120, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0].
+
+procedura NomeLinkeditFunzioni() restituisce Elenco[Byte].
+  restituisce [95, 95, 76, 73, 78, 75, 69, 68, 73, 84, 0, 0, 0, 0, 0, 0].
+
+procedura ComandoPagezeroFunzioni() restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(25), Pack32Funzioni(72)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, NomePagezeroFunzioni()).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(0)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(4294967296)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, ZeriFunzioni(32)).
+  restituisce c.
+
+procedura ComandoSezioneFunzioni(dimensione: Naturale64) restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = UnisciFunzioni(NomeSezioneTextFunzioni(), NomeTextFunzioni()).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(4294971392)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(dimensione)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(4096)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, ZeriFunzioni(8)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2147484672)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, ZeriFunzioni(12)).
+  restituisce c.
+
+procedura ComandoTextFunzioni(dimensione: Naturale64) restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(25), Pack32Funzioni(152)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, NomeTextFunzioni()).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(4294967296)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(16384)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(0)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(16384)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(5)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(5)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(1)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(0)).
+  restituisce UnisciFunzioni(c, ComandoSezioneFunzioni(dimensione)).
+
+procedura ComandoLinkeditFunzioni() restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(25), Pack32Funzioni(72)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, NomeLinkeditFunzioni()).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(4294983680)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(16384)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(16384)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack64Funzioni(4096)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(1)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(1)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, ZeriFunzioni(8)).
+  restituisce c.
+
+procedura ComandiFissiFunzioni() restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(2147483682), Pack32Funzioni(48)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, ZeriFunzioni(40)).
+  sia s: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(2), Pack32Funzioni(24)).
+  sia s: Elenco[Byte] = UnisciFunzioni(s, Pack32Funzioni(16384)).
+  sia s: Elenco[Byte] = UnisciFunzioni(s, Pack32Funzioni(0)).
+  sia s: Elenco[Byte] = UnisciFunzioni(s, Pack32Funzioni(16384)).
+  sia s: Elenco[Byte] = UnisciFunzioni(s, Pack32Funzioni(8)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, s).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, UnisciFunzioni(UnisciFunzioni(Pack32Funzioni(11), Pack32Funzioni(80)), ZeriFunzioni(72))).
+  sia d: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(14), Pack32Funzioni(32)).
+  sia d: Elenco[Byte] = UnisciFunzioni(d, Pack32Funzioni(12)).
+  sia d: Elenco[Byte] = UnisciFunzioni(d, [47, 117, 115, 114, 47, 108, 105, 98, 47, 100, 121, 108, 100, 0, 0, 0, 0, 0, 0, 0]).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, d).
+  sia u: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(27), Pack32Funzioni(24)).
+  sia u: Elenco[Byte] = UnisciFunzioni(u, [84, 65, 76, 69, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 66]).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, u).
+  sia v: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(50), Pack32Funzioni(24)).
+  sia v: Elenco[Byte] = UnisciFunzioni(v, Pack32Funzioni(1)).
+  sia v: Elenco[Byte] = UnisciFunzioni(v, Pack32Funzioni(851968)).
+  sia v: Elenco[Byte] = UnisciFunzioni(v, Pack32Funzioni(917504)).
+  sia v: Elenco[Byte] = UnisciFunzioni(v, Pack32Funzioni(0)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, v).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, UnisciFunzioni(UnisciFunzioni(Pack32Funzioni(42), Pack32Funzioni(16)), Pack64Funzioni(0))).
+  sia m: Elenco[Byte] = UnisciFunzioni(Pack32Funzioni(2147483688), Pack32Funzioni(24)).
+  sia m: Elenco[Byte] = UnisciFunzioni(m, Pack64Funzioni(4096)).
+  sia m: Elenco[Byte] = UnisciFunzioni(m, Pack64Funzioni(0)).
+  restituisce UnisciFunzioni(c, m).
+
+procedura IntestazioneMachOFunzioni() restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = Pack32Funzioni(4277009103).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(16777228)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(0)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(11)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(568)).
+  sia c: Elenco[Byte] = UnisciFunzioni(c, Pack32Funzioni(2097285)).
+  restituisce UnisciFunzioni(c, Pack32Funzioni(0)).
+
+procedura EstraiCodiceTaloFunzioni(talo: Elenco[Byte]) restituisce Elenco[Byte].
+  sia c: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore 48; ripeti
+    sia c: Elenco[Byte] = UnisciFunzioni(c, [talo[128 più i]]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce c.
+
+procedura Leggi16Funzioni(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
+  restituisce e[i] più (e[i più 1] per 256).
+
+procedura Leggi32Funzioni(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
+  restituisce Leggi16Funzioni(e, i) più (Leggi16Funzioni(e, i più 2) per 65536).
+
+procedura Leggi64Funzioni(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
+  restituisce Leggi32Funzioni(e, i) più (Leggi32Funzioni(e, i più 4) per 4294967296).
+
+procedura ConImprontaZeroFunzioni(talo: Elenco[Byte]) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore 274; ripeti
+    se i minore 24; allora sia b: Byte = talo[i].; altrimenti sia b: Byte = 0.
+    .
+    se i maggiore 31; allora sia b: Byte = talo[i].; altrimenti sia b: Byte = b.
+    .
+    sia r: Elenco[Byte] = UnisciFunzioni(r, [b]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+# Il profilo candidato ha dimensione e layout chiusi: così nessun indice viene
+# consultato prima di avere escluso un ingresso troncato o di altro profilo.
+procedura ValidaTaloFunzioni(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 274; allora restituisce 0.; altrimenti sia ok: Naturale64 = 1.
+  .
+  se Leggi32Funzioni(talo, 0) diverso 1330397524; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 4) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 6) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 8) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 10) diverso 3; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 12) diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 16) diverso 274; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 28) diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  sia zero: Elenco[Byte] = ConImprontaZeroFunzioni(talo).
+  se Leggi32Funzioni(talo, 24) diverso CrcFunzioni(zero, 274); allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  # CODICE, SIMBOLI e STRINGHE: tipo, flag, offset, dimensione, allineamento.
+  se Leggi32Funzioni(talo, 32) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 36) diverso 3; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 40) diverso 128; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 48) diverso 48; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 56) diverso 4; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 64) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 68) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 72) diverso 176; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 80) diverso 72; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 88) diverso 8; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 96) diverso 4; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 100) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 104) diverso 248; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 112) diverso 26; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 120) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  # Tre record simbolo definiti nella sezione CODICE ai valori attesi.
+  se Leggi32Funzioni(talo, 176) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 184) diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 200) diverso 9; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 208) diverso 12; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 224) diverso 20; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 232) diverso 40; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[248] diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[249] diverso 95; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[256] diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[267] diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[273] diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  restituisce 1.
+
+procedura TaleldFunzioni(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaTaloFunzioni(talo, n) uguale 0; allora restituisce [].; altrimenti sia ok: Naturale64 = 1.
+  .
+  sia codice: Elenco[Byte] = EstraiCodiceTaloFunzioni(talo).
+  sia comandi: Elenco[Byte] = ComandoPagezeroFunzioni().
+  sia comandi: Elenco[Byte] = UnisciFunzioni(comandi, ComandoTextFunzioni(48)).
+  sia comandi: Elenco[Byte] = UnisciFunzioni(comandi, ComandoLinkeditFunzioni()).
+  sia comandi: Elenco[Byte] = UnisciFunzioni(comandi, ComandiFissiFunzioni()).
+  sia pagina: Elenco[Byte] = UnisciFunzioni(IntestazioneMachOFunzioni(), comandi).
+  sia pagina: Elenco[Byte] = UnisciFunzioni(pagina, ZeriFunzioni(3496)).
+  sia pagina: Elenco[Byte] = UnisciFunzioni(pagina, codice).
+  sia pagina: Elenco[Byte] = UnisciFunzioni(pagina, ZeriFunzioni(12240)).
+  restituisce UnisciFunzioni(pagina, ZeriFunzioni(4096)).
+
+procedura TalecFunzioniMachOExit42() restituisce Elenco[Byte].
+  restituisce TaleldFunzioni(TalecFunzioniTalo(20, 22), 274).
+
+# --- consumo della TALE-0-funzioni-v1 prodotta dal frontend Seed ---
+
+procedura UgualeFormaFunzioni(s: Elenco[Byte], ai: Naturale64, af: Naturale64, bi: Naturale64, bf: Naturale64) restituisce Naturale64.
+  se (af meno ai) diverso (bf meno bi); allora restituisce 0.; altrimenti sia k: Naturale64 = 0.
+  .
+  sia ok: Naturale64 = 1.
+  mentre k minore (af meno ai); ripeti
+    se s[ai più k] diverso s[bi più k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia k: Naturale64 = k più 1.
+  .
+  restituisce ok.
+
+procedura InizioRecordFormaFunzioni(forma: Elenco[Byte]) restituisce Naturale64.
+  restituisce 8 più Leggi16Funzioni(forma, 6).
+
+procedura SorgenteFormaFunzioni(forma: Elenco[Byte]) restituisce Elenco[Byte].
+  sia n: Naturale64 = Leggi16Funzioni(forma, 6).
+  sia s: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia s: Elenco[Byte] = s più [forma[8 più i]].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce s.
+
+procedura IstruzioniEspressioneFunzioni(forma: Elenco[Byte], q0: Naturale64, fine: Naturale64) restituisce Naturale64.
+  sia q: Naturale64 = q0.
+  sia istruzioni: Naturale64 = 0.
+  mentre q minore fine; ripeti
+    sia tag: Naturale64 = forma[q].
+    se tag uguale 10; allora sia passo: Naturale64 = 3.; altrimenti sia passo: Naturale64 = 1.
+    .
+    se tag uguale 10; allora sia costo: Naturale64 = 2.; altrimenti sia costo: Naturale64 = 0.
+    .
+    se tag uguale 11; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 11; allora sia costo: Naturale64 = 2.; altrimenti sia costo: Naturale64 = costo.
+    .
+    se tag uguale 12; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 12; allora sia costo: Naturale64 = 2 più forma[q più 5].; altrimenti sia costo: Naturale64 = costo.
+    .
+    se tag uguale 13; allora sia costo: Naturale64 = 4.; altrimenti sia costo: Naturale64 = costo.
+    .
+    sia istruzioni: Naturale64 = istruzioni più costo.
+    sia q: Naturale64 = q più passo.
+  .
+  restituisce istruzioni.
+
+procedura DimensioneProceduraFormaFunzioni(forma: Elenco[Byte], q: Naturale64) restituisce Naturale64.
+  sia arita: Naturale64 = forma[q più 7].
+  sia inizio: Naturale64 = q più 8 più (arita per 4).
+  sia fine: Naturale64 = q più Leggi16Funzioni(forma, q più 1) meno 2.
+  restituisce (9 più IstruzioniEspressioneFunzioni(forma, inizio, fine)) per 4.
+
+procedura DimensioneCodiceFormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+  sia totale: Naturale64 = 12.
+  sia q: Naturale64 = InizioRecordFormaFunzioni(forma).
+  mentre q minore dim; ripeti
+    sia totale: Naturale64 = totale più DimensioneProceduraFormaFunzioni(forma, q).
+    sia q: Naturale64 = q più Leggi16Funzioni(forma, q più 1).
+  .
+  restituisce totale.
+
+procedura OffsetProceduraFormaFunzioni(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64, ni: Naturale64, nf: Naturale64) restituisce Naturale64.
+  sia offset: Naturale64 = 12.
+  sia q: Naturale64 = InizioRecordFormaFunzioni(forma).
+  mentre q minore dim; ripeti
+    sia ri: Naturale64 = Leggi16Funzioni(forma, q più 3).
+    sia rf: Naturale64 = Leggi16Funzioni(forma, q più 5).
+    se UgualeFormaFunzioni(s, ni, nf, ri, rf) uguale 1; allora restituisce offset.; altrimenti sia offset: Naturale64 = offset più DimensioneProceduraFormaFunzioni(forma, q).
+    .
+    sia q: Naturale64 = q più Leggi16Funzioni(forma, q più 1).
+  .
+  restituisce 0.
+
+procedura EPrincipaleFormaFunzioni(s: Elenco[Byte], ni: Naturale64, nf: Naturale64) restituisce Naturale64.
+  sia p: Elenco[Byte] = [112,114,105,110,99,105,112,97,108,101].
+  se (nf meno ni) diverso 10; allora restituisce 0.; altrimenti sia k: Naturale64 = 0.
+  .
+  sia ok: Naturale64 = 1.
+  mentre k minore 10; ripeti
+    se s[ni più k] diverso p[k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia k: Naturale64 = k più 1.
+  .
+  restituisce ok.
+
+procedura OffsetPrincipaleFormaFunzioni(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+  sia q: Naturale64 = InizioRecordFormaFunzioni(forma).
+  mentre q minore dim; ripeti
+    sia ni: Naturale64 = Leggi16Funzioni(forma, q più 3).
+    sia nf: Naturale64 = Leggi16Funzioni(forma, q più 5).
+    se EPrincipaleFormaFunzioni(s, ni, nf) uguale 1; allora restituisce OffsetProceduraFormaFunzioni(s, forma, dim, ni, nf).; altrimenti sia q: Naturale64 = q più Leggi16Funzioni(forma, q più 1).
+    .
+  .
+  restituisce 0.
+
+procedura EncodeBlFormaFunzioni(pos: Naturale64, destinazione: Naturale64) restituisce Naturale64.
+  se destinazione minore pos; allora sia distanza: Naturale64 = (pos meno destinazione) diviso 4.; altrimenti sia distanza: Naturale64 = (destinazione meno pos) diviso 4.
+  .
+  se destinazione minore pos; allora sia imm: Naturale64 = 67108864 meno distanza.; altrimenti sia imm: Naturale64 = distanza.
+  .
+  restituisce 2483027968 più imm.
+
+# Risultato emissione: posizione macchina u32, dimensione u32, codice.
+procedura RisultatoCodiceFormaFunzioni(pos: Naturale64, codice: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  restituisce Pack32Funzioni(pos) più Pack32Funzioni(dim) più codice.
+
+procedura EmettiEspressioneFormaFunzioni(s: Elenco[Byte], forma: Elenco[Byte], dim_forma: Naturale64, q0: Naturale64, fine: Naturale64, pos0: Naturale64) restituisce Elenco[Byte].
+  sia q: Naturale64 = q0.
+  sia pos: Naturale64 = pos0.
+  sia codice: Elenco[Byte] = [].
+  sia dim_codice: Naturale64 = 0.
+  mentre q minore fine; ripeti
+    sia tag: Naturale64 = forma[q].
+    se tag uguale 10; allora sia valore: Naturale64 = Leggi16Funzioni(forma, q più 1).; altrimenti sia valore: Naturale64 = 0.
+    .
+    se tag uguale 10; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(EncodeMovzFunzioni(0, valore)) più Pack32Funzioni(4162785248).; altrimenti sia pezzo: Elenco[Byte] = [].
+    .
+    se tag uguale 10; allora sia passo: Naturale64 = 3.; altrimenti sia passo: Naturale64 = 1.
+    .
+    se tag uguale 10; allora sia costo: Naturale64 = 8.; altrimenti sia costo: Naturale64 = 0.
+    .
+    se tag uguale 11; allora sia indice: Naturale64 = forma[q più 1].; altrimenti sia indice: Naturale64 = 0.
+    .
+    se indice uguale 0; allora sia mov_parametro: Naturale64 = 2853372896.; altrimenti sia mov_parametro: Naturale64 = 2853438432.
+    .
+    se tag uguale 11; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(mov_parametro) più Pack32Funzioni(4162785248).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+    .
+    se tag uguale 11; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 11; allora sia costo: Naturale64 = 8.; altrimenti sia costo: Naturale64 = costo.
+    .
+    se tag uguale 13; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(4165011424) più Pack32Funzioni(4165011425) più Pack32Funzioni(2332098560) più Pack32Funzioni(4162785248).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+    .
+    se tag uguale 13; allora sia costo: Naturale64 = 16.; altrimenti sia costo: Naturale64 = costo.
+    .
+    se tag uguale 12; allora sia arita: Naturale64 = forma[q più 5].; altrimenti sia arita: Naturale64 = 0.
+    .
+    se arita uguale 0; allora sia prepara: Elenco[Byte] = [].; altrimenti sia prepara: Elenco[Byte] = Pack32Funzioni(4165011424).
+    .
+    se arita uguale 2; allora sia prepara: Elenco[Byte] = Pack32Funzioni(4165011425) più Pack32Funzioni(4165011424).; altrimenti sia prepara: Elenco[Byte] = prepara.
+    .
+    se tag uguale 12; allora sia destinazione: Naturale64 = OffsetProceduraFormaFunzioni(s, forma, dim_forma, Leggi16Funzioni(forma, q più 1), Leggi16Funzioni(forma, q più 3)).; altrimenti sia destinazione: Naturale64 = 0.
+    .
+    se tag uguale 12; allora sia pos_bl: Naturale64 = pos più (arita per 4).; altrimenti sia pos_bl: Naturale64 = pos.
+    .
+    se tag uguale 12; allora sia pezzo: Elenco[Byte] = prepara più Pack32Funzioni(EncodeBlFormaFunzioni(pos_bl, destinazione)) più Pack32Funzioni(4162785248).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+    .
+    se tag uguale 12; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 12; allora sia costo: Naturale64 = (2 più arita) per 4.; altrimenti sia costo: Naturale64 = costo.
+    .
+    sia codice: Elenco[Byte] = codice più pezzo.
+    sia dim_codice: Naturale64 = dim_codice più costo.
+    sia pos: Naturale64 = pos più costo.
+    sia q: Naturale64 = q più passo.
+  .
+  restituisce RisultatoCodiceFormaFunzioni(pos, codice, dim_codice).
+
+procedura TalecFunzioniCodiceForma(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  sia principale: Naturale64 = OffsetPrincipaleFormaFunzioni(s, forma, dim).
+  sia codice: Elenco[Byte] = Pack32Funzioni(EncodeBlFormaFunzioni(0, principale)) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia pos: Naturale64 = 12.
+  sia q: Naturale64 = InizioRecordFormaFunzioni(forma).
+  mentre q minore dim; ripeti
+    sia arita: Naturale64 = forma[q più 7].
+    sia prologo: Elenco[Byte] = Pack32Funzioni(2847833085) più Pack32Funzioni(2835436531) più Pack32Funzioni(2432697341) più Pack32Funzioni(2852127731) più Pack32Funzioni(2852193268).
+    sia inizio_expr: Naturale64 = q più 8 più (arita per 4).
+    sia fine_expr: Naturale64 = q più Leggi16Funzioni(forma, q più 1) meno 2.
+    sia emesso: Elenco[Byte] = EmettiEspressioneFormaFunzioni(s, forma, dim, inizio_expr, fine_expr, pos più 20).
+    # Estrazione locale variabile dal risultato dell'emettitore.
+    sia dim_corpo: Naturale64 = Leggi32Funzioni(emesso, 4).
+    sia corpo: Elenco[Byte] = [].
+    sia i: Naturale64 = 0.
+    mentre i minore dim_corpo; ripeti
+      sia corpo: Elenco[Byte] = corpo più [emesso[8 più i]].
+      sia i: Naturale64 = i più 1.
+    .
+    sia epilogo: Elenco[Byte] = Pack32Funzioni(4165011424) più Pack32Funzioni(2839630835) più Pack32Funzioni(2831318013) più Pack32Funzioni(3596551104).
+    sia codice: Elenco[Byte] = codice più prologo più corpo più epilogo.
+    sia pos: Naturale64 = pos più DimensioneProceduraFormaFunzioni(forma, q).
+    sia q: Naturale64 = q più Leggi16Funzioni(forma, q più 1).
+  .
+  restituisce codice.
+
+procedura TalecFunzioniCodiceTale0(forma: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFunzioniCodiceForma(SorgenteFormaFunzioni(forma), forma, dim).
+
+procedura Allinea8Funzioni(n: Naturale64) restituisce Naturale64.
+  sia resto: Naturale64 = n meno ((n diviso 8) per 8).
+  se resto uguale 0; allora restituisce n.; altrimenti restituisce n più (8 meno resto).
+
+procedura CopiaNomeFormaFunzioni(s: Elenco[Byte], ni: Naturale64, nf: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia q: Naturale64 = ni.
+  mentre q minore nf; ripeti
+    sia r: Elenco[Byte] = r più [s[q]].
+    sia q: Naturale64 = q più 1.
+  .
+  restituisce r.
+
+procedura TalecFunzioniTaloForma(s: Elenco[Byte], forma: Elenco[Byte], dim_forma: Naturale64) restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = TalecFunzioniCodiceForma(s, forma, dim_forma).
+  sia dim_codice: Naturale64 = DimensioneCodiceFormaFunzioni(forma, dim_forma).
+  sia simboli: Elenco[Byte] = SimboloFunzioni(1, 0).
+  sia stringhe: Elenco[Byte] = [0,95,105,110,105,122,105,111,0].
+  sia dim_stringhe: Naturale64 = 9.
+  sia quanti: Naturale64 = 1.
+  sia q: Naturale64 = InizioRecordFormaFunzioni(forma).
+  mentre q minore dim_forma; ripeti
+    sia ni: Naturale64 = Leggi16Funzioni(forma, q più 3).
+    sia nf: Naturale64 = Leggi16Funzioni(forma, q più 5).
+    sia valore: Naturale64 = OffsetProceduraFormaFunzioni(s, forma, dim_forma, ni, nf).
+    sia simboli: Elenco[Byte] = simboli più SimboloFunzioni(dim_stringhe, valore).
+    sia stringhe: Elenco[Byte] = stringhe più CopiaNomeFormaFunzioni(s, ni, nf) più [0].
+    sia dim_stringhe: Naturale64 = dim_stringhe più (nf meno ni) più 1.
+    sia quanti: Naturale64 = quanti più 1.
+    sia q: Naturale64 = q più Leggi16Funzioni(forma, q più 1).
+  .
+  sia off_codice: Naturale64 = 128.
+  sia off_simboli: Naturale64 = Allinea8Funzioni(off_codice più dim_codice).
+  sia dim_simboli: Naturale64 = quanti per 24.
+  sia off_stringhe: Naturale64 = off_simboli più dim_simboli.
+  sia dim_oggetto: Naturale64 = off_stringhe più dim_stringhe.
+  sia testata: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(dim_oggetto) più ZeriFunzioni(8).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, off_codice, dim_codice, 4).
+  sia sezioni: Elenco[Byte] = sezioni più DescrittoreFunzioni(2, 2, off_simboli, dim_simboli, 8).
+  sia sezioni: Elenco[Byte] = sezioni più DescrittoreFunzioni(4, 2, off_stringhe, dim_stringhe, 1).
+  sia senza: Elenco[Byte] = testata più sezioni più codice più ZeriFunzioni(off_simboli meno (off_codice più dim_codice)) più simboli più stringhe.
+  sia crc: Naturale64 = CrcFunzioni(senza, dim_oggetto).
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(dim_oggetto) più Pack64Funzioni(crc).
+  restituisce prefisso più sezioni più codice più ZeriFunzioni(off_simboli meno (off_codice più dim_codice)) più simboli più stringhe.
+
+procedura TalecFunzioniTaloTale0(forma: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFunzioniTaloForma(SorgenteFormaFunzioni(forma), forma, dim).
+
+procedura ConImprontaZeroFormaFunzioni(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    se i minore 24; allora sia b: Byte = talo[i].; altrimenti sia b: Byte = 0.
+    .
+    se i maggiore 31; allora sia b: Byte = talo[i].; altrimenti sia b: Byte = b.
+    .
+    sia r: Elenco[Byte] = r più [b].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura ValidaTaloFormaFunzioni(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n minore 128; allora restituisce 0.; altrimenti sia ok: Naturale64 = 1.
+  .
+  se n maggiore 65535; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 0) diverso 1330397524; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 4) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 6) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 8) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi16Funzioni(talo, 10) diverso 3; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 12) diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, 16) diverso n; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 28) diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  sia zero: Elenco[Byte] = ConImprontaZeroFormaFunzioni(talo, n).
+  se Leggi32Funzioni(talo, 24) diverso CrcFunzioni(zero, n); allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 32) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 36) diverso 3; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  sia off_codice: Naturale64 = Leggi64Funzioni(talo, 40).
+  sia dim_codice: Naturale64 = Leggi64Funzioni(talo, 48).
+  se off_codice diverso 128; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se dim_codice uguale 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se dim_codice maggiore 12288; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 56) diverso 4; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 64) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 68) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  sia off_simboli: Naturale64 = Leggi64Funzioni(talo, 72).
+  sia dim_simboli: Naturale64 = Leggi64Funzioni(talo, 80).
+  se off_simboli diverso Allinea8Funzioni(128 più dim_codice); allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se dim_simboli minore 24; allora restituisce 0.; altrimenti sia resto_simboli: Naturale64 = dim_simboli meno ((dim_simboli diviso 24) per 24).
+  .
+  se resto_simboli diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 88) diverso 8; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 96) diverso 4; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 100) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  sia off_stringhe: Naturale64 = Leggi64Funzioni(talo, 104).
+  sia dim_stringhe: Naturale64 = Leggi64Funzioni(talo, 112).
+  se off_stringhe diverso (off_simboli più dim_simboli); allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se (off_stringhe più dim_stringhe) diverso n; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, 120) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  # Primo simbolo globale `_inizio`, nella sezione CODICE all'offset zero.
+  se Leggi32Funzioni(talo, off_simboli) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi64Funzioni(talo, off_simboli più 8) diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, off_simboli più 16) diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se Leggi32Funzioni(talo, off_simboli più 20) diverso 1; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[off_stringhe] diverso 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se talo[off_stringhe più 1] diverso 95; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura EstraiCodiceFormaFunzioni(talo: Elenco[Byte], off: Naturale64, dim: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore dim; ripeti
+    sia r: Elenco[Byte] = r più [talo[off più i]].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura TaleldFunzioniForma(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaTaloFormaFunzioni(talo, n) uguale 0; allora restituisce [].; altrimenti sia dim_codice: Naturale64 = Leggi64Funzioni(talo, 48).
+  .
+  sia codice: Elenco[Byte] = EstraiCodiceFormaFunzioni(talo, 128, dim_codice).
+  sia comandi: Elenco[Byte] = ComandoPagezeroFunzioni() più ComandoTextFunzioni(dim_codice) più ComandoLinkeditFunzioni() più ComandiFissiFunzioni().
+  sia pagina: Elenco[Byte] = IntestazioneMachOFunzioni() più comandi più ZeriFunzioni(3496) più codice.
+  sia pagina: Elenco[Byte] = pagina più ZeriFunzioni(12288 meno dim_codice).
+  restituisce pagina più ZeriFunzioni(4096).
+
+# Ingresso della VM costruito unendo i due moduli Seed frontend/backend.
+procedura TalecFunzioniE2ECanone() restituisce Elenco[Byte].
+  sia analisi: Elenco[Byte] = TalecFunzioniFrontend(TestoCanoneFunzioniF0(), 150).
+  se ErroreRisultatoF0(analisi) diverso 0; allora restituisce [].; altrimenti sia dim_forma: Naturale64 = DimRisultatoF0(analisi).
+  .
+  sia forma: Elenco[Byte] = DatiRisultatoF0(analisi).
+  sia talo: Elenco[Byte] = TalecFunzioniTaloTale0(forma, dim_forma).
+  restituisce TaleldFunzioniForma(talo, Leggi64Funzioni(talo, 16)).

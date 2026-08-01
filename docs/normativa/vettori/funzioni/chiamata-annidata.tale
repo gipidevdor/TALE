@@ -1,0 +1,6 @@
+procedura identita(a: Intero) restituisce Intero.
+restituisce a.
+procedura somma(a: Intero, b: Intero) restituisce Intero.
+restituisce a più b.
+procedura principale() restituisce Intero.
+restituisce somma(identita(20), identita(22)).

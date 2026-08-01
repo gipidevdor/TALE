@@ -1,0 +1,4 @@
+procedura primo(a: Intero, b: Intero) restituisce Intero.
+restituisce a.
+procedura principale() restituisce Intero.
+restituisce primo(42, 1).

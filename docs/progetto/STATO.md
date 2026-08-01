@@ -19,6 +19,7 @@ essere ancora canone.
 | `taleas` | Attuato per exit42 e un catalogo AArch64 circoscritto | sorgente Seed e prove dedicate |
 | `taleld` | Attuato per il TALO minimo | validazione, CRC e costruzione Mach-O del profilo |
 | `talec` | Attuato per il profilo aritmetico F2–F3km | analisi consolidata, emissione AArch64/TALO e prove F |
+| Procedure intere | Catena prodotto candidata completa; non ancora canone | PNT-0318 Bozza, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 
 ## Che cosa sa fare oggi `talec`
 
@@ -41,7 +42,8 @@ Il deposito non dimostra ancora:
 - il linguaggio TALE completo delineato nel documento fondativo;
 - una forma TALE-0 generale per tutti i costrutti previsti;
 - una RI completa e stabile;
-- procedure utente TALE generali, strutture dati complete o libreria standard;
+- procedure oltre il profilo puro `Intero` di PNT-0318; il candidato completo
+  esiste nel prodotto, ma la proposta resta Bozza e non estende il canone;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
 - l’autocompilazione del compilatore TALE;
@@ -70,8 +72,7 @@ indicata nell’indice ufficiale.
 ## Prossimo incremento utile
 
 Il passo più utile non è aggiungere un settantacinquesimo caso quasi identico.
-È chiudere il consolidamento normativo e trasformare la crescita del linguaggio
-in crescita semantica: una nuova forma espressiva, una rappresentazione
-TALE-0 più generale o un passaggio reale verso RI e autocompilazione. Ogni
+È sottoporre PNT-0318 al processo e, senza anticiparne l'accettazione, preparare
+il successivo incremento qualitativo sulle variabili locali. Ogni
 incremento dovrà essere accompagnato da una proprietà osservabile e da una
 prova che non dipenda dalla duplicazione manuale dei casi precedenti.

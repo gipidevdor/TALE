@@ -23,6 +23,11 @@ PNT-0005.
 | [`talec.seed`](talec.seed) | F2/F3a…F3km: parser LL(1) consolidato, diagnostiche, A64 e TALO |
 | [`talec.seedbc.*`](talec.seedbc.bin) | Seedbc VM ingresso `TalecExit42` → A64 |
 | [`talec-talo.seedbc.*`](talec-talo.seedbc.bin) | Seedbc VM ingresso `TalecTaloExit42` → TALO |
+| [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318 Bozza: backend AArch64 con `BL`/`RET`, TALO multi-simbolo e collegamento Mach-O |
+| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318 Bozza: lessico, parser, TALE-0, nomi, tipi e diagnostica TFD1 |
+| [`talec-funzioni-e2e.seedbc.*`](talec-funzioni-e2e.seedbc.bin) | VM: sorgente → TALE-0 → TALO → Mach-O pre-firma |
+| [`talec-funzioni.seedbc.*`](talec-funzioni.seedbc.bin) | Seedbc VM → TALO funzioni da 274 byte |
+| [`talec-funzioni-macho.seedbc.*`](talec-funzioni-macho.seedbc.bin) | Seedbc VM → Mach-O pre-firma da 20.480 byte |
 | [`taleld.seed`](taleld.seed) | Collegatore Seed: CRC + CODICE N∈0…255; `TaleldExit42` (VM strutturato) |
 | [`taleld.seedbc.*`](taleld.seedbc.bin) | Golden C2 flattened exit42 (regressione; invariato F2b-9) |
 | [`taleld-strutturato.seedbc.*`](taleld-strutturato.seedbc.bin) | Seedbc VM `TaleldExit42` (algoritmo host; ≡ macho canone) |
@@ -112,6 +117,24 @@ make verifica-profili-f3-tale   # 299 canoni + 841 negativi, oracolo
 make verifica-talec-seedbc      # riproducibilità degli artefatti
 make verifica-seed-lower-talec  # abbassa-talec sulla Seed VM
 ```
+
+### Catena funzioni candidata
+
+PNT-0318 resta una Bozza e non modifica il canone F3. Il sorgente separato
+`talec-funzioni-frontend.seed` produce la TALE-0 binaria `T0F1`, risolve nomi,
+controlla tipi/arità, valuta staticamente il risultato principale e produce
+diagnostiche TFD1 con posizione. `talec-funzioni.seed` consuma quella forma,
+emette pila temporanea, argomenti `X0`/`X1`, `BL`/`RET`, simboli TALO dinamici e
+collega il Mach-O. I valori 20 e 22 appartengono soltanto al sorgente canone.
+
+```bash
+make verifica-funzioni-tale
+make prova-talec-funzioni-vm
+```
+
+Il primo comando confronta 7 TALE-0 prodotto con l'oracolo, verifica 16
+diagnostiche e genera/esegue 7 Mach-O. Il secondo esegue sulla macchina Seed
+il seedbc verticale unico. PNT-0318 resta comunque Bozza.
 
 ## `taleas` (questo file / `taleas.seed`)
 

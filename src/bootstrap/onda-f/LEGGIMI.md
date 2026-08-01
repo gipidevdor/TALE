@@ -13,6 +13,10 @@ operandi, con al massimo tre binding `sia`.
 Un profilo successivo non è implicito: sintassi, semantica o limiti nuovi
 richiedono una PNT secondo PNT-0000 e PNT-0015.
 
+PNT-0318 è la **Bozza** qualitativa successiva: aggiunge procedure intere con
+parametri, risultato e chiamate. Frontend, TALE-0, backend e collegamento
+candidati sono attuati in Seed; la Bozza non estende il canone Accettato.
+
 ## Catena dimostrata
 
 ```text
@@ -36,6 +40,10 @@ dell’artefatto deterministico pre-firma.
 | [`abbassa-talec.seedbc.bin`](../../seed/abbassa-talec.seedbc.bin) | fixture prodotto che emette `talec.seedbc` (32.538 byte) |
 | [`verifica-profili-f3-tale.py`](../../../strumenti/verifica-profili-f3-tale.py) | oracolo host consolidato; non è `talec` |
 | [`prova-talec-exit42.py`](../../../strumenti/prova-talec-exit42.py) | confronto host fra prodotto Seed, vettori e diagnostiche |
+| [`talec-funzioni.seed`](../../seed/talec-funzioni.seed) | PNT-0318 Bozza: backend `BL`/`RET`, TALO multi-simbolo e linker Seed |
+| [`talec-funzioni-frontend.seed`](../../seed/talec-funzioni-frontend.seed) | parser, TALE-0, nomi, tipi e diagnostiche prodotto |
+| [`talec-funzioni-e2e.seedbc.bin`](../../seed/talec-funzioni-e2e.seedbc.bin) | catena VM unica da sorgente a Mach-O |
+| [`prova-talec-funzioni-vm.py`](../../../strumenti/prova-talec-funzioni-vm.py) | TALO e Mach-O prodotti dalla VM, rifiuto ingressi TALO ostili, esecuzione 42 |
 
 Tutti gli artefatti rientrano nel `FILE_CAP` seedbc di 65.536 byte. La prova
 `verifica-seed-lower-talec` esegue quindi il lower in Seed VM e confronta
@@ -54,6 +62,9 @@ make verifica-f3km-tale
 
 # macOS Apple Silicon: artefatti realmente eseguiti dalla Seed VM
 make verifica-onda-f-vm
+
+# Separata perché PNT-0318 è ancora Bozza
+make verifica-funzioni-tale prova-talec-funzioni-vm
 ```
 
 `make verifica-profili-f3-tale` controlla in un’unica esecuzione:

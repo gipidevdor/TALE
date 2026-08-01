@@ -1,0 +1,4 @@
+procedura somma(a: Intero, b: Intero) restituisce Intero.
+restituisce a più b.
+procedura principale() restituisce Intero.
+restituisce somma(40, 2).

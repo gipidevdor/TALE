@@ -322,9 +322,11 @@ Ultimo aggiornamento: 2026-08-01.
 | 0315 | Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding | Accettata | [PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md](proposte/PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md) |
 | 0316 | Granularità, consolidamento e leggibilità delle PNT | Bozza | [PNT-0316-granularita-consolidamento-pnt.md](proposte/PNT-0316-granularita-consolidamento-pnt.md) |
 | 0317 | Profilo aritmetico consolidato di talec | Bozza | [PNT-0317-profilo-aritmetico-talec-consolidato.md](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) |
+| 0318 | Funzioni intere minime nel primo compilatore TALE | Bozza | [PNT-0318-funzioni-intere-minime.md](proposte/PNT-0318-funzioni-intere-minime.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
-**Bozze** di razionalizzazione: non sostituiscono la serie vigente e non
+**Bozze** di razionalizzazione; PNT-0318 è una **Bozza** per il primo incremento
+qualitativo a procedure intere. Non sostituiscono la serie vigente e non
 autorizzano estensioni implicite. Ogni modifica osservabile continua a
 richiedere il processo previsto da PNT-0000.
 

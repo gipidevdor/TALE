@@ -61,6 +61,20 @@ def main() -> int:
     else:
         print(f"OK  emit --talec-talo ≡ talec-talo.seedbc.bin ({len(want_talo)} byte)")
 
+    for nome, emetti in (
+        ("talec-funzioni-e2e", em.emit_talec_funzioni_e2e),
+        ("talec-funzioni-frontend", em.emit_talec_funzioni_frontend),
+        ("talec-funzioni", em.emit_talec_funzioni),
+        ("talec-funzioni-macho", em.emit_talec_funzioni_macho),
+    ):
+        want = (ROOT / f"src/seed/{nome}.seedbc.bin").read_bytes()
+        got = emetti(write=False, verbose=False)
+        if got != want or len(got) > 0x10000:
+            print(f"FAIL: emit --{nome} ≠ golden o oltre FILE_CAP", file=sys.stderr)
+            err = 1
+        else:
+            print(f"OK  emit --{nome} ≡ {nome}.seedbc.bin ({len(want)} byte)")
+
     r = subprocess.run(
         [sys.executable, str(EMBED), "--all", "--check"],
         cwd=ROOT,

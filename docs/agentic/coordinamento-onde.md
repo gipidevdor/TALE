@@ -96,6 +96,21 @@ Oracoli host restano consentiti come prova; non sono `taleas`/`taleld`
 | **E** | **Chiusa** (#21) | `abbassa`@VM taleas+taleld; host ≡ golden; hex E2 deprecato; PNT-0012 Accettata |
 | **F** | **F3km attuato** | PNT-0013 e PNT-0016…0315 Accettate; 299 profili verificati; e2e seed-vm → exit 42; `onda-f/LEGGIMI` |
 
+## Griglia per le nuove onde
+
+Da PNT-0318 in avanti, ogni onda candidata registra due coordinate:
+
+- **asse verticale:** sorgente → analisi → semantica → abbassamento →
+  macchina → oggetto → eseguibile;
+- **asse orizzontale:** letterali → nomi → espressioni → procedure →
+  variabili → selezione → iterazione → tipi composti → memoria.
+
+Il resoconto dell'onda indica inoltre il nuovo programma compilabile, il nuovo
+errore diagnosticabile e l'evidenza riproducibile. Un mero incremento di una
+soglia non costituisce una nuova onda, salvo attraversamento di una codifica o
+rimozione documentata di un limite architetturale. Analisi storica:
+[`ANALISI-ONDA-F.md`](../progetto/ANALISI-ONDA-F.md).
+
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.
 Guida E (chiusa): [`src/bootstrap/onda-e/LEGGIMI.md`](../../src/bootstrap/onda-e/LEGGIMI.md).
 Guida F: [`src/bootstrap/onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md).

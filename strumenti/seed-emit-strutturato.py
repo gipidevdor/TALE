@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: BSD-3-Clause
 """seed-emit-strutturato.py — oracolo host: .seed → seedbc v1 strutturato (PNT-0012).
 
-Default: abbassa* (taleas/taleld). Flag: --talec / --talec-talo /
---abbassa-talec / --taleld-strutturato / --abbassa-taleld-strutturato.
+Default: abbassa* (taleas/taleld). Include gli ingressi separati di ``talec``
+e del backend funzioni candidato PNT-0318.
 """
 from __future__ import annotations
 import argparse, importlib.util, struct, sys
@@ -281,6 +281,114 @@ OUT_TALELD_STRUTT_BIN = ROOT / "src" / "seed" / "taleld-strutturato.seedbc.bin"
 OUT_TALELD_STRUTT_HEX = ROOT / "src" / "seed" / "taleld-strutturato.seedbc.hex"
 OUT_ABBASSA_TALELD_STRUTT_BIN = ROOT / "src" / "seed" / "abbassa-taleld-strutturato.seedbc.bin"
 OUT_ABBASSA_TALELD_STRUTT_HEX = ROOT / "src" / "seed" / "abbassa-taleld-strutturato.seedbc.hex"
+SEED_TALEC_FUNZIONI = ROOT / "src" / "seed" / "talec-funzioni.seed"
+SEED_TALEC_FUNZIONI_FRONTEND = ROOT / "src" / "seed" / "talec-funzioni-frontend.seed"
+OUT_TALEC_FUNZIONI_BIN = ROOT / "src" / "seed" / "talec-funzioni.seedbc.bin"
+OUT_TALEC_FUNZIONI_HEX = ROOT / "src" / "seed" / "talec-funzioni.seedbc.hex"
+OUT_TALEC_FUNZIONI_MACHO_BIN = ROOT / "src" / "seed" / "talec-funzioni-macho.seedbc.bin"
+OUT_TALEC_FUNZIONI_MACHO_HEX = ROOT / "src" / "seed" / "talec-funzioni-macho.seedbc.hex"
+OUT_TALEC_FUNZIONI_FRONTEND_BIN = ROOT / "src" / "seed" / "talec-funzioni-frontend.seedbc.bin"
+OUT_TALEC_FUNZIONI_FRONTEND_HEX = ROOT / "src" / "seed" / "talec-funzioni-frontend.seedbc.hex"
+OUT_TALEC_FUNZIONI_E2E_BIN = ROOT / "src" / "seed" / "talec-funzioni-e2e.seedbc.bin"
+OUT_TALEC_FUNZIONI_E2E_HEX = ROOT / "src" / "seed" / "talec-funzioni-e2e.seedbc.hex"
+
+
+def emit_talec_funzioni_frontend(*, write: bool, verbose: bool) -> bytes:
+    """PNT-0318 Bozza: sorgente TALE → TALE-0 nel prodotto Seed."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+    ingresso = "TalecFunzioniFrontendCanone"
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-funzioni-frontend.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-funzioni-frontend oltre FILE_CAP")
+    if write:
+        OUT_TALEC_FUNZIONI_FRONTEND_BIN.write_bytes(blob)
+        OUT_TALEC_FUNZIONI_FRONTEND_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_talec_funzioni_e2e(*, write: bool, verbose: bool) -> bytes:
+    """PNT-0318 Bozza: sorgente → TALE-0 → TALO → Mach-O, tutto Seed."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+    backend = si.load_seed(SEED_TALEC_FUNZIONI)
+    duplicati = set(prog.routines) & set(backend.routines)
+    if duplicati:
+        raise RuntimeError(f"procedure duplicate nei moduli funzioni: {sorted(duplicati)}")
+    prog.routines.update(backend.routines)
+    ingresso = "TalecFunzioniE2ECanone"
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-funzioni-e2e.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-funzioni-e2e oltre FILE_CAP")
+    if write:
+        OUT_TALEC_FUNZIONI_E2E_BIN.write_bytes(blob)
+        OUT_TALEC_FUNZIONI_E2E_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_talec_funzioni(*, write: bool, verbose: bool) -> bytes:
+    """PNT-0318 Bozza: backend Seed → TALO con BL/RET e tre simboli."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI)
+    ingresso = "TalecFunzioniTaloExit42"
+    if ingresso not in prog.routines:
+        raise RuntimeError(f"manca {ingresso} in talec-funzioni.seed")
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-funzioni.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-funzioni oltre FILE_CAP")
+    if write:
+        OUT_TALEC_FUNZIONI_BIN.write_bytes(blob)
+        OUT_TALEC_FUNZIONI_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+        if verbose:
+            print(f"scritto {OUT_TALEC_FUNZIONI_BIN}")
+            print(f"scritto {OUT_TALEC_FUNZIONI_HEX}")
+    return blob
+
+
+def emit_talec_funzioni_macho(*, write: bool, verbose: bool) -> bytes:
+    """PNT-0318 Bozza: compilazione e collegamento Seed → Mach-O."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI)
+    ingresso = "TalecFunzioniMachOExit42"
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-funzioni-macho.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-funzioni-macho oltre FILE_CAP")
+    if write:
+        OUT_TALEC_FUNZIONI_MACHO_BIN.write_bytes(blob)
+        OUT_TALEC_FUNZIONI_MACHO_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
 
 
 def emit_talec(*, write: bool, verbose: bool) -> bytes:
@@ -438,6 +546,26 @@ def main() -> int:
     ap.add_argument("--write", action="store_true")
     ap.add_argument("-v", "--verbose", action="store_true")
     ap.add_argument(
+        "--talec-funzioni-e2e",
+        action="store_true",
+        help="emetti catena funzioni completa da sorgente a Mach-O",
+    )
+    ap.add_argument(
+        "--talec-funzioni-frontend",
+        action="store_true",
+        help="emetti frontend funzioni Seed fino a TALE-0",
+    )
+    ap.add_argument(
+        "--talec-funzioni",
+        action="store_true",
+        help="emetti backend funzioni PNT-0318 (TalecFunzioniTaloExit42)",
+    )
+    ap.add_argument(
+        "--talec-funzioni-macho",
+        action="store_true",
+        help="emetti catena funzioni Seed fino a Mach-O",
+    )
+    ap.add_argument(
         "--talec",
         action="store_true",
         help="emetti talec.seedbc (TalecExit42); default = abbassa*",
@@ -472,17 +600,34 @@ def main() -> int:
                 args.abbassa_talec,
                 args.taleld_strutturato,
                 args.abbassa_taleld_strutturato,
+                args.talec_funzioni_e2e,
+                args.talec_funzioni_frontend,
+                args.talec_funzioni,
+                args.talec_funzioni_macho,
             )
         )
         if flags > 1:
             print(
                 "FAIL: un solo flag tra --talec / --talec-talo / "
                 "--abbassa-talec / --taleld-strutturato / "
-                "--abbassa-taleld-strutturato",
+                "--abbassa-taleld-strutturato / --talec-funzioni-frontend / "
+                "--talec-funzioni / --talec-funzioni-macho / --talec-funzioni-e2e",
                 file=sys.stderr,
             )
             return 2
-        if args.talec:
+        if args.talec_funzioni_e2e:
+            emit_talec_funzioni_e2e(
+                write=args.write, verbose=args.verbose or args.write
+            )
+        elif args.talec_funzioni_frontend:
+            emit_talec_funzioni_frontend(
+                write=args.write, verbose=args.verbose or args.write
+            )
+        elif args.talec_funzioni_macho:
+            emit_talec_funzioni_macho(write=args.write, verbose=args.verbose or args.write)
+        elif args.talec_funzioni:
+            emit_talec_funzioni(write=args.write, verbose=args.verbose or args.write)
+        elif args.talec:
             emit_talec(write=args.write, verbose=args.verbose or args.write)
         elif args.talec_talo:
             emit_talec_talo(write=args.write, verbose=args.verbose or args.write)

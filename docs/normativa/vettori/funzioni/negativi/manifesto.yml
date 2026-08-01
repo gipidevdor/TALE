@@ -1,0 +1,33 @@
+casi:
+  - file: carattere-illegale.tale
+    errore: TALE-E-TALEC-LESSICO-FUNZIONE-001
+  - file: funzione-inesistente.tale
+    errore: TALE-E-TALEC-NOME-001
+  - file: argomenti-mancanti.tale
+    errore: TALE-E-TALEC-TIPO-ARGOMENTI-001
+  - file: argomenti-eccedenti.tale
+    errore: TALE-E-TALEC-TIPO-ARGOMENTI-001
+  - file: parametro-duplicato.tale
+    errore: TALE-E-TALEC-NOME-003
+  - file: funzione-duplicata.tale
+    errore: TALE-E-TALEC-NOME-002
+  - file: principale-assente.tale
+    errore: TALE-E-TALEC-INGRESSO-001
+  - file: principale-duplicata.tale
+    errore: TALE-E-TALEC-INGRESSO-003
+  - file: principale-firma.tale
+    errore: TALE-E-TALEC-INGRESSO-002
+  - file: principale-valore.tale
+    errore: TALE-E-TALEC-SEMANTICA-FUNZIONE-001
+  - file: ricorsione.tale
+    errore: TALE-E-TALEC-SEMANTICA-FUNZIONE-002
+  - file: tipo-risultato.tale
+    errore: TALE-E-TALEC-TIPO-RISULTATO-001
+  - file: tipo-argomento.tale
+    errore: TALE-E-TALEC-TIPO-ARGOMENTI-002
+  - file: restituzione-mancante.tale
+    errore: TALE-E-TALEC-FLUSSO-001
+  - file: nome-non-dichiarato.tale
+    errore: TALE-E-TALEC-NOME-004
+  - file: chiamata-incompleta.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
