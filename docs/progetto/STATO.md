@@ -49,7 +49,11 @@ essere ancora canone.
 | Piano topologico parametrico | Pianificatore candidato unico fino a cinque oggetti; non ancora canone | PNT-0345/0348 Bozza, N=2…5; il caso cinque è attraversato dall'emettitore generale |
 | Pacchetto topologico | TALP v2 candidato integrato col piano fino a cinque oggetti; non ancora canone | PNT-0346/0349 Bozza, intervalli validati prima dell'estrazione, piano dai simboli, quattro VM → 42 |
 | Emissione generale TALO | Linker candidato senza profili chiusi fino a cinque oggetti; non ancora canone | PNT-0347/0348 Bozza, layout e `CALL26` dal grafo, rinomina verificata, quattro VM → 42 |
-| Rappresentazione intermedia minima | Confine candidato serializzato per procedure, locali e controllo; non ancora canone | PNT-0350 Bozza, RIM1 profili 0…3, validatore Seed, riferimento 259 byte, VM → Mach-O → 42 |
+| Rappresentazione intermedia minima | Confine candidato serializzato, fornito come file esterno e consumato direttamente fino alla vista byte con lunghezza nominale verificata; non ancora canone | PNT-0350…0358 Bozze, RIM1 profili 0…9, riferimento 421 byte, diagnostica TRD1 sugli ingressi ostili, VM → Mach-O → 42 |
+| Sequenza byte e testo UTF-8 compatti | Valore immutabile incorporato di 1…3 byte, accesso totale e UTF-8 canonico; non ancora sequenza generale | PNT-0351 Bozza, `T0Q1`, RIM1 profilo 6, casi positivi/negativi e uscita 42 |
+| Sequenza byte parametrica | Descrittore compatto passato per valore; la stessa procedura osserva lunghezze diverse in esecuzione | PNT-0352 Bozza, `T0L1`, RIM1 profilo 7, casi positivi/negativi e uscita 42 |
+| Inoltro sequenza byte | Descrittore e lunghezza conservati lungo una pipeline di procedure | PNT-0353 Bozza, `T0N1`, RIM1 profilo 8, firma aggregata a ogni chiamata e uscita 42 |
+| Vista byte immutabile | Prefisso variabile di un vettore posseduto, senza copia né fuga del prestito | PNT-0354…0356 Bozze, `T0W1`, RIM1 profilo 9, ABI `X0` puntatore/`X1` lunghezza, somma e legame staticamente provati `1…4`, accesso totalizzato e uscita 42 |
 
 ## Che cosa sa fare oggi `talec`
 
@@ -71,9 +75,12 @@ Il deposito non dimostra ancora:
 
 - il linguaggio TALE completo delineato nel documento fondativo;
 - una forma TALE-0 generale per tutti i costrutti previsti;
-- una RI completa e stabile; RIM1 copre soltanto procedure, locali, selezione
-  e controllo terminale e usa ancora un adattatore TALE-0 nella parte posteriore;
-- procedure oltre i profili candidati `Intero` e singolo parametro `Vettore`;
+- una RI completa e stabile; RIM1 copre soltanto procedure, locali, selezione,
+  controllo terminale, iterazione limitata, la coppia incorporata di T0D1 e la
+  sequenza/testo compatta di T0Q1, il parametro `SequenzaByte` di T0L1, il suo
+  inoltro in T0N1 e la vista call-scoped di T0W1, pur essendo consumati direttamente;
+- procedure oltre i profili candidati `Intero`, parametri aggregati omogenei e
+  la firma isolata `(VistaByte, Intero)`;
   PNT-0318 e PNT-0325 restano Bozze e non estendono il canone;
 - variabili mutabili, assegnazione o ombreggiamento; PNT-0319 propone soltanto
   legami locali immutabili e resta una Bozza senza autorità normativa;
@@ -85,6 +92,9 @@ Il deposito non dimostra ancora:
   restituibili; PNT-0326 propone nel prodotto un solo vettore da quattro membri
   posseduto dal frame, distinto dal descrittore compatto da uno a tre membri
   di PNT-0324/0325;
+- sequenze di ingresso di lunghezza arbitraria, testo modificabile,
+  concatenazione o normalizzazione Unicode; PNT-0351…0358 propongono valori
+  compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
 - un sistema di moduli generale: PNT-0330…0348 portano il candidato a cinque
@@ -116,11 +126,17 @@ indicata nell’indice ufficiale.
 ## Prossimo incremento utile
 
 Il passo più utile non è aggiungere un settantacinquesimo caso o una nuova
-cardinalità quasi identica. Le PNT-0318…0350 devono attraversare il processo
-senza anticiparne l'accettazione. La RIM1 minima è ora osservabile e provata;
-il prossimo incremento attuativo prioritario elimina l'adattatore TALE-0 dalla
-parte posteriore e rende rappresentabile l'iterazione. Sequenze di byte e testo
-UTF-8 seguono perché rendono esprimibile la parte anteriore del compilatore.
+cardinalità quasi identica. Le PNT-0318…0358 devono attraversare il processo
+senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata
+direttamente e provata per una vista immutabile su memoria posseduta, con
+puntatore in `X0`, lunghezza in `X1` e durata confinata alla chiamata. Il
+PNT-0356 collega ora la prova di capacità a un legame immutabile, conservando
+definizione e lettura locale in RIM1. PNT-0357 propone ora il file RIM1 esterno:
+la parte anteriore con traduttore occupa 49.792 byte e la parte posteriore
+RIM1→Mach-O o TRD1 30.495, con confine da 421 byte e risultato valido
+byte-identico al monolite storico da 64.780. PNT-0358 propone il risultato
+d'errore strutturato con codice e posizione; il prossimo incremento prioritario
+è la capacità dinamica controllata.
 Più definizioni, sezioni dati e collezioni oltre i limiti correnti sono
 giustificate soltanto quando uno di questi dimostratori le richiede.
 

@@ -15,7 +15,7 @@ TALE stesso. Questo inventario è informativo e va ridotto nel tempo.
 | Specifica AArch64 | Definisce le istruzioni della piattaforma | Fonte esterna | catalogo PNT-0003 e prove di codifica | non eliminabile; restringere il sottoinsieme fidato |
 | Specifica Mach-O | Definisce il contenitore eseguibile Apple | Fonte esterna | PNT-0004 e riferimenti binari | non eliminabile sulla piattaforma iniziale |
 | TALO, TALI, TALP | Separano oggetti, interfacce e pacchetti | TALO è normato; TALI/TALP sono candidati | validatori e corpus negativi | verificatori scritti nel Profilo |
-| RIM1 | Separa semantica validata e parte posteriore per il sottoinsieme iniziale | Prodotto candidato PNT-0350 | validatore Seed, oracolo indipendente e confronto byte per byte | consumo diretto dalla parte posteriore senza ricostruire TALE-0 |
+| RIM1 | Separa semantica validata e parte posteriore fino alla vista byte con ingresso file | Due prodotti candidati PNT-0350…0358 da 49.792/30.495 byte | validatore Seed, diagnostiche TRD1 posizionate, confine byte-identico e confronto col monolite | sostituire l'involucro ospitante con un caricamento controllato quando necessario |
 | Strumenti macOS | Firma ad hoc e avvio degli eseguibili | Solo fase finale di verifica | stato di uscita e confronto pre-firma | la firma resta esterna; il contenuto pre-firma deve essere riproducibile |
 | Comandi di costruzione | Ordinano generazione e prove | Orchestrazione | obiettivi `make` e integrazione continua | descrivere ingressi, versioni e risultati senza logica semantica nascosta |
 | Passaggi manuali | Approvazione PNT e gestione delle credenziali | Governo | indice, revisione e registri | non automatizzare decisioni normative |

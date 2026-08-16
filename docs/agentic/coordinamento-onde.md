@@ -153,11 +153,19 @@ PNT-0348 supera il limite architetturale di quattro oggetti con un quinto
 fornitore realmente chiamato e conserva i prodotti N=2…4 byte-identici.
 PNT-0349 estende al quinto oggetto anche il confine auto-delimitante TALP v2,
 conservando validazione degli intervalli, piano ed emissione generali.
-PNT-0350 rende osservabile RIM1, una rappresentazione intermedia minima per
-procedure, legami locali, selezione e controllo, mantenendo esplicito
-l'adattatore transitorio verso TALE-0. Il prossimo varco prioritario è il
-consumo diretto di RIM1 dal backend e l'estensione all'iterazione; sequenze e
-testo seguono per la parte anteriore del compilatore. Collezioni, più
+PNT-0350 rende osservabile RIM1, PNT-0351 vi aggiunge sequenza byte e testo
+UTF-8 compatti, PNT-0352 il parametro `SequenzaByte` con lunghezza conservata
+in esecuzione, PNT-0353 il suo inoltro, PNT-0354 una vista immutabile su memoria
+posseduta con ABI puntatore-lunghezza, PNT-0355 una somma di lunghezza provata
+staticamente, PNT-0356 il trasporto della stessa prova tramite un legame
+immutabile, PNT-0357 il file RIM1 esterno della parte posteriore e PNT-0358 la
+diagnostica strutturata `TRD1`; i dieci
+profili sono consumati direttamente senza ricostruire TALE-0. Il monolite
+storico da 64.780 byte è affiancato da due prodotti Seed separati da 49.792 e
+30.495 byte, con confine intermedio byte-identico e quattro ingressi ostili
+diagnosticati con codice e posizione. Il prossimo varco prioritario è la
+capacità dinamica per la parte anteriore del compilatore.
+Collezioni, più
 definizioni e sezioni dati avanzano soltanto quando questi dimostratori ne
 fissano il requisito; la restituzione di aggregati resta coordinata con la
 relativa ABI.

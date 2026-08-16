@@ -227,6 +227,26 @@ class StructuredEmitter:
         header = struct.pack("<4sHHI III Q", b"SBCv", 1, 1, 0, 32, dim, 0, 32 + dim)
         return header + bytes(self.code)
 
+    def build_entry_with_bytes(self, ingresso: str, payload: bytes) -> bytes:
+        """Materializza un ingresso byte esterno nel solo involucro seedbc."""
+        self.code = bytearray()
+        self.entries = {}
+        self._call_patches = []
+        self.entries["_ingresso"] = 0
+        self.raw(OP_ELENCO_VUOTO)
+        for byte in payload:
+            self.push_nat(byte)
+            self.raw(OP_DA_BYTE, OP_CONCAT)
+        self.push_nat(len(payload))
+        self.call_named(ingresso)
+        self.raw(OP_HALT)
+        for name in self.reachable_routines(ingresso):
+            self.emit_routine(name)
+        self.patch_calls()
+        dim = len(self.code)
+        header = struct.pack("<4sHHI III Q", b"SBCv", 1, 1, 0, 32, dim, 0, 32 + dim)
+        return header + bytes(self.code)
+
     def build_abbassa(self, ingresso: str = "AbbassaFixture") -> bytes:
         return self.build_entry(ingresso)
 
@@ -328,6 +348,9 @@ OUT_TALEC_RI_MINIMA_BIN = ROOT / "src" / "seed" / "talec-ri-minima.seedbc.bin"
 OUT_TALEC_RI_MINIMA_HEX = ROOT / "src" / "seed" / "talec-ri-minima.seedbc.hex"
 OUT_TALEC_RI_MINIMA_E2E_BIN = ROOT / "src" / "seed" / "talec-ri-minima-e2e.seedbc.bin"
 OUT_TALEC_RI_MINIMA_E2E_HEX = ROOT / "src" / "seed" / "talec-ri-minima-e2e.seedbc.hex"
+OUT_TALEC_RI_MINIMA_BACKEND_E2E_BIN = ROOT / "src" / "seed" / "talec-ri-minima-backend-e2e.seedbc.bin"
+OUT_TALEC_RI_MINIMA_BACKEND_E2E_HEX = ROOT / "src" / "seed" / "talec-ri-minima-backend-e2e.seedbc.hex"
+RIFERIMENTO_TALEC_RI_MINIMA = ROOT / "docs" / "normativa" / "vettori" / "ri-minima" / "controllo.rim1.hex"
 OUT_TALEC_ITERAZIONE_FRONTEND_BIN = ROOT / "src" / "seed" / "talec-iterazione-frontend.seedbc.bin"
 OUT_TALEC_ITERAZIONE_FRONTEND_HEX = ROOT / "src" / "seed" / "talec-iterazione-frontend.seedbc.hex"
 OUT_TALEC_ITERAZIONE_E2E_BIN = ROOT / "src" / "seed" / "talec-iterazione-e2e.seedbc.bin"
@@ -681,6 +704,37 @@ def emit_talec_ri_minima_e2e(*, write: bool, verbose: bool) -> bytes:
         write=write,
         verbose=verbose,
     )
+
+
+def _leggi_riferimento_ri_minima() -> bytes:
+    return bytes.fromhex(RIFERIMENTO_TALEC_RI_MINIMA.read_text(encoding="utf-8"))
+
+
+def emit_talec_ri_minima_backend_e2e(
+    *, write: bool, verbose: bool, input_ri: bytes | None = None
+) -> bytes:
+    """Secondo stadio: involucro di byte RIM1 esterni → Mach-O."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI)
+    ingresso = "TalecRiMinimaBackendE2E"
+    em = StructuredEmitter(si, prog)
+    payload = _leggi_riferimento_ri_minima() if input_ri is None else input_ri
+    if len(payload) > 4096:
+        raise RuntimeError("ingresso RIM1 oltre 4096 byte")
+    blob = em.build_entry_with_bytes(ingresso, payload)
+    if verbose:
+        print(
+            f"talec-ri-minima-backend-e2e.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-ri-minima-backend-e2e oltre FILE_CAP")
+    if write:
+        OUT_TALEC_RI_MINIMA_BACKEND_E2E_BIN.write_bytes(blob)
+        OUT_TALEC_RI_MINIMA_BACKEND_E2E_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
 
 
 def emit_talec_iterazione_frontend(*, write: bool, verbose: bool) -> bytes:
@@ -1891,6 +1945,8 @@ def main() -> int:
     ap.add_argument("--talec-controllo-frontend", action="store_true", help="emetti frontend controllo T0C1")
     ap.add_argument("--talec-ri-minima", action="store_true", help="emetti traduttore TALE-0 → RIM1 PNT-0350")
     ap.add_argument("--talec-ri-minima-e2e", action="store_true", help="emetti catena sorgente → RIM1 → Mach-O PNT-0350")
+    ap.add_argument("--talec-ri-minima-backend-e2e", action="store_true", help="emetti lo stadio separato RIM1 → Mach-O")
+    ap.add_argument("--ri-input", type=Path, help="file RIM1 esterno per la parte posteriore separata")
     ap.add_argument("--talec-iterazione-e2e", action="store_true", help="emetti catena iterazione completa")
     ap.add_argument("--talec-iterazione-frontend", action="store_true", help="emetti frontend iterazione T0I1")
     ap.add_argument("--talec-dati-e2e", action="store_true", help="emetti catena dati completa")
@@ -2019,6 +2075,7 @@ def main() -> int:
                 args.talec_controllo_frontend,
                 args.talec_ri_minima,
                 args.talec_ri_minima_e2e,
+                args.talec_ri_minima_backend_e2e,
                 args.talec_iterazione_e2e,
                 args.talec_iterazione_frontend,
                 args.talec_dati_e2e,
@@ -2135,7 +2192,17 @@ def main() -> int:
                 file=sys.stderr,
             )
             return 2
-        if args.talec_ri_minima_e2e:
+        if args.ri_input is not None and not args.talec_ri_minima_backend_e2e:
+            print("FAIL: --ri-input richiede --talec-ri-minima-backend-e2e", file=sys.stderr)
+            return 2
+        if args.talec_ri_minima_backend_e2e:
+            input_ri = args.ri_input.read_bytes() if args.ri_input is not None else None
+            emit_talec_ri_minima_backend_e2e(
+                write=args.write,
+                verbose=args.verbose or args.write,
+                input_ri=input_ri,
+            )
+        elif args.talec_ri_minima_e2e:
             emit_talec_ri_minima_e2e(write=args.write, verbose=args.verbose or args.write)
         elif args.talec_ri_minima:
             emit_talec_ri_minima(write=args.write, verbose=args.verbose or args.write)

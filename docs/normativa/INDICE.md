@@ -355,6 +355,14 @@ Ultimo aggiornamento: 2026-08-16.
 | 0348 | Emissione generale di un grafo TALO a cinque oggetti | Bozza | [PNT-0348-grafo-talo-cinque-oggetti.md](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) |
 | 0349 | Pacchetto TALO topologico a cinque oggetti | Bozza | [PNT-0349-pacchetto-topologico-cinque-oggetti.md](proposte/PNT-0349-pacchetto-topologico-cinque-oggetti.md) |
 | 0350 | Rappresentazione intermedia minima tipizzata | Bozza | [PNT-0350-rappresentazione-intermedia-minima.md](proposte/PNT-0350-rappresentazione-intermedia-minima.md) |
+| 0351 | Sequenza immutabile di byte incorporata e testo UTF-8 | Bozza | [PNT-0351-sequenza-byte-testo-utf8.md](proposte/PNT-0351-sequenza-byte-testo-utf8.md) |
+| 0352 | Sequenza byte compatta come parametro di procedura | Bozza | [PNT-0352-sequenza-byte-parametrica.md](proposte/PNT-0352-sequenza-byte-parametrica.md) |
+| 0353 | Inoltro composabile di una sequenza byte compatta | Bozza | [PNT-0353-inoltro-sequenza-byte.md](proposte/PNT-0353-inoltro-sequenza-byte.md) |
+| 0354 | Vista byte immutabile con lunghezza esplicita | Bozza | [PNT-0354-vista-byte-immutabile.md](proposte/PNT-0354-vista-byte-immutabile.md) |
+| 0355 | Lunghezza byte composta verificata | Bozza | [PNT-0355-lunghezza-byte-composta-verificata.md](proposte/PNT-0355-lunghezza-byte-composta-verificata.md) |
+| 0356 | Legame immutabile di lunghezza verificato | Bozza | [PNT-0356-legame-lunghezza-verificato.md](proposte/PNT-0356-legame-lunghezza-verificato.md) |
+| 0357 | Ingresso RIM1 esterno per la parte posteriore Seed | Bozza | [PNT-0357-ingresso-rim1-esterno.md](proposte/PNT-0357-ingresso-rim1-esterno.md) |
+| 0358 | Diagnostica strutturata della parte posteriore RIM1 | Bozza | [PNT-0358-diagnostica-rim1-strutturata.md](proposte/PNT-0358-diagnostica-rim1-strutturata.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
 **Bozze** di razionalizzazione; PNT-0316 propone anche il criterio semantico di
@@ -392,11 +400,22 @@ dell'ordinamento; PNT-0347 deriva layout e rilocazioni `CALL26` dal grafo e
 rimuove la selezione dei tre linker chiusi; PNT-0348 estende lo stesso
 algoritmo a cinque TALO con un quinto fornitore realmente chiamato; PNT-0349
 porta lo stesso grafo nel percorso TALP v2 auto-delimitante; PNT-0350 separa
-una RIM1 tipizzata per procedure, locali, selezione e controllo, con adattatore
-transitorio verso la parte posteriore TALE-0. Non definiscono
-ancora un sistema di moduli generale, non sostituiscono la serie vigente e
-non autorizzano estensioni implicite. Ogni modifica osservabile continua a
-richiedere il processo previsto da PNT-0000.
+una RIM1 tipizzata per procedure, locali, selezione, controllo, iterazione e
+dati minimi, validata e consumata direttamente dalla parte posteriore;
+PNT-0351 vi aggiunge una sequenza byte/testo UTF-8 incorporata di uno…tre byte;
+PNT-0352 ne trasporta descrittore e lunghezza in esecuzione come parametro per
+valore di una procedura; PNT-0353 conserva lo stesso valore lungo una catena di
+chiamate tipizzate; PNT-0354 introduce una vista immutabile call-scoped su un
+vettore locale con puntatore e lunghezza separati; PNT-0355 ammette una somma
+chiusa di due letterali soltanto quando il compilatore ne prova il risultato
+`1…4`; PNT-0356 conserva la prova attraverso un legame immutabile e ne valida
+nuovamente la definizione nella RIM1; PNT-0357 consegna la RIM1 alla parte
+posteriore come file esterno materializzato in un involucro seedbc v1, entro
+4096 byte e senza validazione ospitante; PNT-0358 rende il rifiuto della parte
+posteriore una diagnostica binaria `TRD1` classificata e posizionata. Non definiscono ancora un
+sistema di moduli generale o capacità dinamica, non
+sostituiscono la serie vigente e non autorizzano estensioni implicite. Ogni
+modifica osservabile continua a richiedere il processo previsto da PNT-0000.
 
 ## Stati ammessi
 

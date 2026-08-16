@@ -111,9 +111,12 @@ impedimento architetturale esplicito.
 ## Rappresentazione intermedia
 
 Lo stato corrente dispone di forme TALE-0 osservabili per candidati isolati e
-della RIM1 proposta dalla PNT-0350 Bozza per procedure, legami locali,
-selezione e controllo. RIM1 è autonoma e serializzabile, ma non è ancora una RI
-generale: la parte posteriore la consuma tramite un adattatore transitorio verso TALE-0.
+della RIM1 proposta dalle PNT-0350…0358 Bozze per procedure, legami locali,
+selezione, controllo, iterazione limitata, dati minimi, sequenza/testo compatti
+passaggio e inoltro di `SequenzaByte` e una vista byte call-scoped con puntatore,
+lunghezza separata, composizione di capacità provata e suo trasporto tramite
+un legame immutabile. RIM1 è autonoma, serializzabile e
+consumata direttamente dalla parte posteriore, ma non è ancora una RI generale.
 La RI generale futura deve essere piccola, tipizzata,
 deterministica, serializzabile, verificabile separatamente e indipendente da
 AArch64. Il nucleo previsto comprende procedure, parametri, blocchi, valori,
@@ -128,6 +131,13 @@ singola statica (SSA) completa non è requisito iniziale.
 
 PNT-0350 propone il primo formato osservabile senza modificarne da sola lo
 stato normativo. Estensioni e sostituzioni del formato seguono il processo PNT.
+La catena è separata in un primo prodotto Seed da 49.792 byte che emette RIM1
+e un secondo da 30.495 byte che la valida e produce Mach-O oppure la diagnostica
+strutturata `TRD1`. PNT-0357 propone
+il contratto file esterno → involucro seedbc v1: l'ambiente ospitante copia
+byte e dimensione senza interpretare RIM1, mentre il prodotto conserva la
+validazione. Il confronto con il monolite storico da 64.780 byte è
+byte-identico.
 
 ## Misure reali di progresso
 

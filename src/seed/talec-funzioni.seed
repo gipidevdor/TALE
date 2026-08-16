@@ -381,18 +381,34 @@ procedura UgualeFormaFunzioni(s: Elenco[Byte], ai: Naturale64, af: Naturale64, b
   .
   restituisce ok.
 
-procedura InizioRecordFormaFunzioni(forma: Elenco[Byte]) restituisce Naturale64.
-  restituisce 8 più Leggi16Funzioni(forma, 6).
+procedura EFormaRiMinimaFunzioni(forma: Elenco[Byte]) restituisce Naturale64.
+  se forma[0] diverso 82; allora restituisce 0.; altrimenti sia ok: Naturale64 = 1.
+  .
+  se forma[1] diverso 73; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se forma[2] diverso 77; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se forma[3] diverso 49; allora restituisce 0.; altrimenti restituisce 1.
 
-# Validatore difensivo della forma TALE-0 candidata. Verifica entrambe le
-# firme: T0F1 funzioni, T0V1 locali, T0S1 selezione pura, T0C1 controllo e
-# T0I1 iterazione limitata.
+procedura InizioRecordFormaFunzioni(forma: Elenco[Byte]) restituisce Naturale64.
+  se EFormaRiMinimaFunzioni(forma) uguale 1; allora restituisce 12.; altrimenti restituisce 8 più Leggi16Funzioni(forma, 6).
+
+procedura InizioProvenienzaFormaFunzioni(forma: Elenco[Byte]) restituisce Naturale64.
+  se EFormaRiMinimaFunzioni(forma) uguale 1; allora restituisce 12 più Leggi16Funzioni(forma, 8).; altrimenti restituisce 8.
+
+procedura DimensioneProvenienzaFormaFunzioni(forma: Elenco[Byte]) restituisce Naturale64.
+  se EFormaRiMinimaFunzioni(forma) uguale 1; allora restituisce Leggi16Funzioni(forma, 10).; altrimenti restituisce Leggi16Funzioni(forma, 6).
+
+# Validatore difensivo delle forme tipizzate TALE-0 e RIM1 candidate. Verifica
+# le firme T0F1 funzioni, T0V1 locali, T0S1 selezione pura, T0C1 controllo,
+# T0I1 iterazione limitata e T0D1 dati minimi.
 procedura UgualeNomeIncorporatoFunzioni(forma: Elenco[Byte], ai: Naturale64, af: Naturale64, bi: Naturale64, bf: Naturale64) restituisce Naturale64.
   se (af meno ai) diverso (bf meno bi); allora restituisce 0.; altrimenti sia k: Naturale64 = 0.
   .
+  sia base: Naturale64 = InizioProvenienzaFormaFunzioni(forma).
   sia ok: Naturale64 = 1.
   mentre k minore (af meno ai); ripeti
-    se forma[8 più ai più k] diverso forma[8 più bi più k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    se forma[base più ai più k] diverso forma[base più bi più k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
     .
     sia k: Naturale64 = k più 1.
   .
@@ -425,6 +441,40 @@ procedura ValidaDoppioPrestitoChiamataFunzioni(forma: Elenco[Byte], p: Naturale6
   se forma[p meno 4] diverso 29; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
   se forma[p meno 2] diverso 29; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
   se forma[p meno 3] uguale forma[p meno 1]; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ValidaVistaByteChiamataFunzioni(forma: Elenco[Byte], p: Naturale64, limiti_locali: Naturale64) restituisce Naturale64.
+  se forma[p meno 5] uguale 29; allora sia letterale: Naturale64 = 1.; altrimenti sia letterale: Naturale64 = 0.
+  se letterale uguale 1; allora sia tag_lunghezza: Naturale64 = forma[p meno 3].; altrimenti sia tag_lunghezza: Naturale64 = 10.
+  se tag_lunghezza diverso 10; allora sia letterale: Naturale64 = 0.; altrimenti sia letterale: Naturale64 = letterale.
+  se letterale uguale 1; allora sia riservato_lunghezza: Naturale64 = forma[p meno 1].; altrimenti sia riservato_lunghezza: Naturale64 = 0.
+  se riservato_lunghezza diverso 0; allora sia letterale: Naturale64 = 0.; altrimenti sia letterale: Naturale64 = letterale.
+  se letterale uguale 1; allora sia lunghezza: Naturale64 = forma[p meno 2].; altrimenti sia lunghezza: Naturale64 = 0.
+  se forma[p meno 9] uguale 29; allora sia composta: Naturale64 = 1.; altrimenti sia composta: Naturale64 = 0.
+  se composta uguale 1; allora sia tag_lunghezza: Naturale64 = forma[p meno 7].; altrimenti sia tag_lunghezza: Naturale64 = 10.
+  se tag_lunghezza diverso 10; allora sia composta: Naturale64 = 0.; altrimenti sia composta: Naturale64 = composta.
+  se composta uguale 1; allora sia tag_lunghezza: Naturale64 = forma[p meno 4].; altrimenti sia tag_lunghezza: Naturale64 = 10.
+  se tag_lunghezza diverso 10; allora sia composta: Naturale64 = 0.; altrimenti sia composta: Naturale64 = composta.
+  se composta uguale 1; allora sia tag_somma: Naturale64 = forma[p meno 1].; altrimenti sia tag_somma: Naturale64 = 13.
+  se tag_somma diverso 13; allora sia composta: Naturale64 = 0.; altrimenti sia composta: Naturale64 = composta.
+  se composta uguale 1; allora sia riservati: Naturale64 = forma[p meno 5] più forma[p meno 2].; altrimenti sia riservati: Naturale64 = 0.
+  se riservati maggiore 0; allora sia composta: Naturale64 = 0.; altrimenti sia composta: Naturale64 = composta.
+  se composta uguale 1; allora sia lunghezza: Naturale64 = forma[p meno 6] più forma[p meno 3].; altrimenti sia lunghezza: Naturale64 = lunghezza.
+  se forma[p meno 4] uguale 29; allora sia nominale: Naturale64 = 1.; altrimenti sia nominale: Naturale64 = 0.
+  se nominale uguale 1; allora sia tag_locale: Naturale64 = forma[p meno 2].; altrimenti sia tag_locale: Naturale64 = 16.
+  se tag_locale diverso 16; allora sia nominale: Naturale64 = 0.; altrimenti sia nominale: Naturale64 = nominale.
+  se nominale uguale 1; allora sia indice_locale: Naturale64 = forma[p meno 1].; altrimenti sia indice_locale: Naturale64 = 0.
+  se nominale uguale 1; allora sia lunghezza: Naturale64 = (limiti_locali diviso Potenza2Funzioni(indice_locale per 3)) meno (((limiti_locali diviso Potenza2Funzioni(indice_locale per 3)) diviso 8) per 8).; altrimenti sia lunghezza: Naturale64 = lunghezza.
+  se letterale più composta più nominale diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se lunghezza uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se lunghezza maggiore 4; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ValidaVistaByteElementoFunzioni(forma: Elenco[Byte], p: Naturale64) restituisce Naturale64.
+  se forma[p meno 10] diverso 11; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se forma[p meno 9] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se forma[p meno 8] diverso 11; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se forma[p meno 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se forma[p meno 6] diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se forma[p meno 3] diverso 10; allora restituisce 0.; altrimenti restituisce 1.
 
 procedura ValidaRamoControlloFunzioni(forma: Elenco[Byte], dim_forma: Naturale64, inizio: Naturale64, fine: Naturale64, arita: Naturale64, sorgente_dim: Naturale64, locali_esterni: Naturale64, attesi: Naturale64, profilo: Naturale64) restituisce Naturale64.
   sia p: Naturale64 = inizio.
@@ -612,13 +662,23 @@ procedura ValidaAggregatoTale0Funzioni(forma: Elenco[Byte], p: Naturale64, tag: 
   se tag uguale 28; allora sia operazione: Naturale64 = 1.; altrimenti sia operazione: Naturale64 = operazione.
   se tag uguale 29; allora sia operazione: Naturale64 = 1.; altrimenti sia operazione: Naturale64 = operazione.
   se tag uguale 31; allora sia operazione: Naturale64 = 1.; altrimenti sia operazione: Naturale64 = operazione.
+  se tag uguale 32; allora sia operazione: Naturale64 = 1.; altrimenti sia operazione: Naturale64 = operazione.
   .
   se operazione uguale 0; allora restituisce 1.; altrimenti sia valido: Naturale64 = 1.
+  se variabili uguale 14; allora sia operazione_vista: Naturale64 = 0.; altrimenti sia operazione_vista: Naturale64 = 1.
+  se tag uguale 26; allora sia operazione_vista: Naturale64 = 1.; altrimenti sia operazione_vista: Naturale64 = operazione_vista.
+  se tag uguale 29; allora sia operazione_vista: Naturale64 = 1.; altrimenti sia operazione_vista: Naturale64 = operazione_vista.
+  se tag uguale 32; allora sia operazione_vista: Naturale64 = 1.; altrimenti sia operazione_vista: Naturale64 = operazione_vista.
+  se operazione_vista uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
   .
   se variabili minore 6; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
   se tag uguale 22; allora sia profilo_compatto: Naturale64 = 0.; altrimenti sia profilo_compatto: Naturale64 = 1.
   se variabili uguale 6; allora sia profilo_compatto: Naturale64 = 1.; altrimenti sia profilo_compatto: Naturale64 = profilo_compatto.
   se variabili uguale 7; allora sia profilo_compatto: Naturale64 = 1.; altrimenti sia profilo_compatto: Naturale64 = profilo_compatto.
+  se variabili uguale 11; allora sia profilo_compatto: Naturale64 = 1.; altrimenti sia profilo_compatto: Naturale64 = profilo_compatto.
+  se variabili uguale 12; allora sia profilo_compatto: Naturale64 = 1.; altrimenti sia profilo_compatto: Naturale64 = profilo_compatto.
+  se variabili uguale 13; allora sia profilo_compatto: Naturale64 = 1.; altrimenti sia profilo_compatto: Naturale64 = profilo_compatto.
+  se variabili uguale 14; allora sia profilo_compatto: Naturale64 = 1.; altrimenti sia profilo_compatto: Naturale64 = profilo_compatto.
   se profilo_compatto uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
   se tag uguale 26; allora sia profilo_memoria: Naturale64 = 0.; altrimenti sia profilo_memoria: Naturale64 = 1.
   se tag uguale 27; allora sia profilo_memoria: Naturale64 = 0.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
@@ -629,10 +689,18 @@ procedura ValidaAggregatoTale0Funzioni(forma: Elenco[Byte], p: Naturale64, tag: 
   se tag uguale 28; allora sia profilo_memoria: Naturale64 = variabili meno 7.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
   se tag uguale 29; allora sia profilo_memoria: Naturale64 = variabili meno 8.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
   se tag uguale 31; allora sia profilo_memoria: Naturale64 = variabili meno 8.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
+  se tag uguale 32; allora sia profilo_memoria: Naturale64 = variabili meno 13.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
   se tag uguale 29; allora sia profilo_doppio: Naturale64 = variabili meno 9.; altrimenti sia profilo_doppio: Naturale64 = 0.
   se tag uguale 31; allora sia profilo_doppio: Naturale64 = variabili meno 9.; altrimenti sia profilo_doppio: Naturale64 = profilo_doppio.
   se profilo_doppio uguale 1; allora sia profilo_memoria: Naturale64 = 1.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
+  se variabili uguale 14; allora sia profilo_memoria: Naturale64 = 1.; altrimenti sia profilo_memoria: Naturale64 = profilo_memoria.
   se profilo_memoria diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se variabili uguale 14; allora sia byte_vista: Naturale64 = 1.; altrimenti sia byte_vista: Naturale64 = 0.
+  se tag diverso 26; allora sia byte_vista: Naturale64 = 0.; altrimenti sia byte_vista: Naturale64 = byte_vista.
+  se byte_vista uguale 1; allora sia byte_vista: Naturale64 = forma[p più 2] più forma[p più 4] più forma[p più 6] più forma[p più 8].; altrimenti sia byte_vista: Naturale64 = 0.
+  se byte_vista maggiore 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tag uguale 32; allora sia vista_valida: Naturale64 = ValidaVistaByteElementoFunzioni(forma, p).; altrimenti sia vista_valida: Naturale64 = 1.
+  se vista_valida uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
   .
   se tag uguale 22; allora sia lunghezza: Naturale64 = forma[p più 7].; altrimenti sia lunghezza: Naturale64 = 1.
   .
@@ -650,6 +718,7 @@ procedura ValidaAggregatoTale0Funzioni(forma: Elenco[Byte], p: Naturale64, tag: 
   se tag uguale 27; allora sia richiesti: Naturale64 = 1.; altrimenti sia richiesti: Naturale64 = richiesti.
   se tag uguale 28; allora sia richiesti: Naturale64 = 3.; altrimenti sia richiesti: Naturale64 = richiesti.
   se tag uguale 31; allora sia richiesti: Naturale64 = 3.; altrimenti sia richiesti: Naturale64 = richiesti.
+  se tag uguale 32; allora sia richiesti: Naturale64 = 4.; altrimenti sia richiesti: Naturale64 = richiesti.
   .
   se profondita minore richiesti; allora restituisce 0.; altrimenti restituisce 1.
 
@@ -658,28 +727,51 @@ procedura AritaFirmaTale0Funzioni(arita_raw: Naturale64, profilo: Naturale64) re
   sia arita: Naturale64 = arita_raw meno (tipo per 128).
   se tipo maggiore 1; allora restituisce 99.; altrimenti sia valida: Naturale64 = 1.
   .
+  se profilo uguale 13; allora sia firma_scalare: Naturale64 = arita per (1 meno tipo).; altrimenti sia firma_scalare: Naturale64 = 0.
+  se profilo uguale 14; allora sia firma_scalare: Naturale64 = arita per (1 meno tipo).; altrimenti sia firma_scalare: Naturale64 = firma_scalare.
+  se firma_scalare maggiore 0; allora restituisce 99.; altrimenti sia valida: Naturale64 = valida.
+  .
   se tipo uguale 1; allora sia valida: Naturale64 = profilo meno 6.; altrimenti sia valida: Naturale64 = valida.
   se tipo uguale 1; allora sia profilo_prestito: Naturale64 = profilo meno 8.; altrimenti sia profilo_prestito: Naturale64 = 0.
   se profilo_prestito uguale 1; allora sia valida: Naturale64 = 1.; altrimenti sia valida: Naturale64 = valida.
   se profilo_prestito uguale 2; allora sia valida: Naturale64 = 1.; altrimenti sia valida: Naturale64 = valida.
+  se profilo uguale 12; allora sia valida: Naturale64 = 1.; altrimenti sia valida: Naturale64 = valida.
+  se profilo uguale 13; allora sia valida: Naturale64 = 1.; altrimenti sia valida: Naturale64 = valida.
+  se profilo uguale 14; allora sia valida: Naturale64 = 1.; altrimenti sia valida: Naturale64 = valida.
   .
   se valida diverso 1; allora restituisce 99.; altrimenti sia valida: Naturale64 = valida.
   .
   se tipo uguale 1; allora sia valida: Naturale64 = 2 meno arita.; altrimenti sia valida: Naturale64 = valida.
   se profilo_prestito uguale 2; allora sia valida: Naturale64 = 3 meno arita.; altrimenti sia valida: Naturale64 = valida.
+  se profilo uguale 14; allora sia profilo_vista: Naturale64 = tipo.; altrimenti sia profilo_vista: Naturale64 = 0.
+  se profilo_vista uguale 1; allora sia valida: Naturale64 = 3 meno arita.; altrimenti sia valida: Naturale64 = valida.
   .
   se valida diverso 1; allora restituisce 99.; altrimenti restituisce arita.
 
-procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+procedura ProfiloValidazioneRiMinimaFunzioni(profilo: Naturale64) restituisce Naturale64.
+  se profilo uguale 6; allora restituisce 11.; altrimenti sia risultato: Naturale64 = profilo.
+  .
+  se profilo uguale 7; allora restituisce 12.; altrimenti sia risultato: Naturale64 = risultato.
+  .
+  se profilo uguale 8; allora restituisce 13.; altrimenti sia risultato: Naturale64 = risultato.
+  .
+  se profilo uguale 9; allora restituisce 14.; altrimenti restituisce risultato.
+
+procedura ValidaFormaTipizzataFunzioni(forma: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
   se dim minore 8; allora restituisce 0.; altrimenti sia ok: Naturale64 = 1.
   .
-  se forma[0] diverso 84; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  sia ok: Naturale64 = EFormaRiMinimaFunzioni(forma).
+  se forma[0] uguale 84; allora sia variabili: Naturale64 = 1.; altrimenti sia variabili: Naturale64 = 0.
   .
-  se forma[1] diverso 48; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  se forma[1] diverso 48; allora sia variabili: Naturale64 = 0.; altrimenti sia variabili: Naturale64 = variabili.
   .
-  se forma[3] diverso 49; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  se forma[3] diverso 49; allora sia variabili: Naturale64 = 0.; altrimenti sia variabili: Naturale64 = variabili.
   .
-  se forma[2] uguale 70; allora sia variabili: Naturale64 = 0.; altrimenti sia variabili: Naturale64 = 11.
+  se variabili uguale 1; allora sia ok: Naturale64 = ok più 1.; altrimenti sia ok: Naturale64 = ok.
+  .
+  se ok diverso 1; allora restituisce 0.; altrimenti sia variabili: Naturale64 = 15.
+  .
+  se forma[2] uguale 70; allora sia variabili: Naturale64 = 0.; altrimenti sia variabili: Naturale64 = variabili.
   .
   se forma[2] uguale 86; allora sia variabili: Naturale64 = 1.; altrimenti sia variabili: Naturale64 = variabili.
   .
@@ -696,13 +788,24 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
   se forma[2] uguale 80; allora sia variabili: Naturale64 = 7.; altrimenti sia variabili: Naturale64 = variabili.
   .
   se forma[2] uguale 77; allora sia variabili: Naturale64 = 8.; altrimenti sia variabili: Naturale64 = variabili.
+  .
   se forma[2] uguale 82; allora sia variabili: Naturale64 = 9.; altrimenti sia variabili: Naturale64 = variabili.
+  .
   se forma[2] uguale 66; allora sia variabili: Naturale64 = 10.; altrimenti sia variabili: Naturale64 = variabili.
   .
-  se variabili maggiore 10; allora restituisce 0.; altrimenti sia sorgente_dim: Naturale64 = Leggi16Funzioni(forma, 6).
+  se forma[2] uguale 81; allora sia variabili: Naturale64 = 11.; altrimenti sia variabili: Naturale64 = variabili.
+  se forma[2] uguale 76; allora sia variabili: Naturale64 = 12.; altrimenti sia variabili: Naturale64 = variabili.
+  se forma[2] uguale 78; allora sia variabili: Naturale64 = 13.; altrimenti sia variabili: Naturale64 = variabili.
+  se forma[2] uguale 87; allora sia variabili: Naturale64 = 14.; altrimenti sia variabili: Naturale64 = variabili.
   .
-  sia q: Naturale64 = 8 più sorgente_dim.
+  se EFormaRiMinimaFunzioni(forma) uguale 1; allora sia variabili: Naturale64 = ProfiloValidazioneRiMinimaFunzioni(forma[4]).; altrimenti sia variabili: Naturale64 = variabili.
+  .
+  se variabili maggiore 14; allora restituisce 0.; altrimenti sia sorgente_dim: Naturale64 = DimensioneProvenienzaFormaFunzioni(forma).
+  .
+  sia q: Naturale64 = InizioRecordFormaFunzioni(forma).
   se q maggiore dim; allora restituisce 0.; altrimenti sia attese: Naturale64 = Leggi16Funzioni(forma, 4).
+  .
+  se EFormaRiMinimaFunzioni(forma) uguale 1; allora sia attese: Naturale64 = Leggi16Funzioni(forma, 6).; altrimenti sia attese: Naturale64 = attese.
   .
   sia trovate: Naturale64 = 0.
   mentre q minore dim; ripeti
@@ -736,6 +839,7 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
     .
     se p maggiore (fine meno 2); allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
     .
+    sia parametro: Naturale64 = p.
     se forma[fine meno 2] diverso 14; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
     .
     se forma[fine meno 1] diverso 2; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
@@ -823,6 +927,7 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
       se tag uguale 28; allora sia riconosciuto: Naturale64 = 1.; altrimenti sia riconosciuto: Naturale64 = riconosciuto.
       se tag uguale 29; allora sia riconosciuto: Naturale64 = 1.; altrimenti sia riconosciuto: Naturale64 = riconosciuto.
       se tag uguale 31; allora sia riconosciuto: Naturale64 = 1.; altrimenti sia riconosciuto: Naturale64 = riconosciuto.
+      se tag uguale 32; allora sia riconosciuto: Naturale64 = 1.; altrimenti sia riconosciuto: Naturale64 = riconosciuto.
       .
       se ValidaAggregatoTale0Funzioni(forma, p, tag, variabili, profondita) uguale 0; allora restituisce 0.; altrimenti sia profondita: Naturale64 = profondita.
       .
@@ -834,6 +939,7 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
       se tag uguale 24; allora sia profondita: Naturale64 = profondita meno 2.; altrimenti sia profondita: Naturale64 = profondita.
       se tag uguale 28; allora sia profondita: Naturale64 = profondita meno 2.; altrimenti sia profondita: Naturale64 = profondita.
       se tag uguale 31; allora sia profondita: Naturale64 = profondita meno 2.; altrimenti sia profondita: Naturale64 = profondita.
+      se tag uguale 32; allora sia profondita: Naturale64 = profondita meno 3.; altrimenti sia profondita: Naturale64 = profondita.
       .
       se tag uguale 13; allora sia riconosciuto: Naturale64 = 1.; altrimenti sia riconosciuto: Naturale64 = riconosciuto.
       .
@@ -987,6 +1093,8 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
       .
       se tag uguale 25; allora sia firma_chiamata: Naturale64 = ValidaDoppioPrestitoChiamataFunzioni(forma, p).; altrimenti sia firma_chiamata: Naturale64 = 1.
       se variabili uguale 10; allora sia chiamata_valida: Naturale64 = chiamata_valida per firma_chiamata.; altrimenti sia chiamata_valida: Naturale64 = chiamata_valida.
+      se tag uguale 25; allora sia firma_chiamata: Naturale64 = ValidaVistaByteChiamataFunzioni(forma, p, parametro diviso 65536).; altrimenti sia firma_chiamata: Naturale64 = 1.
+      se variabili uguale 14; allora sia chiamata_valida: Naturale64 = chiamata_valida per firma_chiamata.; altrimenti sia chiamata_valida: Naturale64 = chiamata_valida.
       .
       se chiamata_valida uguale 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
       .
@@ -1020,6 +1128,19 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
       .
       se tag uguale 15; allora sia riconosciuto: Naturale64 = 1.; altrimenti sia riconosciuto: Naturale64 = riconosciuto.
       .
+      se tag uguale 15; allora sia firma_chiamata: Naturale64 = p meno (parametro meno ((parametro diviso 65536) per 65536)).; altrimenti sia firma_chiamata: Naturale64 = 0.
+      se firma_chiamata uguale 3; allora sia somma_valida: Naturale64 = forma[p meno 3].; altrimenti sia somma_valida: Naturale64 = 0.
+      se somma_valida uguale 10; allora sia somma_valida: Naturale64 = forma[p meno 1].; altrimenti sia somma_valida: Naturale64 = 1.
+      se somma_valida uguale 0; allora sia somma_valida: Naturale64 = forma[p meno 2].; altrimenti sia somma_valida: Naturale64 = 0.
+      se firma_chiamata uguale 7; allora sia somma_valida: Naturale64 = forma[p meno 7] più forma[p meno 4] più forma[p meno 1].; altrimenti sia somma_valida: Naturale64 = somma_valida.
+      se firma_chiamata uguale 7; allora sia firma_chiamata: Naturale64 = forma[p meno 5] più forma[p meno 2].; altrimenti sia firma_chiamata: Naturale64 = 0.
+      se somma_valida uguale 33; allora sia somma_valida: Naturale64 = forma[p meno 6] più forma[p meno 3].; altrimenti sia somma_valida: Naturale64 = somma_valida.
+      se firma_chiamata diverso 0; allora sia somma_valida: Naturale64 = 0.; altrimenti sia somma_valida: Naturale64 = somma_valida.
+      se forma[p meno 9] uguale 26; allora sia somma_valida: Naturale64 = 0.; altrimenti sia somma_valida: Naturale64 = somma_valida.
+      se somma_valida maggiore 4; allora sia somma_valida: Naturale64 = 0.; altrimenti sia somma_valida: Naturale64 = somma_valida.
+      se tag uguale 15; allora sia parametro: Naturale64 = parametro più (somma_valida per 65536 per Potenza2Funzioni(locali per 3)).; altrimenti sia parametro: Naturale64 = parametro.
+      se tag uguale 15; allora sia parametro: Naturale64 = ((parametro diviso 65536) per 65536) più p più 6.; altrimenti sia parametro: Naturale64 = parametro.
+      .
       se forma[p meno 9] uguale 26; allora sia definizione_valida: Naturale64 = 1.; altrimenti sia definizione_valida: Naturale64 = 0.
       se tag diverso 15; allora sia definizione_valida: Naturale64 = 0.; altrimenti sia definizione_valida: Naturale64 = definizione_valida.
       se definizione_valida uguale 1; allora sia nome_i: Naturale64 = nome_i più Potenza2Funzioni(locali).; altrimenti sia nome_i: Naturale64 = nome_i.
@@ -1042,12 +1163,18 @@ procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restitu
   .
   se trovate diverso attese; allora restituisce 0.; altrimenti restituisce 1.
 
+procedura ValidaTale0FormaFunzioni(forma: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+  se dim minore 8; allora restituisce 0.; altrimenti sia ok: Naturale64 = 1.
+  .
+  se EFormaRiMinimaFunzioni(forma) uguale 1; allora restituisce 0.; altrimenti restituisce ValidaFormaTipizzataFunzioni(forma, dim).
+
 procedura SorgenteFormaFunzioni(forma: Elenco[Byte]) restituisce Elenco[Byte].
-  sia n: Naturale64 = Leggi16Funzioni(forma, 6).
+  sia n: Naturale64 = DimensioneProvenienzaFormaFunzioni(forma).
+  sia base: Naturale64 = InizioProvenienzaFormaFunzioni(forma).
   sia s: Elenco[Byte] = [].
   sia i: Naturale64 = 0.
   mentre i minore n; ripeti
-    sia s: Elenco[Byte] = s più [forma[8 più i]].
+    sia s: Elenco[Byte] = s più [forma[base più i]].
     sia i: Naturale64 = i più 1.
   .
   restituisce s.
@@ -1105,6 +1232,7 @@ procedura IstruzioniEspressioneFunzioni(forma: Elenco[Byte], q0: Naturale64, fin
     se tag uguale 29; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
     se tag uguale 29; allora sia costo: Naturale64 = 2.; altrimenti sia costo: Naturale64 = costo.
     se tag uguale 31; allora sia costo: Naturale64 = 11.; altrimenti sia costo: Naturale64 = costo.
+    se tag uguale 32; allora sia costo: Naturale64 = 11.; altrimenti sia costo: Naturale64 = costo.
     .
     se tag uguale 19; allora sia dim_v: Naturale64 = Leggi16Funzioni(forma, q più 1).; altrimenti sia dim_v: Naturale64 = 0.
     .
@@ -1374,6 +1502,8 @@ procedura EmettiEspressioneFormaFunzioni(s: Elenco[Byte], forma: Elenco[Byte], d
     se tag uguale 29; allora sia costo: Naturale64 = 8.; altrimenti sia costo: Naturale64 = costo.
     se tag uguale 31; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(4165011426) più Pack32Funzioni(4165011425) più Pack32Funzioni(4165011424) più Pack32Funzioni(4181721088) più Pack32Funzioni(3531604099) più Pack32Funzioni(3942842431) più Pack32Funzioni(3548179492) più Pack32Funzioni(2596545536) più Pack32Funzioni(2453683200) più Pack32Funzioni(2592088128) più Pack32Funzioni(4162785248).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
     se tag uguale 31; allora sia costo: Naturale64 = 44.; altrimenti sia costo: Naturale64 = costo.
+    se tag uguale 32; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(4165011426) più Pack32Funzioni(4165011425) più Pack32Funzioni(4165011427) più Pack32Funzioni(4165011424) più Pack32Funzioni(4181721088) più Pack32Funzioni(3942842431) più Pack32Funzioni(3548179492) più Pack32Funzioni(2596545536) più Pack32Funzioni(2453683200) più Pack32Funzioni(2592088128) più Pack32Funzioni(4162785248).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+    se tag uguale 32; allora sia costo: Naturale64 = 44.; altrimenti sia costo: Naturale64 = costo.
     se tag uguale 24; allora sia costo: Naturale64 = 40.; altrimenti sia costo: Naturale64 = costo.
     .
     se tag uguale 19; allora sia dim_v: Naturale64 = Leggi16Funzioni(forma, q più 1).; altrimenti sia dim_v: Naturale64 = 0.
@@ -1594,7 +1724,7 @@ procedura TalecFunzioniTaloTale0(forma: Elenco[Byte], dim: Naturale64) restituis
 #
 # RIM1 separa il flusso tipizzato dalla provenienza: intestazione di 12 byte,
 # record semantici autodelimitati, poi tabella UTF-8 di provenienza. Il primo
-# profilo riusa deliberatamente le operazioni tipizzate TALE-0 10..19; non
+# profilo riusa deliberatamente le operazioni tipizzate TALE-0 10..24; non
 # contiene istruzioni AArch64 né informazioni di disposizione macchina.
 
 procedura Pack16RiMinima(n: Naturale64) restituisce Elenco[Byte].
@@ -1616,7 +1746,19 @@ procedura ProfiloRiMinimaDaTale0(forma: Elenco[Byte]) restituisce Naturale64.
   .
   se forma[2] uguale 83; allora restituisce 2.; altrimenti sia profilo: Naturale64 = profilo.
   .
-  se forma[2] uguale 67; allora restituisce 3.; altrimenti restituisce profilo.
+  se forma[2] uguale 67; allora restituisce 3.; altrimenti sia profilo: Naturale64 = profilo.
+  .
+  se forma[2] uguale 73; allora restituisce 4.; altrimenti sia profilo: Naturale64 = profilo.
+  .
+  se forma[2] uguale 68; allora restituisce 5.; altrimenti sia profilo: Naturale64 = profilo.
+  .
+  se forma[2] uguale 81; allora restituisce 6.; altrimenti sia profilo: Naturale64 = profilo.
+  .
+  se forma[2] uguale 76; allora restituisce 7.; altrimenti sia profilo: Naturale64 = profilo.
+  .
+  se forma[2] uguale 78; allora restituisce 8.; altrimenti sia profilo: Naturale64 = profilo.
+  .
+  se forma[2] uguale 87; allora restituisce 9.; altrimenti restituisce profilo.
 
 procedura FirmaTale0RiMinima(profilo: Naturale64) restituisce Elenco[Byte].
   se profilo uguale 0; allora restituisce [84,48,70,49].; altrimenti sia firma: Elenco[Byte] = [].
@@ -1625,12 +1767,24 @@ procedura FirmaTale0RiMinima(profilo: Naturale64) restituisce Elenco[Byte].
   .
   se profilo uguale 2; allora restituisce [84,48,83,49].; altrimenti sia firma: Elenco[Byte] = firma.
   .
-  se profilo uguale 3; allora restituisce [84,48,67,49].; altrimenti restituisce firma.
+  se profilo uguale 3; allora restituisce [84,48,67,49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se profilo uguale 4; allora restituisce [84,48,73,49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se profilo uguale 5; allora restituisce [84,48,68,49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se profilo uguale 6; allora restituisce [84,48,81,49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se profilo uguale 7; allora restituisce [84,48,76,49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se profilo uguale 8; allora restituisce [84,48,78,49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se profilo uguale 9; allora restituisce [84,48,87,49].; altrimenti restituisce firma.
 
 procedura TraduciTale0RiMinima(forma: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
   se ValidaTale0FormaFunzioni(forma, dim) uguale 0; allora restituisce [].; altrimenti sia profilo: Naturale64 = ProfiloRiMinimaDaTale0(forma).
   .
-  se profilo maggiore 3; allora restituisce [].; altrimenti sia dim_provenienza: Naturale64 = Leggi16Funzioni(forma, 6).
+  se profilo maggiore 9; allora restituisce [].; altrimenti sia dim_provenienza: Naturale64 = Leggi16Funzioni(forma, 6).
   .
   sia inizio_record: Naturale64 = 8 più dim_provenienza.
   sia dim_record: Naturale64 = dim meno inizio_record.
@@ -1659,21 +1813,22 @@ procedura ValidaRiMinima(ri: Elenco[Byte], dim: Naturale64) restituisce Naturale
   .
   se ri[3] diverso 49; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
   .
-  se ri[4] maggiore 3; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
+  se ri[4] maggiore 9; allora restituisce 0.; altrimenti sia ok: Naturale64 = ok.
   .
   se ri[5] diverso 0; allora restituisce 0.; altrimenti sia dim_record: Naturale64 = Leggi16Funzioni(ri, 8).
   .
   sia dim_provenienza: Naturale64 = Leggi16Funzioni(ri, 10).
-  se (12 più dim_record più dim_provenienza) diverso dim; allora restituisce 0.; altrimenti sia forma: Elenco[Byte] = RicostruisciTale0RiMinima(ri, dim).
+  se (12 più dim_record più dim_provenienza) diverso dim; allora restituisce 0.; altrimenti sia fine_record: Naturale64 = 12 più dim_record.
   .
-  se ValidaTale0FormaFunzioni(forma, 8 più dim_record più dim_provenienza) uguale 0; allora restituisce 0.; altrimenti restituisce 1.
+  se ValidaFormaTipizzataFunzioni(ri, fine_record) uguale 0; allora restituisce 0.; altrimenti restituisce 1.
 
 procedura Tale0DaRiMinima(ri: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
   se ValidaRiMinima(ri, dim) uguale 0; allora restituisce [].; altrimenti restituisce RicostruisciTale0RiMinima(ri, dim).
 
 procedura TalecRiTalo(ri: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
-  sia forma: Elenco[Byte] = Tale0DaRiMinima(ri, dim).
-  se ValidaRiMinima(ri, dim) uguale 0; allora restituisce [].; altrimenti restituisce TalecFunzioniTaloTale0(forma, 8 più Leggi16Funzioni(ri, 8) più Leggi16Funzioni(ri, 10)).
+  se ValidaRiMinima(ri, dim) uguale 0; allora restituisce [].; altrimenti sia fine_record: Naturale64 = 12 più Leggi16Funzioni(ri, 8).
+  .
+  restituisce TalecFunzioniTaloForma(SorgenteFormaFunzioni(ri), ri, fine_record).
 
 procedura ConImprontaZeroFormaFunzioni(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
   sia r: Elenco[Byte] = [].
@@ -1820,21 +1975,55 @@ procedura TalecControlloE2ECanone() restituisce Elenco[Byte].
   restituisce TaleldFunzioniForma(talo, Leggi64Funzioni(talo, 16)).
 
 procedura TalecRiMinimaCanone() restituisce Elenco[Byte].
-  sia testo: Elenco[Byte] = TestoCanoneControlloF0().
-  sia analisi: Elenco[Byte] = TalecControlloFrontend(testo, 197).
+  sia testo: Elenco[Byte] = TestoCanoneVisteByteF0().
+  sia analisi: Elenco[Byte] = TalecVisteByteFrontend(testo, 309).
   se ErroreRisultatoF0(analisi) diverso 0; allora restituisce [].; altrimenti sia dim_forma: Naturale64 = DimRisultatoF0(analisi).
   .
   sia forma: Elenco[Byte] = DatiRisultatoF0(analisi).
   restituisce TraduciTale0RiMinima(forma, dim_forma).
 
 procedura TalecRiMinimaE2ECanone() restituisce Elenco[Byte].
-  sia testo: Elenco[Byte] = TestoCanoneControlloF0().
-  sia analisi: Elenco[Byte] = TalecControlloFrontend(testo, 197).
+  sia testo: Elenco[Byte] = TestoCanoneVisteByteF0().
+  sia analisi: Elenco[Byte] = TalecVisteByteFrontend(testo, 309).
   se ErroreRisultatoF0(analisi) diverso 0; allora restituisce [].; altrimenti sia dim_forma: Naturale64 = DimRisultatoF0(analisi).
   .
   sia forma: Elenco[Byte] = DatiRisultatoF0(analisi).
   sia ri: Elenco[Byte] = TraduciTale0RiMinima(forma, dim_forma).
   se ValidaRiMinima(ri, dim_forma più 4) uguale 1; allora sia talo: Elenco[Byte] = TalecRiTalo(ri, dim_forma più 4).; altrimenti restituisce [].
+  .
+  restituisce TaleldFunzioniForma(talo, Leggi64Funzioni(talo, 16)).
+
+# L'involucro seedbc passa i byte RIM1 e la loro dimensione come parametri.
+# Questo stadio non incorpora alcun riferimento e valida prima dell'emissione.
+procedura PosErroreRiMinima(ri: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+  se dim minore 12; allora restituisce dim.; altrimenti sia pos: Naturale64 = 0.
+  .
+  se ri[0] diverso 82; allora restituisce 0.; altrimenti sia pos: Naturale64 = pos.
+  .
+  se ri[1] diverso 73; allora restituisce 1.; altrimenti sia pos: Naturale64 = pos.
+  .
+  se ri[2] diverso 77; allora restituisce 2.; altrimenti sia pos: Naturale64 = pos.
+  .
+  se ri[3] diverso 49; allora restituisce 3.; altrimenti sia pos: Naturale64 = pos.
+  .
+  se ri[4] maggiore 9; allora restituisce 4.; altrimenti sia pos: Naturale64 = pos.
+  .
+  se ri[5] diverso 0; allora restituisce 5.; altrimenti sia attesa: Naturale64 = 12 più Leggi16Funzioni(ri, 8) più Leggi16Funzioni(ri, 10).
+  .
+  se attesa minore dim; allora restituisce attesa.; altrimenti sia pos: Naturale64 = pos.
+  .
+  se attesa maggiore dim; allora restituisce dim.; altrimenti sia pos: Naturale64 = pos.
+  .
+  restituisce 12.
+
+# TRD1 | lunghezza-codice u16 | codice UTF-8 | offset-byte u32.
+procedura DiagnosticaRiMinima(ri: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  se ValidaRiMinima(ri, dim) uguale 1; allora restituisce [].; altrimenti sia codice: Elenco[Byte] = [84,65,76,69,45,69,45,84,65,76,69,67,45,82,73,45,70,79,82,77,65,45,48,48,49].
+  .
+  restituisce [84,82,68,49,25,0] più codice più Pack32Funzioni(PosErroreRiMinima(ri, dim)).
+
+procedura TalecRiMinimaBackendE2E(ri: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  se ValidaRiMinima(ri, dim) uguale 0; allora restituisce DiagnosticaRiMinima(ri, dim).; altrimenti sia talo: Elenco[Byte] = TalecRiTalo(ri, dim).
   .
   restituisce TaleldFunzioniForma(talo, Leggi64Funzioni(talo, 16)).
 

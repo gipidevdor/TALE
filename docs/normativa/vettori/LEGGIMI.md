@@ -23,7 +23,7 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [doppio-prestito/](doppio-prestito/) | PNT-0328 Bozza: due prestiti immutabili simultanei e proprietari distinti |
 | [moduli/](moduli/) | PNT-0330 Bozza: libreria/principale sorgente e corpus negativo di interfaccia |
 | [moduli-multipli/](moduli-multipli/) | PNT-0331…0347 Bozze: TALI v1, diamante condiviso, TALP, piano topologico ed emissione generale |
-| [ri-minima/](ri-minima/) | PNT-0350 Bozza: riferimento RIM1 per procedure, locali e controllo |
+| [ri-minima/](ri-minima/) | PNT-0350…0358 Bozze: riferimento RIM1 diretto, ingresso esterno e diagnostica TRD1 |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
@@ -71,7 +71,7 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-piano-parametrico-tale` | [`verifica-piano-parametrico-tale.py`](../../../strumenti/verifica-piano-parametrico-tale.py) | PNT-0345 Bozza: unico piano N=2…4 e instradamento dei tre linker |
 | `make verifica-pacchetto-topologico-tale` | [`verifica-pacchetto-topologico-tale.py`](../../../strumenti/verifica-pacchetto-topologico-tale.py) | PNT-0346/0349 Bozza: validazione TALP, piano N=2…5 da simboli e validazione finale separata |
 | `make verifica-emissione-generale-tale` | [`verifica-emissione-generale-tale.py`](../../../strumenti/verifica-emissione-generale-tale.py) | PNT-0347/0348 Bozza: layout N=2…5, `CALL26`, quinto fornitore reale, rinomina e negativi |
-| `make verifica-ri-minima-tale` | [`verifica-ri-minima-tale.py`](../../../strumenti/verifica-ri-minima-tale.py) | PNT-0350 Bozza: RIM1, oracolo, andata/ritorno, parte posteriore e negativi |
+| `make verifica-ri-minima-tale` | [`verifica-ri-minima-tale.py`](../../../strumenti/verifica-ri-minima-tale.py) | PNT-0350…0358 Bozze: RIM1, ingresso esterno, parte posteriore e diagnostiche negative |
 | `make verifica-seed-lower` | [`seed-lower.py`](../../../strumenti/seed-lower.py) | `.seed` ≡ golden `*.seedbc.bin` (Onda D; ≠ prodotto) |
 
 Nessuno di questi script è `talec`, `taleas` o `taleld`.

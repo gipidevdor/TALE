@@ -63,6 +63,7 @@ def main() -> int:
 
     for nome, emetti in (
         ("talec-ri-minima", em.emit_talec_ri_minima),
+        ("talec-ri-minima-backend-e2e", em.emit_talec_ri_minima_backend_e2e),
         ("talec-ri-minima-e2e", em.emit_talec_ri_minima_e2e),
         ("taleld-pacchetto-topologico-cinque", em.emit_taleld_pacchetto_topologico_cinque),
         ("taleld-emissione-generale-cinque", em.emit_taleld_emissione_generale_cinque),
@@ -148,6 +149,40 @@ def main() -> int:
             err = 1
         else:
             print(f"OK  emit --{nome} ≡ {nome}.seedbc.bin ({len(want)} byte)")
+
+    ri_path = ROOT / "docs/normativa/vettori/ri-minima/controllo.rim1.hex"
+    ri_esterna = bytes.fromhex(ri_path.read_text(encoding="utf-8"))
+    try:
+        em.emit_talec_ri_minima_backend_e2e(
+            write=False, verbose=False, input_ri=b"\0" * 4097
+        )
+    except RuntimeError as exc:
+        if "oltre 4096 byte" not in str(exc):
+            print(f"FAIL: errore inatteso sul limite RIM1: {exc}", file=sys.stderr)
+            err = 1
+    else:
+        print("FAIL: ingresso RIM1 oltre 4096 byte accettato", file=sys.stderr)
+        err = 1
+    ri_binaria = ROOT / "build/verifica-ri-input.rim1"
+    ri_binaria.parent.mkdir(exist_ok=True)
+    ri_binaria.write_bytes(ri_esterna)
+    r_ri = subprocess.run(
+        [
+            sys.executable,
+            str(EMIT),
+            "--talec-ri-minima-backend-e2e",
+            "--ri-input",
+            str(ri_binaria),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+    )
+    if r_ri.returncode != 0:
+        print(r_ri.stderr or "FAIL: --ri-input binario rifiutato", file=sys.stderr)
+        err = 1
+    else:
+        print("OK  limite RIM1 4096 byte e --ri-input binario applicati senza semantica ospitante")
 
     r = subprocess.run(
         [sys.executable, str(EMBED), "--all", "--check"],

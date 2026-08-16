@@ -45,10 +45,11 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 candidati attuati | Valutazione del solo ramo scelto e flusso verificabile sottoposti al processo |
 | Cicli | Candidato attuato, PNT-0322 Bozza | Iterazione limitata e riduzione immutabile sottoposte al processo |
 | Strutture dati | Vettori candidati da 1…3 membri per valore e da quattro membri posseduto nel prodotto, PNT-0324…0326 Bozze | Sottoporre i profili al processo e definire composizione senza alias impliciti |
-| Riferimenti e memoria | Possesso PNT-0326, prestito singolo PNT-0327 e doppio prestito PNT-0328 nel prodotto Seed, tutte Bozze | Estendere la composizione senza alias impliciti né fuga |
+| Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
+| Riferimenti e memoria | Possesso PNT-0326, prestiti PNT-0327/0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, tutte Bozze | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
 | Compilazione separata | TALP v2 con 2–5 TALO → piano → layout e `CALL26` generali → Mach-O, PNT-0329…0349 Bozze | Collezione dinamica o più definizioni/sezioni dati |
-| Rappresentazione intermedia | RIM1 candidata per procedure, locali, selezione e controllo, PNT-0350 Bozza | Eliminare l'adattatore TALE-0 e rappresentare iterazione e dati |
+| Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
 | Autocompilazione riproducibile | Non attuato | Generazioni successive di `talec` coincidono secondo il contratto adottato |
@@ -68,8 +69,8 @@ serializzata autonoma.
 | Albero sintattico | Non autonomo | Definire una forma osservabile senza confonderla con TALE-0 |
 | Risoluzione dei nomi | Osservabile fino al candidato `T0B1`, inclusi locali posseduti e due prestiti espliciti | Estendere la gerarchia oltre blocchi e cicli terminali |
 | Controllo dei tipi | Parziale nei profili correnti | Produrre esito tipato indipendente dall'abbassamento |
-| TALE-0 | Osservabile fino a `T0B1` | Consolidare forme componibili e validate indipendentemente |
-| Rappresentazione intermedia | RIM1 osservabile e validata per i profili 0…3; parte posteriore ancora adattata via TALE-0 | Consumare RIM1 direttamente e aggiungere blocchi per l'iterazione |
+| TALE-0 | Osservabile fino a `T0W1` | Consolidare forme componibili e validate indipendentemente |
+| Rappresentazione intermedia | RIM1 osservabile, fornita come file esterno, validata e consumata direttamente per i profili 0…9 | Aggiungere capacità e diagnostica coordinandole con proprietà e prestiti |
 | Selezione delle istruzioni | Parziale, incorporata nel backend | Rendere verificabile la mappatura RI → AArch64 |
 | AArch64 | Osservabile nel profilo | Estendere catalogo e validazione con le capacità semantiche |
 | TALO | Osservabile e validato | Supportare le nuove forme senza perdere determinismo |
@@ -123,6 +124,29 @@ Il varco di **due prestiti immutabili simultanei** è proposto da PNT-0328 e
 attuato nel prodotto Seed: due proprietari distinti attraversano `T0B1`, gli
 indirizzi sono valutati da sinistra a destra e passano separatamente in `X0` e
 `X1`; alias duplicati, omissioni di `presta` e vettori compatti sono rifiutati.
+
+Il varco di **vista byte immutabile con lunghezza esplicita** è proposto da
+PNT-0354 e attuato nel prodotto Seed: un vettore locale di quattro byte resta
+posseduto dal chiamante, mentre `presta(dati)` e una lunghezza letterale `1…4`
+attraversano `T0W1` e RIM1 profilo 9 in `X0`/`X1`. L'operazione 32 totalizza
+l'accesso rispetto al limite dinamico e il prestito termina al ritorno.
+
+Il varco di **lunghezza byte composta verificata** è proposto da PNT-0355 e
+attuato nello stesso `T0W1`/RIM1 profilo 9: `1 più 0` e `1 più 1` restano
+operazioni osservabili, mentre frontend e validatore RIM1 provano staticamente
+che il risultato appartenga a `1…4`. Il valore calcolato raggiunge `X1` senza
+saturazione o normalizzazione nascosta.
+
+Il varco di **legame immutabile di lunghezza verificato** è proposto da
+PNT-0356 e attuato nello stesso profilo: `limite = 1 più 1` produce una
+definizione `15`, il punto d'uso resta una lettura locale `16` e il validatore
+RIM1 ricostruisce la prova dalla definizione. La parte posteriore carica realmente la
+cella del frame in `X1`. Il prodotto è inoltre separato al confine RIM1: il
+primo stadio da 49.792 byte emette 421 byte osservabili. PNT-0357 propone
+l'involucro seedbc che riceve quegli stessi byte come file esterno; il secondo
+stadio da 30.495 byte li valida nel prodotto e produce Mach-O byte-identico al
+monolite storico da 64.780 byte. L'ambiente ospitante materializza soltanto i
+byte e non interpreta RIM1.
 
 Il varco di **collegamento separato minimo** è proposto da PNT-0329 e attuato
 al confine oggetto: libreria e principale sono TALO v1 distinti, il riferimento

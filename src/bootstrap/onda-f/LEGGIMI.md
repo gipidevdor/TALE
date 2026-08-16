@@ -45,11 +45,22 @@ fornitore `_identita` è realmente chiamato e la VM conserva l'uscita 42.
 PNT-0349 trasporta lo stesso grafo in TALP v2, validando cinque intervalli
 prima di pianificazione ed emissione.
 PNT-0350 rende osservabile una rappresentazione intermedia minima, tipizzata,
-serializzabile e indipendente da AArch64 per procedure, legami locali,
-selezione e controllo. Il backend usa ancora un adattatore transitorio che
-ricostruisce TALE-0: la rimozione dell'adattatore è il varco successivo.
+serializzabile e indipendente da AArch64; PNT-0351 vi aggiunge sequenza byte e
+testo UTF-8 compatti, PNT-0352 il loro passaggio per valore, PNT-0353
+l'inoltro lungo più chiamate, PNT-0354 una vista byte call-scoped con
+puntatore e lunghezza separati, PNT-0355 la prima somma di lunghezza provata e
+PNT-0356 il suo trasporto tramite un legame immutabile verificato, PNT-0357
+l'ingresso RIM1 esterno della parte posteriore e PNT-0358 la diagnostica
+strutturata `TRD1` sugli ingressi illeciti.
+La parte posteriore valida e consuma direttamente
+tutti i dieci profili, senza ricostruire TALE-0.
 Frontend, TALE-0, backend e collegamento candidati sono attuati in Seed; le
 Bozze non estendono il canone Accettato.
+Il prodotto RIM1 è separato in due SeedBC da 49.792 e 30.495 byte. Il confine
+RIM1 da 421 byte e il Mach-O finale coincidono byte per byte con il prodotto
+monolitico storico da 64.780 byte. L'uscita del primo stadio alimenta come file
+esterno l'involucro seedbc v1 della parte posteriore; il prodotto Seed conserva
+l'autorità di validazione e produce codice, posizione e formato diagnostico.
 
 ## Catena dimostrata
 

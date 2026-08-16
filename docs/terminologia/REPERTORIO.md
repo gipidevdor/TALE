@@ -150,8 +150,56 @@ Forme vietate: `IR` usato al posto di RI nella nuova prosa italiana.
 Corrispondente internazionale: *intermediate representation* (IR).
 Da non confondere con: TALE-0, albero sintattico astratto, AArch64.
 Ambito: compilazione.
-Fonte normativa: PNT-0001 Accettata, sezioni sull'architettura del compilatore; PNT-0350 Bozza per RIM1.
-Note di migrazione: RIM1 è un candidato minimo attuato e non costituisce ancora la RI generale.
+Fonte normativa: PNT-0001 Accettata, sezioni sull'architettura del compilatore; PNT-0350 Bozza per RIM1, PNT-0357 per il suo ingresso esterno e PNT-0358 per la diagnostica TRD1.
+Note di migrazione: RIM1 è un candidato minimo attuato, serializzato in un file esterno e consumato direttamente fino alla vista byte puntatore-lunghezza; gli errori sono candidati strutturati, ma RIM1 non costituisce ancora la RI generale.
+
+## Vista byte
+
+Termine principale: vista byte
+Categoria: tipi e memoria
+Stato: Proposto
+Definizione: prestito immutabile call-scoped su un prefisso di un vettore byte posseduto, rappresentato da puntatore e lunghezza esplicita.
+Forma tecnica: `VistaByte`.
+Forme ammesse: vista byte; `VistaByte` nel sorgente e nei contratti tecnici.
+Forme sconsigliate: fetta, slice non qualificato.
+Forme vietate: sequenza byte quando il valore è una coppia puntatore-lunghezza.
+Corrispondente internazionale: *byte view*, *borrowed byte slice*.
+Da non confondere con: `SequenzaByte`, che è un descrittore compatto passato per valore.
+Ambito: PNT-0354…0356 Bozze e profilo candidato `T0W1`.
+Fonte normativa: PNT-0354…0356 Bozze.
+Note di migrazione: il termine è candidato e non estende il canone finché le proposte restano Bozze.
+
+## Lunghezza composta verificata
+
+Termine principale: lunghezza composta verificata
+Categoria: tipi e capacità
+Stato: Proposto
+Definizione: lunghezza ottenuta da una forma aritmetica chiusa il cui risultato è dimostrato staticamente entro la capacità ammessa.
+Forma tecnica: nel profilo minimo, `LetteraleIntero più LetteraleIntero` con risultato `1…4`.
+Forme ammesse: lunghezza composta verificata; somma di lunghezza provata.
+Forme sconsigliate: lunghezza dinamica, quando il valore è interamente determinato in compilazione.
+Forme vietate: lunghezza sicura senza indicare quale prova o controllo la renda tale.
+Corrispondente internazionale: *statically verified composed length*.
+Da non confondere con: limitazione o saturazione in esecuzione, che PNT-0355 non ammette.
+Ambito: PNT-0355 Bozza e profilo candidato `T0W1`.
+Fonte normativa: PNT-0355 Bozza.
+Note di migrazione: il termine è candidato e non estende il canone finché PNT-0355 resta Bozza.
+
+## Legame di lunghezza verificato
+
+Termine principale: legame di lunghezza verificato
+Categoria: tipi e capacità
+Stato: Proposto
+Definizione: legame locale immutabile `Intero` il cui inizializzatore chiuso dimostra staticamente una lunghezza entro la capacità ammessa e la cui prova viene ricostruita al confine RIM1.
+Forma tecnica: nel profilo minimo, un letterale o una somma esatta di due letterali con risultato `1…4`, usato senza ulteriore aritmetica.
+Forme ammesse: legame di lunghezza verificato; limite nominale verificato.
+Forme sconsigliate: intervallo del nome, perché il candidato conserva un singolo valore provato e non un intervallo generale.
+Forme vietate: lunghezza dinamica verificata, in assenza di controllo in esecuzione.
+Corrispondente internazionale: *verified length binding*.
+Da non confondere con: metadato serializzato autorevole; RIM1 ricostruisce la prova dall'inizializzatore osservabile.
+Ambito: PNT-0356 Bozza e profilo candidato `T0W1`.
+Fonte normativa: PNT-0356 Bozza.
+Note di migrazione: il termine è candidato e non estende il canone finché PNT-0356 resta Bozza.
 
 ## Fondazione
 

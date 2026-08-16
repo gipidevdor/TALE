@@ -23,8 +23,8 @@ PNT-0005.
 | [`talec.seed`](talec.seed) | F2/F3a…F3km: parser LL(1) consolidato, diagnostiche, A64 e TALO |
 | [`talec.seedbc.*`](talec.seedbc.bin) | Seedbc VM ingresso `TalecExit42` → A64 |
 | [`talec-talo.seedbc.*`](talec-talo.seedbc.bin) | Seedbc VM ingresso `TalecTaloExit42` → TALO |
-| [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318…0328/0350 Bozze: backend AArch64 e rappresentazione intermedia minima RIM1 con procedure, locali, selezione e controllo |
-| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318…0328 Bozze: parser, forme `T0F1`…`T0B1`, ambiti, tipi e diagnostica TFD1 |
+| [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318…0328/0350…0358 Bozze: parte posteriore AArch64, ingresso RIM1 esterno e diagnostica TRD1 |
+| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318…0328/0351…0356 Bozze: parser, forme `T0F1`…`T0B1`, `T0Q1`, `T0L1`, `T0N1` e `T0W1`, ambiti, tipi, UTF-8 e diagnostica TFD1 |
 | [`talec-funzioni-e2e.seedbc.*`](talec-funzioni-e2e.seedbc.bin) | VM: sorgente → TALE-0 → TALO → Mach-O pre-firma |
 | [`talec-funzioni.seedbc.*`](talec-funzioni.seedbc.bin) | Seedbc VM → TALO funzioni da 274 byte |
 | [`talec-funzioni-macho.seedbc.*`](talec-funzioni-macho.seedbc.bin) | Seedbc VM → Mach-O pre-firma da 20.480 byte |
@@ -34,8 +34,9 @@ PNT-0005.
 | [`talec-selezione-e2e.seedbc.*`](talec-selezione-e2e.seedbc.bin) | VM: sorgente → `T0S1` → TALO → Mach-O pre-firma |
 | [`talec-controllo-frontend.seedbc.*`](talec-controllo-frontend.seedbc.bin) | VM: sorgente con ambiti e controllo → forma `T0C1` |
 | [`talec-controllo-e2e.seedbc.*`](talec-controllo-e2e.seedbc.bin) | VM: sorgente → `T0C1` → TALO → Mach-O pre-firma |
-| [`talec-ri-minima.seedbc.*`](talec-ri-minima.seedbc.bin) | VM: sorgente di controllo → TALE-0 → RIM1 serializzata e validata |
-| [`talec-ri-minima-e2e.seedbc.*`](talec-ri-minima-e2e.seedbc.bin) | VM: sorgente → TALE-0 → RIM1 → adattatore transitorio → TALO → Mach-O pre-firma |
+| [`talec-ri-minima.seedbc.*`](talec-ri-minima.seedbc.bin) | VM: `VistaByte` → `T0W1` → RIM1 profilo 9 serializzata e validata |
+| [`talec-ri-minima-backend-e2e.seedbc.*`](talec-ri-minima-backend-e2e.seedbc.bin) | VM: file RIM1 esterno → TALO/Mach-O oppure diagnostica TRD1; parte posteriore separata da 30.495 byte |
+| [`talec-ri-minima-e2e.seedbc.*`](talec-ri-minima-e2e.seedbc.bin) | VM: `VistaByte` → `T0W1` → RIM1 profilo 9 → TALO diretto → Mach-O pre-firma |
 | [`talec-iterazione-frontend.seedbc.*`](talec-iterazione-frontend.seedbc.bin) | VM: sorgente con riduzione finita → forma `T0I1` |
 | [`talec-iterazione-e2e.seedbc.*`](talec-iterazione-e2e.seedbc.bin) | VM: sorgente → `T0I1` → TALO → Mach-O pre-firma |
 | [`talec-dati-frontend.seedbc.*`](talec-dati-frontend.seedbc.bin) | VM: coppia letterale indicizzabile → forma `T0D1` |

@@ -50,7 +50,15 @@ host. Non sono stati rilevati fallimenti preesistenti.
 | PNT-0347 | Qualitativa proposta | layout e rilocazioni `CALL26` derivati dal grafo senza linker di profilo |
 | PNT-0348 | Qualitativa proposta | pianificazione ed emissione generali estese a un quinto fornitore realmente chiamato |
 | PNT-0349 | Qualitativa proposta | TALP v2 auto-delimitante esteso allo stesso grafo di cinque oggetti |
-| PNT-0350 | Qualitativa proposta | RIM1 tipizzata e serializzabile fra TALE-0 e generazione del codice |
+| PNT-0350 | Qualitativa proposta | RIM1 tipizzata, serializzabile e consumata direttamente; profili, confine e diagnostica estesi da PNT-0351…0358 |
+| PNT-0351 | Qualitativa proposta | sequenza byte/testo UTF-8 compatta attraversata da `T0Q1` a RIM1 profilo 6 e Mach-O |
+| PNT-0352 | Qualitativa proposta | descrittore `SequenzaByte` con lunghezza conservata in esecuzione, passato per valore alla stessa procedura in `T0L1`/RIM1 profilo 7 |
+| PNT-0353 | Qualitativa proposta | descrittore `SequenzaByte` conservato lungo due chiamate tipizzate in `T0N1`/RIM1 profilo 8 |
+| PNT-0354 | Qualitativa proposta | vista byte call-scoped su memoria posseduta, ABI `X0` puntatore/`X1` lunghezza e accesso totalizzato in `T0W1`/RIM1 profilo 9 |
+| PNT-0355 | Qualitativa proposta | somma chiusa di due letterali provata in `1…4`, conservata in `T0W1`/RIM1 e calcolata in `X1` |
+| PNT-0356 | Qualitativa proposta | proprietà `1…4` associata a un legame immutabile, ricostruita dalla definizione RIM1 e caricata dal frame in `X1` |
+| PNT-0357 | Qualitativa proposta | file RIM1 esterno materializzato senza semantica ospitante e validato dalla parte posteriore Seed |
+| PNT-0358 | Qualitativa proposta | diagnostica TRD1 classificata e posizionata per gli ingressi RIM1 illeciti |
 
 La parte quantitativa non è inutile: ha esercitato il ciclo consolidato, il
 limite seedbc e il corpus diagnostico. Dopo la generalizzazione interna del
@@ -76,7 +84,7 @@ La pianificazione usa due assi indipendenti:
 
 | Asse | Tratto corrente | Prossimo avanzamento |
 | --- | --- | --- |
-| Verticale | sorgente → TALE-0 tipizzata → RIM1 → AArch64 → TALO → TALI → TALP v2 → piano → layout/`CALL26` → Mach-O; RIM1 è attraversata sulla macchina di fondazione | consumo RIM1 diretto, poi sequenze e testo per la parte anteriore |
+| Verticale | sorgente → TALE-0 tipizzata → file RIM1 esterno → AArch64 → TALO → TALI → TALP v2 → piano → layout/`CALL26` → Mach-O; due prodotti Seed da 49.792/30.495 byte e diagnostica TRD1 | capacità dinamica controllata |
 | Orizzontale | letterali → nomi → espressioni → procedure → legami locali → selezione → ambiti → controllo → iterazione → vettore nominabile → passaggio per valore → possesso locale → due prestiti call-scoped → libreria non foglia → dipendenza condivisa candidata | catalogo e firma parametrici |
 
 Ogni onda successiva deve dichiarare: quale nuova classe di programmi diventa
