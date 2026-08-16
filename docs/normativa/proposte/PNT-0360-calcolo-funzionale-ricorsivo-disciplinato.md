@@ -38,7 +38,7 @@ grado: G2
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, 0003, 0005, 0013, 0318, 0321, 0350, 0359 |
 | Grado | G2 |
-| Stato attuativo | Oracolo nativo sia diretto sia tramite TALE-0 semantica e RI generale; prodotto Seed assente |
+| Stato attuativo | Oracolo nativo completo; prodotto Seed con ricorsione diretta o mutua fra due funzioni, su `n meno 1`, composta mediante catene di somme scalari |
 
 ## 2. Abstract
 
@@ -114,8 +114,8 @@ e risorse appartengano al contratto dichiarato.
 
 ### 5.4 TALE-0 e RI
 
-Il primo disegno isolato `T0K1` prevedeva di estendere i record tipizzati di
-controllo con:
+La forma di migrazione `T0K1` distingue nel prodotto le dichiarazioni funzione.
+Il suo profilo ricorsivo prevede di estendere i record tipizzati di controllo con:
 
 | Codice | Operazione | Effetto tipato |
 | ---: | --- | --- |
@@ -125,9 +125,17 @@ Il controllo conserva l'operazione 17 di uguaglianza e la diramazione 19. Le
 chiamate restano operazione 12: la ricorsione è una proprietà verificata del
 grafo, non una nuova istruzione.
 
-L'attuazione successiva usa invece la TALE-0 semantica di PNT-0363 e la RI a
-blocchi di PNT-0364. Finché le proposte restano Bozze, `T0K1` e un eventuale
-profilo RIM1 10 restano alternative non attuate e non costituiscono formati.
+L'uscita osservabile usa la TALE-0 semantica di PNT-0363 e la codifica `T0Z1`
+di PNT-0365. `T0K1` è soltanto il ponte interno già attuato per la categoria
+funzione: il codice 33 è attuato nel prodotto sia fra letterali sia, nel primo
+profilo ricorsivo, sull'argomento `n meno 1` della chiamata nel ramo
+protetto da `n uguale 0`; il risultato ricorsivo può inoltre partecipare a una
+catena di somme con letterali e parametro. Il prodotto riconosce sia l'arco
+diretto sia una componente di esattamente due funzioni con archi reciproci,
+entrambi protetti e decrescenti. Rifiuta sottrazione nulla, doppio arco, arco
+non decrescente, ricorsione nel caso base e chiamate in avanti estranee alla
+coppia; componenti più grandi e forme di corpo più generali restano non attuate. Un
+eventuale profilo RIM1 10 resta un'alternativa non attuata.
 
 ### 5.5 Convenzione AArch64
 

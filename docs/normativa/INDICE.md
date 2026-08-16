@@ -369,6 +369,7 @@ Ultimo aggiornamento: 2026-08-16.
 | 0362 | Funzioni pure, procedure ed effetti dichiarati | Bozza | [PNT-0362-funzioni-procedure-effetti.md](proposte/PNT-0362-funzioni-procedure-effetti.md) |
 | 0363 | TALE-0 semantica v1 | Bozza | [PNT-0363-tale-zero-semantica-v1.md](proposte/PNT-0363-tale-zero-semantica-v1.md) |
 | 0364 | RI generale a blocchi v1 | Bozza | [PNT-0364-ri-generale-a-blocchi-v1.md](proposte/PNT-0364-ri-generale-a-blocchi-v1.md) |
+| 0365 | Codifica binaria della TALE-0 semantica v1 | Bozza | [PNT-0365-codifica-binaria-tale-zero-semantica.md](proposte/PNT-0365-codifica-binaria-tale-zero-semantica.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
 **Bozze** di razionalizzazione; PNT-0316 propone anche il criterio semantico di
@@ -425,7 +426,9 @@ primo calcolo funzionale ricorsivo disciplinato e il dimostratore Fibonacci;
 PNT-0361 definisce il calcolo fondamentale; PNT-0362 distingue funzione pura,
 procedura ed effetti dichiarati; PNT-0363 propone una TALE-0 semantica centrale;
 PNT-0364 propone una RI generale a blocchi e ne prova nell'oracolo la catena
-fino al Mach-O con uscita 55. Non definiscono ancora un
+fino al Mach-O con uscita 55; PNT-0365 propone `T0Z1`, prima codifica binaria
+centrale, e ne attua nel prodotto Seed procedure, funzioni e alternative pure.
+Non definiscono ancora un
 sistema di moduli generale o capacità dinamica, non
 sostituiscono la serie vigente e non autorizzano estensioni implicite. Ogni
 modifica osservabile continua a richiedere il processo previsto da PNT-0000.

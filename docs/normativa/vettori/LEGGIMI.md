@@ -76,6 +76,7 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-ri-minima-tale` | [`verifica-ri-minima-tale.py`](../../../strumenti/verifica-ri-minima-tale.py) | PNT-0350…0358 Bozze: RIM1, ingresso esterno, parte posteriore e diagnostiche negative |
 | `make verifica-funzionale-ricorsivo-tale` | [`verifica-funzioni-tale.py`](../../../strumenti/verifica-funzioni-tale.py) | PNT-0360 Bozza: oracolo TALE-0 testuale → AArch64 → TALO → Mach-O, `fibonacci(10) = 55`; non prodotto Seed/RIM1 |
 | `make verifica-nucleo-semantico-tale` | [`verifica-nucleo-semantico-tale.py`](../../../strumenti/verifica-nucleo-semantico-tale.py) | PNT-0361…0364 Bozze: TALE-0 semantica → RI a blocchi → AArch64/TALO/Mach-O e cinque RI ostili |
+| `make verifica-tale0-semantica-seed` | [`verifica-tale0-semantica-seed.py`](../../../strumenti/verifica-tale0-semantica-seed.py) | PNT-0365 Bozza: venticinque forme `T0F1`/`T0S1`/`T0K1` → `T0Z1`, incluse catene ricorsive di somme e una coppia mutuamente ricorsiva; confronto semantico e ventitré ingressi ostili |
 | `make verifica-seed-lower` | [`seed-lower.py`](../../../strumenti/seed-lower.py) | `.seed` ≡ golden `*.seedbc.bin` (Onda D; ≠ prodotto) |
 
 Nessuno di questi script è `talec`, `taleas` o `taleld`.

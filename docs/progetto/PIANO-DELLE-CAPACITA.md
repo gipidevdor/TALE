@@ -25,7 +25,7 @@ di completamento; PNT applicabili e PNT ancora necessarie.
 | Moduli ed errori | Separare stadi e propagare errori senza sentinelle ambigue | verificatore TALE-0 | importi, esportazioni e risultato d'errore; cicli, simboli e varianti errate | PNT-0329…0349 sono Bozze; serve gestione esplicita degli errori |
 | Parte anteriore sostanziale | Produrre albero, nomi risolti e TALE-0 con il prodotto | analizzatore di espressioni | confronto differenziale e diagnostiche con posizione | nuove PNT semantiche e contratti serializzati |
 | Nucleo semantico | Stabilizzare valore, tipo, funzione, applicazione, risultato ed effetto | Fibonacci funzionale | `funzione`, riferimenti risolti, purezza e alternativa non stretta | PNT-0359/0361/0362 Bozze; oracolo iniziale completo |
-| TALE-0 centrale | Separare significato sorgente risolto dal calcolo eseguibile | Fibonacci funzionale | forma deterministica tipata senza dettagli di flusso o macchina | PNT-0363 Bozza; oracolo completo, prodotto assente |
+| TALE-0 centrale | Separare significato sorgente risolto dal calcolo eseguibile | Fibonacci funzionale | forma testuale completa nell'oracolo; venticinque `T0Z1` binarie nel prodotto, incluse catene ricorsive di somme e una coppia mutuamente ricorsiva | PNT-0363/0365 Bozze; generalizzare oltre componenti di due funzioni |
 | RI autonoma | Separare significato e macchina di destinazione | generatore e verificatore RI | RIM1 valida dieci profili nel prodotto; RI generale a blocchi valida cinque corruzioni e guida AArch64 nell'oracolo | PNT-0350…0358 e 0364 Bozze; trasferire il nuovo confine nel prodotto senza estendere Seed |
 | Parte posteriore sostanziale | Tradurre RI in AArch64, TALO e Mach-O | generatore AArch64, assemblatore e collegatore | confronto byte per byte, rilocazioni, esecuzione | estendere soltanto le PNT necessarie alla RI |
 | Compilazione incrociata | Costruire `talec` per Apple Silicon da una catena controllata | compilatore del Profilo | equivalenza col riferimento e inventario della base fidata | richiede contratto di costruzione e versione |
@@ -44,7 +44,9 @@ eccezioni private presentate come avanzamento dell'intera catena.
 
 ## Ordine dei prossimi incrementi
 
-1. Portare nel prodotto la TALE-0 semantica centrale senza modificare Seed.
+1. Completare nel prodotto la TALE-0 semantica centrale generalizzando la prova
+   dalle componenti di due funzioni alle componenti ricorsive generali e a operatori ulteriori, senza
+   estendere Seed.
 2. Portare nel prodotto validatore e parte posteriore della RI generale,
    conservando RIM1 come confine storico finché manca una migrazione formale.
 3. Introdurre tipi prodotto e somma soltanto dopo questi confini, quindi

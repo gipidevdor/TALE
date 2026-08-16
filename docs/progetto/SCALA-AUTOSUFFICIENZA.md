@@ -71,7 +71,7 @@ serializzata autonoma.
 | Albero sintattico | Non autonomo | Definire una forma osservabile senza confonderla con TALE-0 |
 | Risoluzione dei nomi | Osservabile fino al candidato `T0B1`, inclusi locali posseduti e due prestiti espliciti | Estendere la gerarchia oltre blocchi e cicli terminali |
 | Controllo dei tipi | Parziale nei profili correnti | Produrre esito tipato indipendente dall'abbassamento |
-| TALE-0 | Varianti di prodotto fino a `T0W1`; forma centrale PNT-0363 osservabile nell'oracolo | Portare la forma centrale nel prodotto e definirne la codifica binaria |
+| TALE-0 | Varianti storiche fino a `T0W1`; venticinque `T0Z1` PNT-0365 prodotte in Seed, incluse catene ricorsive di somme e una coppia mutua | Generalizzare oltre componenti di due funzioni e ad operatori ulteriori |
 | Rappresentazione intermedia | RIM1 nel prodotto per profili 0…9; RI generale PNT-0364 a blocchi nell'oracolo | Trasferire validatore e parte posteriore generale senza sostituire implicitamente RIM1 |
 | Selezione delle istruzioni | Osservabile dall'ingresso RI generale nel nuovo oracolo | Trasferire la mappatura nel prodotto e ampliarla soltanto su richiesta semantica |
 | AArch64 | Osservabile nel profilo | Estendere catalogo e validazione con le capacità semantiche |
@@ -89,10 +89,15 @@ Mach-O ed esecuzione nativa senza precalcolo ospitante. La selezione pura a
 valutazione completa di PNT-0320 resta inadatta al caso base perché valuta
 entrambi i rami.
 
-Il prossimo confine è il trasferimento della produzione TALE-0 e della
-validazione/parte posteriore `RI-generale-v1` nel prodotto, senza far crescere
-Seed e senza reinterpretare RIM1. Finché questi stadi non esistono, il varco
-non costituisce capacità del prodotto né estende il canone Accettato.
+Il primo tratto del confine è ora nel prodotto: PNT-0365 propone `T0Z1` e il
+trasformatore scritto in Seed produce forme centrali per sette procedure, le
+sette varianti `funzione`, quattro alternative storiche, un'alternativa
+funzionale su parametro, una sottrazione letterale, tre forme di ricorsione
+diretta disciplinata e una coppia mutuamente ricorsiva, incluse catene di somme,
+senza sorgente incorporato.
+La macchina Seed produce il canone funzionale da 108 byte in modo byte-identico.
+Restano da generalizzare le componenti ricorsive oltre due funzioni e da trasferire altri operatori e la parte posteriore
+`RI-generale-v1`, senza far crescere il linguaggio Seed né reinterpretare RIM1.
 
 | Quesito | Risposta del varco selezionato |
 | --- | --- |

@@ -34,7 +34,7 @@ grado: G2
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0013, PNT-0361, PNT-0362 |
 | Grado | G2 |
-| Stato attuativo | Forma testuale canonica nell'oracolo; formato binario e prodotto Seed assenti |
+| Stato attuativo | Forma testuale completa nell'oracolo; `T0Z1` PNT-0365 nel prodotto Seed per il primo sottoinsieme |
 
 ## 2. Abstract
 
@@ -72,8 +72,8 @@ sorgente e calcolo eseguibile.
 
 Il documento iniziale dichiara `formato: TALE-0-semantica-v1` e contiene un
 modulo con elenco ordinato di dichiarazioni. La serializzazione candidata è
-testuale UTF-8, con chiavi ordinate e senza spazi non significativi; una futura
-codifica binaria richiederà una PNT dedicata.
+testuale UTF-8, con chiavi ordinate e senza spazi non significativi; PNT-0365
+propone separatamente la codifica binaria `T0Z1`.
 
 ### 5.2 Dichiarazioni
 
@@ -104,8 +104,8 @@ il testo naturale come fonte del significato dopo la risoluzione.
 ## 6. Proprietà
 
 Forma deterministica, tipata, risolta, indipendente dalla piattaforma e
-abbassabile in più RI. La versione iniziale non è ancora una codifica binaria
-normata né copre tipi algebraici e memoria.
+abbassabile in più RI. La codifica binaria candidata `T0Z1` di PNT-0365 copre
+il primo sottoinsieme di prodotto; tipi algebraici e memoria restano assenti.
 
 ## 7. Verifica
 
@@ -133,10 +133,11 @@ ammessi senza reinterpretarli.
 
 ## 11. Domande aperte
 
-1. Codifica binaria canonica e provenienza separata.
+1. Provenienza separata per la codifica binaria candidata.
 2. Identità serializzata dei tipi nominali.
 3. Forma di tipi prodotto, somma ed errori.
 
 ## 12. Riferimenti
 
-PNT-0001 §50.5; PNT-0318…0328, PNT-0350, PNT-0361 e PNT-0362 (Bozze).
+PNT-0001 §50.5; PNT-0318…0328, PNT-0350, PNT-0361, PNT-0362 e PNT-0365
+(Bozze).

@@ -65,6 +65,21 @@ def tale0_centrale(procedure: tuple[Any, ...]) -> dict[str, Any]:
                 "tipo": "Intero",
                 "operandi": [espressione(e.sinistro, parametri), espressione(e.destro, parametri)],
             }
+        if isinstance(e, tale.Selezione):
+            return {
+                "forma": "alternativa",
+                "condizione": {
+                    "forma": "uguaglianza",
+                    "tipo": "Logico",
+                    "operandi": [
+                        espressione(e.confronto_sinistro, parametri),
+                        espressione(e.confronto_destro, parametri),
+                    ],
+                },
+                "quando_vero": espressione(e.valore_vero, parametri),
+                "quando_falso": espressione(e.valore_falso, parametri),
+                "tipo": "Intero",
+            }
         if isinstance(e, tale.Chiamata):
             return {
                 "forma": "applicazione",

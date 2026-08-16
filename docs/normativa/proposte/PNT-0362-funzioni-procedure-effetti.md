@@ -33,7 +33,7 @@ grado: G1
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0359, PNT-0361 |
 | Grado | G1 |
-| Stato attuativo | `funzione` riconosciuta dall'oracolo e distinta in TALE-0/RI; effetti non ancora sintattici |
+| Stato attuativo | `funzione` riconosciuta dall'oracolo e dal frontend Seed puro, distinta in `T0Z1`; effetti non ancora sintattici |
 
 ## 2. Abstract
 
@@ -97,6 +97,8 @@ ordinamento o eliminazione.
 2. Una funzione presenta `effetti: []`.
 3. La RI pura rifiuta un insieme di effetti non vuoto.
 4. Il canone funzionale ricorsivo contiene soltanto funzioni.
+5. Il prodotto Seed conserva la categoria di sette forme aritmetiche pure e
+   rifiuta una procedura introdotta nel profilo funzionale.
 
 ## 8. Rischi e interazioni
 

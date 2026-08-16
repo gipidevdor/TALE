@@ -330,6 +330,8 @@ OUT_TALEC_FUNZIONI_MACHO_BIN = ROOT / "src" / "seed" / "talec-funzioni-macho.see
 OUT_TALEC_FUNZIONI_MACHO_HEX = ROOT / "src" / "seed" / "talec-funzioni-macho.seedbc.hex"
 OUT_TALEC_FUNZIONI_FRONTEND_BIN = ROOT / "src" / "seed" / "talec-funzioni-frontend.seedbc.bin"
 OUT_TALEC_FUNZIONI_FRONTEND_HEX = ROOT / "src" / "seed" / "talec-funzioni-frontend.seedbc.hex"
+OUT_TALEC_TALE0_SEMANTICA_BIN = ROOT / "src" / "seed" / "talec-tale0-semantica.seedbc.bin"
+OUT_TALEC_TALE0_SEMANTICA_HEX = ROOT / "src" / "seed" / "talec-tale0-semantica.seedbc.hex"
 OUT_TALEC_FUNZIONI_E2E_BIN = ROOT / "src" / "seed" / "talec-funzioni-e2e.seedbc.bin"
 OUT_TALEC_FUNZIONI_E2E_HEX = ROOT / "src" / "seed" / "talec-funzioni-e2e.seedbc.hex"
 OUT_TALEC_VARIABILI_FRONTEND_BIN = ROOT / "src" / "seed" / "talec-variabili-frontend.seedbc.bin"
@@ -502,6 +504,28 @@ def emit_talec_funzioni_frontend(*, write: bool, verbose: bool) -> bytes:
     if write:
         OUT_TALEC_FUNZIONI_FRONTEND_BIN.write_bytes(blob)
         OUT_TALEC_FUNZIONI_FRONTEND_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_talec_tale0_semantica(*, write: bool, verbose: bool) -> bytes:
+    """PNT-0365 Bozza: T0F1 → T0Z1 nel prodotto TALE-Seed."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+    ingresso = "TalecTale0SemanticaCanone"
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-tale0-semantica.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-tale0-semantica oltre FILE_CAP")
+    if write:
+        OUT_TALEC_TALE0_SEMANTICA_BIN.write_bytes(blob)
+        OUT_TALEC_TALE0_SEMANTICA_HEX.write_text(
             bytes_to_hex_tipografico(blob), encoding="utf-8"
         )
     return blob
@@ -2019,6 +2043,11 @@ def main() -> int:
         help="emetti frontend funzioni Seed fino a TALE-0",
     )
     ap.add_argument(
+        "--talec-tale0-semantica",
+        action="store_true",
+        help="emetti produttore Seed T0F1 → T0Z1 PNT-0365",
+    )
+    ap.add_argument(
         "--talec-funzioni",
         action="store_true",
         help="emetti backend funzioni PNT-0318 (TalecFunzioniTaloExit42)",
@@ -2065,6 +2094,7 @@ def main() -> int:
                 args.abbassa_taleld_strutturato,
                 args.talec_funzioni_e2e,
                 args.talec_funzioni_frontend,
+                args.talec_tale0_semantica,
                 args.talec_funzioni,
                 args.talec_funzioni_macho,
                 args.talec_variabili_e2e,
@@ -2360,6 +2390,10 @@ def main() -> int:
             )
         elif args.talec_funzioni_frontend:
             emit_talec_funzioni_frontend(
+                write=args.write, verbose=args.verbose or args.write
+            )
+        elif args.talec_tale0_semantica:
+            emit_talec_tale0_semantica(
                 write=args.write, verbose=args.verbose or args.write
             )
         elif args.talec_funzioni_macho:

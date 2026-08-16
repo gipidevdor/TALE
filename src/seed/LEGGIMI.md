@@ -25,6 +25,7 @@ PNT-0005.
 | [`talec-talo.seedbc.*`](talec-talo.seedbc.bin) | Seedbc VM ingresso `TalecTaloExit42` → TALO |
 | [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318…0328/0350…0358 Bozze: parte posteriore AArch64, ingresso RIM1 esterno e diagnostica TRD1 |
 | [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318…0328/0351…0356 Bozze: parser, forme `T0F1`…`T0B1`, `T0Q1`, `T0L1`, `T0N1` e `T0W1`, ambiti, tipi, UTF-8 e diagnostica TFD1 |
+| [`talec-tale0-semantica.seedbc.*`](talec-tale0-semantica.seedbc.bin) | PNT-0365 Bozza: prodotto Seed `T0F1`/`T0S1`/`T0K1` → TALE-0 centrale binaria `T0Z1`, senza sorgente incorporato |
 | [`talec-funzioni-e2e.seedbc.*`](talec-funzioni-e2e.seedbc.bin) | VM: sorgente → TALE-0 → TALO → Mach-O pre-firma |
 | [`talec-funzioni.seedbc.*`](talec-funzioni.seedbc.bin) | Seedbc VM → TALO funzioni da 274 byte |
 | [`talec-funzioni-macho.seedbc.*`](talec-funzioni-macho.seedbc.bin) | Seedbc VM → Mach-O pre-firma da 20.480 byte |
@@ -212,6 +213,8 @@ prima di consumarla, emette pila temporanea, frame locali, argomenti `X0`/`X1`,
 ```bash
 make verifica-funzioni-tale
 make prova-talec-funzioni-vm
+make verifica-tale0-semantica-seed
+make prova-talec-tale0-semantica-vm
 ```
 
 Il primo comando confronta 45 forme TALE-0 prodotte con l'oracolo, verifica 57
@@ -220,6 +223,15 @@ le catene verticali dedicate a funzioni, locali, selezione, controllo e
 iterazione, incluse coppia totalizzata, vettore nominabile e passaggio del suo
 descrittore compatto per valore in `X0`, più il vettore da quattro membri
 posseduto dal frame e fino a due prestiti immutabili call-scoped distinti. Le PNT restano Bozze.
+
+Il terzo comando confronta sette procedure, le loro sette varianti `funzione`,
+quattro selezioni pure, inclusa quella annidata, un'alternativa funzionale su
+parametro, una sottrazione letterale provata, tre forme di ricorsione diretta
+disciplinata, una coppia mutuamente ricorsiva e una chiamata aciclica in avanti
+con la TALE-0 semantica centrale;
+inoltre rifiuta ingressi ostili. Il quarto ricostruisce ed
+esegue sulla macchina Seed il produttore `T0Z1`. Questo passaggio aggiunge uno
+strumento di bootstrap, non una capacità al linguaggio TALE-Seed.
 
 ## `taleas` (questo file / `taleas.seed`)
 
