@@ -1,0 +1,4 @@
+modulo applicazione.
+usa matematica.costante.
+procedura principale() restituisce Intero.
+restituisce costante().

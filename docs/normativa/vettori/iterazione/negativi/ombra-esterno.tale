@@ -1,0 +1,5 @@
+procedura principale() restituisce Intero.
+  sia totale: Intero = 0.
+  itera i da 0 fino 3 con totale: Intero = 0.
+    prosegue totale più i.
+  fine.

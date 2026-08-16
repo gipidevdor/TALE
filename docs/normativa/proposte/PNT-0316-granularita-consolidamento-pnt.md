@@ -4,7 +4,7 @@ titolo: "Granularità, consolidamento e leggibilità delle PNT"
 stato: Bozza
 tipo: Processo
 creata: 2026-08-01
-aggiornata: 2026-08-01
+aggiornata: 2026-08-16
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -28,13 +28,13 @@ grado: G1
 | Tipo | Processo |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-01 |
-| Aggiornata | 2026-08-01 |
+| Aggiornata | 2026-08-16 |
 | Discussione | — |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0000, PNT-0015 |
 | Grado | G1 |
-| Stato attuativo | Guida panoramica e oracolo F3 consolidato presenti; processo non adottato |
+| Stato attuativo | Guida panoramica, oracolo F3 e scala di autosufficienza presenti; processo non adottato |
 
 ## 2. Abstract
 
@@ -43,8 +43,11 @@ registrano singoli punti di una stessa matrice parametrica. Propone che l’unit
 normativa corrisponda a una decisione semantica o a un contratto verificabile,
 che i casi numerici ripetitivi siano affidati a vettori e prove e che le
 famiglie cumulative possano essere consolidate mediante una nuova PNT senza
-rinumerare o cancellare la storia. L’INDICE resta la fonte ufficiale degli
-stati; le viste tematiche rimangono informative.
+rinumerare o cancellare la storia. Orienta inoltre le nuove fasi verso capacità
+semantiche, autosufficienza e confini osservabili del compilatore. Distingue le
+modifiche normative da quelle attuative osservabili e da quelle interne, così
+che la prova non venga scambiata per norma. L’INDICE resta la fonte ufficiale
+degli stati; le viste tematiche rimangono informative.
 
 ## 3. Motivazione
 
@@ -66,6 +69,8 @@ Il risultato è formalmente ordinato ma sostanzialmente difficile da governare:
 4. la quantità di file rende più difficile scoprire contraddizioni reali;
 5. la crescita documentale premia il numero di casi registrati più della
    profondità semantica raggiunta.
+6. l'avanzamento del linguaggio e la maturazione degli stadi del compilatore
+   non sono valutati con un criterio comune verso l'autocompilazione.
 
 Questa deriva non invalida le PNT Accettate né le prove che le accompagnano.
 Indica però che la granularità scelta non è più ottimale.
@@ -186,14 +191,69 @@ F2–F3km. Fino all’accettazione di entrambe le proposte:
 - l’oracolo consolidato è una rifattorizzazione delle prove, non una nuova
   norma di linguaggio.
 
+### 5.8 Selezione delle fasi
+
+Una nuova fase non banale deve dichiarare prima dell'attuazione:
+
+1. quale nuova classe di programmi rende esprimibile;
+2. quale nuova proprietà del compilatore realizza;
+3. quanto avvicina alla possibilità di scrivere `talec` in TALE.
+
+La priorità va alla minima estensione **semantica** che produca risposte
+sostanziali, non al minimo scarto quantitativo rispetto al profilo precedente.
+Una fase che non avanza materialmente il terzo punto richiede una motivazione
+diversa e più forte, per esempio sicurezza, correttezza o rimozione di un
+impedimento architetturale.
+
+La vista informativa
+[`SCALA-AUTOSUFFICIENZA.md`](../../progetto/SCALA-AUTOSUFFICIENZA.md) ordina la
+dorsale semantica e registra i confini del compilatore. Non crea canone e non
+può cambiare lo stato di una PNT.
+
+### 5.9 Confini del compilatore
+
+La pianificazione deve registrare separatamente testo, analisi lessicale,
+analisi sintattica, albero sintattico, risoluzione dei nomi, controllo dei tipi,
+TALE-0, rappresentazione intermedia, selezione delle istruzioni, AArch64, TALO,
+collegamento e Mach-O. Per ciascun confine si indica se ingresso e uscita sono
+osservabili, deterministici e verificabili, oppure se il confine è ancora
+incorporato in un altro stadio.
+
+Questa regola non impone di materializzare prematuramente ogni forma. Impedisce
+però di dichiarare completo uno stadio che non possiede ancora un contratto o
+un'evidenza indipendente.
+
+### 5.10 Classificazione delle modifiche
+
+Prima dell'attuazione, una modifica deve essere assegnata a una sola delle
+seguenti categorie prevalenti:
+
+1. **normativa**: introduce o cambia sintassi, semantica, tipizzazione,
+   sicurezza della memoria, formato, interfaccia binaria, compatibilità,
+   conformità, governo o terminologia normativa; richiede una PNT secondo il
+   processo vigente;
+2. **attuativa osservabile già coperta dalla norma**: corregge o completa un
+   comportamento previsto da PNT Accettate senza cambiarne il contratto;
+   richiede prove positive e negative, evidenze riproducibili, aggiornamento
+   dello stato attuativo e della matrice di conformità, ma non una nuova PNT;
+3. **interna non osservabile**: cambia organizzazione o implementazione senza
+   mutare il contratto pubblico; richiede riesame e prove di regressione
+   proporzionate, ma non una nuova PNT.
+
+La classificazione si fonda sul comportamento e sul confine di autorità, non
+sul numero di righe o file modificati. Il codice non costituisce norma, una
+prova non crea un requisito e una PNT in Bozza non diventa vincolante perché
+attuata. Se una modifica attraversa più categorie, prevale quella normativa.
+
 ## 6. Proprietà
 
 ### 6.1 Proprietà garantite
 
 Se Accettata, la proposta rende esplicita la distinzione tra decisione e caso
 di prova, impedisce l’espansione indefinita di famiglie puramente numeriche,
-mantiene intatta la storia e fornisce un percorso di consolidamento compatibile
-con gli stati esistenti.
+mantiene intatta la storia, orienta le fasi verso capacità semantiche e rende
+visibile la maturità dei confini del compilatore. Rende inoltre riesaminabile
+la scelta tra PNT, dossier attuativo e sola regressione interna.
 
 ### 6.2 Proprietà non garantite
 
@@ -212,6 +272,10 @@ La conformità del processo richiede:
 - una vista tematica che risolva tutti i collegamenti senza contraddire
   l’INDICE;
 - una prova consolidata capace di eseguire i casi storici della famiglia F3;
+- per ogni nuova fase, risposte verificabili ai tre quesiti di §5.8;
+- aggiornamento della mappa degli stadi toccati dalla fase;
+- classificazione esplicita delle modifiche secondo §5.10 e, per quelle
+  attuative osservabili, aggiornamento della matrice di conformità;
 - `make docs-check` e `make agent-check` con esito positivo.
 
 Collegamenti di tracciabilità:
@@ -231,6 +295,9 @@ Collegamenti di tracciabilità:
 | La parametrizzazione riduce la copertura | Manifesto dei casi, estremi obbligatori e comandi storici mantenuti compatibili |
 | La testa cumulativa non rappresenta tutte le PNT anteriori | Revisione di equivalenza richiesta nella PNT consolidante |
 | Le dipendenze minime omettono un presupposto reale | Ogni dipendenza diretta deve essere motivata nella revisione |
+| La corsa all'autocompilazione salta proprietà di sicurezza | Correttezza e sicurezza restano prioritarie; §5.8 ammette impedimenti architetturali motivati |
+| La mappa degli stadi viene scambiata per una specifica | La vista è informativa; solo le PNT Accettate formano canone |
+| Una prova viene trattata come nuova norma | La classificazione di §5.10 separa contratto, evidenza attuativa e dettaglio interno |
 
 ## 9. Evoluzione e compatibilità
 
@@ -261,3 +328,6 @@ direttamente alcun profilo linguistico o di piattaforma.
 - [PNT-0317](PNT-0317-profilo-aritmetico-talec-consolidato.md)
 - [Panoramica normativa](../PANORAMICA.md)
 - [Policy evidenze](../../agentic/policy-evidenze.md)
+- [Scala di autosufficienza](../../progetto/SCALA-AUTOSUFFICIENZA.md)
+- [Strategia di autocompilazione](../../progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md)
+- [Matrice di conformità](../../progetto/MATRICE-DI-CONFORMITA.md)

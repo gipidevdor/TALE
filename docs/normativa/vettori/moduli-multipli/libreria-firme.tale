@@ -1,0 +1,7 @@
+modulo matematica.
+esporta procedura incrementa(x: Intero) restituisce Intero.
+restituisce x più 1.
+esporta procedura raddoppia(x: Intero) restituisce Intero.
+restituisce x più x.
+esporta procedura costante() restituisce Intero.
+restituisce 42.

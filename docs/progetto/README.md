@@ -63,6 +63,13 @@ e recuperare la leggibilità concettuale. Una capacità parametrica deve essere
 spiegata come capacità parametrica; i singoli casi appartengono ai vettori di
 conformità, non necessariamente a centinaia di narrazioni quasi identiche.
 
+La pianificazione segue la
+[strategia di autocompilazione](STRATEGIA-DI-AUTOCOMPILAZIONE.md) e la
+[scala di autosufficienza](SCALA-AUTOSUFFICIENZA.md): ogni fase deve aprire una
+nuova classe di programmi, maturare una proprietà del compilatore e ridurre la
+distanza da `talec` scritto in TALE. La stessa pagina distingue gli stadi che
+sono già osservabili da quelli ancora incorporati o mancanti.
+
 ## Quattro piani da non confondere
 
 | Piano | Domanda | Fonte principale |
@@ -82,5 +89,11 @@ non equivale ad adottarne le decisioni.
 
 - [Architettura del deposito e della catena](ARCHITETTURA.md)
 - [Stato effettivo e limiti](STATO.md)
+- [Scala di autosufficienza e stadi del compilatore](SCALA-AUTOSUFFICIENZA.md)
+- [Strategia di autocompilazione](STRATEGIA-DI-AUTOCOMPILAZIONE.md)
+- [Piano delle capacità](PIANO-DELLE-CAPACITA.md)
+- [Matrice di conformità](MATRICE-DI-CONFORMITA.md)
+- [Base fidata](BASE-FIDATA.md)
+- [Repertorio terminologico](../terminologia/README.md)
 - [Guida al linguaggio](../linguaggio/README.md)
 - [Panoramica normativa](../normativa/PANORAMICA.md)

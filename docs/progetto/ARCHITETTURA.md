@@ -37,7 +37,7 @@ avvio a strati:
 1. piccoli nuclei macchina, descritti e verificabili, forniscono le operazioni
    indispensabili;
 2. la macchina Seed esegue il formato `seedbc`;
-3. l’abbassatore Seed traduce i moduli TALE-Seed nel formato eseguibile dalla
+3. il traduttore Seed porta i moduli TALE-Seed nel formato eseguibile dalla
    macchina;
 4. `taleas`, `taleld` e `talec` sono espressi in TALE-Seed;
 5. l’evoluzione successiva dovrà portare gli strumenti oltre Seed e infine
@@ -52,6 +52,7 @@ Il passaggio 4 è dimostrato nel profilo del primo traguardo. Il passaggio 5 non
 | --- | --- | --- |
 | `docs/normativa/` | decisioni formali, indice, proposte, vettori normativi | una raccolta di guide informali non distinguibili dal canone |
 | `docs/progetto/` | spiegazioni stabili di identità, architettura e stato | una copia del documento fondativo |
+| `docs/terminologia/` | repertorio, corrispondenze e regole redazionali | una fonte normativa concorrente o una rinomina cieca della storia |
 | `docs/linguaggio/` | guide leggibili ai profili e ai concetti | una fonte normativa concorrente |
 | `docs/agentic/` | metodo operativo, controlli e playbook | documentazione del linguaggio destinata agli utenti |
 | `src/bootstrap/` | nuclei macchina e specifiche dell’avvio | una catena parallela affidata all’ambiente ospite |
@@ -73,6 +74,8 @@ collocati sotto `docs/`.
 | Contratto di un formato | PNT Accettata specifica e vettori da essa richiamati |
 | Comportamento del prodotto | norma applicabile più sorgente e prova riproducibile |
 | Stato di avanzamento | `docs/progetto/STATO.md`, aggiornato da evidenze eseguite |
+| Obiettivo e priorità di autocompilazione | `docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md` e `PIANO-DELLE-CAPACITA.md`, viste informative |
+| Terminologia editoriale | `docs/terminologia/REPERTORIO.md`, subordinato alle PNT Accettate |
 
 Le guide possono rendere più accessibile una fonte, ma devono sempre
 permettere di risalire all’originale.

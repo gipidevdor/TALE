@@ -1,0 +1,3 @@
+procedura principale() restituisce Intero.
+sia valore: Intero = valore più 1.
+restituisce valore.

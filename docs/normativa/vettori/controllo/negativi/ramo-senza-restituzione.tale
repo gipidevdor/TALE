@@ -1,0 +1,6 @@
+procedura principale() restituisce Intero.
+se 1 uguale 1 allora
+  sia valore: Intero = 42.
+altrimenti
+  restituisce 0.
+fine.

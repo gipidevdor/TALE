@@ -18,7 +18,7 @@ documentazione restassero in produzione a lungo termine.
 
 ## 2. Visione
 
-Inquadramento (non canone): linguaggio → toolchain → libreria standard, su
+Inquadramento (non canone): linguaggio → catena degli strumenti → biblioteca fondamentale, su
 piattaforma AArch64 / Mach-O. Identità, principi e sintassi: solo
 [PNT-0001](../normativa/proposte/PNT-0001-documento-fondativo.md) e le PNT
 **Accettate** in [`INDICE.md`](../normativa/INDICE.md). Contesto di prodotto e
@@ -99,7 +99,26 @@ letterale. Individuare e **segnalare** (nel resoconto, in review o in issue):
 Risolvere in-scope quanto rientra nel perimetro (§6). Non silenziare un
 difetto rilevato per «non allargare». Non inventare canone né aggirare freeze.
 
-## 10. Obiettivo finale e puntatori
+## 10. Ritmo semantico e autosufficienza
+
+La pianificazione privilegia la minima estensione semantica che renda
+esprimibile una nuova classe di programmi. Per ogni fase non banale dichiarare
+la nuova capacità, la nuova proprietà del compilatore e l'avanzamento concreto
+verso `talec` scritto in TALE. Una soglia interna più ampia non è di per sé un
+traguardo di prodotto.
+
+La [`scala di autosufficienza`](../progetto/SCALA-AUTOSUFFICIENZA.md) mantiene
+la dorsale fino all'autocompilazione riproducibile e lo stato osservabile dei
+confini del compilatore. È una vista informativa: le decisioni di linguaggio e
+catena continuano a seguire il processo PNT.
+
+Il traguardo e le condizioni complete sono nella
+[`strategia di autocompilazione`](../progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md).
+La nuova prosa applica il
+[`repertorio terminologico`](../terminologia/REPERTORIO.md), conservando nomi
+pubblici e identificatori storici.
+
+## 11. Obiettivo finale e puntatori
 
 Lasciare il repository più chiaro, più sicuro e più vicino al canone di
 quanto trovato — entro i limiti di §6 e di [`AGENTS.md`](../../AGENTS.md).
@@ -111,3 +130,5 @@ quanto trovato — entro i limiti di §6 e di [`AGENTS.md`](../../AGENTS.md).
 | Chiusura task | [`definition-of-done.md`](definition-of-done.md) |
 | Review | [`playbook-review.md`](playbook-review.md) |
 | Freeze path | [`coordinamento-onde.md`](coordinamento-onde.md) |
+| Strategia di autocompilazione | [`../progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md`](../progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md) |
+| Terminologia | [`../terminologia/README.md`](../terminologia/README.md) |

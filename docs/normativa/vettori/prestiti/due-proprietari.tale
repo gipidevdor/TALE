@@ -1,0 +1,7 @@
+procedura primo(dati: PrestitoVettore) restituisce Intero.
+  restituisce elemento(dati, 0, 0).
+
+procedura principale() restituisce Intero.
+  sia datiuno: Vettore = vettore(42, 1, 2, 3).
+  sia datidue: Vettore = vettore(4, 5, 6, 7).
+  restituisce primo(presta(datiuno)).

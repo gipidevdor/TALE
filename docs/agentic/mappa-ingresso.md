@@ -12,7 +12,11 @@ Versione macchina-leggibile: [`mappa-ingresso.yaml`](mappa-ingresso.yaml).
 3. [`progetto-tale.md`](progetto-tale.md) — vincoli operativi specifici di TALE.
 4. [`mandato-sviluppo.md`](mandato-sviluppo.md) — cultura (spirito critico, miglioramento circoscritto).
 5. Questa mappa: albero sotto → apri **un** playbook.
-6. `make agent-check` (e `make docs-check` se tocchi la documentazione).
+6. Per nuove capacità, leggere la
+   [strategia di autocompilazione](../progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md).
+7. Per nuova prosa, consultare il
+   [repertorio terminologico](../terminologia/REPERTORIO.md).
+8. `make agent-check` (e `make docs-check` se tocchi la documentazione).
 
 Stop. Non leggere tutto il fondativo «per abitudine»: aprilo solo se il compito
 tocca canone o §50.
@@ -60,5 +64,7 @@ Compito?
 - **Bozza ≠ Accettata.** Controlla `INDICE.md` prima di trattare una PNT come canone.
 - **Freeze:** non riscrivere percorsi critici senza coordinamento ([coordinamento-onde.md](coordinamento-onde.md)).
 - Terminologia: **piattaforma**, non «bersaglio».
+- Nuova prosa: repertorio + `make verifica-terminologia`.
+- Nuova capacità: motivazione rispetto al Profilo di autocompilazione TALE.
 - Decisioni nuove → PNT (PNT-0000), non codice vincolante inventato.
 - Numeri PNT: sempre da file + INDICE (mai da memoria di chat).

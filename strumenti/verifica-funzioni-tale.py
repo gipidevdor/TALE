@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Oracolo del profilo proposto PNT-0318 (non è ``talec``/``taleld``).
+"""Oracolo dei profili proposti PNT-0318…0328 (non è ``talec``/``taleld``).
 
 Rende verificabili analisi, TALE-0 serializzata, semantica e codifica AArch64.
 Il percorso prodotto Seed è verificato separatamente: questo file non può
@@ -22,6 +22,26 @@ from typing import NoReturn
 ROOT = Path(__file__).resolve().parents[1]
 VETTORI = ROOT / "docs" / "normativa" / "vettori" / "funzioni"
 NEGATIVI = VETTORI / "negativi"
+VETTORI_VARIABILI = ROOT / "docs" / "normativa" / "vettori" / "variabili"
+NEGATIVI_VARIABILI = VETTORI_VARIABILI / "negativi"
+VETTORI_SELEZIONE = ROOT / "docs" / "normativa" / "vettori" / "selezione"
+NEGATIVI_SELEZIONE = VETTORI_SELEZIONE / "negativi"
+VETTORI_CONTROLLO = ROOT / "docs" / "normativa" / "vettori" / "controllo"
+NEGATIVI_CONTROLLO = VETTORI_CONTROLLO / "negativi"
+VETTORI_ITERAZIONE = ROOT / "docs" / "normativa" / "vettori" / "iterazione"
+NEGATIVI_ITERAZIONE = VETTORI_ITERAZIONE / "negativi"
+VETTORI_DATI = ROOT / "docs" / "normativa" / "vettori" / "dati"
+NEGATIVI_DATI = VETTORI_DATI / "negativi"
+VETTORI_AGGREGATI = ROOT / "docs" / "normativa" / "vettori" / "aggregati"
+NEGATIVI_AGGREGATI = VETTORI_AGGREGATI / "negativi"
+VETTORI_PASSAGGIO = ROOT / "docs" / "normativa" / "vettori" / "passaggio-aggregati"
+NEGATIVI_PASSAGGIO = VETTORI_PASSAGGIO / "negativi"
+VETTORI_MEMORIA = ROOT / "docs" / "normativa" / "vettori" / "memoria-posseduta"
+NEGATIVI_MEMORIA = VETTORI_MEMORIA / "negativi"
+VETTORI_PRESTITI = ROOT / "docs" / "normativa" / "vettori" / "prestiti"
+NEGATIVI_PRESTITI = VETTORI_PRESTITI / "negativi"
+VETTORI_DOPPIO_PRESTITO = ROOT / "docs" / "normativa" / "vettori" / "doppio-prestito"
+NEGATIVI_DOPPIO_PRESTITO = VETTORI_DOPPIO_PRESTITO / "negativi"
 MACHO_REF = ROOT / "strumenti" / "macho42-ref.py"
 TALO_REF = ROOT / "strumenti" / "verifica-talo.py"
 
@@ -68,7 +88,49 @@ class Chiamata:
     token: Token
 
 
-Espressione = Letterale | Nome | Somma | Chiamata
+@dataclass(frozen=True)
+class Selezione:
+    confronto_sinistro: "Espressione"
+    confronto_destro: "Espressione"
+    valore_vero: "Espressione"
+    valore_falso: "Espressione"
+    token: Token
+
+
+@dataclass(frozen=True)
+class Coppia:
+    primo: Letterale
+    secondo: Letterale
+    token: Token
+
+
+@dataclass(frozen=True)
+class Vettore:
+    elementi: tuple[Letterale, ...]
+    token: Token
+
+
+@dataclass(frozen=True)
+class Presta:
+    struttura: Nome
+    token: Token
+
+
+@dataclass(frozen=True)
+class Lunghezza:
+    struttura: Coppia | Nome
+    token: Token
+
+
+@dataclass(frozen=True)
+class Elemento:
+    struttura: Coppia | Nome
+    indice: "Espressione"
+    ripiego: "Espressione"
+    token: Token
+
+
+Espressione = Letterale | Nome | Somma | Chiamata | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
 
 
 @dataclass(frozen=True)
@@ -79,11 +141,49 @@ class Parametro:
 
 
 @dataclass(frozen=True)
+class LegameLocale:
+    nome: str
+    tipo: str
+    inizializzatore: "Espressione"
+    token: Token
+
+
+@dataclass(frozen=True)
+class Blocco:
+    locali: tuple[LegameLocale, ...]
+    risultato: Espressione
+
+
+@dataclass(frozen=True)
+class Controllo:
+    confronto_sinistro: Espressione
+    confronto_destro: Espressione
+    ramo_vero: Blocco
+    ramo_falso: Blocco
+    token: Token
+
+
+@dataclass(frozen=True)
+class Iterazione:
+    indice: str
+    indice_token: Token
+    inizio: Espressione
+    limite: Espressione
+    accumulatore: str
+    accumulatore_token: Token
+    tipo_accumulatore: str
+    iniziale: Espressione
+    passo: Espressione
+    token: Token
+
+
+@dataclass(frozen=True)
 class Procedura:
     nome: str
     parametri: tuple[Parametro, ...]
     tipo_risultato: str
-    corpo: Espressione | None
+    locali: tuple[LegameLocale, ...]
+    corpo: Espressione | Controllo | Iterazione | None
     token: Token
 
 
@@ -106,7 +206,7 @@ def lessico(testo: str) -> list[Token]:
                 colonna += 1
             i += 1
             continue
-        if c in "().,:":
+        if c in "().,:=":
             out.append(Token(c, c, riga, colonna))
             i += 1
             colonna += 1
@@ -188,14 +288,94 @@ class Parser:
         self.parola("restituisce")
         tipo = self.parola()
         self.simbolo(".")
-        corpo: Espressione | None = None
-        if self.corrente.genere == "parola" and self.corrente.testo == "restituisce":
+        locali: list[LegameLocale] = []
+        while self.corrente.genere == "parola" and self.corrente.testo == "sia":
+            self.i += 1
+            lnome = self.parola()
+            self.simbolo(":")
+            ltipo = self.parola()
+            self.simbolo("=")
+            inizializzatore = self.espressione()
+            self.simbolo(".")
+            locali.append(LegameLocale(lnome.testo, ltipo.testo, inizializzatore, lnome))
+        corpo: Espressione | Controllo | Iterazione | None = None
+        if self.corrente.genere == "parola" and self.corrente.testo == "se":
+            corpo = self.controllo()
+        elif self.corrente.genere == "parola" and self.corrente.testo == "itera":
+            corpo = self.iterazione()
+        elif self.corrente.genere == "parola" and self.corrente.testo == "restituisce":
             self.i += 1
             corpo = self.espressione()
             self.simbolo(".")
-        return Procedura(nome.testo, tuple(parametri), tipo.testo, corpo, nome)
+        return Procedura(nome.testo, tuple(parametri), tipo.testo, tuple(locali), corpo, nome)
+
+    def blocco(self) -> Blocco:
+        locali: list[LegameLocale] = []
+        while self.corrente.genere == "parola" and self.corrente.testo == "sia":
+            self.i += 1
+            nome = self.parola()
+            self.simbolo(":")
+            tipo = self.parola()
+            self.simbolo("=")
+            inizializzatore = self.espressione()
+            self.simbolo(".")
+            locali.append(LegameLocale(nome.testo, tipo.testo, inizializzatore, nome))
+        if self.corrente.genere != "parola" or self.corrente.testo != "restituisce":
+            raise Diagnosi("TALE-E-TALEC-FLUSSO-001", self.corrente, "ramo senza restituzione")
+        self.parola("restituisce")
+        risultato = self.espressione()
+        self.simbolo(".")
+        return Blocco(tuple(locali), risultato)
+
+    def controllo(self) -> Controllo:
+        token = self.parola("se")
+        sinistro = self.espressione()
+        self.parola("uguale")
+        destro = self.espressione()
+        self.parola("allora")
+        vero = self.blocco()
+        self.parola("altrimenti")
+        falso = self.blocco()
+        self.parola("fine")
+        self.simbolo(".")
+        return Controllo(sinistro, destro, vero, falso, token)
+
+    def iterazione(self) -> Iterazione:
+        token = self.parola("itera")
+        indice = self.parola()
+        self.parola("da")
+        inizio = self.espressione()
+        self.parola("fino")
+        limite = self.espressione()
+        self.parola("con")
+        accumulatore = self.parola()
+        self.simbolo(":")
+        tipo = self.parola()
+        self.simbolo("=")
+        iniziale = self.espressione()
+        self.simbolo(".")
+        self.parola("prosegue")
+        passo = self.espressione()
+        self.simbolo(".")
+        self.parola("fine")
+        self.simbolo(".")
+        return Iterazione(
+            indice.testo, indice, inizio, limite, accumulatore.testo,
+            accumulatore, tipo.testo, iniziale, passo, token,
+        )
 
     def espressione(self) -> Espressione:
+        if self.corrente.genere == "parola" and self.corrente.testo == "se":
+            token = self.corrente
+            self.i += 1
+            sinistro = self.espressione()
+            self.parola("uguale")
+            destro = self.espressione()
+            self.parola("allora")
+            vero = self.espressione()
+            self.parola("altrimenti")
+            falso = self.espressione()
+            return Selezione(sinistro, destro, vero, falso, token)
         expr = self.primaria()
         while self.corrente.genere == "parola" and self.corrente.testo == "più":
             op = self.corrente
@@ -225,6 +405,26 @@ class Parser:
                     break
                 self.i += 1
         self.simbolo(")")
+        if tok.testo == "coppia":
+            if len(args) != 2 or not all(isinstance(a, Letterale) for a in args):
+                raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "coppia richiede due letterali Intero")
+            return Coppia(args[0], args[1], tok)
+        if tok.testo == "vettore":
+            if not 1 <= len(args) <= 4 or not all(isinstance(a, Letterale) for a in args):
+                raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "vettore richiede da uno a quattro letterali Intero")
+            return Vettore(tuple(args), tok)
+        if tok.testo == "presta":
+            if len(args) != 1 or not isinstance(args[0], Nome):
+                raise Diagnosi("TALE-E-TALEC-PRESTITO-001", tok, "presta richiede il nome di un vettore posseduto")
+            return Presta(args[0], tok)
+        if tok.testo == "lunghezza":
+            if len(args) != 1 or not isinstance(args[0], (Coppia, Nome)):
+                raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "lunghezza richiede una struttura")
+            return Lunghezza(args[0], tok)
+        if tok.testo == "elemento":
+            if len(args) != 3 or not isinstance(args[0], (Coppia, Nome)):
+                raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "elemento richiede struttura, indice e ripiego")
+            return Elemento(args[0], args[1], args[2], tok)
         return Chiamata(tok.testo, tuple(args), tok)
 
 
@@ -246,8 +446,16 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             if par.nome in visti:
                 raise Diagnosi("TALE-E-TALEC-NOME-003", par.token, "parametro duplicato")
             visti.add(par.nome)
-            if par.tipo != "Intero":
-                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", par.token, "tipo del parametro non Intero")
+            if par.tipo not in ("Intero", "Vettore", "PrestitoVettore"):
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", par.token, "tipo del parametro non supportato")
+        parametri_vettore = [par for par in proc.parametri if par.tipo in ("Vettore", "PrestitoVettore")]
+        firma_vettore_valida = (
+            not parametri_vettore
+            or (len(proc.parametri) == 1 and len(parametri_vettore) == 1)
+            or (len(proc.parametri) == 2 and all(par.tipo == "PrestitoVettore" for par in proc.parametri))
+        )
+        if not firma_vettore_valida:
+            raise Diagnosi("TALE-E-TALEC-ABI-001", proc.token, "firma aggregato non supportata dal profilo")
         if proc.tipo_risultato != "Intero":
             raise Diagnosi("TALE-E-TALEC-TIPO-RISULTATO-001", proc.token, "tipo restituito non Intero")
         if proc.corpo is None:
@@ -257,16 +465,43 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
     if not principali:
         tok = procedure[0].token if procedure else Token("fine", "", 1, 1)
         raise Diagnosi("TALE-E-TALEC-INGRESSO-001", tok, "procedura principale assente")
-    def tipo_expr(expr: Espressione, proc: Procedura) -> str:
+    vettori_correnti: set[str] = set()
+    vettori_memoria_correnti: set[str] = set()
+
+    def tipo_expr(expr: Espressione, proc: Procedura, visibili: set[str]) -> str:
         if isinstance(expr, Letterale):
             return "Intero"
         if isinstance(expr, Nome):
-            if expr.nome not in {p.nome for p in proc.parametri}:
+            if expr.nome not in visibili:
                 raise Diagnosi("TALE-E-TALEC-NOME-004", expr.token, "nome non dichiarato")
-            return "Intero"
+            return "Vettore" if expr.nome in vettori_correnti else "Intero"
         if isinstance(expr, Somma):
-            tipo_expr(expr.sinistro, proc)
-            tipo_expr(expr.destro, proc)
+            if tipo_expr(expr.sinistro, proc, visibili) != "Intero" or tipo_expr(expr.destro, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "somma applicata a una coppia")
+            return "Intero"
+        if isinstance(expr, Coppia):
+            raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", expr.token, "coppia fuori da lunghezza/elemento")
+        if isinstance(expr, Vettore):
+            return "Vettore"
+        if isinstance(expr, Presta):
+            if expr.struttura.nome not in vettori_memoria_correnti:
+                raise Diagnosi("TALE-E-TALEC-PRESTITO-001", expr.token, "si può prestare soltanto un vettore posseduto")
+            return "PrestitoVettore"
+        if isinstance(expr, Lunghezza):
+            if isinstance(expr.struttura, Nome) and expr.struttura.nome not in vettori_correnti:
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "lunghezza richiede un Vettore")
+            return "Intero"
+        if isinstance(expr, Elemento):
+            if isinstance(expr.struttura, Nome) and expr.struttura.nome not in vettori_correnti:
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "elemento richiede un Vettore")
+            if tipo_expr(expr.indice, proc, visibili) != "Intero" or tipo_expr(expr.ripiego, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "indice e ripiego devono essere Intero")
+            return "Intero"
+        if isinstance(expr, Selezione):
+            tipo_expr(expr.confronto_sinistro, proc, visibili)
+            tipo_expr(expr.confronto_destro, proc, visibili)
+            tipo_expr(expr.valore_vero, proc, visibili)
+            tipo_expr(expr.valore_falso, proc, visibili)
             return "Intero"
         chiamata = expr
         if chiamata.nome not in tabella:
@@ -274,19 +509,90 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         firma = tabella[chiamata.nome]
         if len(chiamata.argomenti) != len(firma.parametri):
             raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-001", chiamata.token, "numero di argomenti errato")
-        for arg in chiamata.argomenti:
-            tipo_expr(arg, proc)
+        if len(firma.parametri) == 2 and all(p.tipo == "PrestitoVettore" for p in firma.parametri):
+            if all(isinstance(arg, Presta) for arg in chiamata.argomenti):
+                primo, secondo = chiamata.argomenti
+                assert isinstance(primo, Presta) and isinstance(secondo, Presta)
+                if primo.struttura.nome == secondo.struttura.nome:
+                    raise Diagnosi("TALE-E-TALEC-PRESTITO-DUPLICATO-001", secondo.token, "i due prestiti devono avere proprietari distinti")
+        for arg, parametro in zip(chiamata.argomenti, firma.parametri, strict=True):
+            if isinstance(arg, Nome) and arg.nome in vettori_memoria_correnti:
+                raise Diagnosi("TALE-E-TALEC-PROPRIETA-001", arg.token, "un vettore posseduto non può uscire dal frame")
+            if tipo_expr(arg, proc, visibili) != parametro.tipo:
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", arg.token, "tipo dell'argomento incompatibile")
         return "Intero"
+
+    def tipo_blocco(blocco: Blocco, proc: Procedura, esterni: set[str], quanti_esterni: int) -> None:
+        visibili = set(esterni)
+        for indice, locale in enumerate(blocco.locali):
+            if quanti_esterni + indice >= 16:
+                raise Diagnosi("TALE-E-TALEC-ABI-LOCALE-001", locale.token, "oltre sedici locali attivi")
+            if locale.nome in visibili:
+                raise Diagnosi("TALE-E-TALEC-NOME-LOCALE-001", locale.token, "nome locale duplicato nel blocco")
+            if locale.tipo != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "tipo locale non Intero")
+            tipo_expr(locale.inizializzatore, proc, visibili)
+            visibili.add(locale.nome)
+        tipo_expr(blocco.risultato, proc, visibili)
 
     for proc in procedure:
         assert proc.corpo is not None
-        tipo_expr(proc.corpo, proc)
+        vettori_correnti.clear()
+        vettori_memoria_correnti.clear()
+        vettori_correnti.update(p.nome for p in proc.parametri if p.tipo in ("Vettore", "PrestitoVettore"))
+        visibili = {p.nome for p in proc.parametri}
+        for indice, locale in enumerate(proc.locali):
+            if indice >= 16:
+                raise Diagnosi("TALE-E-TALEC-ABI-LOCALE-001", locale.token, "oltre sedici locali")
+            if locale.nome in visibili:
+                raise Diagnosi("TALE-E-TALEC-NOME-LOCALE-001", locale.token, "nome locale duplicato")
+            if locale.tipo == "Vettore":
+                if not isinstance(locale.inizializzatore, Vettore):
+                    raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "inizializzatore del Vettore non valido")
+                vettori_correnti.add(locale.nome)
+                if len(locale.inizializzatore.elementi) == 4:
+                    vettori_memoria_correnti.add(locale.nome)
+            elif locale.tipo == "Intero":
+                if tipo_expr(locale.inizializzatore, proc, visibili) != "Intero":
+                    raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "inizializzatore locale non Intero")
+            else:
+                raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "tipo locale non supportato")
+            visibili.add(locale.nome)
+        if isinstance(proc.corpo, Controllo):
+            tipo_expr(proc.corpo.confronto_sinistro, proc, visibili)
+            tipo_expr(proc.corpo.confronto_destro, proc, visibili)
+            tipo_blocco(proc.corpo.ramo_vero, proc, visibili, len(proc.locali))
+            tipo_blocco(proc.corpo.ramo_falso, proc, visibili, len(proc.locali))
+        elif isinstance(proc.corpo, Iterazione):
+            ciclo = proc.corpo
+            tipo_expr(ciclo.inizio, proc, visibili)
+            tipo_expr(ciclo.limite, proc, visibili)
+            tipo_expr(ciclo.iniziale, proc, visibili)
+            if len(proc.locali) + 2 > 16:
+                raise Diagnosi("TALE-E-TALEC-ABI-LOCALE-001", ciclo.indice_token, "oltre sedici locali attivi")
+            if ciclo.indice in visibili or ciclo.accumulatore in visibili or ciclo.indice == ciclo.accumulatore:
+                raise Diagnosi("TALE-E-TALEC-NOME-LOCALE-001", ciclo.accumulatore_token, "nome del ciclo duplicato o ombreggiato")
+            if ciclo.tipo_accumulatore != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", ciclo.accumulatore_token, "tipo accumulatore non Intero")
+            tipo_expr(ciclo.passo, proc, visibili | {ciclo.indice, ciclo.accumulatore})
+        else:
+            if tipo_expr(proc.corpo, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", proc.corpo.token, "vettore usato come Intero")
 
     def chiamate(expr: Espressione) -> set[str]:
-        if isinstance(expr, (Letterale, Nome)):
+        if isinstance(expr, (Letterale, Nome, Coppia, Vettore, Presta, Lunghezza)):
             return set()
+        if isinstance(expr, Elemento):
+            return chiamate(expr.indice) | chiamate(expr.ripiego)
         if isinstance(expr, Somma):
             return chiamate(expr.sinistro) | chiamate(expr.destro)
+        if isinstance(expr, Selezione):
+            return (
+                chiamate(expr.confronto_sinistro)
+                | chiamate(expr.confronto_destro)
+                | chiamate(expr.valore_vero)
+                | chiamate(expr.valore_falso)
+            )
         return {expr.nome} | set().union(*(chiamate(a) for a in expr.argomenti))
 
     attive: set[str] = set()
@@ -298,10 +604,27 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         if nome in concluse:
             return
         attive.add(nome)
-        corpo = tabella[nome].corpo
+        proc = tabella[nome]
+        corpo = proc.corpo
         assert corpo is not None
-        for destinazione in chiamate(corpo):
-            visita(destinazione)
+        for locale in proc.locali:
+            for destinazione in chiamate(locale.inizializzatore):
+                visita(destinazione)
+        if isinstance(corpo, Controllo):
+            espressioni = [corpo.confronto_sinistro, corpo.confronto_destro]
+            for blocco in (corpo.ramo_vero, corpo.ramo_falso):
+                espressioni.extend(l.inizializzatore for l in blocco.locali)
+                espressioni.append(blocco.risultato)
+            for espressione in espressioni:
+                for destinazione in chiamate(espressione):
+                    visita(destinazione)
+        elif isinstance(corpo, Iterazione):
+            for espressione in (corpo.inizio, corpo.limite, corpo.iniziale, corpo.passo):
+                for destinazione in chiamate(espressione):
+                    visita(destinazione)
+        else:
+            for destinazione in chiamate(corpo):
+                visita(destinazione)
         attive.remove(nome)
         concluse.add(nome)
 
@@ -311,38 +634,235 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
 
 
 def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
-    def expr(e: Espressione) -> dict:
+    variabili = any(p.locali for p in procedure)
+
+    def contiene_selezione(e: Espressione) -> bool:
+        if isinstance(e, Selezione):
+            return True
+        if isinstance(e, Somma):
+            return contiene_selezione(e.sinistro) or contiene_selezione(e.destro)
+        if isinstance(e, Chiamata):
+            return any(contiene_selezione(a) for a in e.argomenti)
+        if isinstance(e, Elemento):
+            return contiene_selezione(e.indice) or contiene_selezione(e.ripiego)
+        return False
+
+    def contiene_dati(e: Espressione) -> bool:
+        if isinstance(e, (Coppia, Lunghezza, Elemento)):
+            return True
+        if isinstance(e, Somma):
+            return contiene_dati(e.sinistro) or contiene_dati(e.destro)
+        if isinstance(e, Chiamata):
+            return any(contiene_dati(a) for a in e.argomenti)
+        if isinstance(e, Selezione):
+            return any(contiene_dati(x) for x in (e.confronto_sinistro, e.confronto_destro, e.valore_vero, e.valore_falso))
+        return False
+
+    def contiene_aggregati(e: Espressione) -> bool:
+        if isinstance(e, Vettore):
+            return True
+        if isinstance(e, (Lunghezza, Elemento)) and isinstance(e.struttura, Nome):
+            return True
+        if isinstance(e, Somma):
+            return contiene_aggregati(e.sinistro) or contiene_aggregati(e.destro)
+        if isinstance(e, Chiamata):
+            return any(contiene_aggregati(a) for a in e.argomenti)
+        if isinstance(e, Selezione):
+            return any(contiene_aggregati(x) for x in (e.confronto_sinistro, e.confronto_destro, e.valore_vero, e.valore_falso))
+        if isinstance(e, Elemento):
+            return contiene_aggregati(e.indice) or contiene_aggregati(e.ripiego)
+        return False
+
+    selezione = any(
+        (isinstance(p.corpo, (Letterale, Nome, Somma, Chiamata, Selezione)) and contiene_selezione(p.corpo))
+        or any(contiene_selezione(l.inizializzatore) for l in p.locali)
+        for p in procedure
+    )
+    dati = any(
+        any(contiene_dati(l.inizializzatore) for l in p.locali)
+        or (isinstance(p.corpo, Iterazione) and any(contiene_dati(x) for x in (p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo)))
+        or (isinstance(p.corpo, Controllo) and any(contiene_dati(x) for x in (p.corpo.confronto_sinistro, p.corpo.confronto_destro)))
+        or (isinstance(p.corpo, (Letterale, Nome, Somma, Chiamata, Selezione, Coppia, Lunghezza, Elemento)) and contiene_dati(p.corpo))
+        for p in procedure
+    )
+    aggregati = any(
+        any(par.tipo in ("Vettore", "PrestitoVettore") for par in p.parametri)
+        or
+        any(contiene_aggregati(l.inizializzatore) for l in p.locali)
+        or (isinstance(p.corpo, Iterazione) and any(contiene_aggregati(x) for x in (p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo)))
+        or (isinstance(p.corpo, (Letterale, Nome, Somma, Chiamata, Selezione, Coppia, Vettore, Lunghezza, Elemento)) and contiene_aggregati(p.corpo))
+        for p in procedure
+    )
+
+    doppio_prestito = any(len(p.parametri) == 2 and all(par.tipo == "PrestitoVettore" for par in p.parametri) for p in procedure)
+    prestito = any(any(par.tipo == "PrestitoVettore" for par in p.parametri) for p in procedure)
+    passaggio = any(any(par.tipo == "Vettore" for par in p.parametri) for p in procedure)
+    memoria = any(
+        isinstance(locale.inizializzatore, Vettore) and len(locale.inizializzatore.elementi) == 4
+        for p in procedure for locale in p.locali
+    )
+    vettori_ir: set[str] = set()
+
+    def expr(e: Espressione, nomi_locali: set[str]) -> dict:
         if isinstance(e, Letterale):
             return {"forma": "letterale", "tipo": "Intero", "valore": e.valore}
         if isinstance(e, Nome):
-            return {"forma": "parametro", "tipo": "Intero", "nome": e.nome}
+            forma = "locale" if e.nome in nomi_locali else "parametro"
+            tipo = "Vettore" if e.nome in vettori_ir else "Intero"
+            return {"forma": forma, "tipo": tipo, "nome": e.nome}
         if isinstance(e, Somma):
-            return {"forma": "somma", "tipo": "Intero", "operandi": [expr(e.sinistro), expr(e.destro)]}
-        return {"forma": "chiamata", "tipo": "Intero", "procedura": e.nome, "argomenti": [expr(a) for a in e.argomenti]}
+            return {"forma": "somma", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
+        if isinstance(e, Selezione):
+            return {
+                "forma": "selezione",
+                "tipo": "Intero",
+                "condizione": {
+                    "forma": "uguaglianza",
+                    "operandi": [expr(e.confronto_sinistro, nomi_locali), expr(e.confronto_destro, nomi_locali)],
+                },
+                "allora": expr(e.valore_vero, nomi_locali),
+                "altrimenti": expr(e.valore_falso, nomi_locali),
+            }
+        if isinstance(e, Coppia):
+            return {"forma": "coppia", "tipo": "Coppia[Intero]", "elementi": [expr(e.primo, nomi_locali), expr(e.secondo, nomi_locali)]}
+        if isinstance(e, Lunghezza):
+            if isinstance(e.struttura, Coppia):
+                return {"forma": "letterale", "tipo": "Intero", "valore": 2}
+            return {"forma": "lunghezza", "tipo": "Intero", "struttura": expr(e.struttura, nomi_locali)}
+        if isinstance(e, Vettore):
+            nodo = {"forma": "vettore", "tipo": "Vettore", "elementi": [expr(x, nomi_locali) for x in e.elementi]}
+            if len(e.elementi) == 4:
+                nodo["rappresentazione"] = "frame-posseduto"
+            return nodo
+        if isinstance(e, Presta):
+            return {"forma": "prestito_immutabile", "tipo": "PrestitoVettore", "struttura": expr(e.struttura, nomi_locali)}
+        if isinstance(e, Elemento):
+            return {
+                "forma": "accesso_totalizzato", "tipo": "Intero",
+                "struttura": expr(e.struttura, nomi_locali),
+                "indice": expr(e.indice, nomi_locali), "ripiego": expr(e.ripiego, nomi_locali),
+            }
+        return {"forma": "chiamata", "tipo": "Intero", "procedura": e.nome, "argomenti": [expr(a, nomi_locali) for a in e.argomenti]}
 
-    doc = {"formato": "TALE-0-funzioni-v1", "procedure": []}
+    controllo = any(isinstance(p.corpo, Controllo) for p in procedure)
+    iterazione = any(isinstance(p.corpo, Iterazione) for p in procedure)
+    formato = "TALE-0-doppio-prestito-v1" if doppio_prestito else ("TALE-0-prestito-immutabile-v1" if prestito else ("TALE-0-memoria-posseduta-v1" if memoria else ("TALE-0-passaggio-aggregati-v1" if passaggio else ("TALE-0-aggregati-v1" if aggregati else ("TALE-0-dati-v1" if dati else ("TALE-0-iterazione-v1" if iterazione else ("TALE-0-controllo-v1" if controllo else ("TALE-0-selezione-v1" if selezione else ("TALE-0-variabili-v1" if variabili else "TALE-0-funzioni-v1")))))))))
+    doc = {"formato": formato, "procedure": []}
     for p in procedure:
         assert p.corpo is not None
+        vettori_ir.clear()
+        vettori_ir.update(x.nome for x in p.parametri if x.tipo in ("Vettore", "PrestitoVettore"))
+        vettori_ir.update(l.nome for l in p.locali if l.tipo == "Vettore")
+        nomi_locali: set[str] = set()
+        legami: list[dict] = []
+        for locale in p.locali:
+            legami.append({
+                "forma": "legame_locale",
+                "nome": locale.nome,
+                "tipo": locale.tipo,
+                "inizializzatore": expr(locale.inizializzatore, nomi_locali),
+            })
+            nomi_locali.add(locale.nome)
+        if isinstance(p.corpo, Controllo):
+            def blocco_ir(blocco: Blocco) -> dict:
+                nomi = set(nomi_locali)
+                dichiarazioni: list[dict] = []
+                for locale in blocco.locali:
+                    dichiarazioni.append({"forma": "legame_locale", "nome": locale.nome, "tipo": locale.tipo, "inizializzatore": expr(locale.inizializzatore, nomi)})
+                    nomi.add(locale.nome)
+                return {"forma": "blocco", "legami": dichiarazioni, "restituzione": {"forma": "restituzione", "espressione": expr(blocco.risultato, nomi)}}
+            risultato: dict = {
+                "forma": "controllo",
+                "condizione": {"forma": "uguaglianza", "operandi": [expr(p.corpo.confronto_sinistro, nomi_locali), expr(p.corpo.confronto_destro, nomi_locali)]},
+                "allora": blocco_ir(p.corpo.ramo_vero),
+                "altrimenti": blocco_ir(p.corpo.ramo_falso),
+            }
+            corpo = {"forma": "sequenza", "legami": legami, "controllo": risultato}
+        elif isinstance(p.corpo, Iterazione):
+            nomi_ciclo = set(nomi_locali) | {p.corpo.indice, p.corpo.accumulatore}
+            risultato = {
+                "forma": "iterazione",
+                "intervallo": {
+                    "inizio": expr(p.corpo.inizio, nomi_locali),
+                    "limite": expr(p.corpo.limite, nomi_locali),
+                },
+                "indice": {"nome": p.corpo.indice, "tipo": "Intero"},
+                "accumulatore": {
+                    "nome": p.corpo.accumulatore,
+                    "tipo": p.corpo.tipo_accumulatore,
+                    "iniziale": expr(p.corpo.iniziale, nomi_locali),
+                },
+                "prosegue": expr(p.corpo.passo, nomi_ciclo),
+            }
+            corpo = {"forma": "sequenza", "legami": legami, "iterazione": risultato}
+        else:
+            corpo = {"forma": "restituzione", "espressione": expr(p.corpo, nomi_locali)}
+            if variabili or selezione or iterazione or dati:
+                corpo = {"forma": "sequenza", "legami": legami, "restituzione": corpo}
         doc["procedure"].append({
             "nome": p.nome,
             "parametri": [{"nome": x.nome, "tipo": x.tipo} for x in p.parametri],
             "risultato": p.tipo_risultato,
-            "corpo": {"forma": "restituzione", "espressione": expr(p.corpo)},
+            "corpo": corpo,
         })
     return (json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int, ...]) -> int:
+def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int, ...], ...]) -> int:
     proc = tabella[nome]
     ambiente = dict(zip((p.nome for p in proc.parametri), args, strict=True))
 
-    def ev(e: Espressione) -> int:
+    def ev(e: Espressione) -> int | tuple[int, ...]:
         if isinstance(e, Letterale): return e.valore
         if isinstance(e, Nome): return ambiente[e.nome]
         if isinstance(e, Somma): return ev(e.sinistro) + ev(e.destro)
+        if isinstance(e, Selezione):
+            sinistro = ev(e.confronto_sinistro)
+            destro = ev(e.confronto_destro)
+            vero = ev(e.valore_vero)
+            falso = ev(e.valore_falso)
+            return vero if sinistro == destro else falso
+        if isinstance(e, Coppia):
+            raise AssertionError("coppia fuori da un'operazione T0D1")
+        if isinstance(e, Vettore): return tuple(x.valore for x in e.elementi)
+        if isinstance(e, Presta): return ambiente[e.struttura.nome]
+        if isinstance(e, Lunghezza):
+            return 2 if isinstance(e.struttura, Coppia) else len(ambiente[e.struttura.nome])
+        if isinstance(e, Elemento):
+            indice = ev(e.indice)
+            if isinstance(e.struttura, Coppia):
+                elementi = (e.struttura.primo.valore, e.struttura.secondo.valore)
+            else:
+                elementi = ambiente[e.struttura.nome]
+            assert isinstance(indice, int) and isinstance(elementi, tuple)
+            return elementi[indice] if 0 <= indice < len(elementi) else ev(e.ripiego)
         return valuta(tabella, e.nome, tuple(ev(a) for a in e.argomenti))
 
+    for locale in proc.locali:
+        ambiente[locale.nome] = ev(locale.inizializzatore)
     assert proc.corpo is not None
+    if isinstance(proc.corpo, Controllo):
+        scelto = proc.corpo.ramo_vero if ev(proc.corpo.confronto_sinistro) == ev(proc.corpo.confronto_destro) else proc.corpo.ramo_falso
+        salvato = dict(ambiente)
+        for locale in scelto.locali:
+            ambiente[locale.nome] = ev(locale.inizializzatore)
+        risultato = ev(scelto.risultato)
+        ambiente.clear()
+        ambiente.update(salvato)
+        return risultato
+    if isinstance(proc.corpo, Iterazione):
+        ciclo = proc.corpo
+        inizio = ev(ciclo.inizio)
+        limite = ev(ciclo.limite)
+        accumulatore = ev(ciclo.iniziale)
+        salvato = dict(ambiente)
+        for indice in range(inizio, limite):
+            ambiente[ciclo.indice] = indice
+            ambiente[ciclo.accumulatore] = accumulatore
+            accumulatore = ev(ciclo.passo)
+        ambiente.clear()
+        ambiente.update(salvato)
+        return accumulatore
     return ev(proc.corpo)
 
 
@@ -356,6 +876,7 @@ class A64:
         self.codice = bytearray()
         self.etichette: dict[str, int] = {}
         self.chiamate: list[tuple[int, str]] = []
+        self.vettori_memoria: dict[str, tuple[int, int]] = {}
 
     def emetti(self, parola: int) -> None:
         self.codice += _w(parola)
@@ -364,30 +885,210 @@ class A64:
         self.chiamate.append((len(self.codice), nome))
         self.emetti(0x94000000)
 
-    def espressione(self, e: Espressione, parametri: tuple[Parametro, ...]) -> None:
+    def patch_b(self, pos: int, destinazione: int) -> None:
+        imm26 = ((destinazione - pos) // 4) & 0x03FFFFFF
+        self.codice[pos:pos + 4] = _w(0x14000000 | imm26)
+
+    def patch_b_ne(self, pos: int, destinazione: int) -> None:
+        imm19 = ((destinazione - pos) // 4) & 0x7FFFF
+        self.codice[pos:pos + 4] = _w(0x54000001 | (imm19 << 5))
+
+    def patch_b_hs(self, pos: int, destinazione: int) -> None:
+        imm19 = ((destinazione - pos) // 4) & 0x7FFFF
+        self.codice[pos:pos + 4] = _w(0x54000002 | (imm19 << 5))
+
+    def espressione(self, e: Espressione, parametri: tuple[Parametro, ...], locali: dict[str, int]) -> None:
         if isinstance(e, Letterale):
             self.emetti(0xD2800000 | (e.valore << 5))
         elif isinstance(e, Nome):
-            indice = [p.nome for p in parametri].index(e.nome)
-            self.emetti(0xAA1303E0 if indice == 0 else 0xAA1403E0)
+            if e.nome in locali:
+                indice = locali[e.nome]
+                imm9 = (-16 * (indice + 1)) & 0x1FF
+                self.emetti(0xF8400000 | (imm9 << 12) | (29 << 5))
+            else:
+                indice = [p.nome for p in parametri].index(e.nome)
+                self.emetti(0xAA1303E0 if indice == 0 else 0xAA1403E0)
         elif isinstance(e, Somma):
-            self.espressione(e.sinistro, parametri)
+            self.espressione(e.sinistro, parametri, locali)
             self.emetti(0xF81F0FE0)  # str x0,[sp,#-16]!
-            self.espressione(e.destro, parametri)
+            self.espressione(e.destro, parametri, locali)
             self.emetti(0xF84107E1)  # ldr x1,[sp],#16
             self.emetti(0x8B000020)  # add x0,x1,x0
+        elif isinstance(e, Selezione):
+            self.espressione(e.confronto_sinistro, parametri, locali)
+            self.emetti(0xF81F0FE0)
+            self.espressione(e.confronto_destro, parametri, locali)
+            self.emetti(0xF84107E1)
+            self.emetti(0xEB00003F)  # cmp x1,x0
+            self.emetti(0x9A9F17E0)  # cset x0,eq
+            self.emetti(0xF81F0FE0)
+            self.espressione(e.valore_vero, parametri, locali)
+            self.emetti(0xF81F0FE0)
+            self.espressione(e.valore_falso, parametri, locali)
+            self.emetti(0xF84107E2)  # ldr x2,[sp],#16
+            self.emetti(0xF84107E1)  # ldr x1,[sp],#16
+            self.emetti(0xF100003F)  # cmp x1,#0
+            self.emetti(0x9A801040)  # csel x0,x2,x0,ne
+        elif isinstance(e, Lunghezza):
+            if isinstance(e.struttura, Coppia):
+                self.emetti(0xD2800040)  # movz x0,#2
+            elif e.struttura.nome in self.vettori_memoria:
+                self.emetti(0xD2800000 | (self.vettori_memoria[e.struttura.nome][1] << 5))
+            elif any(p.nome == e.struttura.nome and p.tipo == "PrestitoVettore" for p in parametri):
+                self.emetti(0xD2800080)  # movz x0,#4
+            else:
+                self.espressione(e.struttura, parametri, locali)
+                self.emetti(0xD370FC00)  # lsr x0,x0,#48
+        elif isinstance(e, Vettore):
+            if len(e.elementi) > 3:
+                raise Diagnosi("TALE-E-TALEC-PROPRIETA-001", e.token, "vettore posseduto ammesso soltanto come legame locale")
+            valori = [x.valore for x in e.elementi] + [0] * (3 - len(e.elementi))
+            descrittore = valori[0] | (valori[1] << 16) | (valori[2] << 32) | (len(e.elementi) << 48)
+            self.emetti(0xD2800000 | ((descrittore & 0xFFFF) << 5))
+            for hw in range(1, 4):
+                self.emetti(0xF2800000 | (hw << 21) | (((descrittore >> (16 * hw)) & 0xFFFF) << 5))
+        elif isinstance(e, Presta):
+            base, _ = self.vettori_memoria[e.struttura.nome]
+            self.emetti(0xD1000000 | ((16 * (base + 1)) << 10) | (29 << 5))  # sub x0,x29,#offset
+        elif isinstance(e, Elemento):
+            if isinstance(e.struttura, Coppia):
+                self.espressione(e.ripiego, parametri, locali)
+                self.emetti(0xAA0003E3)
+                self.espressione(e.indice, parametri, locali)
+                self.emetti(0xAA0003E2)
+                self.emetti(0xD2800001 | (e.struttura.secondo.valore << 5))
+                self.emetti(0xD2800000 | (e.struttura.primo.valore << 5))
+                self.emetti(0xF100045F)
+                self.emetti(0x9A830023)
+                self.emetti(0xF100005F)
+                self.emetti(0x9A830000)
+            elif e.struttura.nome in self.vettori_memoria:
+                base, lunghezza = self.vettori_memoria[e.struttura.nome]
+                imm9 = (-16 * (base + 1)) & 0x1FF
+                self.emetti(0xF8400000 | (imm9 << 12) | (29 << 5))
+                self.emetti(0xF81F0FE0)  # parola posseduta
+                self.espressione(e.indice, parametri, locali)
+                self.emetti(0xF81F0FE0)  # indice
+                self.espressione(e.ripiego, parametri, locali)
+                self.emetti(0xAA0003E2)  # ripiego
+                self.emetti(0xF84107E1)  # indice
+                self.emetti(0xF84107E0)  # parola posseduta
+                self.emetti(0xD2800003 | (lunghezza << 5))
+                self.emetti(0xEB03003F)
+                self.emetti(0xD37CEC24)
+                self.emetti(0x9AC42400)
+                self.emetti(0x92403C00)
+                self.emetti(0x9A802040)
+            elif any(p.nome == e.struttura.nome and p.tipo == "PrestitoVettore" for p in parametri):
+                indice_parametro = [p.nome for p in parametri].index(e.struttura.nome)
+                self.emetti(0xF9400260 if indice_parametro == 0 else 0xF9400280)  # ldr x0,[x19/x20]
+                self.emetti(0xF81F0FE0)
+                self.espressione(e.indice, parametri, locali)
+                self.emetti(0xF81F0FE0)
+                self.espressione(e.ripiego, parametri, locali)
+                self.emetti(0xAA0003E2)
+                self.emetti(0xF84107E1)
+                self.emetti(0xF84107E0)
+                self.emetti(0xD2800083)  # movz x3,#4
+                self.emetti(0xEB03003F)
+                self.emetti(0xD37CEC24)
+                self.emetti(0x9AC42400)
+                self.emetti(0x92403C00)
+                self.emetti(0x9A802040)
+            else:
+                self.espressione(e.struttura, parametri, locali)
+                self.emetti(0xF81F0FE0)
+                self.espressione(e.indice, parametri, locali)
+                self.emetti(0xF81F0FE0)
+                self.espressione(e.ripiego, parametri, locali)
+                self.emetti(0xAA0003E2)  # ripiego
+                self.emetti(0xF84107E1)  # indice
+                self.emetti(0xF84107E0)  # descrittore
+                self.emetti(0xD370FC03)
+                self.emetti(0xEB03003F)
+                self.emetti(0xD37CEC24)
+                self.emetti(0x9AC42400)
+                self.emetti(0x92403C00)
+                self.emetti(0x9A802040)
+        elif isinstance(e, Coppia):
+            raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", e.token, "coppia fuori da un'operazione T0D1")
         else:
             if len(e.argomenti) > 2:
                 raise Diagnosi("TALE-E-TALEC-ABI-001", e.token, "il profilo AArch64 iniziale ammette al massimo due argomenti")
             if e.argomenti:
-                self.espressione(e.argomenti[0], parametri)
+                self.espressione(e.argomenti[0], parametri, locali)
                 self.emetti(0xF81F0FE0)
             if len(e.argomenti) == 2:
-                self.espressione(e.argomenti[1], parametri)
+                self.espressione(e.argomenti[1], parametri, locali)
                 self.emetti(0xAA0003E1)
             if e.argomenti:
                 self.emetti(0xF84107E0)
             self.bl(e.nome)
+
+    def blocco(self, blocco: Blocco, parametri: tuple[Parametro, ...], esterni: dict[str, int]) -> None:
+        locali = dict(esterni)
+        base = len(esterni)
+        for indice, locale in enumerate(blocco.locali):
+            self.espressione(locale.inizializzatore, parametri, locali)
+            self.emetti(0xF81F0FE0)
+            locali[locale.nome] = base + indice
+        self.espressione(blocco.risultato, parametri, locali)
+        if blocco.locali:
+            self.emetti(0x910003FF | ((16 * len(blocco.locali)) << 10))
+
+    def controllo(self, controllo: Controllo, parametri: tuple[Parametro, ...], locali: dict[str, int]) -> None:
+        self.espressione(controllo.confronto_sinistro, parametri, locali)
+        self.emetti(0xF81F0FE0)
+        self.espressione(controllo.confronto_destro, parametri, locali)
+        self.emetti(0xF84107E1)
+        self.emetti(0xEB00003F)
+        salto_falso = len(self.codice)
+        self.emetti(0x54000001)
+        self.blocco(controllo.ramo_vero, parametri, locali)
+        salto_fine = len(self.codice)
+        self.emetti(0x14000000)
+        inizio_falso = len(self.codice)
+        self.blocco(controllo.ramo_falso, parametri, locali)
+        fine = len(self.codice)
+        self.patch_b_ne(salto_falso, inizio_falso)
+        self.patch_b(salto_fine, fine)
+
+    def iterazione(self, ciclo: Iterazione, parametri: tuple[Parametro, ...], esterni: dict[str, int]) -> None:
+        self.espressione(ciclo.inizio, parametri, esterni)
+        self.emetti(0xF81F0FE0)
+        self.espressione(ciclo.limite, parametri, esterni)
+        self.emetti(0xF81F0FE0)
+        self.espressione(ciclo.iniziale, parametri, esterni)
+        self.emetti(0xF84107E1)  # limite
+        self.emetti(0xF84107E2)  # inizio
+        self.emetti(0xF81F0FE2)  # indice
+        self.emetti(0xF81F0FE0)  # accumulatore
+        self.emetti(0xF81F0FE1)  # limite nascosto
+        base = len(esterni)
+        locali = dict(esterni)
+        locali[ciclo.indice] = base
+        locali[ciclo.accumulatore] = base + 1
+        imm_indice = (-16 * (base + 1)) & 0x1FF
+        imm_acc = (-16 * (base + 2)) & 0x1FF
+        imm_limite = (-16 * (base + 3)) & 0x1FF
+        intestazione = len(self.codice)
+        self.emetti(0xF8400001 | (imm_indice << 12) | (29 << 5))
+        self.emetti(0xF8400002 | (imm_limite << 12) | (29 << 5))
+        self.emetti(0xEB02003F)  # cmp x1,x2
+        salto_fine = len(self.codice)
+        self.emetti(0x54000002)  # b.hs fine
+        self.espressione(ciclo.passo, parametri, locali)
+        self.emetti(0xF8000000 | (imm_acc << 12) | (29 << 5))
+        self.emetti(0xF8400000 | (imm_indice << 12) | (29 << 5))
+        self.emetti(0x91000400)  # add x0,x0,#1
+        self.emetti(0xF8000000 | (imm_indice << 12) | (29 << 5))
+        salto_indietro = len(self.codice)
+        self.emetti(0x14000000)
+        fine = len(self.codice)
+        self.emetti(0xF8400000 | (imm_acc << 12) | (29 << 5))
+        self.emetti(0x9100C3FF)  # add sp,sp,#48
+        self.patch_b_hs(salto_fine, fine)
+        self.patch_b(salto_indietro, intestazione)
 
     def costruisci(self) -> tuple[bytes, dict[str, int]]:
         self.etichette["_inizio"] = 0
@@ -401,8 +1102,33 @@ class A64:
             self.emetti(0x910003FD)  # mov x29,sp
             self.emetti(0xAA0003F3)  # mov x19,x0
             self.emetti(0xAA0103F4)  # mov x20,x1
+            locali: dict[str, int] = {}
+            self.vettori_memoria = {}
+            slot = 0
+            for locale in proc.locali:
+                if isinstance(locale.inizializzatore, Vettore) and len(locale.inizializzatore.elementi) == 4:
+                    base = slot
+                    descrittore = sum(elemento.valore << (16 * i) for i, elemento in enumerate(locale.inizializzatore.elementi))
+                    self.emetti(0xD2800000 | ((descrittore & 0xFFFF) << 5))
+                    for hw in range(1, 4):
+                        self.emetti(0xF2800000 | (hw << 21) | (((descrittore >> (16 * hw)) & 0xFFFF) << 5))
+                    self.emetti(0xF81F0FE0)
+                    slot += 1
+                    self.vettori_memoria[locale.nome] = (base, 4)
+                else:
+                    self.espressione(locale.inizializzatore, proc.parametri, locali)
+                    self.emetti(0xF81F0FE0)  # str x0,[sp,#-16]!
+                    locali[locale.nome] = slot
+                    slot += 1
             assert proc.corpo is not None
-            self.espressione(proc.corpo, proc.parametri)
+            if isinstance(proc.corpo, Controllo):
+                self.controllo(proc.corpo, proc.parametri, locali)
+            elif isinstance(proc.corpo, Iterazione):
+                self.iterazione(proc.corpo, proc.parametri, locali)
+            else:
+                self.espressione(proc.corpo, proc.parametri, locali)
+            if slot:
+                self.emetti(0x910003BF)  # mov sp,x29
             self.emetti(0xA94153F3)  # ldp x19,x20,[sp,#16]
             self.emetti(0xA8C27BFD)  # ldp x29,x30,[sp],#32
             self.emetti(0xD65F03C0)  # ret
@@ -460,15 +1186,15 @@ def crea_macho(codice: bytes) -> bytes:
     return ref.build_macho()[0]
 
 
-def leggi_manifesto() -> list[tuple[Path, str]]:
+def leggi_manifesto(radice: Path = NEGATIVI) -> list[tuple[Path, str]]:
     casi: list[tuple[Path, str]] = []
     file_corrente: str | None = None
-    for raw in (NEGATIVI / "manifesto.yml").read_text().splitlines():
+    for raw in (radice / "manifesto.yml").read_text().splitlines():
         line = raw.strip()
         if line.startswith("- file:"):
             file_corrente = line.split(":", 1)[1].strip()
         elif line.startswith("errore:") and file_corrente:
-            casi.append((NEGATIVI / file_corrente, line.split(":", 1)[1].strip()))
+            casi.append((radice / file_corrente, line.split(":", 1)[1].strip()))
             file_corrente = None
     return casi
 
@@ -477,7 +1203,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", action="store_true", help="firma ed esegue il Mach-O su Apple Silicon")
     args = ap.parse_args()
-    positivi = sorted(p for p in VETTORI.glob("*.tale"))
+    positivi = sorted(p for p in VETTORI.glob("*.tale")) + sorted(
+        p for p in VETTORI_VARIABILI.glob("*.tale")
+    ) + sorted(p for p in VETTORI_SELEZIONE.glob("*.tale")) + sorted(p for p in VETTORI_CONTROLLO.glob("*.tale")) + sorted(p for p in VETTORI_ITERAZIONE.glob("*.tale")) + sorted(p for p in VETTORI_DATI.glob("*.tale")) + sorted(p for p in VETTORI_AGGREGATI.glob("*.tale")) + sorted(p for p in VETTORI_PASSAGGIO.glob("*.tale")) + sorted(p for p in VETTORI_MEMORIA.glob("*.tale")) + sorted(p for p in VETTORI_PRESTITI.glob("*.tale")) + sorted(p for p in VETTORI_DOPPIO_PRESTITO.glob("*.tale"))
+    negativi = leggi_manifesto() + leggi_manifesto(NEGATIVI_VARIABILI) + leggi_manifesto(NEGATIVI_SELEZIONE) + leggi_manifesto(NEGATIVI_CONTROLLO) + leggi_manifesto(NEGATIVI_ITERAZIONE) + leggi_manifesto(NEGATIVI_DATI) + leggi_manifesto(NEGATIVI_AGGREGATI) + leggi_manifesto(NEGATIVI_PASSAGGIO) + leggi_manifesto(NEGATIVI_MEMORIA) + leggi_manifesto(NEGATIVI_PRESTITI) + leggi_manifesto(NEGATIVI_DOPPIO_PRESTITO)
     errori: list[str] = []
     for path in positivi:
         try:
@@ -494,7 +1223,7 @@ def main() -> int:
                 errori.append(f"{path.name}: AArch64/TALO non validi")
         except Exception as exc:  # resoconto compatto dell'intero corpus
             errori.append(f"{path.name}: {exc}")
-    for path, atteso in leggi_manifesto():
+    for path, atteso in negativi:
         try:
             procedure = analizza(path.read_text())
             tabella = verifica_tipi(procedure)
@@ -518,6 +1247,95 @@ def main() -> int:
     if not any((p & 0xFC000000) == 0x94000000 for p in parole) or 0xD65F03C0 not in parole:
         errori.append("AArch64: BL/RET non osservabili")
     macho = crea_macho(codice)
+    canonico_variabili = analizza((VETTORI_VARIABILI / "catena-ordinata.tale").read_text())
+    verifica_tipi(canonico_variabili)
+    codice_variabili, simboli_variabili = A64(canonico_variabili).costruisci()
+    talo_variabili = crea_talo(codice_variabili, simboli_variabili)
+    if not validatore_talo.valida_talo(talo_variabili).ok:
+        errori.append("TALO variabili non valido")
+    macho_variabili = crea_macho(codice_variabili)
+    canonico_selezione = analizza((VETTORI_SELEZIONE / "da-locale.tale").read_text())
+    verifica_tipi(canonico_selezione)
+    codice_selezione, simboli_selezione = A64(canonico_selezione).costruisci()
+    talo_selezione = crea_talo(codice_selezione, simboli_selezione)
+    if not validatore_talo.valida_talo(talo_selezione).ok:
+        errori.append("TALO selezione non valido")
+    parole_selezione = [int.from_bytes(codice_selezione[i:i + 4], "little") for i in range(0, len(codice_selezione), 4)]
+    if 0x9A9F17E0 not in parole_selezione or 0x9A801040 not in parole_selezione:
+        errori.append("AArch64 selezione: CSET/CSEL non osservabili")
+    macho_selezione = crea_macho(codice_selezione)
+    canonico_controllo = analizza((VETTORI_CONTROLLO / "ambiti-fratelli.tale").read_text())
+    verifica_tipi(canonico_controllo)
+    codice_controllo, simboli_controllo = A64(canonico_controllo).costruisci()
+    talo_controllo = crea_talo(codice_controllo, simboli_controllo)
+    if not validatore_talo.valida_talo(talo_controllo).ok:
+        errori.append("TALO controllo non valido")
+    parole_controllo = [int.from_bytes(codice_controllo[i:i + 4], "little") for i in range(0, len(codice_controllo), 4)]
+    if not any((p & 0xFF00001F) == 0x54000001 for p in parole_controllo) or not any((p & 0xFC000000) == 0x14000000 for p in parole_controllo):
+        errori.append("AArch64 controllo: B.NE/B non osservabili")
+    macho_controllo = crea_macho(codice_controllo)
+    canonico_iterazione = analizza((VETTORI_ITERAZIONE / "somma-intervallo.tale").read_text())
+    verifica_tipi(canonico_iterazione)
+    codice_iterazione, simboli_iterazione = A64(canonico_iterazione).costruisci()
+    talo_iterazione = crea_talo(codice_iterazione, simboli_iterazione)
+    if not validatore_talo.valida_talo(talo_iterazione).ok:
+        errori.append("TALO iterazione non valido")
+    parole_iterazione = [int.from_bytes(codice_iterazione[i:i + 4], "little") for i in range(0, len(codice_iterazione), 4)]
+    if not any((p & 0xFF00001F) == 0x54000002 for p in parole_iterazione):
+        errori.append("AArch64 iterazione: B.HS non osservabile")
+    if not any((p & 0xFC000000) == 0x14000000 and (p & 0x02000000) for p in parole_iterazione):
+        errori.append("AArch64 iterazione: arco all'indietro non osservabile")
+    macho_iterazione = crea_macho(codice_iterazione)
+    canonico_dati = analizza((VETTORI_DATI / "visita-coppia.tale").read_text())
+    verifica_tipi(canonico_dati)
+    codice_dati, simboli_dati = A64(canonico_dati).costruisci()
+    talo_dati = crea_talo(codice_dati, simboli_dati)
+    if not validatore_talo.valida_talo(talo_dati).ok:
+        errori.append("TALO dati non valido")
+    parole_dati = [int.from_bytes(codice_dati[i:i + 4], "little") for i in range(0, len(codice_dati), 4)]
+    if 0x9A830023 not in parole_dati or 0x9A830000 not in parole_dati:
+        errori.append("AArch64 dati: selezione totalizzata CSEL non osservabile")
+    macho_dati = crea_macho(codice_dati)
+    canonico_aggregati = analizza((VETTORI_AGGREGATI / "visita-vettore.tale").read_text())
+    verifica_tipi(canonico_aggregati)
+    codice_aggregati, simboli_aggregati = A64(canonico_aggregati).costruisci()
+    talo_aggregati = crea_talo(codice_aggregati, simboli_aggregati)
+    if not validatore_talo.valida_talo(talo_aggregati).ok:
+        errori.append("TALO aggregati non valido")
+    parole_aggregati = [int.from_bytes(codice_aggregati[i:i + 4], "little") for i in range(0, len(codice_aggregati), 4)]
+    if 0xD370FC03 not in parole_aggregati or 0x9A802040 not in parole_aggregati:
+        errori.append("AArch64 aggregati: estrazione/CSEL non osservabili")
+    macho_aggregati = crea_macho(codice_aggregati)
+    canonico_memoria = analizza((VETTORI_MEMORIA / "accesso-quarto.tale").read_text())
+    verifica_tipi(canonico_memoria)
+    codice_memoria, simboli_memoria = A64(canonico_memoria).costruisci()
+    talo_memoria = crea_talo(codice_memoria, simboli_memoria)
+    if not validatore_talo.valida_talo(talo_memoria).ok:
+        errori.append("TALO memoria posseduta non valido")
+    parole_memoria = [int.from_bytes(codice_memoria[i:i + 4], "little") for i in range(0, len(codice_memoria), 4)]
+    if not any((p & 0xFFC00000) == 0xF8400000 for p in parole_memoria) or 0x9A802040 not in parole_memoria:
+        errori.append("AArch64 memoria: LDR/CSEL dal frame non osservabili")
+    macho_memoria = crea_macho(codice_memoria)
+    canonico_prestito = analizza((VETTORI_PRESTITI / "accesso-prestato.tale").read_text())
+    verifica_tipi(canonico_prestito)
+    codice_prestito, simboli_prestito = A64(canonico_prestito).costruisci()
+    talo_prestito = crea_talo(codice_prestito, simboli_prestito)
+    if not validatore_talo.valida_talo(talo_prestito).ok:
+        errori.append("TALO prestito immutabile non valido")
+    parole_prestito = [int.from_bytes(codice_prestito[i:i + 4], "little") for i in range(0, len(codice_prestito), 4)]
+    if 0xF9400260 not in parole_prestito or not any((p & 0xFFC003FF) == 0xD10003A0 for p in parole_prestito):
+        errori.append("AArch64 prestito: indirizzo/LDR indiretto non osservabili")
+    macho_prestito = crea_macho(codice_prestito)
+    canonico_doppio_prestito = analizza((VETTORI_DOPPIO_PRESTITO / "somma-estremi.tale").read_text())
+    verifica_tipi(canonico_doppio_prestito)
+    codice_doppio_prestito, simboli_doppio_prestito = A64(canonico_doppio_prestito).costruisci()
+    talo_doppio_prestito = crea_talo(codice_doppio_prestito, simboli_doppio_prestito)
+    if not validatore_talo.valida_talo(talo_doppio_prestito).ok:
+        errori.append("TALO doppio prestito immutabile non valido")
+    parole_doppio_prestito = [int.from_bytes(codice_doppio_prestito[i:i + 4], "little") for i in range(0, len(codice_doppio_prestito), 4)]
+    if 0xF9400260 not in parole_doppio_prestito or 0xF9400280 not in parole_doppio_prestito:
+        errori.append("AArch64 doppio prestito: letture X19/X20 non osservabili")
+    macho_doppio_prestito = crea_macho(codice_doppio_prestito)
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     (build / "funzioni-42.tale0.json").write_bytes(forma_ir(canonico))
@@ -526,6 +1344,60 @@ def main() -> int:
     exe = build / "funzioni-42.macho.pre"
     exe.write_bytes(macho)
     exe.chmod(0o755)
+    (build / "variabili-42.tale0.json").write_bytes(forma_ir(canonico_variabili))
+    (build / "variabili-42.codice.bin").write_bytes(codice_variabili)
+    (build / "variabili-42.talo").write_bytes(talo_variabili)
+    exe_variabili = build / "variabili-42.macho.pre"
+    exe_variabili.write_bytes(macho_variabili)
+    exe_variabili.chmod(0o755)
+    (build / "selezione-42.tale0.json").write_bytes(forma_ir(canonico_selezione))
+    (build / "selezione-42.codice.bin").write_bytes(codice_selezione)
+    (build / "selezione-42.talo").write_bytes(talo_selezione)
+    exe_selezione = build / "selezione-42.macho.pre"
+    exe_selezione.write_bytes(macho_selezione)
+    exe_selezione.chmod(0o755)
+    (build / "controllo-42.tale0.json").write_bytes(forma_ir(canonico_controllo))
+    (build / "controllo-42.codice.bin").write_bytes(codice_controllo)
+    (build / "controllo-42.talo").write_bytes(talo_controllo)
+    exe_controllo = build / "controllo-42.macho.pre"
+    exe_controllo.write_bytes(macho_controllo)
+    exe_controllo.chmod(0o755)
+    (build / "iterazione-42.tale0.json").write_bytes(forma_ir(canonico_iterazione))
+    (build / "iterazione-42.codice.bin").write_bytes(codice_iterazione)
+    (build / "iterazione-42.talo").write_bytes(talo_iterazione)
+    exe_iterazione = build / "iterazione-42.macho.pre"
+    exe_iterazione.write_bytes(macho_iterazione)
+    exe_iterazione.chmod(0o755)
+    (build / "dati-42.tale0.json").write_bytes(forma_ir(canonico_dati))
+    (build / "dati-42.codice.bin").write_bytes(codice_dati)
+    (build / "dati-42.talo").write_bytes(talo_dati)
+    exe_dati = build / "dati-42.macho.pre"
+    exe_dati.write_bytes(macho_dati)
+    exe_dati.chmod(0o755)
+    (build / "aggregati-42.tale0.json").write_bytes(forma_ir(canonico_aggregati))
+    (build / "aggregati-42.codice.bin").write_bytes(codice_aggregati)
+    (build / "aggregati-42.talo").write_bytes(talo_aggregati)
+    exe_aggregati = build / "aggregati-42.macho.pre"
+    exe_aggregati.write_bytes(macho_aggregati)
+    exe_aggregati.chmod(0o755)
+    (build / "memoria-42.tale0.json").write_bytes(forma_ir(canonico_memoria))
+    (build / "memoria-42.codice.bin").write_bytes(codice_memoria)
+    (build / "memoria-42.talo").write_bytes(talo_memoria)
+    exe_memoria = build / "memoria-42.macho.pre"
+    exe_memoria.write_bytes(macho_memoria)
+    exe_memoria.chmod(0o755)
+    (build / "prestito-42.tale0.json").write_bytes(forma_ir(canonico_prestito))
+    (build / "prestito-42.codice.bin").write_bytes(codice_prestito)
+    (build / "prestito-42.talo").write_bytes(talo_prestito)
+    exe_prestito = build / "prestito-42.macho.pre"
+    exe_prestito.write_bytes(macho_prestito)
+    exe_prestito.chmod(0o755)
+    (build / "doppio-prestito-42.tale0.json").write_bytes(forma_ir(canonico_doppio_prestito))
+    (build / "doppio-prestito-42.codice.bin").write_bytes(codice_doppio_prestito)
+    (build / "doppio-prestito-42.talo").write_bytes(talo_doppio_prestito)
+    exe_doppio_prestito = build / "doppio-prestito-42.macho.pre"
+    exe_doppio_prestito.write_bytes(macho_doppio_prestito)
+    exe_doppio_prestito.chmod(0o755)
     if args.run:
         subprocess.run(["codesign", "-s", "-", "--force", str(exe)], check=True)
         rc = subprocess.run([str(exe)], check=False).returncode
@@ -533,11 +1405,65 @@ def main() -> int:
             errori.append(f"Mach-O: uscita {rc}, attesa 42")
         else:
             print("OK  Mach-O AArch64 firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_variabili)], check=True)
+        rc_variabili = subprocess.run([str(exe_variabili)], check=False).returncode
+        if rc_variabili != 42:
+            errori.append(f"Mach-O variabili: uscita {rc_variabili}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con locali firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_selezione)], check=True)
+        rc_selezione = subprocess.run([str(exe_selezione)], check=False).returncode
+        if rc_selezione != 42:
+            errori.append(f"Mach-O selezione: uscita {rc_selezione}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con selezione firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_controllo)], check=True)
+        rc_controllo = subprocess.run([str(exe_controllo)], check=False).returncode
+        if rc_controllo != 42:
+            errori.append(f"Mach-O controllo: uscita {rc_controllo}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con controllo e ambiti firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_iterazione)], check=True)
+        rc_iterazione = subprocess.run([str(exe_iterazione)], check=False).returncode
+        if rc_iterazione != 42:
+            errori.append(f"Mach-O iterazione: uscita {rc_iterazione}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con iterazione limitata firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_dati)], check=True)
+        rc_dati = subprocess.run([str(exe_dati)], check=False).returncode
+        if rc_dati != 42:
+            errori.append(f"Mach-O dati: uscita {rc_dati}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con coppia indicizzabile firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_aggregati)], check=True)
+        rc_aggregati = subprocess.run([str(exe_aggregati)], check=False).returncode
+        if rc_aggregati != 42:
+            errori.append(f"Mach-O aggregati: uscita {rc_aggregati}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con vettore nominabile firmato: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_memoria)], check=True)
+        rc_memoria = subprocess.run([str(exe_memoria)], check=False).returncode
+        if rc_memoria != 42:
+            errori.append(f"Mach-O memoria posseduta: uscita {rc_memoria}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con vettore posseduto nel frame: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_prestito)], check=True)
+        rc_prestito = subprocess.run([str(exe_prestito)], check=False).returncode
+        if rc_prestito != 42:
+            errori.append(f"Mach-O prestito immutabile: uscita {rc_prestito}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con prestito immutabile: uscita 42")
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_doppio_prestito)], check=True)
+        rc_doppio_prestito = subprocess.run([str(exe_doppio_prestito)], check=False).returncode
+        if rc_doppio_prestito != 42:
+            errori.append(f"Mach-O doppio prestito immutabile: uscita {rc_doppio_prestito}, attesa 42")
+        else:
+            print("OK  Mach-O AArch64 con due prestiti immutabili: uscita 42")
     if errori:
         for errore in errori:
             print(f"FAIL {errore}", file=sys.stderr)
         return 1
-    print(f"OK  {len(positivi)} positivi, {len(leggi_manifesto())} negativi")
+    print(f"OK  {len(positivi)} positivi, {len(negativi)} negativi")
     print(f"OK  TALE-0 deterministica, AArch64 {len(codice)} byte, TALO {len(talo)} byte")
     print("verifica-funzioni-tale OK (oracolo; non talec/taleld)")
     return 0

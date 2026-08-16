@@ -22,7 +22,14 @@ Per orientarsi senza leggere l’intero deposito:
 3. se cambia un comportamento osservabile, verificare lo stato delle PNT in
    [`docs/normativa/INDICE.md`](docs/normativa/INDICE.md);
 4. leggere [`AGENTS.md`](AGENTS.md) quando il lavoro è svolto o assistito da un
-   agente automatico.
+   agente automatico;
+5. consultare la
+   [`strategia di autocompilazione`](docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md)
+   e il [`piano delle capacità`](docs/progetto/PIANO-DELLE-CAPACITA.md) per un
+   incremento del linguaggio o della catena;
+6. consultare il
+   [`repertorio terminologico`](docs/terminologia/REPERTORIO.md) prima di
+   introdurre una nuova denominazione.
 
 La regola decisiva è semplice: **codice, documentazione e prove non creano da
 soli una norma**. Sintassi, semantica, tipi, formati, contratti della catena e
@@ -48,6 +55,9 @@ processo normativo cambiano attraverso una PNT secondo
 6. **Prove oneste.** Un oracolo ospite può confrontare il prodotto, ma non deve
    essere presentato come sostituto di uno strumento ufficiale scritto in TALE
    o TALE-Seed.
+7. **Avanzamento qualitativo.** Una nuova capacità deve servire un programma
+   dimostrativo o rimuovere un impedimento architetturale verso
+   l'autocompilazione. Un aumento numerico isolato non è una misura primaria.
 
 ## Dove intervenire
 
@@ -117,6 +127,7 @@ Per modifiche documentali o normative:
 ```bash
 make docs-check
 make agent-check
+make verifica-terminologia
 ```
 
 Per interventi sull’Onda F e su `talec`:

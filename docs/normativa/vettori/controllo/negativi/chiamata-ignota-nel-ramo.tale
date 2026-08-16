@@ -1,0 +1,6 @@
+procedura principale() restituisce Intero.
+se 1 uguale 1 allora
+  restituisce inesistente().
+altrimenti
+  restituisce 0.
+fine.

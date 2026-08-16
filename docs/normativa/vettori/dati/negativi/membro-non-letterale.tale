@@ -1,0 +1,3 @@
+procedura principale() restituisce Intero.
+  sia valore: Intero = 19.
+  restituisce elemento(coppia(valore, 23), 0, 42).

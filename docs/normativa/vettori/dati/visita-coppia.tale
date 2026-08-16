@@ -1,0 +1,4 @@
+procedura principale() restituisce Intero.
+  itera i da 0 fino lunghezza(coppia(19, 23)) con totale: Intero = 0.
+    prosegue totale più elemento(coppia(19, 23), i, 0).
+  fine.

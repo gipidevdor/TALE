@@ -1,0 +1,7 @@
+procedura principale() restituisce Intero.
+se 1 uguale 2 allora
+  sia segreto: Intero = 42.
+  restituisce segreto.
+altrimenti
+  restituisce segreto.
+fine.

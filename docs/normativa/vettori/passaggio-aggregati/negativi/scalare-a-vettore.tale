@@ -1,0 +1,4 @@
+procedura misura(dati: Vettore) restituisce Intero.
+  restituisce lunghezza(dati).
+procedura principale() restituisce Intero.
+  restituisce misura(42).

@@ -1,0 +1,4 @@
+procedura principale() restituisce Intero.
+sia base: Intero = 40.
+sia incremento: Intero = 2.
+restituisce base più incremento.

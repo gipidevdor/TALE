@@ -103,12 +103,73 @@ Da PNT-0318 in avanti, ogni onda candidata registra due coordinate:
 - **asse verticale:** sorgente → analisi → semantica → abbassamento →
   macchina → oggetto → eseguibile;
 - **asse orizzontale:** letterali → nomi → espressioni → procedure →
-  variabili → selezione → iterazione → tipi composti → memoria.
+  legami locali immutabili → selezione → controllo → iterazione → strutture dati → memoria.
 
-Il resoconto dell'onda indica inoltre il nuovo programma compilabile, il nuovo
-errore diagnosticabile e l'evidenza riproducibile. Un mero incremento di una
-soglia non costituisce una nuova onda, salvo attraversamento di una codifica o
-rimozione documentata di un limite architetturale. Analisi storica:
+PNT-0318…0350 attraversano in forma candidata procedure, legami locali,
+selezione pura, ambiti, controllo, iterazione limitata e coppia indicizzabile
+totalizzata, fino al vettore immutabile nominabile, al suo passaggio per valore
+fra procedure, al possesso locale nel frame, ai prestiti immutabili call-scoped
+singolo e doppio, al collegamento separato minimo e a due moduli sorgente con
+esportazione/uso qualificato, un'interfaccia ordinata di due simboli e infine
+una TALI v1 parametrica prodotta e consumata e un codegen/linker indipendente
+dall'ordine grazie alla risoluzione per nome, quindi un piano iterato per una o
+due dipendenze e layout TALO derivato, fino al Mach-O eseguito sulla Seed VM.
+PNT-0335 aggiunge firme TALI unarie/nullarie consumate dal codegen; PNT-0336
+aggiunge la firma binaria omogenea e i registri `X0`/`X1`, sempre fino
+al Mach-O eseguito sulla Seed VM.
+Restano Bozze: questa evidenza attuativa non ne modifica lo stato normativo.
+
+Il resoconto dell'onda risponde inoltre ai tre quesiti della
+[`scala di autosufficienza`](../progetto/SCALA-AUTOSUFFICIENZA.md): nuova classe
+di programmi, nuova proprietà del compilatore e avanzamento verso `talec` in
+TALE. Registra anche il nuovo errore diagnosticabile e l'evidenza
+riproducibile. Un mero incremento di una soglia non costituisce una nuova onda,
+salvo attraversamento di una codifica o rimozione documentata di un limite
+architetturale. PNT-0334 sostituisce le due alternative di PNT-0333 con un
+ciclo parametrico rispetto a TALI; PNT-0335 rende osservabile l'arità zero/uno;
+PNT-0336 estende il candidato all'arità due omogenea.
+PNT-0337 aggiunge due librerie con TALI autonome e un collegamento a tre TALO.
+PNT-0338 aggiunge una dipendenza transitiva: una libreria non foglia conserva
+rilocazioni esterne risolte insieme a quella del principale.
+PNT-0339 forma un diamante di quattro moduli: due librerie condividono una TALI
+e convergono sulla stessa definizione senza duplicarla.
+PNT-0340 classifica i quattro TALO e rende il collegamento indipendente
+dall'ordine nel quale sono forniti.
+PNT-0341 introduce TALP v1, un singolo contenitore auto-delimitante validato
+prima di estrarre e collegare i quattro TALO.
+PNT-0342 introduce TALP v2: il conteggio 2–4 deriva tabella e profilo di
+collegamento, mantenendo la normalizzazione per contenuto.
+PNT-0343 deriva i ruoli del diamante dagli importi e dalle definizioni delle
+sezioni TALO, conservando una validazione integrale distinta.
+PNT-0344 risolve ogni importo contro una definizione, ordina topologicamente i
+quattro nodi con spareggio lessicografico e rifiuta gli stalli ciclici.
+PNT-0345 rende parametrico il piano per N=2…4 e instrada i tre emettitori
+esistenti senza duplicare l'algoritmo di grafo.
+PNT-0346 integra TALP v2 e piano, validando gli intervalli prima dell'estrazione
+e ordinando dai simboli senza classificazione completa preventiva.
+PNT-0347 generalizza layout e rilocazioni `CALL26` e rimuove l'instradamento ai
+tre emettitori di profilo.
+PNT-0348 supera il limite architetturale di quattro oggetti con un quinto
+fornitore realmente chiamato e conserva i prodotti N=2…4 byte-identici.
+PNT-0349 estende al quinto oggetto anche il confine auto-delimitante TALP v2,
+conservando validazione degli intervalli, piano ed emissione generali.
+PNT-0350 rende osservabile RIM1, PNT-0351 vi aggiunge sequenza byte e testo
+UTF-8 compatti, PNT-0352 il parametro `SequenzaByte` con lunghezza conservata
+in esecuzione, PNT-0353 il suo inoltro, PNT-0354 una vista immutabile su memoria
+posseduta con ABI puntatore-lunghezza, PNT-0355 una somma di lunghezza provata
+staticamente, PNT-0356 il trasporto della stessa prova tramite un legame
+immutabile, PNT-0357 il file RIM1 esterno della parte posteriore e PNT-0358 la
+diagnostica strutturata `TRD1`; i dieci
+profili sono consumati direttamente senza ricostruire TALE-0. Il monolite
+storico da 64.780 byte è affiancato da due prodotti Seed separati da 49.792 e
+30.495 byte, con confine intermedio byte-identico e quattro ingressi ostili
+diagnosticati con codice e posizione. Il prossimo varco prioritario è la
+capacità dinamica per la parte anteriore del compilatore.
+Collezioni, più
+definizioni e sezioni dati avanzano soltanto quando questi dimostratori ne
+fissano il requisito; la restituzione di aggregati resta coordinata con la
+relativa ABI.
+Analisi storica:
 [`ANALISI-ONDA-F.md`](../progetto/ANALISI-ONDA-F.md).
 
 Mappa completa: [`progetto-tale.md`](progetto-tale.md) §9.

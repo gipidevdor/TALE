@@ -1,0 +1,5 @@
+procedura misura(valore: Intero) restituisce Intero.
+  restituisce valore.
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(10, 11, 12, 13).
+  restituisce misura(dati) più 38.

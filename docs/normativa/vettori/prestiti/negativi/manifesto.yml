@@ -1,0 +1,5 @@
+casi:
+  - file: prestito-omesso.tale
+    errore: TALE-E-TALEC-PROPRIETA-001
+  - file: prestito-compatto.tale
+    errore: TALE-E-TALEC-PRESTITO-001

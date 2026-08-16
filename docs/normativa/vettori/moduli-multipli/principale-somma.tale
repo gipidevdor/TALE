@@ -1,0 +1,4 @@
+modulo applicazione.
+usa matematica.somma.
+procedura principale() restituisce Intero.
+restituisce somma(20, 22).

@@ -27,13 +27,18 @@ modalità che l’utente debba selezionare nel sorgente.
 ## Lessico e stile
 
 I termini del linguaggio non sono liberamente intercambiabili. Nel profilo
-attuato, per esempio, `sia` introduce un binding immutabile e `restituisce`
+attuato, per esempio, `sia` introduce un'associazione di nome immutabile e `restituisce`
 stabilisce il valore del processo. Sinonimi come `ritorna` non sono ammessi.
 
 L’uso dell’italiano non elimina la precisione formale: identificatori,
 letterali, punteggiatura, intervalli numerici e diagnostiche sono sottoposti a
 regole esatte. Quando questa guida usa una parafrasi, la forma in codice resta
 quella stabilita dalla norma.
+
+Per la prosa tecnica si usa il
+[repertorio terminologico](../terminologia/REPERTORIO.md), che distingue termini
+normati, preferiti, storici e interni senza riscrivere nomi pubblici o documenti
+normativi già accettati.
 
 ## Percorsi normativi
 

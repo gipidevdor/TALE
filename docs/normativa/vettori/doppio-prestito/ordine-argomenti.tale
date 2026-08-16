@@ -1,0 +1,7 @@
+procedura differenza(sinistro: PrestitoVettore, destro: PrestitoVettore) restituisce Intero.
+  restituisce elemento(sinistro, 0, 0) più elemento(destro, 0, 0).
+
+procedura principale() restituisce Intero.
+  sia primo: Vettore = vettore(2, 3, 4, 5).
+  sia secondo: Vettore = vettore(40, 41, 42, 43).
+  restituisce differenza(presta(primo), presta(secondo)).

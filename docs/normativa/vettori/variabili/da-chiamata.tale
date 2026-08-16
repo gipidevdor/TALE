@@ -1,0 +1,5 @@
+procedura somma(a: Intero, b: Intero) restituisce Intero.
+restituisce a più b.
+procedura principale() restituisce Intero.
+sia risultato: Intero = somma(20, 22).
+restituisce risultato.

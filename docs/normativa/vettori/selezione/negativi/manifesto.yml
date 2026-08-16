@@ -1,0 +1,9 @@
+casi:
+  - file: manca-uguale.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: manca-allora.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: manca-altrimenti.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: ramo-nome-ignoto.tale
+    errore: TALE-E-TALEC-NOME-004

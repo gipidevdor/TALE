@@ -1,0 +1,5 @@
+procedura identita(a: Intero) restituisce Intero.
+restituisce a.
+procedura principale() restituisce Intero.
+sia valore: Intero = 42.
+restituisce identita(valore).

@@ -1,0 +1,150 @@
+# taleld-piano-parametrico.seed — candidato PNT-0345/0348 (Bozza).
+# Estende risoluzione e ordinamento topologico a conteggi da due a cinque TALO.
+
+procedura OggettoIndicePiano(indice: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Elenco[Byte].
+  se indice uguale 0; allora restituisce o0.; altrimenti sia valido: Naturale64 = 1.
+  se indice uguale 1; allora restituisce o1.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 2; allora restituisce o2.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 3; allora restituisce o3.; altrimenti restituisce o4.
+
+procedura SelezionatoIndicePiano(indice: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64) restituisce Naturale64.
+  se indice uguale 0; allora restituisce s0.; altrimenti sia valido: Naturale64 = 1.
+  se indice uguale 1; allora restituisce s1.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 2; allora restituisce s2.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 3; allora restituisce s3.; altrimenti restituisce s4.
+
+procedura DimensioneIndicePiano(quanti: Naturale64, indice: Naturale64, n0: Naturale64, n1: Naturale64, n2: Naturale64, n3: Naturale64, n4: Naturale64) restituisce Naturale64.
+  se indice uguale 0; allora restituisce n0.; altrimenti sia valido: Naturale64 = quanti.
+  se indice uguale 1; allora restituisce n1.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 2; allora restituisce n2.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 3; allora restituisce n3.; altrimenti restituisce n4.
+
+procedura ContaRisoluzioniPiano(quanti: Naturale64, importatore: Elenco[Byte], simbolo: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia j: Naturale64 = 0.
+  sia risoluzioni: Naturale64 = 0.
+  mentre j minore quanti; ripeti
+    sia fornitore: Elenco[Byte] = OggettoIndicePiano(j, o0, o1, o2, o3, o4).
+    sia definizione: Naturale64 = IndiceDefinizioneTopologico(fornitore).
+    sia uguale: Naturale64 = UgualeNomeSimboliTopologico(importatore, simbolo, fornitore, definizione).
+    sia risoluzioni: Naturale64 = risoluzioni più uguale.
+    sia j: Naturale64 = j più 1.
+  .
+  restituisce risoluzioni.
+
+procedura ImportiRisoltiPiano(quanti: Naturale64, importatore: Elenco[Byte], o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia simboli: Naturale64 = QuantiSimboliMetadati(importatore).
+  sia i: Naturale64 = 0.
+  mentre i minore simboli; ripeti
+    sia record: Naturale64 = BaseRecordTopologico(importatore, i).
+    sia importato: Naturale64 = ImportatoMetadati(Leggi32Funzioni(importatore, record più 4), Leggi32Funzioni(importatore, record più 16)).
+    se importato uguale 1; allora sia risoluzioni: Naturale64 = ContaRisoluzioniPiano(quanti, importatore, i, o0, o1, o2, o3, o4).; altrimenti sia risoluzioni: Naturale64 = 1.
+    se risoluzioni diverso 1; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 1.
+
+procedura ValidaNodiPiano(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64, o4: Elenco[Byte], n4: Naturale64) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia oggetto: Elenco[Byte] = OggettoIndicePiano(i, o0, o1, o2, o3, o4).
+    sia dimensione: Naturale64 = DimensioneIndicePiano(quanti, i, n0, n1, n2, n3, n4).
+    se ValidaSimboliTopologici(oggetto, dimensione) diverso 1; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 1.
+
+procedura DefinizioniUnichePiano(quanti: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia a: Elenco[Byte] = OggettoIndicePiano(i, o0, o1, o2, o3, o4).
+    sia j: Naturale64 = i più 1.
+    mentre j minore quanti; ripeti
+      sia b: Elenco[Byte] = OggettoIndicePiano(j, o0, o1, o2, o3, o4).
+      se UgualeDefinizioniTopologico(a, b) uguale 1; allora restituisce 0.; altrimenti sia j: Naturale64 = j più 1.
+      sia j: Naturale64 = j.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce 1.
+
+procedura ValidaGrafoPiano(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64, o4: Elenco[Byte], n4: Naturale64) restituisce Naturale64.
+  se quanti minore 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se quanti maggiore 5; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se ValidaNodiPiano(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se DefinizioniUnichePiano(quanti, o0, o1, o2, o3, o4) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia oggetto: Elenco[Byte] = OggettoIndicePiano(i, o0, o1, o2, o3, o4).
+    se ImportiRisoltiPiano(quanti, oggetto, o0, o1, o2, o3, o4) diverso 1; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce valido.
+
+procedura ProntoIndicePiano(quanti: Naturale64, indice: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia importatore: Elenco[Byte] = OggettoIndicePiano(indice, o0, o1, o2, o3, o4).
+  sia j: Naturale64 = 0.
+  mentre j minore quanti; ripeti
+    sia fornitore: Elenco[Byte] = OggettoIndicePiano(j, o0, o1, o2, o3, o4).
+    sia dipende: Naturale64 = ImportaDaTopologico(importatore, fornitore).
+    sia selezionato: Naturale64 = SelezionatoIndicePiano(j, s0, s1, s2, s3, s4).
+    se dipende maggiore selezionato; allora restituisce 0.; altrimenti sia j: Naturale64 = j più 1.
+    sia j: Naturale64 = j.
+  .
+  restituisce 1.
+
+procedura AggiornaMigliorePiano(candidato: Naturale64, migliore: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  se migliore uguale 5; allora restituisce candidato.; altrimenti sia a: Elenco[Byte] = OggettoIndicePiano(candidato, o0, o1, o2, o3, o4).
+  sia b: Elenco[Byte] = OggettoIndicePiano(migliore, o0, o1, o2, o3, o4).
+  se MinoreNomeSimboliTopologico(a, IndiceDefinizioneTopologico(a), b, IndiceDefinizioneTopologico(b)) uguale 1; allora restituisce candidato.; altrimenti restituisce migliore.
+
+procedura ScegliProntoPiano(quanti: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia migliore: Naturale64 = 5.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia selezionato: Naturale64 = SelezionatoIndicePiano(i, s0, s1, s2, s3, s4).
+    sia pronto: Naturale64 = ProntoIndicePiano(quanti, i, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4).
+    se selezionato più pronto uguale 1; allora sia migliore: Naturale64 = AggiornaMigliorePiano(i, migliore, o0, o1, o2, o3, o4).; altrimenti sia migliore: Naturale64 = migliore.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce migliore.
+
+procedura PianoTopologicoParametrico(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64, o4: Elenco[Byte], n4: Naturale64) restituisce Elenco[Byte].
+  se ValidaGrafoPiano(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4) diverso 1; allora restituisce [0].; altrimenti sia valido: Naturale64 = 1.
+  sia s0: Naturale64 = 0.
+  sia s1: Naturale64 = 0.
+  sia s2: Naturale64 = 0.
+  sia s3: Naturale64 = 0.
+  sia s4: Naturale64 = 0.
+  sia piano: Elenco[Byte] = [1, quanti].
+  sia passo: Naturale64 = 0.
+  mentre passo minore quanti; ripeti
+    sia migliore: Naturale64 = ScegliProntoPiano(quanti, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4).
+    se migliore uguale 5; allora restituisce [0].; altrimenti sia piano: Elenco[Byte] = piano più [migliore].
+    se migliore uguale 0; allora sia s0: Naturale64 = 1.; altrimenti sia s0: Naturale64 = s0.
+    se migliore uguale 1; allora sia s1: Naturale64 = 1.; altrimenti sia s1: Naturale64 = s1.
+    se migliore uguale 2; allora sia s2: Naturale64 = 1.; altrimenti sia s2: Naturale64 = s2.
+    se migliore uguale 3; allora sia s3: Naturale64 = 1.; altrimenti sia s3: Naturale64 = s3.
+    se migliore uguale 4; allora sia s4: Naturale64 = 1.; altrimenti sia s4: Naturale64 = s4.
+    sia passo: Naturale64 = passo più 1.
+  .
+  restituisce piano.
+
+procedura TaleldDaPianoParametrico(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64, o4: Elenco[Byte], n4: Naturale64) restituisce Elenco[Byte].
+  se quanti maggiore 4; allora restituisce [].; altrimenti sia piano: Elenco[Byte] = PianoTopologicoParametrico(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4).
+  se piano[0] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  sia a: Elenco[Byte] = OggettoIndiceTopologico(piano[2], o0, o1, o2, o3).
+  sia b: Elenco[Byte] = OggettoIndiceTopologico(piano[3], o0, o1, o2, o3).
+  se quanti uguale 2; allora restituisce TaleldDueModuli(a, 173, b, 261).; altrimenti sia valido: Naturale64 = valido.
+  sia c: Elenco[Byte] = OggettoIndiceTopologico(piano[4], o0, o1, o2, o3).
+  se quanti uguale 3; allora restituisce TaleldTreModuli(a, 173, b, 168, c, 316).; altrimenti sia valido: Naturale64 = valido.
+  sia d: Elenco[Byte] = OggettoIndiceTopologico(piano[5], o0, o1, o2, o3).
+  restituisce TaleldGrafoDiamante(a, 173, b, 303, c, 327, d, 317).
+
+procedura TaleldPianoParametricoDueCanone() restituisce Elenco[Byte].
+  restituisce TaleldDaPianoParametrico(2, TalecModuloPrincipaleCanone(), 261, TalecModuloLibreriaCanone(), 173, [], 0, [], 0, [], 0).
+
+procedura TaleldPianoParametricoTreCanone() restituisce Elenco[Byte].
+  restituisce TaleldDaPianoParametrico(3, TalecModuloPrincipaleTreCanone(), 316, TalecModuloMatematicaTreCanone(), 168, TalecModuloAlgebraTreCanone(), 173, [], 0, [], 0).
+
+procedura TaleldPianoParametricoCanone() restituisce Elenco[Byte].
+  restituisce TaleldDaPianoParametrico(4, TalecModuloPrincipaleDiamanteCanone(), 317, TalecModuloCalcoloDiamanteCanone(), 327, TalecModuloAlgebraTreCanone(), 173, TalecModuloMatematicaTransitivaCanone(), 303, [], 0).

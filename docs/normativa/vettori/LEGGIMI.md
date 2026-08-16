@@ -18,6 +18,12 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [negativi/](negativi/LEGGIMI.md) | Corpus **negativo** (A64 / TALO / Mach-O pre-firma; TALO in `negativi/talo/`) |
 | [seedbc-v1.md](seedbc-v1.md) | Formato bytecode Seed (seedbc v1: magia, LE, versionato) |
 | [seedbc-opcode.yml](seedbc-opcode.yml) | Lessico opcode seedbc v1 (id → mnemonico) |
+| [memoria-posseduta/](memoria-posseduta/) | PNT-0326 Bozza: quarto membro nel frame, possesso esclusivo e negativi di proprietà |
+| [prestiti/](prestiti/) | PNT-0327 Bozza: prestito immutabile call-scoped, accesso/lunghezza e negativi di proprietà |
+| [doppio-prestito/](doppio-prestito/) | PNT-0328 Bozza: due prestiti immutabili simultanei e proprietari distinti |
+| [moduli/](moduli/) | PNT-0330 Bozza: libreria/principale sorgente e corpus negativo di interfaccia |
+| [moduli-multipli/](moduli-multipli/) | PNT-0331…0347 Bozze: TALI v1, diamante condiviso, TALP, piano topologico ed emissione generale |
+| [ri-minima/](ri-minima/) | PNT-0350…0358 Bozze: riferimento RIM1 diretto, ingresso esterno e diagnostica TRD1 |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
@@ -44,6 +50,28 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-onda-c` | [`seed-interprete.py`](../../../strumenti/seed-interprete.py) | Seed exit42 vs golden TALO/Mach-O |
 | `make verifica-exit42-tale` | [`verifica-exit42-tale.py`](../../../strumenti/verifica-exit42-tale.py) | PNT-0016 canone + negativi `tale/` (≠ `talec`) |
 | `make verifica-profili-f3-tale` | [`verifica-profili-f3-tale.py`](../../../strumenti/verifica-profili-f3-tale.py) | PNT-0017…0315: 299 canoni e 841 negativi F3a…F3km (≠ `talec`) |
+| `make verifica-memoria-tale` | [`verifica-funzioni-tale.py`](../../../strumenti/verifica-funzioni-tale.py) | PNT-0326 Bozza: `T0M1`, frame AArch64, TALO e Mach-O nel candidato prodotto |
+| `make verifica-prestiti-tale` | [`verifica-funzioni-tale.py`](../../../strumenti/verifica-funzioni-tale.py) | PNT-0327 Bozza: `T0R1`, prestito immutabile call-scoped nel prodotto Seed e nell'oracolo |
+| `make verifica-doppio-prestito-tale` | [`verifica-funzioni-tale.py`](../../../strumenti/verifica-funzioni-tale.py) | PNT-0328 Bozza: `T0B1`, due prestiti in `X0`/`X1` nel prodotto Seed e nell'oracolo |
+| `make verifica-moduli-sorgente-tale` | [`verifica-moduli-sorgente-tale.py`](../../../strumenti/verifica-moduli-sorgente-tale.py) | PNT-0330 Bozza: due sorgenti, interfaccia qualificata, due TALO e Mach-O |
+| `make verifica-moduli-multipli-tale` | [`verifica-moduli-multipli-tale.py`](../../../strumenti/verifica-moduli-multipli-tale.py) | PNT-0331 Bozza: due simboli, due rilocazioni e destinazioni distinte |
+| `make verifica-interfaccia-moduli-tale` | [`verifica-interfaccia-moduli-tale.py`](../../../strumenti/verifica-interfaccia-moduli-tale.py) | PNT-0332 Bozza: TALI parametrica, CRC e rifiuti ostili |
+| `make verifica-codegen-interfaccia-tale` | [`verifica-codegen-interfaccia-tale.py`](../../../strumenti/verifica-codegen-interfaccia-tale.py) | PNT-0333 Bozza: permutazioni di simboli/rilocazioni e linker per nome |
+| `make verifica-importi-parametrici-tale` | [`verifica-importi-parametrici-tale.py`](../../../strumenti/verifica-importi-parametrici-tale.py) | PNT-0334 Bozza: uno/due importi, TALI minima e layout TALO derivato |
+| `make verifica-firme-interfaccia-tale` | [`verifica-firme-interfaccia-tale.py`](../../../strumenti/verifica-firme-interfaccia-tale.py) | PNT-0335 Bozza: firme TALI unarie/nullarie e codegen senza argomento sintetico |
+| `make verifica-firme-binarie-tale` | [`verifica-firme-binarie-tale.py`](../../../strumenti/verifica-firme-binarie-tale.py) | PNT-0336 Bozza: firma omogenea binaria, argomenti `X0`/`X1` e collegamento a `_somma` |
+| `make verifica-tre-moduli-tale` | [`verifica-tre-moduli-tale.py`](../../../strumenti/verifica-tre-moduli-tale.py) | PNT-0337 Bozza: due TALI autonome, tre TALO e composizione fra librerie |
+| `make verifica-dipendenza-transitiva-tale` | [`verifica-dipendenza-transitiva-tale.py`](../../../strumenti/verifica-dipendenza-transitiva-tale.py) | PNT-0338 Bozza: una libreria non foglia importa e chiama un'altra libreria |
+| `make verifica-grafo-diamante-tale` | [`verifica-grafo-diamante-tale.py`](../../../strumenti/verifica-grafo-diamante-tale.py) | PNT-0339 Bozza: due librerie condividono una dipendenza e quattro TALO sono collegati |
+| `make verifica-ordine-oggetti-tale` | [`verifica-ordine-oggetti-tale.py`](../../../strumenti/verifica-ordine-oggetti-tale.py) | PNT-0340 Bozza: normalizzazione e rifiuto di duplicati/estranei |
+| `make verifica-pacchetto-oggetti-tale` | [`verifica-pacchetto-oggetti-tale.py`](../../../strumenti/verifica-pacchetto-oggetti-tale.py) | PNT-0341 Bozza: parsing TALP, consumo esatto e rifiuto di pacchetti ostili |
+| `make verifica-pacchetto-parametrico-tale` | [`verifica-pacchetto-parametrico-tale.py`](../../../strumenti/verifica-pacchetto-parametrico-tale.py) | PNT-0342 Bozza: TALP v2 con conteggio 2–4 e selezione del profilo |
+| `make verifica-grafo-metadati-tale` | [`verifica-grafo-metadati-tale.py`](../../../strumenti/verifica-grafo-metadati-tale.py) | PNT-0343 Bozza: ruoli del diamante da importi e definizioni TALO, con validazione finale separata |
+| `make verifica-ordinamento-topologico-tale` | [`verifica-ordinamento-topologico-tale.py`](../../../strumenti/verifica-ordinamento-topologico-tale.py) | PNT-0344 Bozza: risoluzione univoca, piano stabile, rinomina e rifiuto dei cicli |
+| `make verifica-piano-parametrico-tale` | [`verifica-piano-parametrico-tale.py`](../../../strumenti/verifica-piano-parametrico-tale.py) | PNT-0345 Bozza: unico piano N=2…4 e instradamento dei tre linker |
+| `make verifica-pacchetto-topologico-tale` | [`verifica-pacchetto-topologico-tale.py`](../../../strumenti/verifica-pacchetto-topologico-tale.py) | PNT-0346/0349 Bozza: validazione TALP, piano N=2…5 da simboli e validazione finale separata |
+| `make verifica-emissione-generale-tale` | [`verifica-emissione-generale-tale.py`](../../../strumenti/verifica-emissione-generale-tale.py) | PNT-0347/0348 Bozza: layout N=2…5, `CALL26`, quinto fornitore reale, rinomina e negativi |
+| `make verifica-ri-minima-tale` | [`verifica-ri-minima-tale.py`](../../../strumenti/verifica-ri-minima-tale.py) | PNT-0350…0358 Bozze: RIM1, ingresso esterno, parte posteriore e diagnostiche negative |
 | `make verifica-seed-lower` | [`seed-lower.py`](../../../strumenti/seed-lower.py) | `.seed` ≡ golden `*.seedbc.bin` (Onda D; ≠ prodotto) |
 
 Nessuno di questi script è `talec`, `taleas` o `taleld`.

@@ -1,0 +1,3 @@
+modulo applicazione.
+procedura principale() restituisce Intero.
+restituisce incrementa(41).

@@ -1,0 +1,4 @@
+modulo applicazione.
+usa geometria.incrementa.
+procedura principale() restituisce Intero.
+restituisce incrementa(41).

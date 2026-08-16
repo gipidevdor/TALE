@@ -20,6 +20,8 @@ Una sessione o un task agent è «fatto» solo se:
 - [ ] Stati PNT allineati a [`INDICE.md`](../normativa/INDICE.md) (Bozza ≠ Accettata)
 - [ ] Testi utente-facing in italiano tecnico coerente (lessico chiuso)
 - [ ] Terminologia: **piattaforma**, non «bersaglio»
+- [ ] Repertorio consultato; nomi storici e forme preferite distinti
+- [ ] `make verifica-terminologia` OK per i documenti controllati
 
 ## Qualità repo
 
@@ -29,6 +31,8 @@ Una sessione o un task agent è «fatto» solo se:
 - [ ] Nessun codice compilatore fittizio; CI non bugiarda
 - [ ] Freeze rispettato o sync documentato
       ([coordinamento-onde.md](coordinamento-onde.md))
+- [ ] Nuova capacità motivata rispetto al Profilo di autocompilazione TALE
+- [ ] Prove positive, negative ed evidenze collegate nella matrice di conformità
 
 ## Git
 

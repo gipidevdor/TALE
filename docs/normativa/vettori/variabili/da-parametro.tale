@@ -1,0 +1,5 @@
+procedura incrementa(a: Intero) restituisce Intero.
+sia risultato: Intero = a più 2.
+restituisce risultato.
+procedura principale() restituisce Intero.
+restituisce incrementa(40).
