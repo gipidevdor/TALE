@@ -19,6 +19,10 @@ essere ancora canone.
 | `taleas` | Attuato per exit42 e un catalogo AArch64 circoscritto | sorgente Seed e prove dedicate |
 | `taleld` | Attuato per il TALO minimo | validazione, CRC e costruzione Mach-O del profilo |
 | `talec` | Attuato per il profilo aritmetico F2–F3km | analisi consolidata, emissione AArch64/TALO e prove F |
+| Nucleo semantico | Oracolo candidato completo nel profilo intero puro; non ancora prodotto né canone | PNT-0361/0362 Bozze, `funzione`, riferimenti risolti, tipi ed effetti vuoti |
+| TALE-0 semantica | Confine centrale testuale candidato; formato binario assente | PNT-0363 Bozza, dichiarazioni tipate e risolte senza blocchi o dettagli AArch64 |
+| RI generale | Confine a blocchi candidato e parte posteriore ospitante; prodotto Seed assente | PNT-0364 Bozza, valori virtuali, controllo, cinque rifiuti e generazione guidata dalla RI |
+| Calcolo funzionale ricorsivo | Oracolo candidato completo; non ancora prodotto né canone | PNT-0360…0364 Bozze, Fibonacci 10 → 55 via TALE-0 → RI → AArch64/TALO/Mach-O nativo |
 | Procedure intere | Catena prodotto candidata completa; non ancora canone | PNT-0318 Bozza, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 | Legami locali immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0319 Bozza, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
 | Selezione intera pura | Catena prodotto candidata completa; non ancora canone | PNT-0320 Bozza, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
@@ -75,6 +79,8 @@ Il deposito non dimostra ancora:
 
 - il linguaggio TALE completo delineato nel documento fondativo;
 - una forma TALE-0 generale per tutti i costrutti previsti;
+- il calcolo funzionale ricorsivo nel prodotto Seed o in RIM1; PNT-0360 è una
+  Bozza dimostrata soltanto dall'oracolo ospitante e dalla relativa prova nativa;
 - una RI completa e stabile; RIM1 copre soltanto procedure, locali, selezione,
   controllo terminale, iterazione limitata, la coppia incorporata di T0D1 e la
   sequenza/testo compatta di T0Q1, il parametro `SequenzaByte` di T0L1, il suo
@@ -135,8 +141,11 @@ definizione e lettura locale in RIM1. PNT-0357 propone ora il file RIM1 esterno:
 la parte anteriore con traduttore occupa 49.792 byte e la parte posteriore
 RIM1→Mach-O o TRD1 30.495, con confine da 421 byte e risultato valido
 byte-identico al monolite storico da 64.780. PNT-0358 propone il risultato
-d'errore strutturato con codice e posizione; il prossimo incremento prioritario
-è la capacità dinamica controllata.
+d'errore strutturato con codice e posizione. PNT-0359 e PNT-0360 aprono ora il
+percorso funzionale: l'oracolo dimostra ricorsione disciplinata fino al Mach-O
+nativo con uscita 55. Il prossimo incremento prioritario è trasferire la stessa
+proprietà nella parte anteriore Seed e nel confine RIM1, prima di estenderla con
+funzioni come valori o dati algebraici.
 Più definizioni, sezioni dati e collezioni oltre i limiti correnti sono
 giustificate soltanto quando uno di questi dimostratori le richiede.
 

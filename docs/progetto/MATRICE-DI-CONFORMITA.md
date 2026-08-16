@@ -9,6 +9,10 @@ trasformare il codice in fonte normativa. `Accettata` indica lo stato PNT;
 | Capacità | Termine | PNT | Sintassi | Semantica | Stato normativo |
 | --- | --- | --- | --- | --- | --- |
 | Espressioni intere | dichiarazione immutabile, espressione | 0016…0315 | definita | definita | Accettata nei profili F2–F3km |
+| Nucleo, dialetti e garanzie | funzionale puro, imperativo controllato, di sistema; alta integrità come profilo | 0359 | dichiarazione rinviata | capacità, effetti, profili e interoperabilità proposti | Bozza architetturale |
+| Calcolo fondamentale | valore, tipo, espressione, applicazione, ambiente, risultato, effetto | 0361 | indipendente dalla superficie | valutazione stretta ordinata e alternativa non stretta | Bozza; primo sottoinsieme nell'oracolo |
+| Funzione e procedura | funzione pura, procedura con effetti dichiarati | 0362 | `funzione` candidata; effetti rinviati | purezza ed autorità nel giudizio | Bozza; distinzione parziale |
+| Calcolo funzionale ricorsivo | funzione pura, misura decrescente, sottrazione controllata | 0360 | `funzione` nel canone del nucleo | ricorsione diretta o mutua disciplinata | Bozza; oracolo completo |
 | Procedure intere | procedura, parametro, chiamata | 0318 | proposta | proposta | Bozza |
 | Stato locale | dichiarazione immutabile | 0319 | proposta; niente mutabilità generale | proposta | Bozza |
 | Selezione e ambiti | selezione, ambiente dei nomi | 0320/0321 | proposta | proposta | Bozze |
@@ -24,6 +28,7 @@ trasformare il codice in fonte normativa. `Accettata` indica lo stato PNT;
 | Capacità | TALE-0 | RI | Attuazione | Prova positiva | Prova negativa | Evidenza | Dipendenza ospitante | Stato attuativo |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Espressioni intere | incorporata | non autonoma | `talec.seed` | profili F3 | corpus F3 | riferimenti confrontati | oracolo e costruzione | Attuata e provata |
+| Calcolo funzionale ricorsivo | `TALE-0-semantica-v1` centrale; vecchia forma isolata conservata come evidenza | `RI-generale-v1` a blocchi; RIM1 invariata | oracolo ospitante guidato dalla RI | Fibonacci mutuo e somma diretta, entrambi su 10 e pari a 55 | cinque violazioni semantiche e cinque RI ostili | due confini testuali, AArch64, TALO, Mach-O ed esecuzione nativa | generazione ospitante completa | Esperimento provato nell'oracolo; prodotto assente |
 | Procedure intere | `T0F1` | RIM1 profilo 0 | `talec-funzioni*` e traduttore RI | chiamate e restituzioni | arità e tipi | uscita, RI e byte | generazione dei riferimenti | Candidato provato |
 | Stato locale | `T0V1` | RIM1 profilo 1 | catena variabili e traduttore RI | letture definite | inizializzazione e nomi | uscita, RI e byte | generazione dei riferimenti | Candidato provato |
 | Selezione e ambiti | `T0S1`/`T0C1` | RIM1 profili 2/3 | catene controllo e percorso RI diretto | rami e ambiti | tipi, nomi e RI ostile | uscita, RI e byte | generazione dei riferimenti | Candidato provato |

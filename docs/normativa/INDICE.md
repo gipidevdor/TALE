@@ -363,6 +363,12 @@ Ultimo aggiornamento: 2026-08-16.
 | 0356 | Legame immutabile di lunghezza verificato | Bozza | [PNT-0356-legame-lunghezza-verificato.md](proposte/PNT-0356-legame-lunghezza-verificato.md) |
 | 0357 | Ingresso RIM1 esterno per la parte posteriore Seed | Bozza | [PNT-0357-ingresso-rim1-esterno.md](proposte/PNT-0357-ingresso-rim1-esterno.md) |
 | 0358 | Diagnostica strutturata della parte posteriore RIM1 | Bozza | [PNT-0358-diagnostica-rim1-strutturata.md](proposte/PNT-0358-diagnostica-rim1-strutturata.md) |
+| 0359 | Nucleo semantico comune e dialetti interoperabili | Bozza | [PNT-0359-nucleo-semantico-dialetti-interoperabili.md](proposte/PNT-0359-nucleo-semantico-dialetti-interoperabili.md) |
+| 0360 | Calcolo funzionale intero con ricorsione disciplinata | Bozza | [PNT-0360-calcolo-funzionale-ricorsivo-disciplinato.md](proposte/PNT-0360-calcolo-funzionale-ricorsivo-disciplinato.md) |
+| 0361 | Calcolo fondamentale di TALE | Bozza | [PNT-0361-calcolo-fondamentale-tale.md](proposte/PNT-0361-calcolo-fondamentale-tale.md) |
+| 0362 | Funzioni pure, procedure ed effetti dichiarati | Bozza | [PNT-0362-funzioni-procedure-effetti.md](proposte/PNT-0362-funzioni-procedure-effetti.md) |
+| 0363 | TALE-0 semantica v1 | Bozza | [PNT-0363-tale-zero-semantica-v1.md](proposte/PNT-0363-tale-zero-semantica-v1.md) |
+| 0364 | RI generale a blocchi v1 | Bozza | [PNT-0364-ri-generale-a-blocchi-v1.md](proposte/PNT-0364-ri-generale-a-blocchi-v1.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
 **Bozze** di razionalizzazione; PNT-0316 propone anche il criterio semantico di
@@ -412,7 +418,14 @@ chiusa di due letterali soltanto quando il compilatore ne prova il risultato
 nuovamente la definizione nella RIM1; PNT-0357 consegna la RIM1 alla parte
 posteriore come file esterno materializzato in un involucro seedbc v1, entro
 4096 byte e senza validazione ospitante; PNT-0358 rende il rifiuto della parte
-posteriore una diagnostica binaria `TRD1` classificata e posizionata. Non definiscono ancora un
+posteriore una diagnostica binaria `TRD1` classificata e posizionata; PNT-0359
+propone un nucleo semantico comune, tre dialetti interoperabili e profili di
+garanzia ortogonali senza introdurne ancora la sintassi; PNT-0360 propone il
+primo calcolo funzionale ricorsivo disciplinato e il dimostratore Fibonacci;
+PNT-0361 definisce il calcolo fondamentale; PNT-0362 distingue funzione pura,
+procedura ed effetti dichiarati; PNT-0363 propone una TALE-0 semantica centrale;
+PNT-0364 propone una RI generale a blocchi e ne prova nell'oracolo la catena
+fino al Mach-O con uscita 55. Non definiscono ancora un
 sistema di moduli generale o capacità dinamica, non
 sostituiscono la serie vigente e non autorizzano estensioni implicite. Ogni
 modifica osservabile continua a richiedere il processo previsto da PNT-0000.

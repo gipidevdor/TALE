@@ -1,6 +1,6 @@
 # Makefile — target di supporto della catena TALE
 .PHONY: FORCE help docs-check agent-check talenorma exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c verifica-onda-f-host verifica-onda-f-vm verifica-funzioni-tale verifica-variabili-tale verifica-selezione-tale verifica-controllo-tale verifica-iterazione-tale verifica-dati-tale verifica-aggregati-tale verifica-passaggio-aggregati-tale verifica-memoria-tale verifica-prestiti-tale verifica-doppio-prestito-tale verifica-ri-minima-tale prova-talec-ri-minima-vm verifica-moduli-tale verifica-moduli-sorgente-tale verifica-moduli-multipli-tale verifica-interfaccia-moduli-tale verifica-codegen-interfaccia-tale verifica-importi-parametrici-tale verifica-firme-interfaccia-tale verifica-firme-binarie-tale verifica-tre-moduli-tale verifica-dipendenza-transitiva-tale verifica-grafo-diamante-tale verifica-ordine-oggetti-tale verifica-pacchetto-oggetti-tale verifica-pacchetto-parametrico-tale verifica-grafo-metadati-tale verifica-ordinamento-topologico-tale verifica-piano-parametrico-tale verifica-pacchetto-topologico-tale verifica-emissione-generale-tale verifica-frontend-funzioni-seed prova-talec-funzioni-vm prova-taleld-moduli-vm prova-talec-moduli-sorgente-vm prova-talec-moduli-multipli-vm prova-talec-interfaccia-moduli-vm prova-talec-codegen-interfaccia-vm prova-talec-importi-parametrici-vm prova-talec-firme-interfaccia-vm prova-talec-firme-binarie-vm prova-talec-tre-moduli-vm prova-talec-dipendenza-transitiva-vm prova-talec-grafo-diamante-vm prova-taleld-ordine-oggetti-vm prova-taleld-pacchetto-oggetti-vm prova-taleld-pacchetto-parametrico-vm prova-taleld-grafo-metadati-vm prova-taleld-ordinamento-topologico-vm prova-taleld-piano-parametrico-vm prova-taleld-pacchetto-topologico-vm prova-taleld-emissione-generale-vm prova-talec-variabili-vm prova-talec-selezione-vm prova-talec-controllo-vm prova-talec-iterazione-vm prova-talec-dati-vm prova-talec-aggregati-vm prova-talec-passaggio-aggregati-vm prova-taleas-exit42 prova-taleas-catalogo prova-taleld-exit42 prova-talec-exit42 prova-talec-catena-vm prova-talec-talo-catena-vm prova-talec-e2e-vm prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-talec verifica-seed-lower-taleld-strutturato verifica-seed-lower-hex-e2 verifica-abbassa-host verifica-exit42-tale verifica-profili-f3-tale verifica-talec-seedbc seed-run-taleas seed-run-taleld seed-run-taleld-strutturato seed-run-talec seed-run-talec-talo
-.PHONY: verifica-terminologia
+.PHONY: verifica-terminologia verifica-funzionale-ricorsivo-tale verifica-nucleo-semantico-tale prova-nucleo-semantico-run verifica-norma verifica-bootstrap verifica-compilatore verifica-ri verifica-piattaforma verifica-end-to-end
 
 FORCE:
 
@@ -47,7 +47,16 @@ help:
 	@echo "  make verifica-onda-c   — esegue Seed exit42 vs golden (oracolo; non taleas/taleld)"
 	@echo "  make verifica-onda-f-host — F2b/F3 host: oracoli tale + talec emit + prova-talec"
 	@echo "  make verifica-onda-f-vm — F2b VM (macOS arm64): seed-run-* + lower fixture + e2e"
-	@echo "  make verifica-funzioni-tale — PNT-0318…0328: prodotto Seed e oracolo"
+	@echo "  make verifica-funzioni-tale — PNT-0318…0328 prodotto Seed; include oracolo PNT-0360"
+	@echo "  make verifica-funzionale-ricorsivo-tale — PNT-0360 Bozza: oracolo ricorsivo nativo; Seed/RIM1 esclusi"
+	@echo "  make verifica-nucleo-semantico-tale — PNT-0361…0364: TALE-0 centrale e RI generale"
+	@echo "  make prova-nucleo-semantico-run — firma ed esegue Fibonacci 55 su Apple Silicon"
+	@echo "  make verifica-norma — livello concettuale: documentazione, PNT e ambiente agentic"
+	@echo "  make verifica-bootstrap — livello concettuale: fondazione, formati e macchina Seed"
+	@echo "  make verifica-compilatore — livello concettuale: profilo aritmetico e nucleo semantico"
+	@echo "  make verifica-ri — livello concettuale: RIM1 e RI generale"
+	@echo "  make verifica-piattaforma — livello concettuale: AArch64, TALO e Mach-O minimo"
+	@echo "  make verifica-end-to-end — livello concettuale: catene osservabili complete"
 	@echo "  make verifica-variabili-tale — alias esplicito del profilo locale PNT-0319"
 	@echo "  make verifica-selezione-tale — alias esplicito della selezione PNT-0320"
 	@echo "  make verifica-controllo-tale — alias esplicito di ambiti e controllo PNT-0321"
@@ -446,10 +455,35 @@ prova-talec-e2e-vm:
 verifica-onda-f-host: verifica-exit42-tale verifica-profili-f3-tale verifica-talec-seedbc prova-talec-exit42
 	@echo "verifica-onda-f-host OK"
 
-# PNT-0318…0328 Bozze: frontend, backend, VM e oracolo Seed.
+# PNT-0318…0328 Bozze: frontend, backend, VM e oracolo Seed; l'oracolo include PNT-0360.
 verifica-funzioni-tale: verifica-frontend-funzioni-seed
 	@chmod +x strumenti/verifica-funzioni-tale.py
 	python3 strumenti/verifica-funzioni-tale.py --run
+
+verifica-funzionale-ricorsivo-tale:
+	@chmod +x strumenti/verifica-funzioni-tale.py
+	python3 strumenti/verifica-funzioni-tale.py --run
+
+verifica-nucleo-semantico-tale:
+	@chmod +x strumenti/verifica-nucleo-semantico-tale.py
+	python3 strumenti/verifica-nucleo-semantico-tale.py
+
+prova-nucleo-semantico-run:
+	@chmod +x strumenti/verifica-nucleo-semantico-tale.py
+	python3 strumenti/verifica-nucleo-semantico-tale.py --run
+
+# Livelli concettuali; i bersagli storici restano compatibili e componibili.
+verifica-norma: docs-check agent-check
+
+verifica-bootstrap: verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-seedbc
+
+verifica-compilatore: verifica-exit42-tale verifica-profili-f3-tale verifica-nucleo-semantico-tale
+
+verifica-ri: verifica-ri-minima-tale verifica-nucleo-semantico-tale
+
+verifica-piattaforma: verifica-vettori verifica-decode verifica-talo verifica-negativi
+
+verifica-end-to-end: verifica-onda-f-host verifica-nucleo-semantico-tale
 
 verifica-frontend-funzioni-seed:
 	@chmod +x strumenti/verifica-frontend-funzioni-seed.py

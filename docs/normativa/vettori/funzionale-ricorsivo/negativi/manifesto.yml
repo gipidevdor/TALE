@@ -1,0 +1,10 @@
+- file: non-decrescente.tale
+  errore: TALE-E-TALEC-RICORSIONE-MISURA-001
+- file: decremento-nullo.tale
+  errore: TALE-E-TALEC-RICORSIONE-MISURA-001
+- file: decremento-troppo-grande.tale
+  errore: TALE-E-TALEC-RICORSIONE-MISURA-001
+- file: caso-base-ricorsivo.tale
+  errore: TALE-E-TALEC-RICORSIONE-BASE-001
+- file: sottrazione-non-provata.tale
+  errore: TALE-E-TALEC-SOTTRAZIONE-001

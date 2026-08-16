@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Oracolo dei profili proposti PNT-0318…0328 (non è ``talec``/``taleld``).
+"""Oracolo dei profili proposti PNT-0318…0328 e 0360 (non è ``talec``/``taleld``).
 
 Rende verificabili analisi, TALE-0 serializzata, semantica e codifica AArch64.
 Il percorso prodotto Seed è verificato separatamente: questo file non può
@@ -42,6 +42,8 @@ VETTORI_PRESTITI = ROOT / "docs" / "normativa" / "vettori" / "prestiti"
 NEGATIVI_PRESTITI = VETTORI_PRESTITI / "negativi"
 VETTORI_DOPPIO_PRESTITO = ROOT / "docs" / "normativa" / "vettori" / "doppio-prestito"
 NEGATIVI_DOPPIO_PRESTITO = VETTORI_DOPPIO_PRESTITO / "negativi"
+VETTORI_FUNZIONALE = ROOT / "docs" / "normativa" / "vettori" / "funzionale-ricorsivo"
+NEGATIVI_FUNZIONALE = VETTORI_FUNZIONALE / "negativi"
 MACHO_REF = ROOT / "strumenti" / "macho42-ref.py"
 TALO_REF = ROOT / "strumenti" / "verifica-talo.py"
 
@@ -76,6 +78,13 @@ class Nome:
 
 @dataclass(frozen=True)
 class Somma:
+    sinistro: "Espressione"
+    destro: "Espressione"
+    token: Token
+
+
+@dataclass(frozen=True)
+class Sottrazione:
     sinistro: "Espressione"
     destro: "Espressione"
     token: Token
@@ -130,7 +139,7 @@ class Elemento:
     token: Token
 
 
-Espressione = Letterale | Nome | Somma | Chiamata | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
+Espressione = Letterale | Nome | Somma | Sottrazione | Chiamata | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
 
 
 @dataclass(frozen=True)
@@ -185,6 +194,7 @@ class Procedura:
     locali: tuple[LegameLocale, ...]
     corpo: Espressione | Controllo | Iterazione | None
     token: Token
+    categoria: str
 
 
 def lessico(testo: str) -> list[Token]:
@@ -271,7 +281,9 @@ class Parser:
         return tuple(procedure)
 
     def procedura(self) -> Procedura:
-        self.parola("procedura")
+        categoria = self.parola()
+        if categoria.testo not in ("procedura", "funzione"):
+            self.errore("attesa procedura o funzione")
         nome = self.parola()
         self.simbolo("(")
         parametri: list[Parametro] = []
@@ -307,7 +319,7 @@ class Parser:
             self.i += 1
             corpo = self.espressione()
             self.simbolo(".")
-        return Procedura(nome.testo, tuple(parametri), tipo.testo, tuple(locali), corpo, nome)
+        return Procedura(nome.testo, tuple(parametri), tipo.testo, tuple(locali), corpo, nome, categoria.testo)
 
     def blocco(self) -> Blocco:
         locali: list[LegameLocale] = []
@@ -377,10 +389,11 @@ class Parser:
             falso = self.espressione()
             return Selezione(sinistro, destro, vero, falso, token)
         expr = self.primaria()
-        while self.corrente.genere == "parola" and self.corrente.testo == "più":
+        while self.corrente.genere == "parola" and self.corrente.testo in ("più", "meno"):
             op = self.corrente
             self.i += 1
-            expr = Somma(expr, self.primaria(), op)
+            destro = self.primaria()
+            expr = Somma(expr, destro, op) if op.testo == "più" else Sottrazione(expr, destro, op)
         return expr
 
     def primaria(self) -> Espressione:
@@ -478,6 +491,10 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         if isinstance(expr, Somma):
             if tipo_expr(expr.sinistro, proc, visibili) != "Intero" or tipo_expr(expr.destro, proc, visibili) != "Intero":
                 raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "somma applicata a una coppia")
+            return "Intero"
+        if isinstance(expr, Sottrazione):
+            if tipo_expr(expr.sinistro, proc, visibili) != "Intero" or tipo_expr(expr.destro, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "sottrazione applicata a un valore non Intero")
             return "Intero"
         if isinstance(expr, Coppia):
             raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", expr.token, "coppia fuori da lunghezza/elemento")
@@ -584,7 +601,7 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             return set()
         if isinstance(expr, Elemento):
             return chiamate(expr.indice) | chiamate(expr.ripiego)
-        if isinstance(expr, Somma):
+        if isinstance(expr, (Somma, Sottrazione)):
             return chiamate(expr.sinistro) | chiamate(expr.destro)
         if isinstance(expr, Selezione):
             return (
@@ -595,51 +612,160 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             )
         return {expr.nome} | set().union(*(chiamate(a) for a in expr.argomenti))
 
-    attive: set[str] = set()
-    concluse: set[str] = set()
+    def espressioni_procedura(proc: Procedura) -> list[Espressione]:
+        corpo = proc.corpo
+        assert corpo is not None
+        risultato = [locale.inizializzatore for locale in proc.locali]
+        if isinstance(corpo, Controllo):
+            risultato.extend((corpo.confronto_sinistro, corpo.confronto_destro))
+            for blocco in (corpo.ramo_vero, corpo.ramo_falso):
+                risultato.extend(locale.inizializzatore for locale in blocco.locali)
+                risultato.append(blocco.risultato)
+        elif isinstance(corpo, Iterazione):
+            risultato.extend((corpo.inizio, corpo.limite, corpo.iniziale, corpo.passo))
+        else:
+            risultato.append(corpo)
+        return risultato
 
-    def visita(nome: str) -> None:
-        if nome in attive:
-            raise Diagnosi("TALE-E-TALEC-SEMANTICA-FUNZIONE-002", tabella[nome].token, "ricorsione fuori profilo")
-        if nome in concluse:
-            return
-        attive.add(nome)
-        proc = tabella[nome]
+    grafo = {nome: set().union(*(chiamate(e) for e in espressioni_procedura(proc))) for nome, proc in tabella.items()}
+    indice = 0
+    indici: dict[str, int] = {}
+    minimi: dict[str, int] = {}
+    pila: list[str] = []
+    in_pila: set[str] = set()
+    componenti: list[set[str]] = []
+
+    def componente(nome: str) -> None:
+        nonlocal indice
+        indici[nome] = minimi[nome] = indice
+        indice += 1
+        pila.append(nome)
+        in_pila.add(nome)
+        for destinazione in grafo[nome]:
+            if destinazione not in indici:
+                componente(destinazione)
+                minimi[nome] = min(minimi[nome], minimi[destinazione])
+            elif destinazione in in_pila:
+                minimi[nome] = min(minimi[nome], indici[destinazione])
+        if minimi[nome] == indici[nome]:
+            gruppo: set[str] = set()
+            while True:
+                estratto = pila.pop()
+                in_pila.remove(estratto)
+                gruppo.add(estratto)
+                if estratto == nome:
+                    break
+            componenti.append(gruppo)
+
+    for nome in tabella:
+        if nome not in indici:
+            componente(nome)
+
+    def chiamate_nodo(expr: Espressione) -> list[Chiamata]:
+        if isinstance(expr, Chiamata):
+            return [expr] + [nodo for arg in expr.argomenti for nodo in chiamate_nodo(arg)]
+        if isinstance(expr, (Somma, Sottrazione)):
+            return chiamate_nodo(expr.sinistro) + chiamate_nodo(expr.destro)
+        if isinstance(expr, Selezione):
+            return sum((chiamate_nodo(x) for x in (expr.confronto_sinistro, expr.confronto_destro, expr.valore_vero, expr.valore_falso)), [])
+        if isinstance(expr, Elemento):
+            return chiamate_nodo(expr.indice) + chiamate_nodo(expr.ripiego)
+        return []
+
+    def sottrazioni_valide(expr: Espressione, parametro: str, protetta: bool) -> None:
+        if isinstance(expr, Sottrazione):
+            valida = (
+                protetta
+                and isinstance(expr.sinistro, Nome)
+                and expr.sinistro.nome == parametro
+                and isinstance(expr.destro, Letterale)
+                and expr.destro.valore == 1
+            )
+            if not valida:
+                raise Diagnosi("TALE-E-TALEC-SOTTRAZIONE-001", expr.token, "sottrazione non dimostrata dal caso base")
+            sottrazioni_valide(expr.sinistro, parametro, protetta)
+            sottrazioni_valide(expr.destro, parametro, protetta)
+        elif isinstance(expr, Somma):
+            sottrazioni_valide(expr.sinistro, parametro, protetta)
+            sottrazioni_valide(expr.destro, parametro, protetta)
+        elif isinstance(expr, Chiamata):
+            for argomento in expr.argomenti:
+                sottrazioni_valide(argomento, parametro, protetta)
+        elif isinstance(expr, Selezione):
+            for parte in (expr.confronto_sinistro, expr.confronto_destro, expr.valore_vero, expr.valore_falso):
+                sottrazioni_valide(parte, parametro, protetta)
+        elif isinstance(expr, Elemento):
+            sottrazioni_valide(expr.indice, parametro, protetta)
+            sottrazioni_valide(expr.ripiego, parametro, protetta)
+
+    for gruppo in componenti:
+        ricorsivo = len(gruppo) > 1 or any(nome in grafo[nome] for nome in gruppo)
+        if not ricorsivo:
+            continue
+        for nome in gruppo:
+            proc = tabella[nome]
+            corpo = proc.corpo
+            struttura = len(proc.parametri) == 1 and proc.parametri[0].tipo == "Intero" and isinstance(corpo, Controllo)
+            if not struttura:
+                raise Diagnosi("TALE-E-TALEC-SEMANTICA-FUNZIONE-002", proc.token, "ricorsione fuori dal profilo disciplinato")
+            assert isinstance(corpo, Controllo)
+            parametro = proc.parametri[0].nome
+            base_zero = isinstance(corpo.confronto_sinistro, Nome) and corpo.confronto_sinistro.nome == parametro and isinstance(corpo.confronto_destro, Letterale) and corpo.confronto_destro.valore == 0
+            if not base_zero:
+                raise Diagnosi("TALE-E-TALEC-RICORSIONE-BASE-001", corpo.token, "caso base ricorsivo non riconosciuto")
+            base = [x.inizializzatore for x in corpo.ramo_vero.locali] + [corpo.ramo_vero.risultato]
+            if any(nodo.nome in gruppo for expr in base for nodo in chiamate_nodo(expr)):
+                raise Diagnosi("TALE-E-TALEC-RICORSIONE-BASE-001", corpo.ramo_vero.risultato.token, "chiamata ricorsiva nel caso base")
+            ricorsive = [nodo for expr in [*[x.inizializzatore for x in corpo.ramo_falso.locali], corpo.ramo_falso.risultato] for nodo in chiamate_nodo(expr) if nodo.nome in gruppo]
+            if not ricorsive:
+                raise Diagnosi("TALE-E-TALEC-RICORSIONE-MISURA-001", corpo.ramo_falso.risultato.token, "componente senza arco decrescente")
+            for nodo in ricorsive:
+                argomento = nodo.argomenti[0] if len(nodo.argomenti) == 1 else None
+                decrescente = isinstance(argomento, Sottrazione) and isinstance(argomento.sinistro, Nome) and argomento.sinistro.nome == parametro and isinstance(argomento.destro, Letterale) and argomento.destro.valore == 1
+                if not decrescente:
+                    raise Diagnosi("TALE-E-TALEC-RICORSIONE-MISURA-001", nodo.token, "argomento ricorsivo non strettamente decrescente")
+
+    for proc in procedure:
+        parametro = proc.parametri[0].nome if len(proc.parametri) == 1 else ""
         corpo = proc.corpo
         assert corpo is not None
         for locale in proc.locali:
-            for destinazione in chiamate(locale.inizializzatore):
-                visita(destinazione)
+            sottrazioni_valide(locale.inizializzatore, parametro, False)
         if isinstance(corpo, Controllo):
-            espressioni = [corpo.confronto_sinistro, corpo.confronto_destro]
-            for blocco in (corpo.ramo_vero, corpo.ramo_falso):
-                espressioni.extend(l.inizializzatore for l in blocco.locali)
-                espressioni.append(blocco.risultato)
-            for espressione in espressioni:
-                for destinazione in chiamate(espressione):
-                    visita(destinazione)
-        elif isinstance(corpo, Iterazione):
-            for espressione in (corpo.inizio, corpo.limite, corpo.iniziale, corpo.passo):
-                for destinazione in chiamate(espressione):
-                    visita(destinazione)
+            base_zero = (
+                isinstance(corpo.confronto_sinistro, Nome)
+                and corpo.confronto_sinistro.nome == parametro
+                and isinstance(corpo.confronto_destro, Letterale)
+                and corpo.confronto_destro.valore == 0
+            )
+            sottrazioni_valide(corpo.ramo_vero.risultato, parametro, False)
+            sottrazioni_valide(corpo.ramo_falso.risultato, parametro, base_zero)
         else:
-            for destinazione in chiamate(corpo):
-                visita(destinazione)
-        attive.remove(nome)
-        concluse.add(nome)
-
-    for nome in tabella:
-        visita(nome)
+            for expr in espressioni_procedura(proc):
+                sottrazioni_valide(expr, parametro, False)
     return tabella
 
 
 def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     variabili = any(p.locali for p in procedure)
 
+    def contiene_sottrazione(e: Espressione) -> bool:
+        if isinstance(e, Sottrazione):
+            return True
+        if isinstance(e, Somma):
+            return contiene_sottrazione(e.sinistro) or contiene_sottrazione(e.destro)
+        if isinstance(e, Chiamata):
+            return any(contiene_sottrazione(a) for a in e.argomenti)
+        if isinstance(e, Selezione):
+            return any(contiene_sottrazione(x) for x in (e.confronto_sinistro, e.confronto_destro, e.valore_vero, e.valore_falso))
+        if isinstance(e, Elemento):
+            return contiene_sottrazione(e.indice) or contiene_sottrazione(e.ripiego)
+        return False
+
     def contiene_selezione(e: Espressione) -> bool:
         if isinstance(e, Selezione):
             return True
-        if isinstance(e, Somma):
+        if isinstance(e, (Somma, Sottrazione)):
             return contiene_selezione(e.sinistro) or contiene_selezione(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_selezione(a) for a in e.argomenti)
@@ -650,7 +776,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     def contiene_dati(e: Espressione) -> bool:
         if isinstance(e, (Coppia, Lunghezza, Elemento)):
             return True
-        if isinstance(e, Somma):
+        if isinstance(e, (Somma, Sottrazione)):
             return contiene_dati(e.sinistro) or contiene_dati(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_dati(a) for a in e.argomenti)
@@ -663,7 +789,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return True
         if isinstance(e, (Lunghezza, Elemento)) and isinstance(e.struttura, Nome):
             return True
-        if isinstance(e, Somma):
+        if isinstance(e, (Somma, Sottrazione)):
             return contiene_aggregati(e.sinistro) or contiene_aggregati(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_aggregati(a) for a in e.argomenti)
@@ -674,7 +800,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         return False
 
     selezione = any(
-        (isinstance(p.corpo, (Letterale, Nome, Somma, Chiamata, Selezione)) and contiene_selezione(p.corpo))
+        (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Chiamata, Selezione)) and contiene_selezione(p.corpo))
         or any(contiene_selezione(l.inizializzatore) for l in p.locali)
         for p in procedure
     )
@@ -682,7 +808,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         any(contiene_dati(l.inizializzatore) for l in p.locali)
         or (isinstance(p.corpo, Iterazione) and any(contiene_dati(x) for x in (p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo)))
         or (isinstance(p.corpo, Controllo) and any(contiene_dati(x) for x in (p.corpo.confronto_sinistro, p.corpo.confronto_destro)))
-        or (isinstance(p.corpo, (Letterale, Nome, Somma, Chiamata, Selezione, Coppia, Lunghezza, Elemento)) and contiene_dati(p.corpo))
+        or (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Chiamata, Selezione, Coppia, Lunghezza, Elemento)) and contiene_dati(p.corpo))
         for p in procedure
     )
     aggregati = any(
@@ -690,7 +816,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         or
         any(contiene_aggregati(l.inizializzatore) for l in p.locali)
         or (isinstance(p.corpo, Iterazione) and any(contiene_aggregati(x) for x in (p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo)))
-        or (isinstance(p.corpo, (Letterale, Nome, Somma, Chiamata, Selezione, Coppia, Vettore, Lunghezza, Elemento)) and contiene_aggregati(p.corpo))
+        or (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Chiamata, Selezione, Coppia, Vettore, Lunghezza, Elemento)) and contiene_aggregati(p.corpo))
         for p in procedure
     )
 
@@ -712,6 +838,8 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return {"forma": forma, "tipo": tipo, "nome": e.nome}
         if isinstance(e, Somma):
             return {"forma": "somma", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
+        if isinstance(e, Sottrazione):
+            return {"forma": "sottrazione_controllata", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
         if isinstance(e, Selezione):
             return {
                 "forma": "selezione",
@@ -746,7 +874,23 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
 
     controllo = any(isinstance(p.corpo, Controllo) for p in procedure)
     iterazione = any(isinstance(p.corpo, Iterazione) for p in procedure)
-    formato = "TALE-0-doppio-prestito-v1" if doppio_prestito else ("TALE-0-prestito-immutabile-v1" if prestito else ("TALE-0-memoria-posseduta-v1" if memoria else ("TALE-0-passaggio-aggregati-v1" if passaggio else ("TALE-0-aggregati-v1" if aggregati else ("TALE-0-dati-v1" if dati else ("TALE-0-iterazione-v1" if iterazione else ("TALE-0-controllo-v1" if controllo else ("TALE-0-selezione-v1" if selezione else ("TALE-0-variabili-v1" if variabili else "TALE-0-funzioni-v1")))))))))
+
+    def procedura_contiene_sottrazione(p: Procedura) -> bool:
+        assert p.corpo is not None
+        espressioni = [locale.inizializzatore for locale in p.locali]
+        if isinstance(p.corpo, Controllo):
+            espressioni.extend((p.corpo.confronto_sinistro, p.corpo.confronto_destro))
+            for blocco in (p.corpo.ramo_vero, p.corpo.ramo_falso):
+                espressioni.extend(locale.inizializzatore for locale in blocco.locali)
+                espressioni.append(blocco.risultato)
+        elif isinstance(p.corpo, Iterazione):
+            espressioni.extend((p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo))
+        else:
+            espressioni.append(p.corpo)
+        return any(contiene_sottrazione(e) for e in espressioni)
+
+    funzionale_ricorsivo = any(procedura_contiene_sottrazione(p) for p in procedure)
+    formato = "TALE-0-funzionale-ricorsivo-v1" if funzionale_ricorsivo else ("TALE-0-doppio-prestito-v1" if doppio_prestito else ("TALE-0-prestito-immutabile-v1" if prestito else ("TALE-0-memoria-posseduta-v1" if memoria else ("TALE-0-passaggio-aggregati-v1" if passaggio else ("TALE-0-aggregati-v1" if aggregati else ("TALE-0-dati-v1" if dati else ("TALE-0-iterazione-v1" if iterazione else ("TALE-0-controllo-v1" if controllo else ("TALE-0-selezione-v1" if selezione else ("TALE-0-variabili-v1" if variabili else "TALE-0-funzioni-v1"))))))))))
     doc = {"formato": formato, "procedure": []}
     for p in procedure:
         assert p.corpo is not None
@@ -816,6 +960,10 @@ def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int
         if isinstance(e, Letterale): return e.valore
         if isinstance(e, Nome): return ambiente[e.nome]
         if isinstance(e, Somma): return ev(e.sinistro) + ev(e.destro)
+        if isinstance(e, Sottrazione):
+            sinistro, destro = ev(e.sinistro), ev(e.destro)
+            assert isinstance(sinistro, int) and isinstance(destro, int) and sinistro >= destro
+            return sinistro - destro
         if isinstance(e, Selezione):
             sinistro = ev(e.confronto_sinistro)
             destro = ev(e.confronto_destro)
@@ -914,6 +1062,12 @@ class A64:
             self.espressione(e.destro, parametri, locali)
             self.emetti(0xF84107E1)  # ldr x1,[sp],#16
             self.emetti(0x8B000020)  # add x0,x1,x0
+        elif isinstance(e, Sottrazione):
+            self.espressione(e.sinistro, parametri, locali)
+            self.emetti(0xF81F0FE0)
+            self.espressione(e.destro, parametri, locali)
+            self.emetti(0xF84107E1)
+            self.emetti(0xCB000020)  # sub x0,x1,x0
         elif isinstance(e, Selezione):
             self.espressione(e.confronto_sinistro, parametri, locali)
             self.emetti(0xF81F0FE0)
@@ -1205,8 +1359,8 @@ def main() -> int:
     args = ap.parse_args()
     positivi = sorted(p for p in VETTORI.glob("*.tale")) + sorted(
         p for p in VETTORI_VARIABILI.glob("*.tale")
-    ) + sorted(p for p in VETTORI_SELEZIONE.glob("*.tale")) + sorted(p for p in VETTORI_CONTROLLO.glob("*.tale")) + sorted(p for p in VETTORI_ITERAZIONE.glob("*.tale")) + sorted(p for p in VETTORI_DATI.glob("*.tale")) + sorted(p for p in VETTORI_AGGREGATI.glob("*.tale")) + sorted(p for p in VETTORI_PASSAGGIO.glob("*.tale")) + sorted(p for p in VETTORI_MEMORIA.glob("*.tale")) + sorted(p for p in VETTORI_PRESTITI.glob("*.tale")) + sorted(p for p in VETTORI_DOPPIO_PRESTITO.glob("*.tale"))
-    negativi = leggi_manifesto() + leggi_manifesto(NEGATIVI_VARIABILI) + leggi_manifesto(NEGATIVI_SELEZIONE) + leggi_manifesto(NEGATIVI_CONTROLLO) + leggi_manifesto(NEGATIVI_ITERAZIONE) + leggi_manifesto(NEGATIVI_DATI) + leggi_manifesto(NEGATIVI_AGGREGATI) + leggi_manifesto(NEGATIVI_PASSAGGIO) + leggi_manifesto(NEGATIVI_MEMORIA) + leggi_manifesto(NEGATIVI_PRESTITI) + leggi_manifesto(NEGATIVI_DOPPIO_PRESTITO)
+    ) + sorted(p for p in VETTORI_SELEZIONE.glob("*.tale")) + sorted(p for p in VETTORI_CONTROLLO.glob("*.tale")) + sorted(p for p in VETTORI_ITERAZIONE.glob("*.tale")) + sorted(p for p in VETTORI_DATI.glob("*.tale")) + sorted(p for p in VETTORI_AGGREGATI.glob("*.tale")) + sorted(p for p in VETTORI_PASSAGGIO.glob("*.tale")) + sorted(p for p in VETTORI_MEMORIA.glob("*.tale")) + sorted(p for p in VETTORI_PRESTITI.glob("*.tale")) + sorted(p for p in VETTORI_DOPPIO_PRESTITO.glob("*.tale")) + sorted(p for p in VETTORI_FUNZIONALE.glob("*.tale"))
+    negativi = leggi_manifesto() + leggi_manifesto(NEGATIVI_VARIABILI) + leggi_manifesto(NEGATIVI_SELEZIONE) + leggi_manifesto(NEGATIVI_CONTROLLO) + leggi_manifesto(NEGATIVI_ITERAZIONE) + leggi_manifesto(NEGATIVI_DATI) + leggi_manifesto(NEGATIVI_AGGREGATI) + leggi_manifesto(NEGATIVI_PASSAGGIO) + leggi_manifesto(NEGATIVI_MEMORIA) + leggi_manifesto(NEGATIVI_PRESTITI) + leggi_manifesto(NEGATIVI_DOPPIO_PRESTITO) + leggi_manifesto(NEGATIVI_FUNZIONALE)
     errori: list[str] = []
     for path in positivi:
         try:
@@ -1215,7 +1369,8 @@ def main() -> int:
             valore = valuta(tabella, "principale", ())
             ir1 = forma_ir(procedure)
             ir2 = forma_ir(procedure)
-            if valore != 42 or ir1 != ir2:
+            atteso = 55 if path.parent == VETTORI_FUNZIONALE else 42
+            if valore != atteso or ir1 != ir2:
                 errori.append(f"{path.name}: valore/RI inattesi")
             codice, simboli = A64(procedure).costruisci()
             talo = crea_talo(codice, simboli)
@@ -1336,6 +1491,18 @@ def main() -> int:
     if 0xF9400260 not in parole_doppio_prestito or 0xF9400280 not in parole_doppio_prestito:
         errori.append("AArch64 doppio prestito: letture X19/X20 non osservabili")
     macho_doppio_prestito = crea_macho(codice_doppio_prestito)
+    canonico_fibonacci = analizza((VETTORI_FUNZIONALE / "fibonacci-10.tale").read_text())
+    tabella_fibonacci = verifica_tipi(canonico_fibonacci)
+    if valuta(tabella_fibonacci, "principale", ()) != 55:
+        errori.append("Fibonacci: valore diverso da 55")
+    codice_fibonacci, simboli_fibonacci = A64(canonico_fibonacci).costruisci()
+    talo_fibonacci = crea_talo(codice_fibonacci, simboli_fibonacci)
+    if not validatore_talo.valida_talo(talo_fibonacci).ok:
+        errori.append("TALO Fibonacci non valido")
+    parole_fibonacci = [int.from_bytes(codice_fibonacci[i:i + 4], "little") for i in range(0, len(codice_fibonacci), 4)]
+    if 0xCB000020 not in parole_fibonacci or not any((p & 0xFC000000) == 0x94000000 and (p & 0x02000000) for p in parole_fibonacci):
+        errori.append("AArch64 Fibonacci: SUB/chiamata all'indietro non osservabili")
+    macho_fibonacci = crea_macho(codice_fibonacci)
     build = ROOT / "build"
     build.mkdir(exist_ok=True)
     (build / "funzioni-42.tale0.json").write_bytes(forma_ir(canonico))
@@ -1344,6 +1511,12 @@ def main() -> int:
     exe = build / "funzioni-42.macho.pre"
     exe.write_bytes(macho)
     exe.chmod(0o755)
+    (build / "fibonacci-55.tale0.json").write_bytes(forma_ir(canonico_fibonacci))
+    (build / "fibonacci-55.codice.bin").write_bytes(codice_fibonacci)
+    (build / "fibonacci-55.talo").write_bytes(talo_fibonacci)
+    exe_fibonacci = build / "fibonacci-55.macho.pre"
+    exe_fibonacci.write_bytes(macho_fibonacci)
+    exe_fibonacci.chmod(0o755)
     (build / "variabili-42.tale0.json").write_bytes(forma_ir(canonico_variabili))
     (build / "variabili-42.codice.bin").write_bytes(codice_variabili)
     (build / "variabili-42.talo").write_bytes(talo_variabili)
@@ -1399,6 +1572,12 @@ def main() -> int:
     exe_doppio_prestito.write_bytes(macho_doppio_prestito)
     exe_doppio_prestito.chmod(0o755)
     if args.run:
+        subprocess.run(["codesign", "-s", "-", "--force", str(exe_fibonacci)], check=True)
+        rc_fibonacci = subprocess.run([str(exe_fibonacci)], check=False).returncode
+        if rc_fibonacci != 55:
+            errori.append(f"Mach-O Fibonacci: uscita {rc_fibonacci}, attesa 55")
+        else:
+            print("OK  Mach-O AArch64 Fibonacci ricorsivo: uscita 55")
         subprocess.run(["codesign", "-s", "-", "--force", str(exe)], check=True)
         rc = subprocess.run([str(exe)], check=False).returncode
         if rc != 42:

@@ -39,10 +39,12 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Gradino | Stato osservato | Criterio per superarlo |
 | --- | --- | --- |
 | Espressioni | Attuato nel profilo Accettato F2–F3km | Espressioni tipate compilate fino a Mach-O |
+| Nucleo e dialetti | Architettura PNT-0359 e calcolo PNT-0361 proposti; dialetti distinti dai profili di garanzia | Attraversare il processo e ampliare il calcolo senza confonderlo con Seed o RI |
 | Procedure | Candidato attuato, PNT-0318 Bozza | Parametri, chiamate e ritorni sottoposti al processo |
 | Variabili locali | Candidato attuato, PNT-0319 Bozza | Legami locali tipati e frame verificabile |
 | Ambiti | Candidato attuato, PNT-0321 Bozza | Ambiti lessicali di ramo sottoposti al processo |
 | Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 candidati attuati | Valutazione del solo ramo scelto e flusso verificabile sottoposti al processo |
+| Ricorsione funzionale | Oracolo candidato PNT-0360…0364: `funzione`, TALE-0 centrale e RI a blocchi, Fibonacci 10 → 55 fino al Mach-O nativo | Trasferire produzione, validazione e abbassamento nel prodotto senza estendere Seed |
 | Cicli | Candidato attuato, PNT-0322 Bozza | Iterazione limitata e riduzione immutabile sottoposte al processo |
 | Strutture dati | Vettori candidati da 1…3 membri per valore e da quattro membri posseduto nel prodotto, PNT-0324…0326 Bozze | Sottoporre i profili al processo e definire composizione senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
@@ -69,15 +71,36 @@ serializzata autonoma.
 | Albero sintattico | Non autonomo | Definire una forma osservabile senza confonderla con TALE-0 |
 | Risoluzione dei nomi | Osservabile fino al candidato `T0B1`, inclusi locali posseduti e due prestiti espliciti | Estendere la gerarchia oltre blocchi e cicli terminali |
 | Controllo dei tipi | Parziale nei profili correnti | Produrre esito tipato indipendente dall'abbassamento |
-| TALE-0 | Osservabile fino a `T0W1` | Consolidare forme componibili e validate indipendentemente |
-| Rappresentazione intermedia | RIM1 osservabile, fornita come file esterno, validata e consumata direttamente per i profili 0…9 | Aggiungere capacità e diagnostica coordinandole con proprietà e prestiti |
-| Selezione delle istruzioni | Parziale, incorporata nel backend | Rendere verificabile la mappatura RI → AArch64 |
+| TALE-0 | Varianti di prodotto fino a `T0W1`; forma centrale PNT-0363 osservabile nell'oracolo | Portare la forma centrale nel prodotto e definirne la codifica binaria |
+| Rappresentazione intermedia | RIM1 nel prodotto per profili 0…9; RI generale PNT-0364 a blocchi nell'oracolo | Trasferire validatore e parte posteriore generale senza sostituire implicitamente RIM1 |
+| Selezione delle istruzioni | Osservabile dall'ingresso RI generale nel nuovo oracolo | Trasferire la mappatura nel prodotto e ampliarla soltanto su richiesta semantica |
 | AArch64 | Osservabile nel profilo | Estendere catalogo e validazione con le capacità semantiche |
 | TALO | Osservabile e validato | Supportare le nuove forme senza perdere determinismo |
 | Collegamento | Osservabile nel profilo minimo | Evolvere verso più unità e simboli |
 | Mach-O | Osservabile ed eseguibile | Conservare riproducibilità pre-firma ed esecuzione verificata |
 
 ## Prossimo varco
+
+Il varco di **calcolo funzionale ricorsivo disciplinato** è ora dimostrato
+nell'oracolo candidato PNT-0360. Compone controllo condizionale non stretto,
+sottrazione controllata e ricorsione mutua su un argomento intero staticamente
+decrescente. `fibonacci(10) = 55` attraversa TALE-0 testuale, AArch64, TALO,
+Mach-O ed esecuzione nativa senza precalcolo ospitante. La selezione pura a
+valutazione completa di PNT-0320 resta inadatta al caso base perché valuta
+entrambi i rami.
+
+Il prossimo confine è il trasferimento della produzione TALE-0 e della
+validazione/parte posteriore `RI-generale-v1` nel prodotto, senza far crescere
+Seed e senza reinterpretare RIM1. Finché questi stadi non esistono, il varco
+non costituisce capacità del prodotto né estende il canone Accettato.
+
+| Quesito | Risposta del varco selezionato |
+| --- | --- |
+| Nuova classe di programmi | Funzioni parametriche con sottoproblemi decrescenti e casi base |
+| Nuova proprietà del compilatore | Grafo di chiamata ricorsivo disciplinato, frame annidati e rami non selezionati non valutati |
+| Avanzamento verso `talec` in TALE | Parser e trasformazioni ricorsive su alberi finiti diventano esprimibili senza iterazioni ad hoc |
+
+La sezione seguente conserva la cronologia dei varchi candidati già attuati.
 
 Il varco di **ambiti lessicali e controllo condizionale** è ora attuato come
 candidato isolato PNT-0321: una condizione valuta soltanto il ramo scelto e ogni

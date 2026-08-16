@@ -24,7 +24,9 @@ di completamento; PNT applicabili e PNT ancora necessarie.
 | Memoria controllata | Conservare alberi e tabelle con durata esplicita | analizzatore sintattico | proprietà, prestiti e rilascio; alias, fuga e uso oltre durata | PNT-0326…0328 sono Bozze limitate; serve modello componibile |
 | Moduli ed errori | Separare stadi e propagare errori senza sentinelle ambigue | verificatore TALE-0 | importi, esportazioni e risultato d'errore; cicli, simboli e varianti errate | PNT-0329…0349 sono Bozze; serve gestione esplicita degli errori |
 | Parte anteriore sostanziale | Produrre albero, nomi risolti e TALE-0 con il prodotto | analizzatore di espressioni | confronto differenziale e diagnostiche con posizione | nuove PNT semantiche e contratti serializzati |
-| RI autonoma | Separare significato e macchina di destinazione | generatore e verificatore RI | RIM1 valida dieci profili fino alla vista byte, riceve un file esterno e diagnostica gli ingressi ostili prima della generazione | PNT-0350…0358 Bozze attuate; stadi Seed separati a 49.792/30.495 byte con diagnostica TRD1, prossimo incremento capacità dinamica |
+| Nucleo semantico | Stabilizzare valore, tipo, funzione, applicazione, risultato ed effetto | Fibonacci funzionale | `funzione`, riferimenti risolti, purezza e alternativa non stretta | PNT-0359/0361/0362 Bozze; oracolo iniziale completo |
+| TALE-0 centrale | Separare significato sorgente risolto dal calcolo eseguibile | Fibonacci funzionale | forma deterministica tipata senza dettagli di flusso o macchina | PNT-0363 Bozza; oracolo completo, prodotto assente |
+| RI autonoma | Separare significato e macchina di destinazione | generatore e verificatore RI | RIM1 valida dieci profili nel prodotto; RI generale a blocchi valida cinque corruzioni e guida AArch64 nell'oracolo | PNT-0350…0358 e 0364 Bozze; trasferire il nuovo confine nel prodotto senza estendere Seed |
 | Parte posteriore sostanziale | Tradurre RI in AArch64, TALO e Mach-O | generatore AArch64, assemblatore e collegatore | confronto byte per byte, rilocazioni, esecuzione | estendere soltanto le PNT necessarie alla RI |
 | Compilazione incrociata | Costruire `talec` per Apple Silicon da una catena controllata | compilatore del Profilo | equivalenza col riferimento e inventario della base fidata | richiede contratto di costruzione e versione |
 | Autocompilazione controllata | Ricompilare `talec` con `talec` | sorgente completo del compilatore | due generazioni, regressioni e confronto riproducibile | richiede PNT del contratto di autocompilazione |
@@ -42,12 +44,11 @@ eccezioni private presentate come avanzamento dell'intera catena.
 
 ## Ordine dei prossimi incrementi
 
-1. Estendere la sequenza byte/testo compatta a ingressi di lunghezza variabile
-   con proprietà e memoria controllata, necessari all'analisi lessicale.
-2. Rendere la parte anteriore capace di produrre e verificare autonomamente
-   albero sintattico, TALE-0 e diagnostica strutturata.
-3. Estendere RIM1 oltre il descrittore compatto soltanto insieme al relativo
-   modello di proprietà e memoria.
+1. Portare nel prodotto la TALE-0 semantica centrale senza modificare Seed.
+2. Portare nel prodotto validatore e parte posteriore della RI generale,
+   conservando RIM1 come confine storico finché manca una migrazione formale.
+3. Introdurre tipi prodotto e somma soltanto dopo questi confini, quindi
+   errori come valori ed effetti dichiarati prima della mutabilità generale.
 
 Più definizioni per modulo e sezioni dati sono utili soltanto quando uno di
 questi tre incrementi le richiede. Ulteriori aumenti di cardinalità restano

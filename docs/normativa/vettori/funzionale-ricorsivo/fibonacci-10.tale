@@ -1,0 +1,16 @@
+procedura fibonacci(n: Intero) restituisce Intero.
+se n uguale 0 allora
+  restituisce 0.
+altrimenti
+  restituisce successivo(n meno 1).
+fine.
+
+procedura successivo(n: Intero) restituisce Intero.
+se n uguale 0 allora
+  restituisce 1.
+altrimenti
+  restituisce fibonacci(n meno 1) più successivo(n meno 1).
+fine.
+
+procedura principale() restituisce Intero.
+restituisce fibonacci(10).
