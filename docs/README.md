@@ -15,6 +15,16 @@ realmente disponibili.
 | [`progetto/README.md`](progetto/README.md) | Identità, criteri progettuali e confini |
 | [`progetto/ARCHITETTURA.md`](progetto/ARCHITETTURA.md) | Componenti, flussi e fonti di verità |
 | [`progetto/STATO.md`](progetto/STATO.md) | Stato verificabile, limiti e prossimo incremento sensato |
+| [`progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md`](progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md) | Profilo terminale, condizioni e misure di progresso |
+| [`progetto/PIANO-DELLE-CAPACITA.md`](progetto/PIANO-DELLE-CAPACITA.md) | Successione qualitativa delle capacità |
+| [`progetto/MATRICE-DI-CONFORMITA.md`](progetto/MATRICE-DI-CONFORMITA.md) | Collegamenti fra norma, attuazione, prova ed evidenza |
+| [`progetto/BASE-FIDATA.md`](progetto/BASE-FIDATA.md) | Dipendenze esterne residue e loro riduzione |
+
+## Terminologia
+
+[`terminologia/`](terminologia/README.md) contiene il repertorio concettuale,
+le corrispondenze internazionali, le forme sconsigliate e le regole
+redazionali per la nuova documentazione. Non sostituisce le PNT Accettate.
 
 ## Linguaggio
 

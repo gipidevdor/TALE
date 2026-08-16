@@ -1,0 +1,4 @@
+modulo calcolo.
+usa algebra.incrementa.
+esporta procedura trevolte(x: Intero) restituisce Intero.
+restituisce incrementa(incrementa(incrementa(x))).

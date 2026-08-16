@@ -1,0 +1,11 @@
+casi:
+  - file: manca-fine.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: nomi-uguali.tale
+    errore: TALE-E-TALEC-NOME-LOCALE-001
+  - file: ombra-esterno.tale
+    errore: TALE-E-TALEC-NOME-LOCALE-001
+  - file: nome-fuori-ciclo.tale
+    errore: TALE-E-TALEC-NOME-004
+  - file: tipo-accumulatore.tale
+    errore: TALE-E-TALEC-TIPO-LOCALE-001

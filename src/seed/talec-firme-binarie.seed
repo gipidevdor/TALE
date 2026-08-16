@@ -1,0 +1,80 @@
+# talec-firme-binarie.seed — candidato PNT-0336 (Bozza).
+# Estende il profilo chiuso delle firme TALI con `somma(Intero, Intero)` e
+# dispone i due argomenti interi nei registri ABI X0 e X1.
+
+procedura KwSommaFirmeBinarieS() restituisce Elenco[Byte].
+  restituisce [115,111,109,109,97].
+
+procedura StringheMatematicaFirmeBinarieS() restituisce Elenco[Byte].
+  restituisce [105,110,99,114,101,109,101,110,116,97,0,114,97,100,100,111,112,112,105,97,0,99,111,115,116,97,110,116,101,0,115,111,109,109,97,0].
+
+procedura InterfacciaMatematicaFirmeBinarieCanone() restituisce Elenco[Byte].
+  restituisce InterfacciaModuloFirme(NomeModuloMatematicaInterfaccia(), 10, StringheMatematicaFirmeBinarieS(), 36, [10,9,8,5], [1,1,0,2], 4).
+
+procedura TestoCanoneLibreriaFirmeBinarieS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,109,97,116,101,109,97,116,105,99,97,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,105,110,99,114,101,109,101,110,116,97,40,120,58,32,73,110,116,101,114,111,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,120,32,112,105,195,185,32,49,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,114,97,100,100,111,112,112,105,97,40,120,58,32,73,110,116,101,114,111,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,120,32,112,105,195,185,32,120,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,99,111,115,116,97,110,116,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,52,50,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,115,111,109,109,97,40,120,58,32,73,110,116,101,114,111,44,32,121,58,32,73,110,116,101,114,111,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,120,32,112,105,195,185,32,121,46,10].
+
+procedura TestoCanonePrincipaleSommaS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,97,112,112,108,105,99,97,122,105,111,110,101,46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,115,111,109,109,97,46,10,112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,115,111,109,109,97,40,50,48,44,32,50,50,41,46,10].
+
+procedura TalecInterfacciaLibreriaFirmeBinarie(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanoneLibreriaFirmeBinarieS(), 335) diverso 1; allora restituisce [].; altrimenti restituisce InterfacciaMatematicaFirmeBinarieCanone().
+
+procedura TalecModuloLibreriaFirmeBinarieCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(2432697344) più Pack32Funzioni(3596551104) più Pack32Funzioni(2332033024) più Pack32Funzioni(3596551104) più Pack32Funzioni(3531605312) più Pack32Funzioni(3596551104) più Pack32Funzioni(2332098560) più Pack32Funzioni(3596551104).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 0, 0, 2) più SimboloModulo(13, 0, 8, 2) più SimboloModulo(24, 0, 16, 2) più SimboloModulo(34, 0, 24, 2).
+  sia stringhe: Elenco[Byte] = [0,95,105,110,99,114,101,109,101,110,116,97,0,95,114,97,100,100,111,112,112,105,97,0,95,99,111,115,116,97,110,116,101,0,95,115,111,109,109,97,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(297).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 32, 4) più DescrittoreFunzioni(2, 2, 160, 96, 8) più DescrittoreFunzioni(4, 2, 256, 41, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più simboli più stringhe, 297).
+
+procedura TalecModuloPrincipaleFirmaBinariaCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531604608) più Pack32Funzioni(3531604673) più Pack32Funzioni(2483027968) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(8, 0, 0, 2).
+  sia rilocazione: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(8) più Pack32Funzioni(0) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = [0,95,115,111,109,109,97,0,95,105,110,105,122,105,111,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(264).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 20, 4) più DescrittoreFunzioni(2, 2, 184, 48, 8) più DescrittoreFunzioni(3, 2, 232, 16, 8) più DescrittoreFunzioni(4, 2, 248, 16, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più ZeriFunzioni(4) più simboli più rilocazione più stringhe, 264).
+
+procedura TalecPrincipaleFirmaBinaria(s: Elenco[Byte], n: Naturale64, tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleSommaS(), 113) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwSommaFirmeBinarieS(), 5).
+  se trovato uguale 0; allora restituisce [].; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 1; allora restituisce [].; altrimenti restituisce TalecModuloPrincipaleFirmaBinariaCanone().
+
+procedura TaloCollegatoFirmaBinaria(codice: Elenco[Byte]) restituisce Elenco[Byte].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(217).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 52, 4) più DescrittoreFunzioni(2, 2, 184, 24, 8) più DescrittoreFunzioni(4, 2, 208, 9, 1).
+  sia payload: Elenco[Byte] = codice più ZeriFunzioni(4) più SimboloModulo(1, 0, 0, 2) più [0,95,105,110,105,122,105,111,0].
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, payload, 217).
+
+procedura TaleldFirmaBinaria(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se dim_libreria diverso 297; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se UgualeByteModuloMultiplo(libreria, 0, TalecModuloLibreriaFirmeBinarieCanone(), 297) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_principale diverso 264; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleFirmaBinariaCanone(), 264) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia codice: Elenco[Byte] = CopiaIntervalloParametrico(principale, 160, 8) più Pack32Funzioni(EncodeBlFormaFunzioni(8, 44)) più CopiaIntervalloParametrico(principale, 172, 8) più CopiaIntervalloParametrico(libreria, 128, 32).
+  sia talo: Elenco[Byte] = TaloCollegatoFirmaBinaria(codice).
+  restituisce TaleldFunzioniForma(talo, 217).
+
+procedura TalecModuliFirmaBinaria(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(libreria, dim_libreria, TestoCanoneLibreriaFirmeBinarieS(), 335) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(principale, dim_principale, TestoCanonePrincipaleSommaS(), 113) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia tali: Elenco[Byte] = TalecInterfacciaLibreriaFirmeBinarie(libreria, dim_libreria).
+  sia oggetto: Elenco[Byte] = TalecPrincipaleFirmaBinaria(principale, dim_principale, tali, 126).
+  restituisce TaleldFirmaBinaria(TalecModuloLibreriaFirmeBinarieCanone(), 297, oggetto, 264).
+
+procedura TalecInterfacciaFirmeBinarieCanone() restituisce Elenco[Byte].
+  restituisce TalecInterfacciaLibreriaFirmeBinarie(TestoCanoneLibreriaFirmeBinarieS(), 335).
+
+procedura TalecPrincipaleFirmaBinariaCanone() restituisce Elenco[Byte].
+  restituisce TalecPrincipaleFirmaBinaria(TestoCanonePrincipaleSommaS(), 113, InterfacciaMatematicaFirmeBinarieCanone(), 126).
+
+procedura TalecModuliFirmaBinariaCanone() restituisce Elenco[Byte].
+  restituisce TalecModuliFirmaBinaria(TestoCanoneLibreriaFirmeBinarieS(), 335, TestoCanonePrincipaleSommaS(), 113).

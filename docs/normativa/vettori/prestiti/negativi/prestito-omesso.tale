@@ -1,0 +1,6 @@
+procedura misura(dati: PrestitoVettore) restituisce Intero.
+  restituisce lunghezza(dati).
+
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(9, 10, 11, 12).
+  restituisce misura(dati) più 38.

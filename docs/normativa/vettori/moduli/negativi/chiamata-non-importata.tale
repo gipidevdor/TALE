@@ -1,0 +1,4 @@
+modulo applicazione.
+usa matematica.incrementa.
+procedura principale() restituisce Intero.
+restituisce raddoppia(41).

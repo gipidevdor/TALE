@@ -1,0 +1,131 @@
+# taleld-grafo-metadati.seed — candidato PNT-0343 (Bozza).
+# Deriva i ruoli del diamante dalle sezioni SIMBOLI e STRINGHE dei TALO.
+
+procedura NomeIncrementaMetadati() restituisce Elenco[Byte].
+  restituisce [95,105,110,99,114,101,109,101,110,116,97].
+
+procedura NomeDueVolteMetadati() restituisce Elenco[Byte].
+  restituisce [95,100,117,101,118,111,108,116,101].
+
+procedura NomeTreVolteMetadati() restituisce Elenco[Byte].
+  restituisce [95,116,114,101,118,111,108,116,101].
+
+procedura NomeInizioMetadati() restituisce Elenco[Byte].
+  restituisce [95,105,110,105,122,105,111].
+
+procedura ContaSezioneMetadati(talo: Elenco[Byte], sezioni: Naturale64, tipo: Naturale64) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  sia quanti: Naturale64 = 0.
+  mentre i minore sezioni; ripeti
+    sia base: Naturale64 = 32 più (i per 32).
+    se Leggi32Funzioni(talo, base) uguale tipo; allora sia quanti: Naturale64 = quanti più 1.; altrimenti sia quanti: Naturale64 = quanti.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce quanti.
+
+procedura DescrittoreSezioneMetadati(talo: Elenco[Byte], sezioni: Naturale64, tipo: Naturale64) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  mentre i minore sezioni; ripeti
+    sia base: Naturale64 = 32 più (i per 32).
+    se Leggi32Funzioni(talo, base) uguale tipo; allora restituisce base più 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura ValidaMetadatiTalo(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n minore 128; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  se sezioni minore 3; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se sezioni maggiore 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se (sezioni per 32 più 32) maggiore n; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se ValidaModuloComune(talo, n, sezioni) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se ContaSezioneMetadati(talo, sezioni, 2) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se ContaSezioneMetadati(talo, sezioni, 4) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia ds: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 2).
+  sia dt: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 4).
+  se ds uguale 0; allora restituisce 0.; altrimenti sia ds: Naturale64 = ds meno 1.
+  se dt uguale 0; allora restituisce 0.; altrimenti sia dt: Naturale64 = dt meno 1.
+  sia off_simboli: Naturale64 = Leggi64Funzioni(talo, ds più 8).
+  sia dim_simboli: Naturale64 = Leggi64Funzioni(talo, ds più 16).
+  sia off_stringhe: Naturale64 = Leggi64Funzioni(talo, dt più 8).
+  sia dim_stringhe: Naturale64 = Leggi64Funzioni(talo, dt più 16).
+  se dim_simboli uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se (dim_simboli diviso 24) per 24 diverso dim_simboli; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se off_simboli maggiore n; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_simboli maggiore n meno off_simboli; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_stringhe uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se off_stringhe maggiore n; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_stringhe diverso n meno off_stringhe; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se talo[off_stringhe] diverso 0; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura QuantiSimboliMetadati(talo: Elenco[Byte]) restituisce Naturale64.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  sia ds: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 2) meno 1.
+  restituisce Leggi64Funzioni(talo, ds più 16) diviso 24.
+
+procedura ImportatoMetadati(sezione: Naturale64, legame: Naturale64) restituisce Naturale64.
+  se sezione diverso 4294967295; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se legame diverso 3; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura DefinitoMetadati(sezione: Naturale64, legame: Naturale64) restituisce Naturale64.
+  se sezione uguale 4294967295; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se legame diverso 2; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura ContieneSimboloMetadati(talo: Elenco[Byte], nome: Elenco[Byte], dim_nome: Naturale64, stato: Naturale64) restituisce Naturale64.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  sia ds: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 2) meno 1.
+  sia dt: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 4) meno 1.
+  sia off_simboli: Naturale64 = Leggi64Funzioni(talo, ds più 8).
+  sia quanti: Naturale64 = Leggi64Funzioni(talo, ds più 16) diviso 24.
+  sia off_stringhe: Naturale64 = Leggi64Funzioni(talo, dt più 8).
+  sia dim_stringhe: Naturale64 = Leggi64Funzioni(talo, dt più 16).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia simbolo: Naturale64 = off_simboli più (i per 24).
+    sia indice_nome: Naturale64 = Leggi32Funzioni(talo, simbolo).
+    se indice_nome più dim_nome minore dim_stringhe; allora sia nome_valido: Naturale64 = 1.; altrimenti sia nome_valido: Naturale64 = 0.
+    se nome_valido uguale 1; allora sia uguale: Naturale64 = UgualeInterfaccia(talo, off_stringhe più indice_nome, nome, 0, dim_nome).; altrimenti sia uguale: Naturale64 = 0.
+    se nome_valido uguale 1; allora sia terminatore: Naturale64 = talo[off_stringhe più indice_nome più dim_nome].; altrimenti sia terminatore: Naturale64 = 1.
+    se terminatore uguale 0; allora sia terminato: Naturale64 = 1.; altrimenti sia terminato: Naturale64 = 0.
+    sia sezione: Naturale64 = Leggi32Funzioni(talo, simbolo più 4).
+    sia legame: Naturale64 = Leggi32Funzioni(talo, simbolo più 16).
+    se stato uguale 1; allora sia stato_valido: Naturale64 = ImportatoMetadati(sezione, legame).; altrimenti sia stato_valido: Naturale64 = DefinitoMetadati(sezione, legame).
+    se uguale più stato_valido più terminato uguale 3; allora restituisce 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura RuoloGrafoDaMetadati(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se ValidaMetadatiTalo(talo, n) diverso 1; allora restituisce 0.; altrimenti sia quanti: Naturale64 = QuantiSimboliMetadati(talo).
+  sia di: Naturale64 = ContieneSimboloMetadati(talo, NomeIncrementaMetadati(), 11, 2).
+  sia ii: Naturale64 = ContieneSimboloMetadati(talo, NomeIncrementaMetadati(), 11, 1).
+  sia dd: Naturale64 = ContieneSimboloMetadati(talo, NomeDueVolteMetadati(), 9, 2).
+  sia id: Naturale64 = ContieneSimboloMetadati(talo, NomeDueVolteMetadati(), 9, 1).
+  sia dt: Naturale64 = ContieneSimboloMetadati(talo, NomeTreVolteMetadati(), 9, 2).
+  sia it: Naturale64 = ContieneSimboloMetadati(talo, NomeTreVolteMetadati(), 9, 1).
+  sia dn: Naturale64 = ContieneSimboloMetadati(talo, NomeInizioMetadati(), 7, 2).
+  se quanti uguale 1; allora sia ruolo_algebra: Naturale64 = di.; altrimenti sia ruolo_algebra: Naturale64 = 0.
+  se ruolo_algebra uguale 1; allora restituisce 1.; altrimenti sia valido: Naturale64 = 0.
+  se quanti uguale 2; allora sia ruolo_matematica: Naturale64 = ii più dd.; altrimenti sia ruolo_matematica: Naturale64 = 0.
+  se ruolo_matematica uguale 2; allora restituisce 2.; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 2; allora sia ruolo_calcolo: Naturale64 = ii più dt.; altrimenti sia ruolo_calcolo: Naturale64 = 0.
+  se ruolo_calcolo uguale 2; allora restituisce 3.; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 3; allora sia ruolo_principale: Naturale64 = id più it più dn.; altrimenti sia ruolo_principale: Naturale64 = 0.
+  se ruolo_principale uguale 3; allora restituisce 4.; altrimenti sia valido: Naturale64 = valido.
+  restituisce 0.
+
+procedura TaleldGrafoDaMetadati(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  sia t0: Naturale64 = RuoloGrafoDaMetadati(o0, n0).
+  sia t1: Naturale64 = RuoloGrafoDaMetadati(o1, n1).
+  sia t2: Naturale64 = RuoloGrafoDaMetadati(o2, n2).
+  sia t3: Naturale64 = RuoloGrafoDaMetadati(o3, n3).
+  se t0 più t1 più t2 più t3 diverso 10; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se t0 per t1 per t2 per t3 diverso 24; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia algebra: Elenco[Byte] = SelezionaOggettoDiamante(1, t0, o0, t1, o1, t2, o2, t3, o3).
+  sia matematica: Elenco[Byte] = SelezionaOggettoDiamante(2, t0, o0, t1, o1, t2, o2, t3, o3).
+  sia calcolo: Elenco[Byte] = SelezionaOggettoDiamante(3, t0, o0, t1, o1, t2, o2, t3, o3).
+  sia principale: Elenco[Byte] = SelezionaOggettoDiamante(4, t0, o0, t1, o1, t2, o2, t3, o3).
+  restituisce TaleldGrafoDiamante(algebra, 173, matematica, 303, calcolo, 327, principale, 317).
+
+procedura TaleldGrafoDaMetadatiCanone() restituisce Elenco[Byte].
+  restituisce TaleldGrafoDaMetadati(TalecModuloPrincipaleDiamanteCanone(), 317, TalecModuloCalcoloDiamanteCanone(), 327, TalecModuloAlgebraTreCanone(), 173, TalecModuloMatematicaTransitivaCanone(), 303).

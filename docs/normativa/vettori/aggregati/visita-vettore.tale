@@ -1,0 +1,5 @@
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(10, 11, 21).
+  itera i da 0 fino lunghezza(dati) con totale: Intero = 0.
+    prosegue totale più elemento(dati, i, 0).
+  fine.

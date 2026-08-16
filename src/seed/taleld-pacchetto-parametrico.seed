@@ -1,0 +1,104 @@
+# taleld-pacchetto-parametrico.seed — candidato PNT-0342 (Bozza).
+# TALP v2 rende parametrico il conteggio per i profili a due, tre e quattro TALO.
+
+procedura TipoOggettoDuePacchetto(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n uguale 173; allora sia libreria: Naturale64 = UgualeByteModuloMultiplo(o, 0, TalecModuloLibreriaCanone(), 173).; altrimenti sia libreria: Naturale64 = 0.
+  se libreria uguale 1; allora restituisce 1.; altrimenti sia valido: Naturale64 = 0.
+  se n uguale 261; allora sia principale: Naturale64 = UgualeByteModuloMultiplo(o, 0, TalecModuloPrincipaleCanone(), 261).; altrimenti sia principale: Naturale64 = 0.
+  se principale uguale 1; allora restituisce 2.; altrimenti restituisce 0.
+
+procedura TaleldDueSenzaOrdinePacchetto(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64) restituisce Elenco[Byte].
+  sia t0: Naturale64 = TipoOggettoDuePacchetto(o0, n0).
+  sia t1: Naturale64 = TipoOggettoDuePacchetto(o1, n1).
+  se t0 più t1 diverso 3; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se t0 per t1 diverso 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se t0 uguale 1; allora restituisce TaleldDueModuli(o0, n0, o1, n1).; altrimenti restituisce TaleldDueModuli(o1, n1, o0, n0).
+
+procedura TipoOggettoTrePacchetto(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n uguale 173; allora sia algebra: Naturale64 = UgualeByteModuloMultiplo(o, 0, TalecModuloAlgebraTreCanone(), 173).; altrimenti sia algebra: Naturale64 = 0.
+  se algebra uguale 1; allora restituisce 1.; altrimenti sia valido: Naturale64 = 0.
+  se n uguale 168; allora sia matematica: Naturale64 = UgualeByteModuloMultiplo(o, 0, TalecModuloMatematicaTreCanone(), 168).; altrimenti sia matematica: Naturale64 = 0.
+  se matematica uguale 1; allora restituisce 2.; altrimenti sia valido: Naturale64 = valido.
+  se n uguale 316; allora sia principale: Naturale64 = UgualeByteModuloMultiplo(o, 0, TalecModuloPrincipaleTreCanone(), 316).; altrimenti sia principale: Naturale64 = 0.
+  se principale uguale 1; allora restituisce 3.; altrimenti restituisce 0.
+
+procedura SelezionaOggettoTrePacchetto(tipo: Naturale64, t0: Naturale64, o0: Elenco[Byte], t1: Naturale64, o1: Elenco[Byte], t2: Naturale64, o2: Elenco[Byte]) restituisce Elenco[Byte].
+  se t0 uguale tipo; allora restituisce o0.; altrimenti sia valido: Naturale64 = 1.
+  se t1 uguale tipo; allora restituisce o1.; altrimenti sia valido: Naturale64 = valido.
+  se t2 uguale tipo; allora restituisce o2.; altrimenti restituisce [].
+
+procedura TaleldTreSenzaOrdinePacchetto(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64) restituisce Elenco[Byte].
+  sia t0: Naturale64 = TipoOggettoTrePacchetto(o0, n0).
+  sia t1: Naturale64 = TipoOggettoTrePacchetto(o1, n1).
+  sia t2: Naturale64 = TipoOggettoTrePacchetto(o2, n2).
+  se t0 più t1 più t2 diverso 6; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se t0 per t1 per t2 diverso 6; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia algebra: Elenco[Byte] = SelezionaOggettoTrePacchetto(1, t0, o0, t1, o1, t2, o2).
+  sia matematica: Elenco[Byte] = SelezionaOggettoTrePacchetto(2, t0, o0, t1, o1, t2, o2).
+  sia principale: Elenco[Byte] = SelezionaOggettoTrePacchetto(3, t0, o0, t1, o1, t2, o2).
+  restituisce TaleldTreModuli(algebra, 173, matematica, 168, principale, 316).
+
+procedura TaleldPacchettoParametrico(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Elenco[Byte].
+  se dimensione minore 16; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se pacchetto[0] diverso 84; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[1] diverso 65; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[2] diverso 76; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[3] diverso 80; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[4] diverso 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[5] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia quanti: Naturale64 = pacchetto[6].
+  se quanti minore 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 4; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[7] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia intestazione: Naturale64 = quanti per 4 più 8.
+  se dimensione minore intestazione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  se n0 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se n1 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = intestazione.
+  sia p1: Naturale64 = p0 più n0.
+  se quanti uguale 2; allora sia fine: Naturale64 = p1 più n1.; altrimenti sia fine: Naturale64 = 0.
+  se quanti uguale 2; allora sia esatto: Naturale64 = fine.; altrimenti sia esatto: Naturale64 = dimensione.
+  se esatto diverso dimensione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 2; allora sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).; altrimenti sia o0: Elenco[Byte] = [].
+  se quanti uguale 2; allora sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).; altrimenti sia o1: Elenco[Byte] = [].
+  se quanti uguale 2; allora restituisce TaleldDueSenzaOrdinePacchetto(o0, n0, o1, n1).; altrimenti sia valido: Naturale64 = valido.
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  se n2 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia p2: Naturale64 = p1 più n1.
+  se quanti uguale 3; allora sia fine: Naturale64 = p2 più n2.; altrimenti sia fine: Naturale64 = 0.
+  se quanti uguale 3; allora sia esatto: Naturale64 = fine.; altrimenti sia esatto: Naturale64 = dimensione.
+  se esatto diverso dimensione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 3; allora sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).; altrimenti sia o0: Elenco[Byte] = [].
+  se quanti uguale 3; allora sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).; altrimenti sia o1: Elenco[Byte] = [].
+  se quanti uguale 3; allora sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).; altrimenti sia o2: Elenco[Byte] = [].
+  se quanti uguale 3; allora restituisce TaleldTreSenzaOrdinePacchetto(o0, n0, o1, n1, o2, n2).; altrimenti sia valido: Naturale64 = valido.
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  se n3 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia p3: Naturale64 = p2 più n2.
+  sia fine: Naturale64 = p3 più n3.
+  se fine diverso dimensione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  restituisce TaleldGrafoDiamanteSenzaOrdine(o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura PacchettoParametricoDueCanone() restituisce Elenco[Byte].
+  restituisce [84,65,76,80,2,0,2,0] più Pack32Funzioni(261) più Pack32Funzioni(173) più TalecModuloPrincipaleCanone() più TalecModuloLibreriaCanone().
+
+procedura PacchettoParametricoTreCanone() restituisce Elenco[Byte].
+  restituisce [84,65,76,80,2,0,3,0] più Pack32Funzioni(316) più Pack32Funzioni(173) più Pack32Funzioni(168) più TalecModuloPrincipaleTreCanone() più TalecModuloAlgebraTreCanone() più TalecModuloMatematicaTreCanone().
+
+procedura PacchettoParametricoQuattroCanone() restituisce Elenco[Byte].
+  restituisce [84,65,76,80,2,0,4,0] più Pack32Funzioni(327) più Pack32Funzioni(317) più Pack32Funzioni(173) più Pack32Funzioni(303) più TalecModuloCalcoloDiamanteCanone() più TalecModuloPrincipaleDiamanteCanone() più TalecModuloAlgebraTreCanone() più TalecModuloMatematicaTransitivaCanone().
+
+procedura TaleldPacchettoParametricoDueCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoParametrico(PacchettoParametricoDueCanone(), 450).
+
+procedura TaleldPacchettoParametricoTreCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoParametrico(PacchettoParametricoTreCanone(), 677).
+
+procedura TaleldPacchettoParametricoCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoParametrico(PacchettoParametricoQuattroCanone(), 1144).

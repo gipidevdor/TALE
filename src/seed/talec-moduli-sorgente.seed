@@ -1,0 +1,201 @@
+# talec-moduli-sorgente.seed — candidato PNT-0330 (Bozza).
+# Analizza due unità TALE sorgente distinte e le abbassa negli oggetti TALO
+# del confine PNT-0329. Il profilo è intenzionalmente chiuso e verificabile.
+
+procedura ELetteraModuloS(c: Naturale64) restituisce Naturale64.
+  se c minore 65; allora sia maiuscola: Naturale64 = 0.; altrimenti sia maiuscola: Naturale64 = 1.
+  .
+  se c maggiore 90; allora sia maiuscola: Naturale64 = 0.; altrimenti sia maiuscola: Naturale64 = maiuscola.
+  .
+  se c minore 97; allora sia minuscola: Naturale64 = 0.; altrimenti sia minuscola: Naturale64 = 1.
+  .
+  se c maggiore 122; allora sia minuscola: Naturale64 = 0.; altrimenti sia minuscola: Naturale64 = minuscola.
+  .
+  se maiuscola uguale 1; allora restituisce 1.; altrimenti restituisce minuscola.
+
+procedura SaltaModuloS(s: Elenco[Byte], p0: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = p0.
+  sia commento: Naturale64 = 0.
+  sia continua: Naturale64 = 1.
+  mentre continua uguale 1; ripeti
+    se p minore n; allora sia c: Naturale64 = s[p].; altrimenti restituisce p.
+    .
+    se commento uguale 1; allora sia scarto: Naturale64 = 1.; altrimenti sia scarto: Naturale64 = 0.
+    .
+    se c uguale 59; allora sia commento: Naturale64 = 1.; altrimenti sia commento: Naturale64 = commento.
+    .
+    se c uguale 59; allora sia scarto: Naturale64 = 1.; altrimenti sia scarto: Naturale64 = scarto.
+    .
+    se c uguale 10; allora sia commento: Naturale64 = 0.; altrimenti sia commento: Naturale64 = commento.
+    .
+    se c uguale 9; allora sia scarto: Naturale64 = 1.; altrimenti sia scarto: Naturale64 = scarto.
+    .
+    se c uguale 10; allora sia scarto: Naturale64 = 1.; altrimenti sia scarto: Naturale64 = scarto.
+    .
+    se c uguale 13; allora sia scarto: Naturale64 = 1.; altrimenti sia scarto: Naturale64 = scarto.
+    .
+    se c uguale 32; allora sia scarto: Naturale64 = 1.; altrimenti sia scarto: Naturale64 = scarto.
+    .
+    se scarto uguale 1; allora sia p: Naturale64 = p più 1.; altrimenti sia continua: Naturale64 = 0.
+    .
+  .
+  restituisce p.
+
+procedura ParolaModuloS(s: Elenco[Byte], p: Naturale64, n: Naturale64, parola: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+  se (p più dim) maggiore n; allora restituisce 0.; altrimenti sia k: Naturale64 = 0.
+  .
+  sia ok: Naturale64 = 1.
+  mentre k minore dim; ripeti
+    se s[p più k] diverso parola[k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia k: Naturale64 = k più 1.
+  .
+  se ok uguale 0; allora restituisce 0.; altrimenti sia fine: Naturale64 = p più dim.
+  .
+  se fine minore n; allora sia colla: Naturale64 = ELetteraModuloS(s[fine]).; altrimenti sia colla: Naturale64 = 0.
+  .
+  se colla uguale 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ConsumaParolaModuloS(s: Elenco[Byte], p0: Naturale64, n: Naturale64, parola: Elenco[Byte], dim: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = SaltaModuloS(s, p0, n).
+  se ParolaModuloS(s, p, n, parola, dim) uguale 0; allora restituisce n più 1.; altrimenti restituisce SaltaModuloS(s, p più dim, n).
+
+procedura ConsumaByteModuloS(s: Elenco[Byte], p0: Naturale64, n: Naturale64, atteso: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = SaltaModuloS(s, p0, n).
+  se p maggiore n; allora restituisce n più 1.; altrimenti sia valido: Naturale64 = 1.
+  .
+  se p uguale n; allora restituisce n più 1.; altrimenti sia valido: Naturale64 = valido.
+  .
+  se s[p] diverso atteso; allora restituisce n più 1.; altrimenti restituisce SaltaModuloS(s, p più 1, n).
+
+procedura KwModuloS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111].
+
+procedura KwMatematicaS() restituisce Elenco[Byte].
+  restituisce [109,97,116,101,109,97,116,105,99,97].
+
+procedura KwApplicazioneS() restituisce Elenco[Byte].
+  restituisce [97,112,112,108,105,99,97,122,105,111,110,101].
+
+procedura KwEsportaS() restituisce Elenco[Byte].
+  restituisce [101,115,112,111,114,116,97].
+
+procedura KwUsaS() restituisce Elenco[Byte].
+  restituisce [117,115,97].
+
+procedura KwProceduraModuloS() restituisce Elenco[Byte].
+  restituisce [112,114,111,99,101,100,117,114,97].
+
+procedura KwIncrementaS() restituisce Elenco[Byte].
+  restituisce [105,110,99,114,101,109,101,110,116,97].
+
+procedura KwPrincipaleModuloS() restituisce Elenco[Byte].
+  restituisce [112,114,105,110,99,105,112,97,108,101].
+
+procedura KwInteroModuloS() restituisce Elenco[Byte].
+  restituisce [73,110,116,101,114,111].
+
+procedura KwRestituisceModuloS() restituisce Elenco[Byte].
+  restituisce [114,101,115,116,105,116,117,105,115,99,101].
+
+procedura KwPiuModuloS() restituisce Elenco[Byte].
+  restituisce [112,105,195,185].
+
+procedura KwXS() restituisce Elenco[Byte].
+  restituisce [120].
+
+procedura ValidaSorgenteLibreriaModulo(s: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = ConsumaParolaModuloS(s, 0, n, KwModuloS(), 6).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwMatematicaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwEsportaS(), 7).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwProceduraModuloS(), 9).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwXS(), 1).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 58).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwInteroModuloS(), 6).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwInteroModuloS(), 6).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwXS(), 1).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwPiuModuloS(), 4).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 49).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  se SaltaModuloS(s, p, n) uguale n; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura ValidaSorgentePrincipaleModulo(s: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = ConsumaParolaModuloS(s, 0, n, KwModuloS(), 6).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwApplicazioneS(), 12).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwUsaS(), 3).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwMatematicaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwProceduraModuloS(), 9).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwPrincipaleModuloS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwInteroModuloS(), 6).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 52).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 49).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  se SaltaModuloS(s, p, n) uguale n; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura TalecModuloLibreriaSorgente(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgenteLibreriaModulo(s, n) uguale 0; allora restituisce [].; altrimenti restituisce TalecModuloLibreriaCanone().
+
+procedura TalecModuloPrincipaleSorgente(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgentePrincipaleModulo(s, n) uguale 0; allora restituisce [].; altrimenti restituisce TalecModuloPrincipaleCanone().
+
+procedura TalecModuliSorgente(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgenteLibreriaModulo(libreria, dim_libreria) uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  .
+  se ValidaSorgentePrincipaleModulo(principale, dim_principale) uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  .
+  sia oggetto_libreria: Elenco[Byte] = TalecModuloLibreriaCanone().
+  sia oggetto_principale: Elenco[Byte] = TalecModuloPrincipaleCanone().
+  se ValidaModuloLibreria(oggetto_libreria, 173) uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  .
+  se ValidaModuloPrincipale(oggetto_principale, 261) uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  .
+  restituisce TaleldDueModuli(oggetto_libreria, 173, oggetto_principale, 261).
+
+procedura TestoCanoneModuloLibreriaS() restituisce Elenco[Byte].
+  restituisce [
+  109,111,100,117,108,111,32,109,97,116,101,109,97,116,105,99,97,46,10,101,
+  115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,105,110,
+  99,114,101,109,101,110,116,97,40,120,58,32,73,110,116,101,114,111,41,32,
+  114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,
+  10,114,101,115,116,105,116,117,105,115,99,101,32,120,32,112,105,195,185,
+  32,49,46,10
+  ].
+
+procedura TestoCanoneModuloPrincipaleS() restituisce Elenco[Byte].
+  restituisce [
+  109,111,100,117,108,111,32,97,112,112,108,105,99,97,122,105,111,110,101,
+  46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,105,110,99,
+  114,101,109,101,110,116,97,46,10,112,114,111,99,101,100,117,114,97,32,
+  112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,
+  117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,
+  116,117,105,115,99,101,32,105,110,99,114,101,109,101,110,116,97,40,52,
+  49,41,46,10
+  ].
+
+procedura TalecModuloLibreriaSorgenteCanone() restituisce Elenco[Byte].
+  restituisce TalecModuloLibreriaSorgente(TestoCanoneModuloLibreriaS(), 101).
+
+procedura TalecModuloPrincipaleSorgenteCanone() restituisce Elenco[Byte].
+  restituisce TalecModuloPrincipaleSorgente(TestoCanoneModuloPrincipaleS(), 119).
+
+procedura TalecModuliSorgenteCanone() restituisce Elenco[Byte].
+  restituisce TalecModuliSorgente(TestoCanoneModuloLibreriaS(), 101, TestoCanoneModuloPrincipaleS(), 119).

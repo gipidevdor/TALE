@@ -1,0 +1,3 @@
+modulo matematica.
+esporta procedura somma(x: Intero, y: Intero) restituisce Intero.
+restituisce x più y.

@@ -1,0 +1,3 @@
+modulo algebra.
+esporta procedura incrementa(x: Intero) restituisce Intero.
+restituisce x più 1.

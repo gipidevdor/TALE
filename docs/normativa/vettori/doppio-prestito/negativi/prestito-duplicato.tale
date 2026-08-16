@@ -1,0 +1,6 @@
+procedura somma(sinistro: PrestitoVettore, destro: PrestitoVettore) restituisce Intero.
+  restituisce elemento(sinistro, 0, 0) più elemento(destro, 1, 0).
+
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(20, 22, 1, 2).
+  restituisce somma(presta(dati), presta(dati)).

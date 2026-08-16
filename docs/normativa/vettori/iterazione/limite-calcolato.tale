@@ -1,0 +1,7 @@
+procedura limite(x: Intero) restituisce Intero.
+  restituisce x più 1.
+
+procedura principale() restituisce Intero.
+  itera i da 5 fino limite(7) con totale: Intero = 15.
+    prosegue totale più i più 3.
+  fine.

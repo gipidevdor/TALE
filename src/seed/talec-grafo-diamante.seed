@@ -1,0 +1,112 @@
+# talec-grafo-diamante.seed — candidato PNT-0339 (Bozza).
+# `matematica` e `calcolo` importano la stessa `algebra`; il principale
+# consuma entrambe e il linker risolve sette CALL26 attraverso quattro TALO.
+
+procedura NomeModuloCalcoloDiamanteS() restituisce Elenco[Byte].
+  restituisce [99,97,108,99,111,108,111].
+
+procedura KwTreVolteDiamanteS() restituisce Elenco[Byte].
+  restituisce [116,114,101,118,111,108,116,101].
+
+procedura StringheCalcoloDiamanteS() restituisce Elenco[Byte].
+  restituisce [116,114,101,118,111,108,116,101,0].
+
+procedura TestoCanoneCalcoloDiamanteS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,99,97,108,99,111,108,111,46,10,117,115,97,32,97,108,103,101,98,114,97,46,105,110,99,114,101,109,101,110,116,97,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,116,114,101,118,111,108,116,101,40,120,58,32,73,110,116,101,114,111,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,105,110,99,114,101,109,101,110,116,97,40,105,110,99,114,101,109,101,110,116,97,40,105,110,99,114,101,109,101,110,116,97,40,120,41,41,41,46,10].
+
+procedura TestoCanonePrincipaleDiamanteS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,97,112,112,108,105,99,97,122,105,111,110,101,46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,100,117,101,118,111,108,116,101,46,10,117,115,97,32,99,97,108,99,111,108,111,46,116,114,101,118,111,108,116,101,46,10,112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,116,114,101,118,111,108,116,101,40,100,117,101,118,111,108,116,101,40,51,55,41,41,46,10].
+
+procedura TalecInterfacciaCalcoloDiamante(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanoneCalcoloDiamanteS(), 149) diverso 1; allora restituisce [].; altrimenti restituisce InterfacciaModuloFirme(NomeModuloCalcoloDiamanteS(), 7, StringheCalcoloDiamanteS(), 9, [8], [1], 1).
+
+procedura TalecModuloCalcoloDiamanteCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(2847833085) più Pack32Funzioni(2835436531) più Pack32Funzioni(2432697341) più Pack32Funzioni(2852127731) più Pack32Funzioni(2852193268) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(2839630835) più Pack32Funzioni(2831318013) più Pack32Funzioni(3596551104).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(13, 0, 0, 2).
+  sia rilocazioni: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(20) più Pack32Funzioni(0) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(24) più Pack32Funzioni(0) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(28) più Pack32Funzioni(0) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = [0,95,105,110,99,114,101,109,101,110,116,97,0,95,116,114,101,118,111,108,116,101,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(327).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 44, 4) più DescrittoreFunzioni(2, 2, 208, 48, 8) più DescrittoreFunzioni(3, 2, 256, 48, 8) più DescrittoreFunzioni(4, 2, 304, 23, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più [0,0,0,0] più simboli più rilocazioni più stringhe, 327).
+
+procedura TalecCalcoloDiamante(s: Elenco[Byte], n: Naturale64, tali_algebra: Elenco[Byte], dim_algebra: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanoneCalcoloDiamanteS(), 149) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaModulo(tali_algebra, dim_algebra) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali_algebra, 10) diverso 7; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali_algebra, 32, NomeModuloAlgebraTreS(), 0, 7) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali_algebra, KwIncrementaS(), 10).
+  se trovato uguale 0; allora restituisce [].; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali_algebra[record più 6] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali_algebra[record più 7] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali_algebra[record più 8] diverso 1; allora restituisce [].; altrimenti restituisce TalecModuloCalcoloDiamanteCanone().
+
+procedura TalecModuloPrincipaleDiamanteCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531605152) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(11, 4294967295, 0, 3) più SimboloModulo(21, 0, 0, 2).
+  sia rilocazioni: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(4) più Pack32Funzioni(0) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(8) più Pack32Funzioni(1) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = [0,95,100,117,101,118,111,108,116,101,0,95,116,114,101,118,111,108,116,101,0,95,105,110,105,122,105,111,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(317).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 20, 4) più DescrittoreFunzioni(2, 2, 184, 72, 8) più DescrittoreFunzioni(3, 2, 256, 32, 8) più DescrittoreFunzioni(4, 2, 288, 29, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più [0,0,0,0] più simboli più rilocazioni più stringhe, 317).
+
+procedura TalecPrincipaleDiamante(s: Elenco[Byte], n: Naturale64, tali_matematica: Elenco[Byte], dim_matematica: Naturale64, tali_calcolo: Elenco[Byte], dim_calcolo: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleDiamanteS(), 147) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaModulo(tali_matematica, dim_matematica) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali_matematica, 10) diverso 10; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali_matematica, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia due: Naturale64 = RecordNomeInterfacciaFirme(tali_matematica, KwDueVolteTransitivaS(), 8).
+  se due uguale 0; allora restituisce [].; altrimenti sia record_due: Naturale64 = due meno 1.
+  se tali_matematica[record_due più 6] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali_matematica[record_due più 7] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali_matematica[record_due più 8] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se ValidaInterfacciaModulo(tali_calcolo, dim_calcolo) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali_calcolo, 10) diverso 7; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali_calcolo, 32, NomeModuloCalcoloDiamanteS(), 0, 7) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia tre: Naturale64 = RecordNomeInterfacciaFirme(tali_calcolo, KwTreVolteDiamanteS(), 8).
+  se tre uguale 0; allora restituisce [].; altrimenti sia record_tre: Naturale64 = tre meno 1.
+  se tali_calcolo[record_tre più 6] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali_calcolo[record_tre più 7] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali_calcolo[record_tre più 8] diverso 1; allora restituisce [].; altrimenti restituisce TalecModuloPrincipaleDiamanteCanone().
+
+procedura TaloCollegatoGrafoDiamante(codice: Elenco[Byte]) restituisce Elenco[Byte].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(273).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 112, 4) più DescrittoreFunzioni(2, 2, 240, 24, 8) più DescrittoreFunzioni(4, 2, 264, 9, 1).
+  sia payload: Elenco[Byte] = codice più SimboloModulo(1, 0, 0, 2) più [0,95,105,110,105,122,105,111,0].
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, payload, 273).
+
+procedura TaleldGrafoDiamante(algebra: Elenco[Byte], dim_algebra: Naturale64, matematica: Elenco[Byte], dim_matematica: Naturale64, calcolo: Elenco[Byte], dim_calcolo: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se dim_algebra diverso 173; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se UgualeByteModuloMultiplo(algebra, 0, TalecModuloAlgebraTreCanone(), 173) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_matematica diverso 303; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(matematica, 0, TalecModuloMatematicaTransitivaCanone(), 303) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_calcolo diverso 327; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(calcolo, 0, TalecModuloCalcoloDiamanteCanone(), 327) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_principale diverso 317; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleDiamanteCanone(), 317) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia codice: Elenco[Byte] = CopiaIntervalloParametrico(principale, 160, 4) più Pack32Funzioni(EncodeBlFormaFunzioni(4, 20)) più Pack32Funzioni(EncodeBlFormaFunzioni(8, 60)) più CopiaIntervalloParametrico(principale, 172, 8) più CopiaIntervalloParametrico(matematica, 160, 20) più Pack32Funzioni(EncodeBlFormaFunzioni(40, 104)) più Pack32Funzioni(EncodeBlFormaFunzioni(44, 104)) più CopiaIntervalloParametrico(matematica, 188, 12) più CopiaIntervalloParametrico(calcolo, 160, 20) più Pack32Funzioni(EncodeBlFormaFunzioni(80, 104)) più Pack32Funzioni(EncodeBlFormaFunzioni(84, 104)) più Pack32Funzioni(EncodeBlFormaFunzioni(88, 104)) più CopiaIntervalloParametrico(calcolo, 192, 12) più CopiaIntervalloParametrico(algebra, 128, 8).
+  restituisce TaleldFunzioniForma(TaloCollegatoGrafoDiamante(codice), 273).
+
+procedura TalecGrafoDiamante(algebra: Elenco[Byte], dim_algebra: Naturale64, matematica: Elenco[Byte], dim_matematica: Naturale64, calcolo: Elenco[Byte], dim_calcolo: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(algebra, dim_algebra, TestoCanoneAlgebraTreS(), 98) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(matematica, dim_matematica, TestoCanoneMatematicaTransitivaS(), 140) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(calcolo, dim_calcolo, TestoCanoneCalcoloDiamanteS(), 149) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(principale, dim_principale, TestoCanonePrincipaleDiamanteS(), 147) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia tali_algebra: Elenco[Byte] = TalecInterfacciaAlgebraTre(algebra, dim_algebra).
+  sia tali_matematica: Elenco[Byte] = TalecInterfacciaMatematicaTransitiva(matematica, dim_matematica).
+  sia tali_calcolo: Elenco[Byte] = TalecInterfacciaCalcoloDiamante(calcolo, dim_calcolo).
+  sia oggetto_matematica: Elenco[Byte] = TalecMatematicaTransitiva(matematica, dim_matematica, tali_algebra, 62).
+  sia oggetto_calcolo: Elenco[Byte] = TalecCalcoloDiamante(calcolo, dim_calcolo, tali_algebra, 62).
+  sia oggetto_principale: Elenco[Byte] = TalecPrincipaleDiamante(principale, dim_principale, tali_matematica, 63, tali_calcolo, 60).
+  restituisce TaleldGrafoDiamante(TalecModuloAlgebraTreCanone(), 173, oggetto_matematica, 303, oggetto_calcolo, 327, oggetto_principale, 317).
+
+procedura TalecInterfacciaCalcoloDiamanteCanone() restituisce Elenco[Byte].
+  restituisce TalecInterfacciaCalcoloDiamante(TestoCanoneCalcoloDiamanteS(), 149).
+
+procedura TalecCalcoloDiamanteCanone() restituisce Elenco[Byte].
+  restituisce TalecCalcoloDiamante(TestoCanoneCalcoloDiamanteS(), 149, TalecInterfacciaAlgebraTreCanone(), 62).
+
+procedura TalecPrincipaleDiamanteCanone() restituisce Elenco[Byte].
+  restituisce TalecPrincipaleDiamante(TestoCanonePrincipaleDiamanteS(), 147, TalecInterfacciaMatematicaTransitivaCanone(), 63, TalecInterfacciaCalcoloDiamanteCanone(), 60).
+
+procedura TalecGrafoDiamanteCanone() restituisce Elenco[Byte].
+  restituisce TalecGrafoDiamante(TestoCanoneAlgebraTreS(), 98, TestoCanoneMatematicaTransitivaS(), 140, TestoCanoneCalcoloDiamanteS(), 149, TestoCanonePrincipaleDiamanteS(), 147).

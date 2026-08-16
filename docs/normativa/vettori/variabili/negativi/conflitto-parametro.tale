@@ -1,0 +1,5 @@
+procedura calcola(valore: Intero) restituisce Intero.
+sia valore: Intero = 42.
+restituisce valore.
+procedura principale() restituisce Intero.
+restituisce calcola(0).

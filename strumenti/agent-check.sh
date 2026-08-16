@@ -34,6 +34,14 @@ REQUIRED=(
   "docs/agentic/policy-evidenze.md"
   "docs/agentic/mcp.md"
   "docs/agentic/coordinamento-onde.md"
+  "docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md"
+  "docs/progetto/PIANO-DELLE-CAPACITA.md"
+  "docs/progetto/MATRICE-DI-CONFORMITA.md"
+  "docs/progetto/BASE-FIDATA.md"
+  "docs/terminologia/README.md"
+  "docs/terminologia/REPERTORIO.md"
+  "docs/terminologia/regole-controllo.json"
+  "strumenti/verifica-terminologia.py"
   ".cursor/rules/autonomia.mdc"
   ".cursor/rules/qualità.mdc"
   ".cursor/rules/sicurezza.mdc"
@@ -130,6 +138,8 @@ mappa_md = (root / "docs/agentic/mappa-ingresso.md").read_text(encoding="utf-8")
 mappa_yaml = (root / "docs/agentic/mappa-ingresso.yaml").read_text(encoding="utf-8")
 agents = (root / "AGENTS.md").read_text(encoding="utf-8")
 progetto = (root / "docs/agentic/progetto-tale.md").read_text(encoding="utf-8")
+strategia = (root / "docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md").read_text(encoding="utf-8")
+regola_italiano = (root / ".cursor/rules/italiano-tecnico.mdc").read_text(encoding="utf-8")
 
 skill_ids = {p.name for p in (root / ".cursor/skills").iterdir() if p.is_dir() and (p / "SKILL.md").is_file()}
 
@@ -215,6 +225,21 @@ if "progetto-tale" not in readme:
     fail("README agentic non elenca progetto-tale")
 else:
     ok("README elenca progetto-tale")
+
+if "Profilo di autocompilazione TALE" not in strategia:
+    fail("strategia priva della definizione del profilo di autocompilazione")
+else:
+    ok("strategia definisce il profilo di autocompilazione")
+
+if "docs/terminologia/REPERTORIO.md" not in agents or "verifica-terminologia" not in agents:
+    fail("AGENTS.md non impone repertorio e controllo terminologico")
+else:
+    ok("AGENTS.md impone repertorio e controllo terminologico")
+
+if "REPERTORIO.md" not in regola_italiano or "verifica-terminologia" not in regola_italiano:
+    fail("italiano-tecnico.mdc non collega repertorio e controllo")
+else:
+    ok("regola italiano collega repertorio e controllo")
 
 conc = (root / "docs/agentic/playbook-concorrenza.md").read_text(encoding="utf-8")
 if "50.15" not in conc:

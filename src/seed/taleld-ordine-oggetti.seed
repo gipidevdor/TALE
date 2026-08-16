@@ -1,0 +1,42 @@
+# taleld-ordine-oggetti.seed — candidato PNT-0340 (Bozza).
+# Normalizza i quattro oggetti del diamante indipendentemente dall'ordine di ingresso.
+
+procedura UgualeAlgebraDiamante(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 173; allora restituisce 0.; altrimenti restituisce UgualeByteModuloMultiplo(o, 0, TalecModuloAlgebraTreCanone(), 173).
+
+procedura UgualeMatematicaDiamante(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 303; allora restituisce 0.; altrimenti restituisce UgualeByteModuloMultiplo(o, 0, TalecModuloMatematicaTransitivaCanone(), 303).
+
+procedura UgualeCalcoloDiamante(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 327; allora restituisce 0.; altrimenti restituisce UgualeByteModuloMultiplo(o, 0, TalecModuloCalcoloDiamanteCanone(), 327).
+
+procedura UgualePrincipaleDiamante(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 317; allora restituisce 0.; altrimenti restituisce UgualeByteModuloMultiplo(o, 0, TalecModuloPrincipaleDiamanteCanone(), 317).
+
+procedura TipoOggettoDiamante(o: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se UgualeAlgebraDiamante(o, n) uguale 1; allora restituisce 1.; altrimenti sia valido: Naturale64 = 0.
+  se UgualeMatematicaDiamante(o, n) uguale 1; allora restituisce 2.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeCalcoloDiamante(o, n) uguale 1; allora restituisce 3.; altrimenti sia valido: Naturale64 = valido.
+  se UgualePrincipaleDiamante(o, n) uguale 1; allora restituisce 4.; altrimenti restituisce 0.
+
+procedura SelezionaOggettoDiamante(tipo: Naturale64, t0: Naturale64, o0: Elenco[Byte], t1: Naturale64, o1: Elenco[Byte], t2: Naturale64, o2: Elenco[Byte], t3: Naturale64, o3: Elenco[Byte]) restituisce Elenco[Byte].
+  se t0 uguale tipo; allora restituisce o0.; altrimenti sia valido: Naturale64 = 1.
+  se t1 uguale tipo; allora restituisce o1.; altrimenti sia valido: Naturale64 = valido.
+  se t2 uguale tipo; allora restituisce o2.; altrimenti sia valido: Naturale64 = valido.
+  se t3 uguale tipo; allora restituisce o3.; altrimenti restituisce [].
+
+procedura TaleldGrafoDiamanteSenzaOrdine(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  sia t0: Naturale64 = TipoOggettoDiamante(o0, n0).
+  sia t1: Naturale64 = TipoOggettoDiamante(o1, n1).
+  sia t2: Naturale64 = TipoOggettoDiamante(o2, n2).
+  sia t3: Naturale64 = TipoOggettoDiamante(o3, n3).
+  se t0 più t1 più t2 più t3 diverso 10; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se t0 per t1 per t2 per t3 diverso 24; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia algebra: Elenco[Byte] = SelezionaOggettoDiamante(1, t0, o0, t1, o1, t2, o2, t3, o3).
+  sia matematica: Elenco[Byte] = SelezionaOggettoDiamante(2, t0, o0, t1, o1, t2, o2, t3, o3).
+  sia calcolo: Elenco[Byte] = SelezionaOggettoDiamante(3, t0, o0, t1, o1, t2, o2, t3, o3).
+  sia principale: Elenco[Byte] = SelezionaOggettoDiamante(4, t0, o0, t1, o1, t2, o2, t3, o3).
+  restituisce TaleldGrafoDiamante(algebra, 173, matematica, 303, calcolo, 327, principale, 317).
+
+procedura TaleldGrafoDiamanteSenzaOrdineCanone() restituisce Elenco[Byte].
+  restituisce TaleldGrafoDiamanteSenzaOrdine(TalecModuloCalcoloDiamanteCanone(), 327, TalecModuloPrincipaleDiamanteCanone(), 317, TalecModuloAlgebraTreCanone(), 173, TalecModuloMatematicaTransitivaCanone(), 303).

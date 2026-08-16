@@ -1,4 +1,4 @@
-# talec-funzioni-frontend.seed — frontend prodotto candidato PNT-0318 (Bozza).
+# talec-funzioni-frontend.seed — frontend prodotto candidato PNT-0318…0328 (Bozze).
 #
 # Produce la serializzazione binaria autosufficiente TALE-0-funzioni-v1. Non
 # genera codice macchina: il consumo della forma da parte del backend è un
@@ -13,6 +13,9 @@ procedura Pack16F0(n: Naturale64) restituisce Elenco[Byte].
 
 procedura Pack32F0(n: Naturale64) restituisce Elenco[Byte].
   restituisce Pack16F0(n) più Pack16F0(n diviso 65536).
+
+procedura Pack64F0(n: Naturale64) restituisce Elenco[Byte].
+  restituisce Pack32F0(n) più Pack32F0(n diviso 4294967296).
 
 procedura Leggi16F0(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
   restituisce e[i] più (e[i più 1] per 256).
@@ -138,10 +141,86 @@ procedura KwInteroF0() restituisce Elenco[Byte].
 procedura KwPiuF0() restituisce Elenco[Byte].
   restituisce [112, 105, 195, 185].
 
-# TALE-0 postfix tipizzata:
-# 10 literal(u16), 11 parametro(indice), 12 chiamata(nome_i,u16,nome_f,u16,arita), 13 somma.
-procedura LeggiEspressioneF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita_parametri: Naturale64) restituisce Elenco[Byte].
-  sia primo: Elenco[Byte] = LeggiPrimariaF0(s, n, p0, p1i, p1f, p2i, p2f, arita_parametri).
+procedura KwSiaF0() restituisce Elenco[Byte].
+  restituisce [115, 105, 97].
+
+procedura KwSeF0() restituisce Elenco[Byte].
+  restituisce [115, 101].
+
+procedura KwUgualeF0() restituisce Elenco[Byte].
+  restituisce [117, 103, 117, 97, 108, 101].
+
+procedura KwAlloraF0() restituisce Elenco[Byte].
+  restituisce [97, 108, 108, 111, 114, 97].
+
+procedura KwAltrimentiF0() restituisce Elenco[Byte].
+  restituisce [97, 108, 116, 114, 105, 109, 101, 110, 116, 105].
+
+procedura KwFineF0() restituisce Elenco[Byte].
+  restituisce [102, 105, 110, 101].
+
+procedura KwIteraF0() restituisce Elenco[Byte].
+  restituisce [105, 116, 101, 114, 97].
+
+procedura KwDaF0() restituisce Elenco[Byte].
+  restituisce [100, 97].
+
+procedura KwFinoF0() restituisce Elenco[Byte].
+  restituisce [102, 105, 110, 111].
+
+procedura KwConF0() restituisce Elenco[Byte].
+  restituisce [99, 111, 110].
+
+procedura KwProsegueF0() restituisce Elenco[Byte].
+  restituisce [112, 114, 111, 115, 101, 103, 117, 101].
+
+procedura KwCoppiaF0() restituisce Elenco[Byte].
+  restituisce [99, 111, 112, 112, 105, 97].
+
+procedura KwLunghezzaF0() restituisce Elenco[Byte].
+  restituisce [108, 117, 110, 103, 104, 101, 122, 122, 97].
+
+procedura KwElementoF0() restituisce Elenco[Byte].
+  restituisce [101, 108, 101, 109, 101, 110, 116, 111].
+
+procedura KwVettoreF0() restituisce Elenco[Byte].
+  restituisce [86, 101, 116, 116, 111, 114, 101].
+
+procedura KwVettoreValoreF0() restituisce Elenco[Byte].
+  restituisce [118, 101, 116, 116, 111, 114, 101].
+
+procedura KwPrestitoVettoreF0() restituisce Elenco[Byte].
+  restituisce [80, 114, 101, 115, 116, 105, 116, 111, 86, 101, 116, 116, 111, 114, 101].
+
+procedura KwPrestaF0() restituisce Elenco[Byte].
+  restituisce [112, 114, 101, 115, 116, 97].
+
+# Ogni locale contiene due intervalli u16 e un byte tipo: 0 Intero, 1 Vettore.
+# Restituisce indice+1, oppure zero se il nome non è ancora visibile.
+procedura TrovaLocaleF0(s: Elenco[Byte], ni: Naturale64, nf: Naturale64, locali: Elenco[Byte], quanti: Naturale64) restituisce Naturale64.
+  sia k: Naturale64 = 0.
+  mentre k minore quanti; ripeti
+    sia li: Naturale64 = Leggi16F0(locali, k per 5).
+    sia lf: Naturale64 = Leggi16F0(locali, (k per 5) più 2).
+    se UgualeF0(s, ni, nf, s, li, lf) uguale 1; allora restituisce k più 1.; altrimenti sia k: Naturale64 = k più 1.
+    .
+  .
+  restituisce 0.
+
+procedura TipoLocaleF0(locali: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  restituisce locali[(indice per 5) più 4].
+
+# TALE-0 postfix tipizzata: 10 letterale, 11 parametro, 12 chiamata,
+# 13 somma, 15 definizione locale, 16 riferimento locale, 17 uguaglianza,
+# 18 selezione pura.
+procedura LeggiEspressioneF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita_parametri: Naturale64, locali: Elenco[Byte], quanti_locali: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia inizio: Naturale64 = SaltaF0(s, p0, n).
+  sia selezione: Naturale64 = ParolaF0(s, inizio, n, KwSeF0(), 2).
+  se selezione uguale 1; allora sia ammessa: Naturale64 = profilo diviso 2.; altrimenti sia ammessa: Naturale64 = 1.
+  .
+  se ammessa uguale 0; allora restituisce RisultatoF0(inizio, 1102, [], 0).; altrimenti sia ok_profilo: Naturale64 = 1.
+  .
+  se selezione uguale 1; allora restituisce LeggiSelezioneF0(s, n, inizio, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).; altrimenti sia primo: Elenco[Byte] = LeggiPrimariaF0(s, n, p0, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
   se ErroreRisultatoF0(primo) diverso 0; allora restituisce primo.; altrimenti sia p: Naturale64 = PosRisultatoF0(primo).
   .
   sia dati: Elenco[Byte] = DatiRisultatoF0(primo).
@@ -151,7 +230,7 @@ procedura LeggiEspressioneF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i
     sia q: Naturale64 = SaltaF0(s, p, n).
     se ParolaF0(s, q, n, KwPiuF0(), 4) uguale 1; allora sia somma: Naturale64 = 1.; altrimenti sia somma: Naturale64 = 0.
     .
-    se somma uguale 0; allora sia continua: Naturale64 = 0.; altrimenti sia destro: Elenco[Byte] = LeggiPrimariaF0(s, n, SaltaF0(s, q più 4, n), p1i, p1f, p2i, p2f, arita_parametri).
+    se somma uguale 0; allora sia continua: Naturale64 = 0.; altrimenti sia destro: Elenco[Byte] = LeggiPrimariaF0(s, n, SaltaF0(s, q più 4, n), p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
     .
     se somma uguale 1; allora sia errore: Naturale64 = ErroreRisultatoF0(destro).; altrimenti sia errore: Naturale64 = 0.
     .
@@ -168,7 +247,30 @@ procedura LeggiEspressioneF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i
   .
   restituisce RisultatoF0(p, 0, dati, dim).
 
-procedura LeggiPrimariaF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita_parametri: Naturale64) restituisce Elenco[Byte].
+procedura LeggiSelezioneF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita_parametri: Naturale64, locali: Elenco[Byte], quanti_locali: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0 più 2, n).
+  sia sinistro: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(sinistro) diverso 0; allora restituisce sinistro.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(sinistro), n).
+  .
+  se ParolaF0(s, p, n, KwUgualeF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+  .
+  sia destro: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(destro) diverso 0; allora restituisce destro.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(destro), n).
+  .
+  se ParolaF0(s, p, n, KwAlloraF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+  .
+  sia vero: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(vero) diverso 0; allora restituisce vero.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(vero), n).
+  .
+  se ParolaF0(s, p, n, KwAltrimentiF0(), 10) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 10, n).
+  .
+  sia falso: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(falso) diverso 0; allora restituisce falso.; altrimenti sia dati: Elenco[Byte] = DatiRisultatoF0(sinistro) più DatiRisultatoF0(destro) più [17] più DatiRisultatoF0(vero) più DatiRisultatoF0(falso) più [18].
+  .
+  sia dim: Naturale64 = DimRisultatoF0(sinistro) più DimRisultatoF0(destro) più DimRisultatoF0(vero) più DimRisultatoF0(falso) più 2.
+  restituisce RisultatoF0(PosRisultatoF0(falso), 0, dati, dim).
+
+procedura LeggiPrimariaF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita_parametri: Naturale64, locali: Elenco[Byte], quanti_locali: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
   sia p: Naturale64 = SaltaF0(s, p0, n).
   se p maggiore n; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia c: Naturale64 = 0.
   .
@@ -213,31 +315,91 @@ procedura LeggiPrimariaF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: N
   .
   se arita_parametri maggiore 1; allora sia m2: Naturale64 = UgualeF0(s, ni, nf, s, p2i, p2f).; altrimenti sia m2: Naturale64 = 0.
   .
+  se chiamata uguale 0; allora sia locale: Naturale64 = TrovaLocaleF0(s, ni, nf, locali, quanti_locali).; altrimenti sia locale: Naturale64 = 0.
+  .
   se chiamata uguale 0; allora sia indice: Naturale64 = 2.; altrimenti sia indice: Naturale64 = 0.
   .
   se m1 uguale 1; allora sia indice: Naturale64 = 0.; altrimenti sia indice: Naturale64 = indice.
   .
   se m2 uguale 1; allora sia indice: Naturale64 = 1.; altrimenti sia indice: Naturale64 = indice.
   .
-  se chiamata uguale 0; allora sia valido: Naturale64 = m1 più m2.; altrimenti sia valido: Naturale64 = 1.
+  se chiamata uguale 0; allora sia valido: Naturale64 = m1 più m2 più locale.; altrimenti sia valido: Naturale64 = 1.
   .
   se valido uguale 0; allora restituisce RisultatoF0(ni, 1106, [], 0).; altrimenti sia ok_nome: Naturale64 = 1.
   .
+  se locale maggiore 0; allora sia tipo_locale: Naturale64 = TipoLocaleF0(locali, locale meno 1).; altrimenti sia tipo_locale: Naturale64 = 0.
+  .
+  se tipo_locale maggiore 0; allora restituisce RisultatoF0(ni, 1108, [], 0).; altrimenti sia tipo_scalare: Naturale64 = 1.
+  .
+  se profilo uguale 7; allora sia parametro_vettore: Naturale64 = m1.; altrimenti sia parametro_vettore: Naturale64 = 0.
+  se profilo uguale 9; allora sia parametro_vettore: Naturale64 = m1.; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
+  se profilo uguale 10; allora sia parametro_vettore: Naturale64 = m1 più m2.; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
+  .
+  se parametro_vettore maggiore 0; allora restituisce RisultatoF0(ni, 1108, [], 0).; altrimenti sia tipo_scalare: Naturale64 = tipo_scalare.
+  .
+  se locale maggiore 0; allora restituisce RisultatoF0(q, 0, [16, locale meno 1], 2).; altrimenti sia nessun_locale: Naturale64 = 0.
+  .
   se chiamata uguale 0; allora restituisce RisultatoF0(q, 0, [11, indice], 2).; altrimenti sia q: Naturale64 = SaltaF0(s, q più 1, n).
+  .
+  se profilo uguale 5; allora sia dati_ammessi: Naturale64 = chiamata.; altrimenti sia dati_ammessi: Naturale64 = 0.
+  .
+  se dati_ammessi uguale 1; allora sia e_lunghezza: Naturale64 = ParolaF0(s, ni, n, KwLunghezzaF0(), 9).; altrimenti sia e_lunghezza: Naturale64 = 0.
+  .
+  se e_lunghezza uguale 1; allora restituisce LeggiLunghezzaDatiF0(s, n, ni, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).; altrimenti sia nessuna_lunghezza: Naturale64 = 0.
+  .
+  se dati_ammessi uguale 1; allora sia e_elemento: Naturale64 = ParolaF0(s, ni, n, KwElementoF0(), 8).; altrimenti sia e_elemento: Naturale64 = 0.
+  .
+  se e_elemento uguale 1; allora restituisce LeggiElementoDatiF0(s, n, ni, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).; altrimenti sia nessun_elemento: Naturale64 = 0.
+  .
+  se dati_ammessi uguale 0; allora sia aggregati_ammessi: Naturale64 = 0.; altrimenti sia aggregati_ammessi: Naturale64 = 0.
+  .
+  se profilo maggiore 5; allora sia aggregati_ammessi: Naturale64 = chiamata.; altrimenti sia aggregati_ammessi: Naturale64 = 0.
+  .
+  se aggregati_ammessi uguale 1; allora sia a_lunghezza: Naturale64 = ParolaF0(s, ni, n, KwLunghezzaF0(), 9).; altrimenti sia a_lunghezza: Naturale64 = 0.
+  .
+  se a_lunghezza uguale 1; allora restituisce LeggiLunghezzaAggregatoF0(s, n, ni, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).; altrimenti sia nessuna_lunghezza_a: Naturale64 = 0.
+  .
+  se aggregati_ammessi uguale 1; allora sia a_elemento: Naturale64 = ParolaF0(s, ni, n, KwElementoF0(), 8).; altrimenti sia a_elemento: Naturale64 = 0.
+  .
+  se a_elemento uguale 1; allora restituisce LeggiElementoAggregatoF0(s, n, ni, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).; altrimenti sia nessun_elemento_a: Naturale64 = 0.
   .
   sia args: Elenco[Byte] = [].
   sia dim_args: Naturale64 = 0.
   sia arita: Naturale64 = 0.
+  sia chiamata_vettore: Naturale64 = 0.
   se q minore n; allora sia chiusa: Naturale64 = s[q].; altrimenti sia chiusa: Naturale64 = 0.
   .
   se chiusa uguale 41; allora sia continua: Naturale64 = 0.; altrimenti sia continua: Naturale64 = 1.
   .
   mentre continua uguale 1; ripeti
-    sia arg: Elenco[Byte] = LeggiEspressioneF0(s, n, q, p1i, p1f, p2i, p2f, arita_parametri).
+    sia ai: Naturale64 = q.
+    sia af: Naturale64 = FineIdentF0(s, q, n).
+    se profilo maggiore 8; allora sia chiamata_vettore: Naturale64 = ParolaF0(s, ai, n, KwPrestaF0(), 6).; altrimenti sia chiamata_vettore: Naturale64 = 0.
+    sia locale_arg: Naturale64 = TrovaLocaleF0(s, ai, af, locali, quanti_locali).
+    se locale_arg maggiore 0; allora sia tipo_arg_locale: Naturale64 = TipoLocaleF0(locali, locale_arg meno 1).; altrimenti sia tipo_arg_locale: Naturale64 = 0.
+    .
+    se profilo maggiore 7; allora sia arg_posseduto: Naturale64 = tipo_arg_locale.; altrimenti sia arg_posseduto: Naturale64 = 0.
+    se chiamata_vettore uguale 1; allora sia arg_posseduto: Naturale64 = 0.; altrimenti sia arg_posseduto: Naturale64 = arg_posseduto.
+    se arg_posseduto maggiore 0; allora restituisce RisultatoF0(ai, 1120, [], 0).; altrimenti sia arg_posseduto: Naturale64 = arg_posseduto.
+    .
+    se arita_parametri maggiore 0; allora sia arg_parametro: Naturale64 = UgualeF0(s, ai, af, s, p1i, p1f).; altrimenti sia arg_parametro: Naturale64 = 0.
+    .
+    se profilo uguale 7; allora sia arg_vettore: Naturale64 = tipo_arg_locale più arg_parametro.; altrimenti sia arg_vettore: Naturale64 = 0.
+    se chiamata_vettore uguale 1; allora sia arg_vettore: Naturale64 = 1.; altrimenti sia arg_vettore: Naturale64 = arg_vettore.
+    .
+    se chiamata_vettore uguale 1; allora sia arg: Elenco[Byte] = LeggiPrestitoF0(s, n, q, locali, quanti_locali).; altrimenti sia arg: Elenco[Byte] = LeggiEspressioneF0(s, n, q, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti_locali, profilo).
+    se arg_vettore maggiore chiamata_vettore; allora sia arg: Elenco[Byte] = RisultatoF0(af, 0, [16, locale_arg meno 1], 2).; altrimenti sia arg: Elenco[Byte] = arg.
+    .
+    se arg_parametro uguale 1; allora sia arg: Elenco[Byte] = RisultatoF0(af, 0, [11, 0], 2).; altrimenti sia arg: Elenco[Byte] = arg.
     se ErroreRisultatoF0(arg) diverso 0; allora restituisce arg.; altrimenti sia args: Elenco[Byte] = args più DatiRisultatoF0(arg).
+    se profilo uguale 10; allora sia valido: Naturale64 = arita per chiamata_vettore.; altrimenti sia valido: Naturale64 = 0.
+    se DatiRisultatoF0(arg)[1] uguale args[1]; allora sia fuori: Naturale64 = valido.; altrimenti sia fuori: Naturale64 = 0.
+    se fuori uguale 1; allora restituisce RisultatoF0(ai, 1122, [], 0).; altrimenti sia fuori: Naturale64 = fuori.
     .
     sia dim_args: Naturale64 = dim_args più DimRisultatoF0(arg).
     sia arita: Naturale64 = arita più 1.
+    se arg_vettore maggiore 0; allora sia chiamata_vettore: Naturale64 = 1.; altrimenti sia chiamata_vettore: Naturale64 = 0.
+    .
     se arita maggiore 2; allora restituisce RisultatoF0(q, 1114, [], 0).; altrimenti sia q: Naturale64 = SaltaF0(s, PosRisultatoF0(arg), n).
     .
     se q minore n; allora sia sep: Naturale64 = s[q].; altrimenti restituisce RisultatoF0(q, 1102, [], 0).
@@ -247,9 +409,417 @@ procedura LeggiPrimariaF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: N
   .
   se q minore n; allora sia chiusura: Naturale64 = s[q].; altrimenti restituisce RisultatoF0(q, 1102, [], 0).
   .
-  se chiusura diverso 41; allora restituisce RisultatoF0(q, 1102, [], 0).; altrimenti sia nodo: Elenco[Byte] = args più [12] più Pack16F0(ni) più Pack16F0(nf) più [arita].
+  se chiamata_vettore uguale 1; allora sia tag_chiamata: Naturale64 = 25.; altrimenti sia tag_chiamata: Naturale64 = 12.
+  .
+  se chiamata_vettore uguale 1; allora sia firma_vettore_valida: Naturale64 = 2 meno arita.; altrimenti sia firma_vettore_valida: Naturale64 = 1.
+  se profilo uguale 10; allora sia firma_vettore_valida: Naturale64 = 3 meno arita.; altrimenti sia firma_vettore_valida: Naturale64 = firma_vettore_valida.
+  .
+  se firma_vettore_valida diverso 1; allora restituisce RisultatoF0(ni, 1114, [], 0).; altrimenti sia nodo: Elenco[Byte] = args più [tag_chiamata] più Pack16F0(ni) più Pack16F0(nf) più [arita].
   .
   restituisce RisultatoF0(q più 1, 0, nodo, dim_args più 6).
+
+# T0R1: crea una vista call-scoped dell'unica cella posseduta locale.
+procedura LeggiPrestitoF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, locali: Elenco[Byte], quanti: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0 più 6, n).
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1121, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1121, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  sia ni: Naturale64 = p.
+  sia nf: Naturale64 = FineIdentF0(s, p, n).
+  sia locale: Naturale64 = TrovaLocaleF0(s, ni, nf, locali, quanti).
+  se locale uguale 0; allora restituisce RisultatoF0(ni, 1121, [], 0).; altrimenti sia tipo: Naturale64 = TipoLocaleF0(locali, locale meno 1).
+  .
+  se tipo diverso 2; allora restituisce RisultatoF0(ni, 1121, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, nf, n).
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1121, [], 0).
+  .
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1121, [], 0).; altrimenti restituisce RisultatoF0(p più 1, 0, [29, locale meno 1], 2).
+
+# T0D1: la coppia resta confinata agli intrinseci puri. I due membri devono
+# essere letterali u16; il risultato contiene i due nodi letterale consecutivi.
+procedura LeggiCoppiaDatiF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0, n).
+  se ParolaF0(s, p, n, KwCoppiaF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+  .
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia primo: Elenco[Byte] = LeggiPrimariaF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(primo) diverso 0; allora restituisce primo.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(primo), n).
+  .
+  se DimRisultatoF0(primo) diverso 3; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia dati_primo: Elenco[Byte] = DatiRisultatoF0(primo).
+  .
+  se dati_primo[0] diverso 10; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia tag_primo: Naturale64 = 10.
+  .
+  se p minore n; allora sia virgola: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se virgola diverso 44; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia secondo: Elenco[Byte] = LeggiPrimariaF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(secondo) diverso 0; allora restituisce secondo.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(secondo), n).
+  .
+  se DimRisultatoF0(secondo) diverso 3; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia dati_secondo: Elenco[Byte] = DatiRisultatoF0(secondo).
+  .
+  se dati_secondo[0] diverso 10; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia tag_secondo: Naturale64 = 10.
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti restituisce RisultatoF0(p più 1, 0, dati_primo più dati_secondo, 6).
+
+procedura LeggiLunghezzaDatiF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0 più 9, n).
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia coppia: Elenco[Byte] = LeggiCoppiaDatiF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(coppia) diverso 0; allora restituisce coppia.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(coppia), n).
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti restituisce RisultatoF0(p più 1, 0, [10] più Pack16F0(2), 3).
+
+procedura LeggiElementoDatiF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0 più 8, n).
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia coppia: Elenco[Byte] = LeggiCoppiaDatiF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(coppia) diverso 0; allora restituisce coppia.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(coppia), n).
+  .
+  se p minore n; allora sia virgola1: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se virgola1 diverso 44; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia indice: Elenco[Byte] = LeggiEspressioneF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(indice) diverso 0; allora restituisce indice.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(indice), n).
+  .
+  se p minore n; allora sia virgola2: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se virgola2 diverso 44; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia ripiego: Elenco[Byte] = LeggiEspressioneF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(ripiego) diverso 0; allora restituisce ripiego.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(ripiego), n).
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia dati: Elenco[Byte] = DatiRisultatoF0(coppia) più DatiRisultatoF0(indice) più DatiRisultatoF0(ripiego) più [21].
+  .
+  restituisce RisultatoF0(p più 1, 0, dati, 7 più DimRisultatoF0(indice) più DimRisultatoF0(ripiego)).
+
+# T0A1: costante vettore compatta (tag 22 + descrittore u64).
+procedura LeggiVettoreAggregatoF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita_parametri: Naturale64, locali: Elenco[Byte], quanti: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0, n).
+  se ParolaF0(s, p, n, KwVettoreValoreF0(), 7) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 7, n).
+  .
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  se p minore n; allora sia vuoto: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se vuoto uguale 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia arita: Naturale64 = 0.
+  .
+  sia v0: Naturale64 = 0.
+  sia v1: Naturale64 = 0.
+  sia v2: Naturale64 = 0.
+  sia v3: Naturale64 = 0.
+  sia continua: Naturale64 = 1.
+  mentre continua uguale 1; ripeti
+    sia membro: Elenco[Byte] = LeggiPrimariaF0(s, n, p, p1i, p1f, p2i, p2f, arita_parametri, locali, quanti, profilo).
+    se ErroreRisultatoF0(membro) diverso 0; allora restituisce membro.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(membro), n).
+    .
+    se DimRisultatoF0(membro) diverso 3; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia dati_membro: Elenco[Byte] = DatiRisultatoF0(membro).
+    .
+    se dati_membro[0] diverso 10; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia valore: Naturale64 = Leggi16F0(dati_membro, 1).
+    .
+    se arita uguale 0; allora sia v0: Naturale64 = valore.; altrimenti sia v0: Naturale64 = v0.
+    .
+    se arita uguale 1; allora sia v1: Naturale64 = valore.; altrimenti sia v1: Naturale64 = v1.
+    .
+    se arita uguale 2; allora sia v2: Naturale64 = valore.; altrimenti sia v2: Naturale64 = v2.
+    .
+    se arita uguale 3; allora sia v3: Naturale64 = valore.; altrimenti sia v3: Naturale64 = v3.
+    .
+    sia arita: Naturale64 = arita più 1.
+    se p minore n; allora sia separatore: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se separatore uguale 44; allora sia altra: Naturale64 = 1.; altrimenti sia altra: Naturale64 = 0.
+    .
+    se altra uguale 1; allora sia p: Naturale64 = SaltaF0(s, p più 1, n).; altrimenti sia continua: Naturale64 = 0.
+    .
+    se profilo maggiore 7; allora sia massimo: Naturale64 = 3.; altrimenti sia massimo: Naturale64 = 2.
+    se arita maggiore massimo; allora sia pieno: Naturale64 = altra.; altrimenti sia pieno: Naturale64 = 0.
+    .
+    se pieno uguale 1; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia limite_ok: Naturale64 = 1.
+    .
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia descrittore: Naturale64 = v0 più (v1 per 65536) più (v2 per 4294967296) più (arita per 281474976710656).
+  .
+  se profilo uguale 8; allora sia descrittore: Naturale64 = v0 più (v1 per 65536) più (v2 per 4294967296) più (v3 per 281474976710656).; altrimenti sia descrittore: Naturale64 = descrittore.
+  se profilo maggiore 8; allora sia memoria: Naturale64 = arita meno 3.; altrimenti sia memoria: Naturale64 = 0.
+  se memoria uguale 1; allora sia descrittore: Naturale64 = v0 più (v1 per 65536) più (v2 per 4294967296) più (v3 per 281474976710656).; altrimenti sia descrittore: Naturale64 = descrittore.
+  se profilo uguale 8; allora sia arita_valida: Naturale64 = arita meno 3.; altrimenti sia arita_valida: Naturale64 = 1.
+  se arita_valida diverso 1; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia tag_vettore: Naturale64 = 22.
+  se profilo uguale 8; allora sia tag_vettore: Naturale64 = 26.; altrimenti sia tag_vettore: Naturale64 = tag_vettore.
+  se memoria uguale 1; allora sia tag_vettore: Naturale64 = 26.; altrimenti sia tag_vettore: Naturale64 = tag_vettore.
+  restituisce RisultatoF0(p più 1, 0, [tag_vettore] più Pack64F0(descrittore), 9).
+
+procedura LeggiLunghezzaAggregatoF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0 più 9, n).
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  sia ni: Naturale64 = p.
+  sia nf: Naturale64 = FineIdentF0(s, p, n).
+  sia locale: Naturale64 = TrovaLocaleF0(s, ni, nf, locali, quanti).
+  se arita maggiore 0; allora sia parametro: Naturale64 = UgualeF0(s, ni, nf, s, p1i, p1f).; altrimenti sia parametro: Naturale64 = 0.
+  se arita maggiore 1; allora sia parametro2: Naturale64 = UgualeF0(s, ni, nf, s, p2i, p2f).; altrimenti sia parametro2: Naturale64 = 0.
+  se parametro2 uguale 1; allora sia indice_parametro: Naturale64 = 1.; altrimenti sia indice_parametro: Naturale64 = 0.
+  se parametro2 uguale 1; allora sia parametro: Naturale64 = 1.; altrimenti sia parametro: Naturale64 = parametro.
+  .
+  se profilo minore 7; allora sia parametro: Naturale64 = 0.; altrimenti sia parametro: Naturale64 = parametro.
+  se profilo uguale 8; allora sia parametro: Naturale64 = 0.; altrimenti sia parametro: Naturale64 = parametro.
+  .
+  se (locale più parametro) uguale 0; allora restituisce RisultatoF0(ni, 1106, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, nf, n).
+  .
+  se locale maggiore 0; allora sia tipo_locale: Naturale64 = TipoLocaleF0(locali, locale meno 1).; altrimenti sia tipo_locale: Naturale64 = 1.
+  .
+  se tipo_locale diverso 1; allora restituisce RisultatoF0(ni, 1108, [], 0).; altrimenti sia tipo_ok: Naturale64 = 1.
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se locale maggiore 0; allora sia struttura: Elenco[Byte] = [16, locale meno 1].; altrimenti sia struttura: Elenco[Byte] = [11, indice_parametro].
+  .
+  se profilo maggiore 7; allora sia tag_lunghezza: Naturale64 = 27.; altrimenti sia tag_lunghezza: Naturale64 = 23.
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti restituisce RisultatoF0(p più 1, 0, struttura più [tag_lunghezza], 3).
+
+procedura LeggiElementoAggregatoF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0 più 8, n).
+  se p minore n; allora sia aperta: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se aperta diverso 40; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  sia ni: Naturale64 = p.
+  sia nf: Naturale64 = FineIdentF0(s, p, n).
+  sia locale: Naturale64 = TrovaLocaleF0(s, ni, nf, locali, quanti).
+  se arita maggiore 0; allora sia parametro: Naturale64 = UgualeF0(s, ni, nf, s, p1i, p1f).; altrimenti sia parametro: Naturale64 = 0.
+  se arita maggiore 1; allora sia parametro2: Naturale64 = UgualeF0(s, ni, nf, s, p2i, p2f).; altrimenti sia parametro2: Naturale64 = 0.
+  se parametro2 uguale 1; allora sia indice_parametro: Naturale64 = 1.; altrimenti sia indice_parametro: Naturale64 = 0.
+  se parametro2 uguale 1; allora sia parametro: Naturale64 = 1.; altrimenti sia parametro: Naturale64 = parametro.
+  .
+  se profilo minore 7; allora sia parametro: Naturale64 = 0.; altrimenti sia parametro: Naturale64 = parametro.
+  se profilo uguale 8; allora sia parametro: Naturale64 = 0.; altrimenti sia parametro: Naturale64 = parametro.
+  .
+  se (locale più parametro) uguale 0; allora restituisce RisultatoF0(ni, 1106, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, nf, n).
+  .
+  se locale maggiore 0; allora sia tipo_locale: Naturale64 = TipoLocaleF0(locali, locale meno 1).; altrimenti sia tipo_locale: Naturale64 = 1.
+  .
+  se tipo_locale diverso 1; allora restituisce RisultatoF0(ni, 1108, [], 0).; altrimenti sia tipo_ok: Naturale64 = 1.
+  .
+  se p minore n; allora sia virgola1: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se virgola1 diverso 44; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia indice: Elenco[Byte] = LeggiEspressioneF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(indice) diverso 0; allora restituisce indice.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(indice), n).
+  .
+  se p minore n; allora sia virgola2: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se virgola2 diverso 44; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia ripiego: Elenco[Byte] = LeggiEspressioneF0(s, n, SaltaF0(s, p più 1, n), p1i, p1f, p2i, p2f, arita, locali, quanti, profilo).
+  .
+  se ErroreRisultatoF0(ripiego) diverso 0; allora restituisce ripiego.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(ripiego), n).
+  .
+  se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se locale maggiore 0; allora sia struttura: Elenco[Byte] = [16, locale meno 1].; altrimenti sia struttura: Elenco[Byte] = [11, indice_parametro].
+  .
+  se profilo uguale 8; allora sia tag_elemento: Naturale64 = 28.; altrimenti sia tag_elemento: Naturale64 = 24.
+  se profilo uguale 9; allora sia tag_elemento: Naturale64 = 31.; altrimenti sia tag_elemento: Naturale64 = tag_elemento.
+  se profilo uguale 10; allora sia tag_elemento: Naturale64 = 31.; altrimenti sia tag_elemento: Naturale64 = tag_elemento.
+  se chiusa diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia dati: Elenco[Byte] = struttura più DatiRisultatoF0(indice) più DatiRisultatoF0(ripiego) più [tag_elemento].
+  .
+  restituisce RisultatoF0(p più 1, 0, dati, 3 più DimRisultatoF0(indice) più DimRisultatoF0(ripiego)).
+
+# Ramo T0C1: il primo byte dei dati interni è il conteggio dei legami; segue
+# il flusso postfix del blocco. I nomi esterni restano visibili, quelli del
+# ramo sono aggiunti a una copia e non sfuggono al chiamante.
+procedura LeggiRamoControlloF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, esterni: Elenco[Byte], quanti_esterni: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0, n).
+  sia locali: Elenco[Byte] = esterni.
+  sia quanti: Naturale64 = quanti_esterni.
+  sia quanti_ramo: Naturale64 = 0.
+  sia corpo: Elenco[Byte] = [].
+  sia dim_corpo: Naturale64 = 0.
+  sia continua: Naturale64 = ParolaF0(s, p, n, KwSiaF0(), 3).
+  mentre continua uguale 1; ripeti
+    sia p: Naturale64 = SaltaF0(s, p più 3, n).
+    sia li: Naturale64 = p.
+    sia lf: Naturale64 = FineIdentF0(s, p, n).
+    se lf uguale li; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia conflitto: Naturale64 = 0.
+    .
+    se arita maggiore 0; allora sia conflitto: Naturale64 = UgualeF0(s, li, lf, s, p1i, p1f).; altrimenti sia conflitto: Naturale64 = 0.
+    .
+    se arita maggiore 1; allora sia conflitto2: Naturale64 = UgualeF0(s, li, lf, s, p2i, p2f).; altrimenti sia conflitto2: Naturale64 = 0.
+    .
+    se conflitto2 uguale 1; allora sia conflitto: Naturale64 = 1.; altrimenti sia conflitto: Naturale64 = conflitto.
+    .
+    se TrovaLocaleF0(s, li, lf, locali, quanti) maggiore 0; allora sia conflitto: Naturale64 = 1.; altrimenti sia conflitto: Naturale64 = conflitto.
+    .
+    se conflitto uguale 1; allora restituisce RisultatoF0(li, 1117, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, lf, n).
+    .
+    se p minore n; allora sia duepunti: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se duepunti diverso 58; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+    .
+    se ParolaF0(s, p, n, KwInteroF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1118, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+    .
+    se p minore n; allora sia uguale: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se uguale diverso 61; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+    .
+    sia inizializzatore: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti, 3).
+    se ErroreRisultatoF0(inizializzatore) diverso 0; allora restituisce inizializzatore.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(inizializzatore), n).
+    .
+    se p minore n; allora sia punto: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se punto diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+    .
+    se quanti maggiore 15; allora restituisce RisultatoF0(li, 1119, [], 0).; altrimenti sia corpo: Elenco[Byte] = corpo più DatiRisultatoF0(inizializzatore) più [15] più Pack16F0(li) più Pack16F0(lf) più [quanti].
+    .
+    sia dim_corpo: Naturale64 = dim_corpo più DimRisultatoF0(inizializzatore) più 6.
+    sia locali: Elenco[Byte] = locali più Pack16F0(li) più Pack16F0(lf) più [0].
+    sia quanti: Naturale64 = quanti più 1.
+    sia quanti_ramo: Naturale64 = quanti_ramo più 1.
+    sia continua: Naturale64 = ParolaF0(s, p, n, KwSiaF0(), 3).
+  .
+  se ParolaF0(s, p, n, KwRestituisceF0(), 11) uguale 0; allora restituisce RisultatoF0(p, 1110, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 11, n).
+  .
+  sia risultato: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti, 3).
+  se ErroreRisultatoF0(risultato) diverso 0; allora restituisce risultato.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(risultato), n).
+  .
+  se p minore n; allora sia punto: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se punto diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = p più 1.
+  .
+  sia flusso: Elenco[Byte] = corpo più DatiRisultatoF0(risultato).
+  restituisce RisultatoF0(p, 0, [quanti_ramo] più flusso, dim_corpo più DimRisultatoF0(risultato) più 1).
+
+procedura LeggiControlloF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti_locali: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0, n).
+  se ParolaF0(s, p, n, KwSeF0(), 2) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 2, n).
+  .
+  sia sinistro: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, 3).
+  se ErroreRisultatoF0(sinistro) diverso 0; allora restituisce sinistro.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(sinistro), n).
+  .
+  se ParolaF0(s, p, n, KwUgualeF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+  .
+  sia destro: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, 3).
+  se ErroreRisultatoF0(destro) diverso 0; allora restituisce destro.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(destro), n).
+  .
+  se ParolaF0(s, p, n, KwAlloraF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+  .
+  sia vero: Elenco[Byte] = LeggiRamoControlloF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali).
+  se ErroreRisultatoF0(vero) diverso 0; allora restituisce vero.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(vero), n).
+  .
+  se ParolaF0(s, p, n, KwAltrimentiF0(), 10) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 10, n).
+  .
+  sia falso: Elenco[Byte] = LeggiRamoControlloF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali).
+  se ErroreRisultatoF0(falso) diverso 0; allora restituisce falso.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(falso), n).
+  .
+  se ParolaF0(s, p, n, KwFineF0(), 4) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 4, n).
+  .
+  se p minore n; allora sia punto: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se punto diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = p più 1.
+  .
+  sia dim_v: Naturale64 = DimRisultatoF0(vero) meno 1.
+  sia dim_f: Naturale64 = DimRisultatoF0(falso) meno 1.
+  sia dati_v: Elenco[Byte] = EstraiF0(DatiRisultatoF0(vero), 1, dim_v).
+  sia dati_f: Elenco[Byte] = EstraiF0(DatiRisultatoF0(falso), 1, dim_f).
+  sia testata: Elenco[Byte] = [17, 19] più Pack16F0(dim_v) più Pack16F0(dim_f) più [DatiRisultatoF0(vero)[0], DatiRisultatoF0(falso)[0]].
+  sia dati: Elenco[Byte] = DatiRisultatoF0(sinistro) più DatiRisultatoF0(destro) più testata più dati_v più dati_f.
+  sia dim: Naturale64 = DimRisultatoF0(sinistro) più DimRisultatoF0(destro) più 8 più dim_v più dim_f.
+  restituisce RisultatoF0(p, 0, dati, dim).
+
+# T0I1: inizio, limite e iniziale postfix precedono il tag 20. Il corpo usa
+# due legami aggiunti all'ambiente, indice e accumulatore corrente.
+procedura LeggiIterazioneF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, p1i: Naturale64, p1f: Naturale64, p2i: Naturale64, p2f: Naturale64, arita: Naturale64, locali: Elenco[Byte], quanti_locali: Naturale64, profilo: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = SaltaF0(s, p0, n).
+  se ParolaF0(s, p, n, KwIteraF0(), 5) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 5, n).
+  .
+  sia ii: Naturale64 = p.
+  sia ifine: Naturale64 = FineIdentF0(s, p, n).
+  se ifine uguale ii; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia conflitto: Naturale64 = TrovaLocaleF0(s, ii, ifine, locali, quanti_locali).
+  .
+  se arita maggiore 0; allora sia conflitto_p1: Naturale64 = UgualeF0(s, ii, ifine, s, p1i, p1f).; altrimenti sia conflitto_p1: Naturale64 = 0.
+  .
+  se arita maggiore 1; allora sia conflitto_p2: Naturale64 = UgualeF0(s, ii, ifine, s, p2i, p2f).; altrimenti sia conflitto_p2: Naturale64 = 0.
+  .
+  sia conflitto: Naturale64 = conflitto più conflitto_p1 più conflitto_p2.
+  se conflitto maggiore 0; allora restituisce RisultatoF0(ii, 1117, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, ifine, n).
+  .
+  se ParolaF0(s, p, n, KwDaF0(), 2) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 2, n).
+  .
+  sia inizio: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(inizio) diverso 0; allora restituisce inizio.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(inizio), n).
+  .
+  se ParolaF0(s, p, n, KwFinoF0(), 4) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 4, n).
+  .
+  sia limite: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(limite) diverso 0; allora restituisce limite.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(limite), n).
+  .
+  se ParolaF0(s, p, n, KwConF0(), 3) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 3, n).
+  .
+  sia ai: Naturale64 = p.
+  sia af: Naturale64 = FineIdentF0(s, p, n).
+  se af uguale ai; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia conflitto_a: Naturale64 = TrovaLocaleF0(s, ai, af, locali, quanti_locali).
+  .
+  se arita maggiore 0; allora sia conflitto_a1: Naturale64 = UgualeF0(s, ai, af, s, p1i, p1f).; altrimenti sia conflitto_a1: Naturale64 = 0.
+  .
+  se arita maggiore 1; allora sia conflitto_a2: Naturale64 = UgualeF0(s, ai, af, s, p2i, p2f).; altrimenti sia conflitto_a2: Naturale64 = 0.
+  .
+  sia uguali: Naturale64 = UgualeF0(s, ai, af, s, ii, ifine).
+  sia conflitto_a: Naturale64 = conflitto_a più conflitto_a1 più conflitto_a2 più uguali.
+  se conflitto_a maggiore 0; allora restituisce RisultatoF0(ai, 1117, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, af, n).
+  .
+  se p minore n; allora sia duepunti: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se duepunti diverso 58; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  se ParolaF0(s, p, n, KwInteroF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1118, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+  .
+  se p minore n; allora sia uguale: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se uguale diverso 61; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  sia iniziale: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, profilo).
+  se ErroreRisultatoF0(iniziale) diverso 0; allora restituisce iniziale.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(iniziale), n).
+  .
+  se p minore n; allora sia punto: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se punto diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  se quanti_locali maggiore 14; allora restituisce RisultatoF0(ii, 1119, [], 0).; altrimenti sia locali_ciclo: Elenco[Byte] = locali più Pack16F0(ii) più Pack16F0(ifine) più [0] più Pack16F0(ai) più Pack16F0(af) più [0].
+  .
+  se ParolaF0(s, p, n, KwProsegueF0(), 8) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 8, n).
+  .
+  sia corpo: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali_ciclo, quanti_locali più 2, profilo).
+  se ErroreRisultatoF0(corpo) diverso 0; allora restituisce corpo.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(corpo), n).
+  .
+  se p minore n; allora sia punto_corpo: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se punto_corpo diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+  .
+  se ParolaF0(s, p, n, KwFineF0(), 4) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 4, n).
+  .
+  se p minore n; allora sia punto_fine: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  .
+  se punto_fine diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = p più 1.
+  .
+  sia testata: Elenco[Byte] = [20] più Pack16F0(DimRisultatoF0(corpo)) più [quanti_locali, quanti_locali più 1] più Pack16F0(ii) più Pack16F0(ifine) più Pack16F0(ai) più Pack16F0(af).
+  sia dati: Elenco[Byte] = DatiRisultatoF0(inizio) più DatiRisultatoF0(limite) più DatiRisultatoF0(iniziale) più testata più DatiRisultatoF0(corpo).
+  sia dim: Naturale64 = DimRisultatoF0(inizio) più DimRisultatoF0(limite) più DimRisultatoF0(iniziale) più 13 più DimRisultatoF0(corpo).
+  restituisce RisultatoF0(p, 0, dati, dim).
 
 procedura KwPrincipaleF0() restituisce Elenco[Byte].
   restituisce [112, 114, 105, 110, 99, 105, 112, 97, 108, 101].
@@ -266,7 +836,7 @@ procedura NomePrincipaleF0(s: Elenco[Byte], ni: Naturale64, nf: Naturale64) rest
   .
   restituisce ok.
 
-procedura LeggiProceduraF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64) restituisce Elenco[Byte].
+procedura LeggiProceduraF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64, locali_ammessi: Naturale64) restituisce Elenco[Byte].
   sia p: Naturale64 = SaltaF0(s, p0, n).
   se ParolaF0(s, p, n, KwProceduraF0(), 9) uguale 0; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 9, n).
   .
@@ -285,6 +855,7 @@ procedura LeggiProceduraF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64) resti
   sia p2i: Naturale64 = 0.
   sia p2f: Naturale64 = 0.
   sia parametri: Elenco[Byte] = [].
+  sia parametro_vettore: Naturale64 = 0.
   se p minore n; allora sia chiusa: Naturale64 = s[p].; altrimenti sia chiusa: Naturale64 = 0.
   .
   se chiusa uguale 41; allora sia continua: Naturale64 = 0.; altrimenti sia continua: Naturale64 = 1.
@@ -306,12 +877,28 @@ procedura LeggiProceduraF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64) resti
     .
     se duepunti diverso 58; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
     .
-    se ParolaF0(s, p, n, KwInteroF0(), 6) uguale 0; allora restituisce RisultatoF0(p, 1108, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+    sia tipo_parametro_intero: Naturale64 = ParolaF0(s, p, n, KwInteroF0(), 6).
+    se locali_ammessi uguale 7; allora sia tipo_parametro_vettore: Naturale64 = ParolaF0(s, p, n, KwVettoreF0(), 7).; altrimenti sia tipo_parametro_vettore: Naturale64 = 0.
+    se locali_ammessi uguale 9; allora sia tipo_parametro_vettore: Naturale64 = ParolaF0(s, p, n, KwPrestitoVettoreF0(), 15).; altrimenti sia tipo_parametro_vettore: Naturale64 = tipo_parametro_vettore.
+    se locali_ammessi uguale 10; allora sia tipo_parametro_vettore: Naturale64 = ParolaF0(s, p, n, KwPrestitoVettoreF0(), 15).; altrimenti sia tipo_parametro_vettore: Naturale64 = tipo_parametro_vettore.
+    .
+    se (tipo_parametro_intero più tipo_parametro_vettore) uguale 0; allora restituisce RisultatoF0(p, 1108, [], 0).; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
+    .
+    se tipo_parametro_vettore uguale 1; allora sia parametro_vettore: Naturale64 = parametro_vettore più 1.; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
+    .
+    se tipo_parametro_vettore uguale 1; allora sia p: Naturale64 = SaltaF0(s, p più 7, n).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+    se locali_ammessi maggiore 8; allora sia duplicato: Naturale64 = tipo_parametro_vettore.; altrimenti sia duplicato: Naturale64 = 0.
+    se duplicato uguale 1; allora sia p: Naturale64 = SaltaF0(s, p meno 7 più 15, n).; altrimenti sia p: Naturale64 = p.
     .
     sia arita: Naturale64 = arita più 1.
     se principale uguale 1; allora restituisce RisultatoF0(ni, 1112, [], 0).; altrimenti sia entro: Naturale64 = 1.
     .
     se arita maggiore 2; allora restituisce RisultatoF0(pi, 1114, [], 0).; altrimenti sia parametri: Elenco[Byte] = parametri più Pack16F0(pi) più Pack16F0(pf).
+    .
+    se parametro_vettore uguale 1; allora sia firma_vettore_valida: Naturale64 = 2 meno arita.; altrimenti sia firma_vettore_valida: Naturale64 = 1.
+    se locali_ammessi uguale 10; allora sia firma_vettore_valida: Naturale64 = 1.; altrimenti sia firma_vettore_valida: Naturale64 = firma_vettore_valida.
+    .
+    se firma_vettore_valida diverso 1; allora restituisce RisultatoF0(pi, 1114, [], 0).; altrimenti sia parametro_valido: Naturale64 = 1.
     .
     se arita uguale 1; allora sia p1i: Naturale64 = pi.; altrimenti sia p1i: Naturale64 = p1i.
     .
@@ -326,6 +913,15 @@ procedura LeggiProceduraF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64) resti
     se separatore uguale 44; allora sia p: Naturale64 = SaltaF0(s, p più 1, n).; altrimenti sia continua: Naturale64 = 0.
     .
   .
+  se locali_ammessi uguale 10; allora sia firma_vettore_valida: Naturale64 = arita meno 1.; altrimenti sia firma_vettore_valida: Naturale64 = 1.
+  se parametro_vettore uguale 2; allora sia parametro_valido: Naturale64 = 1.; altrimenti sia parametro_valido: Naturale64 = 0.
+  se locali_ammessi diverso 10; allora sia parametro_valido: Naturale64 = 1.; altrimenti sia parametro_valido: Naturale64 = parametro_valido.
+  se principale uguale 1; allora sia firma_vettore_valida: Naturale64 = 1.; altrimenti sia firma_vettore_valida: Naturale64 = firma_vettore_valida.
+  se principale uguale 1; allora sia parametro_valido: Naturale64 = 1.; altrimenti sia parametro_valido: Naturale64 = parametro_valido.
+  se parametro_valido diverso 1; allora sia firma_vettore_valida: Naturale64 = 0.; altrimenti sia firma_vettore_valida: Naturale64 = firma_vettore_valida.
+  se firma_vettore_valida diverso 1; allora restituisce RisultatoF0(p, 1114, [], 0).; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
+  se locali_ammessi uguale 10; allora sia parametro_vettore: Naturale64 = 1.; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
+  se principale uguale 1; allora sia parametro_vettore: Naturale64 = 0.; altrimenti sia parametro_vettore: Naturale64 = parametro_vettore.
   se p minore n; allora sia chiusura: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
   .
   se chiusura diverso 41; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
@@ -344,18 +940,96 @@ procedura LeggiProceduraF0(s: Elenco[Byte], n: Naturale64, p0: Naturale64) resti
   .
   se punto diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
   .
-  se ParolaF0(s, p, n, KwRestituisceF0(), 11) uguale 0; allora restituisce RisultatoF0(p, 1110, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 11, n).
+  sia locali: Elenco[Byte] = [].
+  sia quanti_locali: Naturale64 = 0.
+  sia corpo_locali: Elenco[Byte] = [].
+  sia dim_locali: Naturale64 = 0.
+  se locali_ammessi maggiore 0; allora sia continua_locali: Naturale64 = ParolaF0(s, p, n, KwSiaF0(), 3).; altrimenti sia continua_locali: Naturale64 = 0.
   .
-  sia espressione: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita).
+  mentre continua_locali uguale 1; ripeti
+    sia p: Naturale64 = SaltaF0(s, p più 3, n).
+    sia li: Naturale64 = p.
+    sia lf: Naturale64 = FineIdentF0(s, p, n).
+    sia nome_vuoto: Naturale64 = 0.
+    se lf uguale li; allora sia nome_vuoto: Naturale64 = 1.; altrimenti sia nome_vuoto: Naturale64 = 0.
+    .
+    se nome_vuoto uguale 1; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia conflitto: Naturale64 = 0.
+    .
+    se arita maggiore 0; allora sia conflitto: Naturale64 = UgualeF0(s, li, lf, s, p1i, p1f).; altrimenti sia conflitto: Naturale64 = 0.
+    .
+    se arita maggiore 1; allora sia conflitto2: Naturale64 = UgualeF0(s, li, lf, s, p2i, p2f).; altrimenti sia conflitto2: Naturale64 = 0.
+    .
+    se conflitto2 uguale 1; allora sia conflitto: Naturale64 = 1.; altrimenti sia conflitto: Naturale64 = conflitto.
+    .
+    se TrovaLocaleF0(s, li, lf, locali, quanti_locali) maggiore 0; allora sia conflitto: Naturale64 = 1.; altrimenti sia conflitto: Naturale64 = conflitto.
+    .
+    se conflitto uguale 1; allora restituisce RisultatoF0(li, 1117, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, lf, n).
+    .
+    se p minore n; allora sia duepunti_locale: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se duepunti_locale diverso 58; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+    .
+    sia tipo_intero: Naturale64 = ParolaF0(s, p, n, KwInteroF0(), 6).
+    se locali_ammessi maggiore 5; allora sia tipo_vettore: Naturale64 = ParolaF0(s, p, n, KwVettoreF0(), 7).; altrimenti sia tipo_vettore: Naturale64 = 0.
+    .
+    se (tipo_intero più tipo_vettore) uguale 0; allora restituisce RisultatoF0(p, 1118, [], 0).; altrimenti sia tipo_locale: Naturale64 = tipo_vettore.
+    .
+    se tipo_vettore uguale 1; allora sia p: Naturale64 = SaltaF0(s, p più 7, n).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 6, n).
+    .
+    se p minore n; allora sia uguale_locale: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se uguale_locale diverso 61; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+    .
+    se tipo_vettore uguale 1; allora sia inizializzatore: Elenco[Byte] = LeggiVettoreAggregatoF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, locali_ammessi).; altrimenti sia inizializzatore: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, locali_ammessi).
+    se ErroreRisultatoF0(inizializzatore) diverso 0; allora restituisce inizializzatore.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(inizializzatore), n).
+    se locali_ammessi maggiore 8; allora sia tag_inizializzatore: Naturale64 = DatiRisultatoF0(inizializzatore)[0].; altrimenti sia tag_inizializzatore: Naturale64 = 0.
+    se tag_inizializzatore uguale 26; allora sia tipo_locale: Naturale64 = 2.; altrimenti sia tipo_locale: Naturale64 = tipo_locale.
+    .
+    se p minore n; allora sia punto_locale: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+    .
+    se punto_locale diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, p più 1, n).
+    .
+    se quanti_locali maggiore 15; allora restituisce RisultatoF0(li, 1119, [], 0).; altrimenti sia corpo_locali: Elenco[Byte] = corpo_locali più DatiRisultatoF0(inizializzatore) più [15] più Pack16F0(li) più Pack16F0(lf) più [quanti_locali].
+    .
+    sia dim_locali: Naturale64 = dim_locali più DimRisultatoF0(inizializzatore) più 6.
+    sia locali: Elenco[Byte] = locali più Pack16F0(li) più Pack16F0(lf) più [tipo_locale].
+    sia quanti_locali: Naturale64 = quanti_locali più 1.
+    se locali_ammessi maggiore 0; allora sia continua_locali: Naturale64 = ParolaF0(s, p, n, KwSiaF0(), 3).; altrimenti sia continua_locali: Naturale64 = 0.
+    .
+  .
+  se locali_ammessi uguale 3; allora sia controllo: Naturale64 = ParolaF0(s, p, n, KwSeF0(), 2).; altrimenti sia controllo: Naturale64 = 0.
+  .
+  se locali_ammessi maggiore 3; allora sia iterazione: Naturale64 = ParolaF0(s, p, n, KwIteraF0(), 5).; altrimenti sia iterazione: Naturale64 = 0.
+  .
+  sia flusso: Naturale64 = controllo più iterazione.
+  se controllo uguale 1; allora sia espressione: Elenco[Byte] = LeggiControlloF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali).; altrimenti sia espressione: Elenco[Byte] = RisultatoF0(p, 0, [], 0).
+  .
+  se iterazione uguale 1; allora sia espressione: Elenco[Byte] = LeggiIterazioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, locali_ammessi).; altrimenti sia espressione: Elenco[Byte] = espressione.
+  .
+  se flusso uguale 1; allora sia p: Naturale64 = PosRisultatoF0(espressione).; altrimenti sia presente_restituisce: Naturale64 = ParolaF0(s, p, n, KwRestituisceF0(), 11).
+  .
+  se flusso uguale 0; allora sia manca_restituisce: Naturale64 = 1 meno presente_restituisce.; altrimenti sia manca_restituisce: Naturale64 = 0.
+  .
+  se manca_restituisce uguale 1; allora restituisce RisultatoF0(p, 1110, [], 0).; altrimenti sia p: Naturale64 = p.
+  .
+  se flusso uguale 0; allora sia p: Naturale64 = SaltaF0(s, p più 11, n).; altrimenti sia p: Naturale64 = p.
+  .
+  se flusso uguale 0; allora sia espressione: Elenco[Byte] = LeggiEspressioneF0(s, n, p, p1i, p1f, p2i, p2f, arita, locali, quanti_locali, locali_ammessi).; altrimenti sia espressione: Elenco[Byte] = espressione.
+  .
   se ErroreRisultatoF0(espressione) diverso 0; allora restituisce espressione.; altrimenti sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(espressione), n).
   .
-  se p minore n; allora sia punto_corpo: Naturale64 = s[p].; altrimenti restituisce RisultatoF0(p, 1102, [], 0).
+  se flusso uguale 0; allora sia punto_richiesto: Naturale64 = 1.; altrimenti sia punto_richiesto: Naturale64 = 0.
   .
-  se punto_corpo diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = p più 1.
+  se p minore n; allora sia punto_corpo: Naturale64 = s[p].; altrimenti sia punto_corpo: Naturale64 = 0.
   .
-  sia dim_record: Naturale64 = 10 più (arita per 4) più DimRisultatoF0(espressione).
-  sia record: Elenco[Byte] = [1] più Pack16F0(dim_record) più Pack16F0(ni) più Pack16F0(nf) più [arita].
-  sia record: Elenco[Byte] = record più parametri più DatiRisultatoF0(espressione) più [14, 2].
+  se punto_richiesto uguale 1; allora sia punto_valido: Naturale64 = punto_corpo.; altrimenti sia punto_valido: Naturale64 = 46.
+  .
+  se punto_valido diverso 46; allora restituisce RisultatoF0(p, 1102, [], 0).; altrimenti sia p: Naturale64 = p più punto_richiesto.
+  .
+  sia dim_record: Naturale64 = 10 più (arita per 4) più dim_locali più DimRisultatoF0(espressione).
+  sia arita_firma: Naturale64 = arita più (parametro_vettore per 128).
+  sia record: Elenco[Byte] = [1] più Pack16F0(dim_record) più Pack16F0(ni) più Pack16F0(nf) più [arita_firma].
+  sia record: Elenco[Byte] = record più parametri più corpo_locali più DatiRisultatoF0(espressione) più [14, 2].
   restituisce RisultatoF0(p, 0, record, dim_record).
 
 # Restituisce conteggio corrispondenze + arita*4.
@@ -368,11 +1042,23 @@ procedura TrovaFunzioneF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64,
     sia rf: Naturale64 = Leggi16F0(forma, q più 5).
     se UgualeF0(s, ni, nf, s, ri, rf) uguale 1; allora sia trovate: Naturale64 = trovate più 1.; altrimenti sia trovate: Naturale64 = trovate.
     .
-    se UgualeF0(s, ni, nf, s, ri, rf) uguale 1; allora sia arita: Naturale64 = forma[q più 7].; altrimenti sia arita: Naturale64 = arita.
+    se UgualeF0(s, ni, nf, s, ri, rf) uguale 1; allora sia arita_raw: Naturale64 = forma[q più 7].; altrimenti sia arita_raw: Naturale64 = arita.
+    .
+    se UgualeF0(s, ni, nf, s, ri, rf) uguale 1; allora sia arita: Naturale64 = arita_raw meno ((arita_raw diviso 128) per 128).; altrimenti sia arita: Naturale64 = arita.
     .
     sia q: Naturale64 = q più Leggi16F0(forma, q più 1).
   .
   restituisce trovate più (arita per 4).
+
+procedura TipoFunzioneF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64, ni: Naturale64, nf: Naturale64) restituisce Naturale64.
+  sia q: Naturale64 = InizioRecordF0(forma).
+  mentre q minore dim; ripeti
+    sia ri: Naturale64 = Leggi16F0(forma, q più 3).
+    sia rf: Naturale64 = Leggi16F0(forma, q più 5).
+    se UgualeF0(s, ni, nf, s, ri, rf) uguale 1; allora restituisce forma[q più 7] diviso 128.; altrimenti sia q: Naturale64 = q più Leggi16F0(forma, q più 1).
+    .
+  .
+  restituisce 0.
 
 procedura IndiceFunzioneF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64, ni: Naturale64, nf: Naturale64) restituisce Naturale64.
   sia q: Naturale64 = InizioRecordF0(forma).
@@ -396,11 +1082,14 @@ procedura ValutaProceduraF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale6
   .
   se indice uguale 0; allora restituisce EsitoValoreF0(1103, 0, ni).; altrimenti sia q: Naturale64 = indice meno 1.
   .
-  sia arita: Naturale64 = forma[q più 7].
+  sia arita_raw: Naturale64 = forma[q più 7].
+  sia arita: Naturale64 = arita_raw meno ((arita_raw diviso 128) per 128).
   sia e: Naturale64 = q più 8 più (arita per 4).
   sia fine: Naturale64 = q più Leggi16F0(forma, q più 1) meno 2.
   sia pila: Elenco[Byte] = [].
   sia dim_pila: Naturale64 = 0.
+  sia valori_locali: Elenco[Byte] = [].
+  sia dim_valori_locali: Naturale64 = 0.
   mentre e minore fine; ripeti
     sia tag: Naturale64 = forma[e].
     se tag uguale 10; allora sia valore: Naturale64 = Leggi16F0(forma, e più 1).; altrimenti sia valore: Naturale64 = 0.
@@ -421,6 +1110,16 @@ procedura ValutaProceduraF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale6
     .
     se tag uguale 11; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
     .
+    se tag uguale 16; allora sia indice_locale: Naturale64 = forma[e più 1].; altrimenti sia indice_locale: Naturale64 = 0.
+    .
+    se tag uguale 16; allora sia valore_locale: Naturale64 = Leggi32F0(valori_locali, indice_locale per 4).; altrimenti sia valore_locale: Naturale64 = 0.
+    .
+    se tag uguale 16; allora sia pila: Elenco[Byte] = pila più Pack32F0(valore_locale).; altrimenti sia pila: Elenco[Byte] = pila.
+    .
+    se tag uguale 16; allora sia dim_pila: Naturale64 = dim_pila più 4.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 16; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
+    .
     se tag uguale 13; allora sia destro: Naturale64 = Leggi32F0(pila, dim_pila meno 4).; altrimenti sia destro: Naturale64 = 0.
     .
     se tag uguale 13; allora sia sinistro: Naturale64 = Leggi32F0(pila, dim_pila meno 8).; altrimenti sia sinistro: Naturale64 = 0.
@@ -434,6 +1133,44 @@ procedura ValutaProceduraF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale6
     se tag uguale 13; allora sia pila: Elenco[Byte] = TroncaPilaF0(pila, dim_pila) più Pack32F0(somma).; altrimenti sia pila: Elenco[Byte] = pila.
     .
     se tag uguale 13; allora sia dim_pila: Naturale64 = dim_pila più 4.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 17; allora sia uguaglianza_destro: Naturale64 = Leggi32F0(pila, dim_pila meno 4).; altrimenti sia uguaglianza_destro: Naturale64 = 0.
+    .
+    se tag uguale 17; allora sia uguaglianza_sinistro: Naturale64 = Leggi32F0(pila, dim_pila meno 8).; altrimenti sia uguaglianza_sinistro: Naturale64 = 1.
+    .
+    se uguaglianza_sinistro uguale uguaglianza_destro; allora sia uguaglianza: Naturale64 = 1.; altrimenti sia uguaglianza: Naturale64 = 0.
+    .
+    se tag uguale 17; allora sia dim_pila: Naturale64 = dim_pila meno 8.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 17; allora sia pila: Elenco[Byte] = TroncaPilaF0(pila, dim_pila) più Pack32F0(uguaglianza).; altrimenti sia pila: Elenco[Byte] = pila.
+    .
+    se tag uguale 17; allora sia dim_pila: Naturale64 = dim_pila più 4.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 18; allora sia valore_falso: Naturale64 = Leggi32F0(pila, dim_pila meno 4).; altrimenti sia valore_falso: Naturale64 = 0.
+    .
+    se tag uguale 18; allora sia valore_vero: Naturale64 = Leggi32F0(pila, dim_pila meno 8).; altrimenti sia valore_vero: Naturale64 = 0.
+    .
+    se tag uguale 18; allora sia condizione: Naturale64 = Leggi32F0(pila, dim_pila meno 12).; altrimenti sia condizione: Naturale64 = 0.
+    .
+    se condizione uguale 0; allora sia selezionato: Naturale64 = valore_falso.; altrimenti sia selezionato: Naturale64 = valore_vero.
+    .
+    se tag uguale 18; allora sia dim_pila: Naturale64 = dim_pila meno 12.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 18; allora sia pila: Elenco[Byte] = TroncaPilaF0(pila, dim_pila) più Pack32F0(selezionato).; altrimenti sia pila: Elenco[Byte] = pila.
+    .
+    se tag uguale 18; allora sia dim_pila: Naturale64 = dim_pila più 4.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 15; allora sia valore_definito: Naturale64 = Leggi32F0(pila, dim_pila meno 4).; altrimenti sia valore_definito: Naturale64 = 0.
+    .
+    se tag uguale 15; allora sia dim_pila: Naturale64 = dim_pila meno 4.; altrimenti sia dim_pila: Naturale64 = dim_pila.
+    .
+    se tag uguale 15; allora sia pila: Elenco[Byte] = TroncaPilaF0(pila, dim_pila).; altrimenti sia pila: Elenco[Byte] = pila.
+    .
+    se tag uguale 15; allora sia valori_locali: Elenco[Byte] = valori_locali più Pack32F0(valore_definito).; altrimenti sia valori_locali: Elenco[Byte] = valori_locali.
+    .
+    se tag uguale 15; allora sia dim_valori_locali: Naturale64 = dim_valori_locali più 4.; altrimenti sia dim_valori_locali: Naturale64 = dim_valori_locali.
+    .
+    se tag uguale 15; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
     .
     se tag uguale 12; allora sia arita_chiamata: Naturale64 = forma[e più 5].; altrimenti sia arita_chiamata: Naturale64 = 0.
     .
@@ -455,9 +1192,60 @@ procedura ValutaProceduraF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale6
     .
     se tag uguale 12; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
     .
+    se tag uguale 25; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
+    .
     sia e: Naturale64 = e più passo.
   .
   restituisce EsitoValoreF0(0, Leggi32F0(pila, dim_pila meno 4), ni).
+
+procedura ValidaChiamateFlussoF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64, inizio: Naturale64, fine: Naturale64) restituisce Elenco[Byte].
+  sia e: Naturale64 = inizio.
+  mentre e minore fine; ripeti
+    sia tag: Naturale64 = forma[e].
+    se tag uguale 10; allora sia passo: Naturale64 = 3.; altrimenti sia passo: Naturale64 = 1.
+    .
+    se tag uguale 11; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 12; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 25; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 15; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 16; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 22; allora sia passo: Naturale64 = 9.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se tag uguale 26; allora sia passo: Naturale64 = 9.; altrimenti sia passo: Naturale64 = passo.
+    .
+    se (e più passo) maggiore fine; allora restituisce RisultatoF0(e, 1102, [], 0).; altrimenti sia valido: Naturale64 = 1.
+    .
+    se tag uguale 12; allora sia chiamata_tipata: Naturale64 = 1.; altrimenti sia chiamata_tipata: Naturale64 = 0.
+    .
+    se tag uguale 25; allora sia chiamata_tipata: Naturale64 = 1.; altrimenti sia chiamata_tipata: Naturale64 = chiamata_tipata.
+    .
+    se chiamata_tipata uguale 1; allora sia ci: Naturale64 = Leggi16F0(forma, e più 1).; altrimenti sia ci: Naturale64 = 0.
+    .
+    se chiamata_tipata uguale 1; allora sia cf: Naturale64 = Leggi16F0(forma, e più 3).; altrimenti sia cf: Naturale64 = 0.
+    .
+    se chiamata_tipata uguale 1; allora sia firma: Naturale64 = TrovaFunzioneF0(s, forma, dim, ci, cf).; altrimenti sia firma: Naturale64 = 1.
+    .
+    se chiamata_tipata uguale 1; allora sia esiste: Naturale64 = firma meno ((firma diviso 4) per 4).; altrimenti sia esiste: Naturale64 = 1.
+    .
+    se esiste uguale 0; allora restituisce RisultatoF0(ci, 1103, [], 0).; altrimenti sia arita_attesa: Naturale64 = firma diviso 4.
+    .
+    se chiamata_tipata uguale 1; allora sia arita_data: Naturale64 = forma[e più 5].; altrimenti sia arita_data: Naturale64 = arita_attesa.
+    .
+    se arita_data diverso arita_attesa; allora restituisce RisultatoF0(ci, 1107, [], 0).; altrimenti sia tipo_atteso: Naturale64 = TipoFunzioneF0(s, forma, dim, ci, cf).
+    .
+    se tag uguale 25; allora sia tipo_dato: Naturale64 = 1.; altrimenti sia tipo_dato: Naturale64 = 0.
+    .
+    se chiamata_tipata uguale 0; allora sia tipo_atteso: Naturale64 = tipo_dato.; altrimenti sia tipo_atteso: Naturale64 = tipo_atteso.
+    .
+    se tipo_dato diverso tipo_atteso; allora restituisce RisultatoF0(ci, 1108, [], 0).; altrimenti sia e: Naturale64 = e più passo.
+    .
+  .
+  restituisce RisultatoF0(0, 0, [], 0).
 
 procedura ValidaFormaF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
   sia q: Naturale64 = InizioRecordF0(forma).
@@ -481,7 +1269,8 @@ procedura ValidaFormaF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64) r
     se principale uguale 1; allora sia principale_i: Naturale64 = ni.; altrimenti sia principale_i: Naturale64 = principale_i.
     .
     se principale uguale 1; allora sia principale_f: Naturale64 = nf.; altrimenti sia principale_f: Naturale64 = principale_f.
-    sia arita_parametri: Naturale64 = forma[q più 7].
+    sia arita_raw: Naturale64 = forma[q più 7].
+    sia arita_parametri: Naturale64 = arita_raw meno ((arita_raw diviso 128) per 128).
     sia e: Naturale64 = q più 8 più (arita_parametri per 4).
     sia fine: Naturale64 = q più Leggi16F0(forma, q più 1) meno 2.
     mentre e minore fine; ripeti
@@ -492,24 +1281,76 @@ procedura ValidaFormaF0(s: Elenco[Byte], forma: Elenco[Byte], dim: Naturale64) r
       .
       se tag uguale 12; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
       .
-      se tag uguale 12; allora sia ci: Naturale64 = Leggi16F0(forma, e più 1).; altrimenti sia ci: Naturale64 = 0.
+      se tag uguale 25; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
       .
-      se tag uguale 12; allora sia cf: Naturale64 = Leggi16F0(forma, e più 3).; altrimenti sia cf: Naturale64 = 0.
+      se tag uguale 15; allora sia passo: Naturale64 = 6.; altrimenti sia passo: Naturale64 = passo.
       .
-      se tag uguale 12; allora sia firma: Naturale64 = TrovaFunzioneF0(s, forma, dim, ci, cf).; altrimenti sia firma: Naturale64 = 1.
+      se tag uguale 16; allora sia passo: Naturale64 = 2.; altrimenti sia passo: Naturale64 = passo.
       .
-      se tag uguale 12; allora sia esiste: Naturale64 = firma meno ((firma diviso 4) per 4).; altrimenti sia esiste: Naturale64 = 1.
+      se tag uguale 22; allora sia passo: Naturale64 = 9.; altrimenti sia passo: Naturale64 = passo.
       .
-      se esiste uguale 0; allora restituisce RisultatoF0(ci, 1103, [], 0).; altrimenti sia arita_attesa: Naturale64 = firma diviso 4.
+      se tag uguale 26; allora sia passo: Naturale64 = 9.; altrimenti sia passo: Naturale64 = passo.
       .
-      se tag uguale 12; allora sia arita_data: Naturale64 = forma[e più 5].; altrimenti sia arita_data: Naturale64 = arita_attesa.
+      se tag uguale 19; allora sia dim_v: Naturale64 = Leggi16F0(forma, e più 1).; altrimenti sia dim_v: Naturale64 = 0.
       .
-      se arita_data diverso arita_attesa; allora restituisce RisultatoF0(ci, 1107, [], 0).; altrimenti sia e: Naturale64 = e più passo.
+      se tag uguale 19; allora sia dim_f: Naturale64 = Leggi16F0(forma, e più 3).; altrimenti sia dim_f: Naturale64 = 0.
+      .
+      se tag uguale 19; allora sia passo: Naturale64 = 7 più dim_v più dim_f.; altrimenti sia passo: Naturale64 = passo.
+      .
+      se tag uguale 20; allora sia dim_ciclo: Naturale64 = Leggi16F0(forma, e più 1).; altrimenti sia dim_ciclo: Naturale64 = 0.
+      .
+      se tag uguale 20; allora sia passo: Naturale64 = 13 più dim_ciclo.; altrimenti sia passo: Naturale64 = passo.
+      .
+      se tag uguale 19; allora sia limite_controllo: Naturale64 = e più passo.; altrimenti sia limite_controllo: Naturale64 = e.
+      .
+      se limite_controllo maggiore fine; allora restituisce RisultatoF0(e, 1102, [], 0).; altrimenti sia limite_controllo: Naturale64 = limite_controllo.
+      .
+      se tag uguale 19; allora sia inizio_v: Naturale64 = e più 7.; altrimenti sia inizio_v: Naturale64 = e.
+      .
+      se tag uguale 19; allora sia fine_v: Naturale64 = inizio_v più dim_v.; altrimenti sia fine_v: Naturale64 = e.
+      .
+      se tag uguale 19; allora sia chiamate_v: Elenco[Byte] = ValidaChiamateFlussoF0(s, forma, dim, inizio_v, fine_v).; altrimenti sia chiamate_v: Elenco[Byte] = RisultatoF0(0, 0, [], 0).
+      .
+      se ErroreRisultatoF0(chiamate_v) diverso 0; allora restituisce chiamate_v.; altrimenti sia chiamate_v: Elenco[Byte] = chiamate_v.
+      .
+      se tag uguale 19; allora sia chiamate_f: Elenco[Byte] = ValidaChiamateFlussoF0(s, forma, dim, fine_v, limite_controllo).; altrimenti sia chiamate_f: Elenco[Byte] = RisultatoF0(0, 0, [], 0).
+      .
+      se ErroreRisultatoF0(chiamate_f) diverso 0; allora restituisce chiamate_f.; altrimenti sia chiamate_f: Elenco[Byte] = chiamate_f.
+      .
+      se tag uguale 20; allora sia limite_ciclo: Naturale64 = e più passo.; altrimenti sia limite_ciclo: Naturale64 = e.
+      .
+      se limite_ciclo maggiore fine; allora restituisce RisultatoF0(e, 1102, [], 0).; altrimenti sia limite_ciclo: Naturale64 = limite_ciclo.
+      .
+      se tag uguale 20; allora sia chiamate_ciclo: Elenco[Byte] = ValidaChiamateFlussoF0(s, forma, dim, e più 13, limite_ciclo).; altrimenti sia chiamate_ciclo: Elenco[Byte] = RisultatoF0(0, 0, [], 0).
+      .
+      se ErroreRisultatoF0(chiamate_ciclo) diverso 0; allora restituisce chiamate_ciclo.; altrimenti sia chiamate_ciclo: Elenco[Byte] = chiamate_ciclo.
+      .
+      se tag uguale 12; allora sia chiamata_diretta: Naturale64 = 1.; altrimenti sia chiamata_diretta: Naturale64 = 0.
+      .
+      se tag uguale 25; allora sia chiamata_diretta: Naturale64 = 1.; altrimenti sia chiamata_diretta: Naturale64 = chiamata_diretta.
+      .
+      se chiamata_diretta uguale 1; allora sia chiamata_verificata: Elenco[Byte] = ValidaChiamateFlussoF0(s, forma, dim, e, e più passo).; altrimenti sia chiamata_verificata: Elenco[Byte] = RisultatoF0(0, 0, [], 0).
+      .
+      se ErroreRisultatoF0(chiamata_verificata) diverso 0; allora restituisce chiamata_verificata.; altrimenti sia e: Naturale64 = e più passo.
       .
     .
     sia q: Naturale64 = q più Leggi16F0(forma, q più 1).
   .
-  se principali uguale 0; allora restituisce RisultatoF0(0, 1111, [], 0).; altrimenti sia valore: Elenco[Byte] = ValutaProceduraF0(s, forma, dim, principale_i, principale_f, 0, 0, 1, Leggi16F0(forma, 4)).
+  se principali uguale 0; allora restituisce RisultatoF0(0, 1111, [], 0).; altrimenti sia controllo: Naturale64 = 0.
+  .
+  se forma[2] uguale 67; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = 0.
+  .
+  se forma[2] uguale 73; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  .
+  se forma[2] uguale 68; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  .
+  se forma[2] uguale 65; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  .
+  se forma[2] uguale 80; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  se forma[2] uguale 77; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  se forma[2] uguale 82; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  se forma[2] uguale 66; allora sia controllo: Naturale64 = 1.; altrimenti sia controllo: Naturale64 = controllo.
+  se controllo uguale 1; allora restituisce RisultatoF0(0, 0, forma, dim).; altrimenti sia valore: Elenco[Byte] = ValutaProceduraF0(s, forma, dim, principale_i, principale_f, 0, 0, 1, Leggi16F0(forma, 4)).
   .
   se Leggi32F0(valore, 0) diverso 0; allora restituisce RisultatoF0(Leggi32F0(valore, 8), Leggi32F0(valore, 0), [], 0).; altrimenti sia risultato: Naturale64 = Leggi32F0(valore, 4).
   .
@@ -550,6 +1391,8 @@ procedura ErroreLessicoF0(s: Elenco[Byte], n: Naturale64) restituisce Naturale64
     .
     se c uguale 58; allora sia ammesso: Naturale64 = 1.; altrimenti sia ammesso: Naturale64 = ammesso.
     .
+    se c uguale 61; allora sia ammesso: Naturale64 = 1.; altrimenti sia ammesso: Naturale64 = ammesso.
+    .
     se c uguale 59; allora sia ammesso: Naturale64 = 1.; altrimenti sia ammesso: Naturale64 = ammesso.
     .
     se c uguale 195; allora sia primo_utf8: Naturale64 = 1.; altrimenti sia primo_utf8: Naturale64 = 0.
@@ -575,7 +1418,7 @@ procedura ErroreLessicoF0(s: Elenco[Byte], n: Naturale64) restituisce Naturale64
   .
   restituisce 0.
 
-procedura TalecFunzioniFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+procedura TalecFrontendProfiloF0(s: Elenco[Byte], n: Naturale64, locali_ammessi: Naturale64) restituisce Elenco[Byte].
   se n maggiore 65535; allora restituisce RisultatoF0(0, 1102, [], 0).; altrimenti sia errore_lessico: Naturale64 = ErroreLessicoF0(s, n).
   .
   se errore_lessico diverso 0; allora restituisce RisultatoF0(errore_lessico meno 1, 1101, [], 0).; altrimenti sia p: Naturale64 = SaltaF0(s, 0, n).
@@ -584,15 +1427,64 @@ procedura TalecFunzioniFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elen
   sia dim: Naturale64 = 8 più n.
   sia conteggio: Naturale64 = 0.
   mentre p minore n; ripeti
-    sia procedura_letta: Elenco[Byte] = LeggiProceduraF0(s, n, p).
+    sia procedura_letta: Elenco[Byte] = LeggiProceduraF0(s, n, p, locali_ammessi).
     se ErroreRisultatoF0(procedura_letta) diverso 0; allora restituisce procedura_letta.; altrimenti sia record: Elenco[Byte] = record più DatiRisultatoF0(procedura_letta).
     .
     sia dim: Naturale64 = dim più DimRisultatoF0(procedura_letta).
     sia conteggio: Naturale64 = conteggio più 1.
     sia p: Naturale64 = SaltaF0(s, PosRisultatoF0(procedura_letta), n).
   .
-  sia forma: Elenco[Byte] = [84, 48, 70, 49] più Pack16F0(conteggio) più Pack16F0(n) più s più record.
+  se locali_ammessi uguale 1; allora sia firma: Elenco[Byte] = [84, 48, 86, 49].; altrimenti sia firma: Elenco[Byte] = [84, 48, 70, 49].
+  .
+  se locali_ammessi uguale 2; allora sia firma: Elenco[Byte] = [84, 48, 83, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se locali_ammessi uguale 3; allora sia firma: Elenco[Byte] = [84, 48, 67, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se locali_ammessi uguale 4; allora sia firma: Elenco[Byte] = [84, 48, 73, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se locali_ammessi uguale 5; allora sia firma: Elenco[Byte] = [84, 48, 68, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se locali_ammessi uguale 6; allora sia firma: Elenco[Byte] = [84, 48, 65, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  .
+  se locali_ammessi uguale 7; allora sia firma: Elenco[Byte] = [84, 48, 80, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  se locali_ammessi uguale 8; allora sia firma: Elenco[Byte] = [84, 48, 77, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  se locali_ammessi uguale 9; allora sia firma: Elenco[Byte] = [84, 48, 82, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  se locali_ammessi uguale 10; allora sia firma: Elenco[Byte] = [84, 48, 66, 49].; altrimenti sia firma: Elenco[Byte] = firma.
+  sia forma: Elenco[Byte] = firma più Pack16F0(conteggio) più Pack16F0(n) più s più record.
   restituisce ValidaFormaF0(s, forma, dim).
+
+procedura TalecFunzioniFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 0).
+
+procedura TalecVariabiliFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 1).
+
+procedura TalecSelezioneFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 2).
+
+procedura TalecControlloFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 3).
+
+procedura TalecIterazioneFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 4).
+
+procedura TalecDatiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 5).
+
+procedura TalecAggregatiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 6).
+
+procedura TalecPassaggioAggregatiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 7).
+
+procedura TalecMemoriaFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 8).
+
+procedura TalecPrestitiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 9).
+
+procedura TalecDoppioPrestitoFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecFrontendProfiloF0(s, n, 10).
 
 procedura PosizioneF0(s: Elenco[Byte], pos: Naturale64) restituisce Naturale64.
   sia riga: Naturale64 = 1.
@@ -647,11 +1539,19 @@ procedura CodiceDiagnosticaF0(errore: Naturale64) restituisce Elenco[Byte].
   .
   se errore uguale 1115; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,83,69,77,65,78,84,73,67,65,45,70,85,78,90,73,79,78,69,45,48,48,49].; altrimenti sia v: Naturale64 = 0.
   .
-  se errore uguale 1116; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,83,69,77,65,78,84,73,67,65,45,70,85,78,90,73,79,78,69,45,48,48,50].; altrimenti restituisce [].
+  se errore uguale 1116; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,83,69,77,65,78,84,73,67,65,45,70,85,78,90,73,79,78,69,45,48,48,50].; altrimenti sia w: Naturale64 = 0.
+  se errore uguale 1117; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,78,79,77,69,45,76,79,67,65,76,69,45,48,48,49].; altrimenti sia aa: Naturale64 = 0.
+  .
+  se errore uguale 1118; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,84,73,80,79,45,76,79,67,65,76,69,45,48,48,49].; altrimenti sia ab: Naturale64 = 0.
+  .
+  se errore uguale 1119; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,65,66,73,45,76,79,67,65,76,69,45,48,48,49].; altrimenti sia ac: Naturale64 = 0.
+  se errore uguale 1120; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,80,82,79,80,82,73,69,84,65,45,48,48,49].; altrimenti sia ad: Naturale64 = 0.
+  se errore uguale 1121; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,80,82,69,83,84,73,84,79,45,48,48,49].; altrimenti sia ae: Naturale64 = 0.
+  se errore uguale 1122; allora restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,80,82,69,83,84,73,84,79,45,68,85,80,76,73,67,65,84,79,45,48,48,49].; altrimenti restituisce [].
 
 # TFD1 | lunghezza-codice u16 | codice UTF-8 | offset/riga/colonna u32.
-procedura DiagnosticaFunzioniFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
-  sia esito: Elenco[Byte] = TalecFunzioniFrontend(s, n).
+procedura DiagnosticaFrontendProfiloF0(s: Elenco[Byte], n: Naturale64, locali_ammessi: Naturale64) restituisce Elenco[Byte].
+  sia esito: Elenco[Byte] = TalecFrontendProfiloF0(s, n, locali_ammessi).
   sia errore: Naturale64 = ErroreRisultatoF0(esito).
   se errore uguale 0; allora restituisce [].; altrimenti sia pos: Naturale64 = PosRisultatoF0(esito).
   .
@@ -684,7 +1584,49 @@ procedura DiagnosticaFunzioniFrontend(s: Elenco[Byte], n: Naturale64) restituisc
   .
   se errore uguale 1116; allora sia dim: Naturale64 = 35.; altrimenti sia dim: Naturale64 = dim.
   .
+  se errore uguale 1117; allora sia dim: Naturale64 = 28.; altrimenti sia dim: Naturale64 = dim.
+  .
+  se errore uguale 1118; allora sia dim: Naturale64 = 28.; altrimenti sia dim: Naturale64 = dim.
+  .
+  se errore uguale 1119; allora sia dim: Naturale64 = 27.; altrimenti sia dim: Naturale64 = dim.
+  se errore uguale 1120; allora sia dim: Naturale64 = 26.; altrimenti sia dim: Naturale64 = dim.
+  se errore uguale 1121; allora sia dim: Naturale64 = 25.; altrimenti sia dim: Naturale64 = dim.
+  se errore uguale 1122; allora sia dim: Naturale64 = 35.; altrimenti sia dim: Naturale64 = dim.
+  .
   restituisce [84,70,68,49] più Pack16F0(dim) più codice più Pack32F0(pos) più Pack32F0(riga) più Pack32F0(colonna).
+
+procedura DiagnosticaFunzioniFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 0).
+
+procedura DiagnosticaVariabiliFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 1).
+
+procedura DiagnosticaSelezioneFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 2).
+
+procedura DiagnosticaControlloFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 3).
+
+procedura DiagnosticaIterazioneFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 4).
+
+procedura DiagnosticaDatiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 5).
+
+procedura DiagnosticaAggregatiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 6).
+
+procedura DiagnosticaPassaggioAggregatiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 7).
+
+procedura DiagnosticaMemoriaFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 8).
+
+procedura DiagnosticaPrestitiFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 9).
+
+procedura DiagnosticaDoppioPrestitoFrontend(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce DiagnosticaFrontendProfiloF0(s, n, 10).
 
 procedura TestoCanoneFunzioniF0() restituisce Elenco[Byte].
   restituisce [
@@ -700,4 +1642,172 @@ procedura TestoCanoneFunzioniF0() restituisce Elenco[Byte].
 
 procedura TalecFunzioniFrontendCanone() restituisce Elenco[Byte].
   sia esito: Elenco[Byte] = TalecFunzioniFrontend(TestoCanoneFunzioniF0(), 150).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneVariabiliF0() restituisce Elenco[Byte].
+  restituisce [
+  112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+  40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+  111,46,10,115,105,97,32,98,97,115,101,58,32,73,110,116,101,114,111,32,61,
+  32,52,48,46,10,115,105,97,32,114,105,115,117,108,116,97,116,111,58,32,73,
+  110,116,101,114,111,32,61,32,98,97,115,101,32,112,105,195,185,32,50,46,10,
+  114,101,115,116,105,116,117,105,115,99,101,32,114,105,115,117,108,116,97,116,
+  111,46,10
+  ].
+
+procedura TalecVariabiliFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneVariabiliF0().
+  sia esito: Elenco[Byte] = TalecVariabiliFrontend(testo, 126).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneSelezioneF0() restituisce Elenco[Byte].
+  restituisce [
+  112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+  40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+  111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,115,101,32,49,32,
+  117,103,117,97,108,101,32,49,32,97,108,108,111,114,97,32,52,50,32,97,108,
+  116,114,105,109,101,110,116,105,32,48,46,10
+  ].
+
+procedura TalecSelezioneFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneSelezioneF0().
+  sia esito: Elenco[Byte] = TalecSelezioneFrontend(testo, 93).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneControlloF0() restituisce Elenco[Byte].
+  restituisce [
+  112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+  40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+  111,46,10,115,101,32,55,32,117,103,117,97,108,101,32,55,32,97,108,108,
+  111,114,97,10,32,32,115,105,97,32,114,105,115,117,108,116,97,116,111,58,
+  32,73,110,116,101,114,111,32,61,32,52,48,46,10,32,32,114,101,115,116,
+  105,116,117,105,115,99,101,32,114,105,115,117,108,116,97,116,111,32,112,105,
+  195,185,32,50,46,10,97,108,116,114,105,109,101,110,116,105,10,32,32,115,
+  105,97,32,114,105,115,117,108,116,97,116,111,58,32,73,110,116,101,114,111,
+  32,61,32,48,46,10,32,32,114,101,115,116,105,116,117,105,115,99,101,32,
+  114,105,115,117,108,116,97,116,111,46,10,102,105,110,101,46,10
+  ].
+
+procedura TalecControlloFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneControlloF0().
+  sia esito: Elenco[Byte] = TalecControlloFrontend(testo, 197).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneIterazioneF0() restituisce Elenco[Byte].
+  restituisce [
+  112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+  40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+  111,46,10,105,116,101,114,97,32,105,32,100,97,32,48,32,102,105,110,111,32,
+  55,32,99,111,110,32,116,111,116,97,108,101,58,32,73,110,116,101,114,111,32,
+  61,32,50,49,46,10,32,32,112,114,111,115,101,103,117,101,32,116,111,116,97,
+  108,101,32,112,105,195,185,32,105,46,10,102,105,110,101,46,10
+  ].
+
+procedura TalecIterazioneFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneIterazioneF0().
+  sia esito: Elenco[Byte] = TalecIterazioneFrontend(testo, 120).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneDatiF0() restituisce Elenco[Byte].
+  restituisce [
+  112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+  40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+  111,46,10,32,32,105,116,101,114,97,32,105,32,100,97,32,48,32,102,105,110,
+  111,32,108,117,110,103,104,101,122,122,97,40,99,111,112,112,105,97,40,49,
+  57,44,32,50,51,41,41,32,99,111,110,32,116,111,116,97,108,101,58,32,73,
+  110,116,101,114,111,32,61,32,48,46,10,32,32,32,32,112,114,111,115,101,
+  103,117,101,32,116,111,116,97,108,101,32,112,105,195,185,32,101,108,101,
+  109,101,110,116,111,40,99,111,112,112,105,97,40,49,57,44,32,50,51,41,44,
+  32,105,44,32,48,41,46,10,32,32,102,105,110,101,46,10
+  ].
+
+procedura TalecDatiFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneDatiF0().
+  sia esito: Elenco[Byte] = TalecDatiFrontend(testo, 178).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneAggregatiF0() restituisce Elenco[Byte].
+  restituisce [
+  112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+  40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+  111,46,10,32,32,115,105,97,32,100,97,116,105,58,32,86,101,116,116,111,114,
+  101,32,61,32,118,101,116,116,111,114,101,40,49,48,44,32,49,49,44,32,50,
+  49,41,46,10,32,32,105,116,101,114,97,32,105,32,100,97,32,48,32,102,105,
+  110,111,32,108,117,110,103,104,101,122,122,97,40,100,97,116,105,41,32,99,
+  111,110,32,116,111,116,97,108,101,58,32,73,110,116,101,114,111,32,61,32,
+  48,46,10,32,32,32,32,112,114,111,115,101,103,117,101,32,116,111,116,97,
+  108,101,32,112,105,195,185,32,101,108,101,109,101,110,116,111,40,100,97,
+  116,105,44,32,105,44,32,48,41,46,10,32,32,102,105,110,101,46,10
+  ].
+
+procedura TalecAggregatiFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneAggregatiF0().
+  sia esito: Elenco[Byte] = TalecAggregatiFrontend(testo, 201).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanonePassaggioAggregatiF0() restituisce Elenco[Byte].
+  restituisce [
+    112,114,111,99,101,100,117,114,97,32,117,108,116,105,109,111,
+    40,100,97,116,105,58,32,86,101,116,116,111,114,101,41,32,
+    114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,
+    114,111,46,10,32,32,114,101,115,116,105,116,117,105,115,99,
+    101,32,101,108,101,109,101,110,116,111,40,100,97,116,105,44,
+    32,50,44,32,48,41,46,10,112,114,111,99,101,100,117,114,
+    97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,
+    101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+    111,46,10,32,32,115,105,97,32,100,97,116,105,58,32,86,
+    101,116,116,111,114,101,32,61,32,118,101,116,116,111,114,101,
+    40,49,48,44,32,49,49,44,32,52,50,41,46,10,32,32,
+    114,101,115,116,105,116,117,105,115,99,101,32,117,108,116,105,
+    109,111,40,100,97,116,105,41,46,10
+  ].
+
+procedura TalecPassaggioAggregatiFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanonePassaggioAggregatiF0().
+  sia esito: Elenco[Byte] = TalecPassaggioAggregatiFrontend(testo, 202).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneMemoriaF0() restituisce Elenco[Byte].
+  restituisce [
+    112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,
+    40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,
+    111,46,10,32,32,115,105,97,32,100,97,116,105,58,32,86,101,116,116,111,114,
+    101,32,61,32,118,101,116,116,111,114,101,40,49,48,44,32,49,49,44,32,49,
+    50,44,32,52,50,41,46,10,32,32,114,101,115,116,105,116,117,105,115,99,101,
+    32,101,108,101,109,101,110,116,111,40,100,97,116,105,44,32,51,44,32,48,41,
+    46,10
+  ].
+
+procedura TalecMemoriaFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneMemoriaF0().
+  sia esito: Elenco[Byte] = TalecMemoriaFrontend(testo, 126).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanonePrestitiF0() restituisce Elenco[Byte].
+  restituisce [
+    112,114,111,99,101,100,117,114,97,32,113,117,97,114,116,111,40,100,97,116,105,58,32,80,114,101,115,116,105,116,111,86,101,116,116,111,114,101,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,
+    32,32,114,101,115,116,105,116,117,105,115,99,101,32,101,108,101,109,101,110,116,111,40,100,97,116,105,44,32,51,44,32,48,41,46,10,10,
+    112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,
+    32,32,115,105,97,32,100,97,116,105,58,32,86,101,116,116,111,114,101,32,61,32,118,101,116,116,111,114,101,40,49,48,44,32,49,49,44,32,49,50,44,32,52,50,41,46,10,
+    32,32,114,101,115,116,105,116,117,105,115,99,101,32,113,117,97,114,116,111,40,112,114,101,115,116,97,40,100,97,116,105,41,41,46,10
+  ].
+
+procedura TalecPrestitiFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanonePrestitiF0().
+  sia esito: Elenco[Byte] = TalecPrestitiFrontend(testo, 223).
+  se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).
+
+procedura TestoCanoneDoppioPrestitoF0() restituisce Elenco[Byte].
+  restituisce [
+    112,114,111,99,101,100,117,114,97,32,115,111,109,109,97,101,115,116,114,101,109,105,40,115,105,110,105,115,116,114,111,58,32,80,114,101,115,116,105,116,111,86,101,116,116,111,114,101,44,32,100,101,115,116,114,111,58,32,80,114,101,115,116,105,116,111,86,101,116,116,111,114,101,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,
+    32,32,114,101,115,116,105,116,117,105,115,99,101,32,101,108,101,109,101,110,116,111,40,115,105,110,105,115,116,114,111,44,32,48,44,32,48,41,32,112,105,195,185,32,101,108,101,109,101,110,116,111,40,100,101,115,116,114,111,44,32,51,44,32,48,41,46,10,10,
+    112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,
+    32,32,115,105,97,32,115,105,110,105,115,116,114,111,58,32,86,101,116,116,111,114,101,32,61,32,118,101,116,116,111,114,101,40,50,48,44,32,49,44,32,50,44,32,51,41,46,10,
+    32,32,115,105,97,32,100,101,115,116,114,111,58,32,86,101,116,116,111,114,101,32,61,32,118,101,116,116,111,114,101,40,52,44,32,53,44,32,54,44,32,50,50,41,46,10,
+    32,32,114,101,115,116,105,116,117,105,115,99,101,32,115,111,109,109,97,101,115,116,114,101,109,105,40,112,114,101,115,116,97,40,115,105,110,105,115,116,114,111,41,44,32,112,114,101,115,116,97,40,100,101,115,116,114,111,41,41,46,10
+  ].
+
+procedura TalecDoppioPrestitoFrontendCanone() restituisce Elenco[Byte].
+  sia testo: Elenco[Byte] = TestoCanoneDoppioPrestitoF0().
+  sia esito: Elenco[Byte] = TalecDoppioPrestitoFrontend(testo, 363).
   se ErroreRisultatoF0(esito) diverso 0; allora restituisce [].; altrimenti restituisce DatiRisultatoF0(esito).

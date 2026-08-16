@@ -1,0 +1,4 @@
+procedura principale() restituisce Intero.
+  itera i da 9 fino 3 con risultato: Intero = 42.
+    prosegue risultato più 40000 più 40000.
+  fine.

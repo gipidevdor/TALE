@@ -20,6 +20,36 @@ essere ancora canone.
 | `taleld` | Attuato per il TALO minimo | validazione, CRC e costruzione Mach-O del profilo |
 | `talec` | Attuato per il profilo aritmetico F2–F3km | analisi consolidata, emissione AArch64/TALO e prove F |
 | Procedure intere | Catena prodotto candidata completa; non ancora canone | PNT-0318 Bozza, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
+| Legami locali immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0319 Bozza, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
+| Selezione intera pura | Catena prodotto candidata completa; non ancora canone | PNT-0320 Bozza, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
+| Ambiti e controllo condizionale | Catena prodotto candidata completa; non ancora canone | PNT-0321 Bozza, forma `T0C1`, salti e ambiti fratelli, VM sorgente → Mach-O → uscita 42 |
+| Iterazione limitata | Catena prodotto candidata completa; non ancora canone | PNT-0322 Bozza, forma `T0I1`, riduzione immutabile, `B.HS` e arco all'indietro, VM sorgente → Mach-O → uscita 42 |
+| Coppia indicizzabile | Catena prodotto candidata completa; non ancora canone | PNT-0323 Bozza, forma `T0D1`, accesso totalizzato con ripiego e `CSEL`, VM sorgente → Mach-O → uscita 42 |
+| Vettore immutabile nominabile | Catena prodotto candidata completa; non ancora canone | PNT-0324 Bozza, forma `T0A1`, descrittore `u64` da 1…3 elementi, frame e accesso totalizzato, VM sorgente → Mach-O → uscita 42 |
+| Passaggio del vettore per valore | Catena prodotto candidata completa; non ancora canone | PNT-0325 Bozza, forma `T0P1`, descrittore compatto in `X0`, inoltro e accesso totalizzato, VM sorgente → Mach-O → uscita 42 |
+| Memoria posseduta nel frame | Catena prodotto candidata completa; non ancora canone | PNT-0326 Bozza, forma `T0M1`, quattro membri impacchettati in una cella del frame, nessun alias, VM sorgente → Mach-O → uscita 42 |
+| Prestito immutabile | Catena prodotto candidata completa; non ancora canone | PNT-0327 Bozza, forma `T0R1`, `presta(dati)`, durata call-scoped, puntatore di sola lettura in `X0`, VM sorgente → Mach-O → uscita 42 |
+| Due prestiti immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0328 Bozza, forma `T0B1`, proprietari distinti, puntatori di sola lettura in `X0`/`X1`, VM sorgente → Mach-O → uscita 42 |
+| Collegamento separato | Catena oggetto candidata completa; non ancora canone | PNT-0329 Bozza, due TALO indipendenti, simbolo esterno `_incrementa`, rilocazione `CALL26`, VM → Mach-O → uscita 42 |
+| Moduli sorgente | Catena candidata completa nel profilo minimo; non ancora canone | PNT-0330 Bozza, `modulo`/`esporta`/`usa`, due sorgenti → due TALO → VM → Mach-O → uscita 42 |
+| Interfaccia multi-simbolo | Catena candidata completa per due simboli; non ancora canone | PNT-0331 Bozza, due esportazioni/usi, due `CALL26` verso offset distinti, VM → uscita 42 |
+| Interfaccia binaria di modulo | Catena candidata con confine serializzato; non ancora canone | PNT-0332 Bozza, TALI v1 parametrica prodotta e consumata sulla VM → uscita 42 |
+| Codegen guidato dall'interfaccia | Catena candidata indipendente dall'ordine; non ancora canone | PNT-0333 Bozza, simboli `[incrementa,raddoppia]`/`[raddoppia,incrementa]`, rilocazioni `[0,1]`/`[1,0]`, linker per nome → 42 |
+| Importi parametrici | Catena candidata per una o due dipendenze; non ancora canone | PNT-0334 Bozza, piano iterato, TALI minima, TALO 260/261/320 byte, VM → 42 |
+| Firme TALI nullarie | Catena candidata con arità consumata; non ancora canone | PNT-0335 Bozza, firme `[1,1,0]`, `costante()` senza argomento sintetico, VM → 42 |
+| Firma TALI binaria | Catena candidata con due argomenti ABI; non ancora canone | PNT-0336 Bozza, firme `[1,1,0,2]`, `somma(20, 22)` in `X0`/`X1`, VM → 42 |
+| Tre moduli separati | Catena candidata multi-libreria; non ancora canone | PNT-0337 Bozza, due TALI autonome, tre TALO, `somma(incrementa(19),22)`, VM → 42 |
+| Dipendenza transitiva | Catena candidata con libreria non foglia; non ancora canone | PNT-0338 Bozza, `applicazione → matematica → algebra`, tre `CALL26`, VM → 42 |
+| Grafo a diamante | Catena candidata con dipendenza condivisa; non ancora canone | PNT-0339 Bozza, quattro TALO, sette `CALL26`, `matematica` e `calcolo` → `algebra`, VM → 42 |
+| Ordine oggetti indipendente | Linker candidato non posizionale; non ancora canone | PNT-0340 Bozza, classificazione completa, duplicati/estranei rifiutati, VM → 42 |
+| Pacchetto di oggetti | Contenitore candidato auto-delimitante; non ancora canone | PNT-0341 Bozza, TALP v1, quattro lunghezze validate, VM → 42 |
+| Pacchetto parametrico | Tre profili candidati con un solo parser; non ancora canone | PNT-0342 Bozza, TALP v2 con 2–4 TALO, tre esecuzioni VM → 42 |
+| Grafo derivato dai metadati | Piano del diamante candidato ricavato dai TALO; non ancora canone | PNT-0343 Bozza, `SIMBOLI`/`STRINGHE` → ruoli, validazione integrale separata, VM → 42 |
+| Ordinamento topologico | Pianificatore candidato indipendente dai nomi storici; non ancora canone | PNT-0344 Bozza, risoluzione univoca, spareggio lessicografico, cicli rifiutati, VM → 42 |
+| Piano topologico parametrico | Pianificatore candidato unico fino a cinque oggetti; non ancora canone | PNT-0345/0348 Bozza, N=2…5; il caso cinque è attraversato dall'emettitore generale |
+| Pacchetto topologico | TALP v2 candidato integrato col piano fino a cinque oggetti; non ancora canone | PNT-0346/0349 Bozza, intervalli validati prima dell'estrazione, piano dai simboli, quattro VM → 42 |
+| Emissione generale TALO | Linker candidato senza profili chiusi fino a cinque oggetti; non ancora canone | PNT-0347/0348 Bozza, layout e `CALL26` dal grafo, rinomina verificata, quattro VM → 42 |
+| Rappresentazione intermedia minima | Confine candidato serializzato per procedure, locali e controllo; non ancora canone | PNT-0350 Bozza, RIM1 profili 0…3, validatore Seed, riferimento 259 byte, VM → Mach-O → 42 |
 
 ## Che cosa sa fare oggi `talec`
 
@@ -41,11 +71,25 @@ Il deposito non dimostra ancora:
 
 - il linguaggio TALE completo delineato nel documento fondativo;
 - una forma TALE-0 generale per tutti i costrutti previsti;
-- una RI completa e stabile;
-- procedure oltre il profilo puro `Intero` di PNT-0318; il candidato completo
-  esiste nel prodotto, ma la proposta resta Bozza e non estende il canone;
+- una RI completa e stabile; RIM1 copre soltanto procedure, locali, selezione
+  e controllo terminale e usa ancora un adattatore TALE-0 nella parte posteriore;
+- procedure oltre i profili candidati `Intero` e singolo parametro `Vettore`;
+  PNT-0318 e PNT-0325 restano Bozze e non estendono il canone;
+- variabili mutabili, assegnazione o ombreggiamento; PNT-0319 propone soltanto
+  legami locali immutabili e resta una Bozza senza autorità normativa;
+- controllo generale annidato o non terminale; PNT-0321 propone soltanto due
+  blocchi terminali, pur valutando realmente il solo ramo scelto;
+- cicli generali, annidati o con uscita anticipata; PNT-0322 propone soltanto
+  una riduzione crescente e finita su intervallo semiaperto;
+- vettori vuoti, dinamici, mutabili, annidati, oltre quattro membri o
+  restituibili; PNT-0326 propone nel prodotto un solo vettore da quattro membri
+  posseduto dal frame, distinto dal descrittore compatto da uno a tre membri
+  di PNT-0324/0325;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
+- un sistema di moduli generale: PNT-0330…0348 portano il candidato a cinque
+  unità acicliche, con sole firme intere omogenee fino ad arità due, pur serializzando fino a
+  sedici record TALI;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -71,8 +115,16 @@ indicata nell’indice ufficiale.
 
 ## Prossimo incremento utile
 
-Il passo più utile non è aggiungere un settantacinquesimo caso quasi identico.
-È sottoporre PNT-0318 al processo e, senza anticiparne l'accettazione, preparare
-il successivo incremento qualitativo sulle variabili locali. Ogni
-incremento dovrà essere accompagnato da una proprietà osservabile e da una
-prova che non dipenda dalla duplicazione manuale dei casi precedenti.
+Il passo più utile non è aggiungere un settantacinquesimo caso o una nuova
+cardinalità quasi identica. Le PNT-0318…0350 devono attraversare il processo
+senza anticiparne l'accettazione. La RIM1 minima è ora osservabile e provata;
+il prossimo incremento attuativo prioritario elimina l'adattatore TALE-0 dalla
+parte posteriore e rende rappresentabile l'iterazione. Sequenze di byte e testo
+UTF-8 seguono perché rendono esprimibile la parte anteriore del compilatore.
+Più definizioni, sezioni dati e collezioni oltre i limiti correnti sono
+giustificate soltanto quando uno di questi dimostratori le richiede.
+
+La [strategia di autocompilazione](STRATEGIA-DI-AUTOCOMPILAZIONE.md) e la
+[scala di autosufficienza](SCALA-AUTOSUFFICIENZA.md) fissano i criteri di
+ingresso e la mappa degli stadi. Un'altra soglia numerica interna non
+costituisce un incremento prioritario.

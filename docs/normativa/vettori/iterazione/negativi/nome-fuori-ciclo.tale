@@ -1,0 +1,7 @@
+procedura aiuto() restituisce Intero.
+  restituisce i.
+
+procedura principale() restituisce Intero.
+  itera i da 0 fino 3 con totale: Intero = 0.
+    prosegue totale più i.
+  fine.

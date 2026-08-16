@@ -15,7 +15,13 @@ Regole Cursor di prodotto: `.cursor/rules/tale-fondamenti.mdc`,
 ## Identità
 
 Repository **TALE**: linguaggio nativo italiano, compilato, staticamente tipizzato,
-memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O.
+con sicurezza della memoria e italiano tecnico normato. Piattaforma prevista:
+AArch64 / Mach-O.
+
+I nomi pubblici storici `talec`, `taleas`, `taleld`, TALO e `seedbc`, così come
+percorsi, estensioni e comandi documentati, non vanno rinominati senza processo
+e migrazione espliciti. **Fondazione** è il termine concettuale preferito;
+`Seed` resta parte dei nomi storici e delle interfacce esistenti.
 
 ## Prima di modificare (prodotto)
 
@@ -116,6 +122,7 @@ memory-safe, su italiano tecnico normato. Piattaforma prevista: AArch64 / Mach-O
 | Percorso | Ruolo |
 | --- | --- |
 | `docs/progetto/` | Architettura, stato effettivo e orientamento umano al prodotto |
+| `docs/terminologia/` | Repertorio, corrispondenze e regole per la nuova prosa |
 | `docs/linguaggio/` | Guide informative ai profili di linguaggio realmente attuati |
 | `docs/normativa/` | PNT, template, indice, vettori |
 | `docs/agentic/` | Playbook e policy per agent |

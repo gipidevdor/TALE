@@ -1,0 +1,5 @@
+modulo applicazione.
+usa matematica.incrementa.
+usa matematica.raddoppia.
+procedura principale() restituisce Intero.
+restituisce raddoppia(incrementa(20)).

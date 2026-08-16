@@ -12,3 +12,9 @@ alwaysApply: true
 - Nomi propri/sigle ammessi: AArch64, Mach-O, UTF-8, macOS, ABI, Unicode, TALO, TALE-0, RI.
 - Architettura / formato eseguibile: usare **piattaforma** (non «bersaglio»).
 - Evitare anglicismi non necessari quando esiste già un termine italiano ufficiale.
+- Consultare `docs/terminologia/REPERTORIO.md` prima di coniare termini.
+- Nella nuova prosa usare Fondazione per il concetto; conservare `Seed`,
+  `.seed` e `seedbc` come nomi storici o identificatori esistenti.
+- Distinguere parola riservata, costrutto, effetto semantico e struttura
+  d'attuazione.
+- Eseguire `make verifica-terminologia` sui documenti sottoposti al controllo.

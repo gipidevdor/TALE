@@ -1,0 +1,251 @@
+# talec-importi-parametrici.seed — candidato PNT-0334 (Bozza).
+# Un solo ciclo governa parsing degli importi, simboli, rilocazioni e layout
+# TALO per uno o due nomi distinti presenti nell'interfaccia TALI.
+
+procedura PianoContieneTagParametrico(piano: Elenco[Byte], quanti: Naturale64, tag: Naturale64) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    se piano[i] uguale tag; allora restituisce 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura AnalizzaImportiParametrici(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = ConsumaParolaModuloS(s, 0, n, KwModuloS(), 6).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwApplicazioneS(), 12).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia importi: Elenco[Byte] = [].
+  sia quanti: Naturale64 = 0.
+  sia q: Naturale64 = SaltaModuloS(s, p, n).
+  sia ha_usa: Naturale64 = ParolaModuloS(s, q, n, KwUsaS(), 3).
+  mentre ha_usa uguale 1; ripeti
+    se quanti maggiore 15; allora restituisce [0].; altrimenti sia valido: Naturale64 = 1.
+    sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwUsaS(), 3).
+    sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwMatematicaS(), 10).
+    sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+    sia nome_p: Naturale64 = SaltaModuloS(s, p, n).
+    se ParolaModuloS(s, nome_p, n, KwIncrementaS(), 10) uguale 1; allora sia tag: Naturale64 = 1.; altrimenti sia tag: Naturale64 = 0.
+    se tag uguale 0; allora sia raddoppia: Naturale64 = ParolaModuloS(s, nome_p, n, KwRaddoppiaModuloS(), 9).; altrimenti sia raddoppia: Naturale64 = 0.
+    se raddoppia uguale 1; allora sia tag: Naturale64 = 2.; altrimenti sia tag: Naturale64 = tag.
+    se tag uguale 0; allora restituisce [0].; altrimenti sia valido: Naturale64 = valido.
+    se PianoContieneTagParametrico(importi, quanti, tag) uguale 1; allora restituisce [0].; altrimenti sia valido: Naturale64 = valido.
+    se tag uguale 1; allora sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).; altrimenti sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRaddoppiaModuloS(), 9).
+    sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+    sia importi: Elenco[Byte] = importi più [ByteFunzioni(tag)].
+    sia quanti: Naturale64 = quanti più 1.
+    sia q: Naturale64 = SaltaModuloS(s, p, n).
+    sia ha_usa: Naturale64 = ParolaModuloS(s, q, n, KwUsaS(), 3).
+  .
+  se quanti uguale 0; allora restituisce [0].; altrimenti sia valido: Naturale64 = 1.
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwProceduraModuloS(), 9).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwPrincipaleModuloS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwInteroModuloS(), 6).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  se quanti uguale 1; allora sia tag_solo: Naturale64 = importi[0].; altrimenti sia tag_solo: Naturale64 = 0.
+  se tag_solo uguale 1; allora sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).; altrimenti sia p: Naturale64 = p.
+  se tag_solo uguale 2; allora sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRaddoppiaModuloS(), 9).; altrimenti sia p: Naturale64 = p.
+  se quanti uguale 2; allora sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRaddoppiaModuloS(), 9).; altrimenti sia p: Naturale64 = p.
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  se quanti uguale 2; allora sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).; altrimenti sia p: Naturale64 = p.
+  se quanti uguale 2; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).; altrimenti sia p: Naturale64 = p.
+  se tag_solo uguale 1; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 52).; altrimenti sia p: Naturale64 = p.
+  se tag_solo uguale 1; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 49).; altrimenti sia p: Naturale64 = p.
+  se tag_solo uguale 2; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 50).; altrimenti sia p: Naturale64 = p.
+  se tag_solo uguale 2; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 49).; altrimenti sia p: Naturale64 = p.
+  se quanti uguale 2; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 50).; altrimenti sia p: Naturale64 = p.
+  se quanti uguale 2; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 48).; altrimenti sia p: Naturale64 = p.
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  se quanti uguale 2; allora sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).; altrimenti sia p: Naturale64 = p.
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  se SaltaModuloS(s, p, n) diverso n; allora restituisce [0].; altrimenti restituisce [ByteFunzioni(quanti)] più importi.
+
+procedura NomeTagParametrico(tag: Naturale64) restituisce Elenco[Byte].
+  se tag uguale 1; allora restituisce KwIncrementaS().; altrimenti restituisce KwRaddoppiaModuloS().
+
+procedura DimensioneNomeTagParametrico(tag: Naturale64) restituisce Naturale64.
+  se tag uguale 1; allora restituisce 10.; altrimenti restituisce 9.
+
+procedura ValidaPianoInterfacciaParametrico(piano: Elenco[Byte], tali: Elenco[Byte], dim_tali: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia quanti: Naturale64 = piano[0].
+  se quanti uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia tag: Naturale64 = piano[i più 1].
+    se TrovaSimboloInterfaccia(tali, NomeTagParametrico(tag), DimensioneNomeTagParametrico(tag)) uguale 0; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 1.
+
+procedura Allinea8Parametrico(n: Naturale64) restituisce Naturale64.
+  sia resto: Naturale64 = n meno ((n diviso 8) per 8).
+  se resto uguale 0; allora restituisce n.; altrimenti restituisce n più 8 meno resto.
+
+procedura IndiceTagPianoParametrico(piano: Elenco[Byte], tag: Naturale64) restituisce Naturale64.
+  sia quanti: Naturale64 = piano[0].
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    se piano[i più 1] uguale tag; allora restituisce i più 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura TagChiamataParametrica(piano: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  se piano[0] uguale 1; allora restituisce piano[1].; altrimenti sia valido: Naturale64 = 1.
+  se indice uguale 0; allora restituisce 1.; altrimenti restituisce 2.
+
+procedura TalecOggettoImportiParametrici(piano: Elenco[Byte]) restituisce Elenco[Byte].
+  sia quanti: Naturale64 = piano[0].
+  se quanti uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se quanti maggiore 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 1; allora sia tag_solo: Naturale64 = piano[1].; altrimenti sia tag_solo: Naturale64 = 0.
+  se tag_solo uguale 1; allora sia letterale: Naturale64 = 41.; altrimenti sia letterale: Naturale64 = 21.
+  se quanti uguale 2; allora sia letterale: Naturale64 = 20.; altrimenti sia letterale: Naturale64 = letterale.
+  sia codice: Elenco[Byte] = Pack32Funzioni(EncodeMovzFunzioni(0, letterale)).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia codice: Elenco[Byte] = codice più Pack32Funzioni(2483027968).
+    sia i: Naturale64 = i più 1.
+  .
+  sia codice: Elenco[Byte] = codice più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia stringhe: Elenco[Byte] = [0].
+  sia simboli: Elenco[Byte] = [].
+  sia offset_nome: Naturale64 = 1.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia tag: Naturale64 = piano[i più 1].
+    sia nome: Elenco[Byte] = NomeTagParametrico(tag).
+    sia dim_nome: Naturale64 = DimensioneNomeTagParametrico(tag).
+    sia simboli: Elenco[Byte] = simboli più SimboloModulo(offset_nome, 4294967295, 0, 3).
+    sia stringhe: Elenco[Byte] = stringhe più NomeOggettoGuidato(nome, dim_nome) più [0].
+    sia offset_nome: Naturale64 = offset_nome più dim_nome più 2.
+    sia i: Naturale64 = i più 1.
+  .
+  sia simboli: Elenco[Byte] = simboli più SimboloModulo(offset_nome, 0, 0, 2).
+  sia stringhe: Elenco[Byte] = stringhe più [95,105,110,105,122,105,111,0].
+  sia rilocazioni: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia tag_chiamata: Naturale64 = TagChiamataParametrica(piano, i).
+    sia indice_piu_uno: Naturale64 = IndiceTagPianoParametrico(piano, tag_chiamata).
+    se indice_piu_uno uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    sia rilocazioni: Elenco[Byte] = rilocazioni più Pack32Funzioni(0) più Pack32Funzioni(4 più (i per 4)) più Pack32Funzioni(indice_piu_uno meno 1) più Pack32Funzioni(2).
+    sia i: Naturale64 = i più 1.
+  .
+  sia dim_codice: Naturale64 = 12 più (quanti per 4).
+  sia offset_simboli: Naturale64 = Allinea8Parametrico(160 più dim_codice).
+  sia dim_simboli: Naturale64 = (quanti più 1) per 24.
+  sia offset_rilocazioni: Naturale64 = offset_simboli più dim_simboli.
+  sia dim_rilocazioni: Naturale64 = quanti per 16.
+  sia offset_stringhe: Naturale64 = offset_rilocazioni più dim_rilocazioni.
+  sia dim_stringhe: Naturale64 = offset_nome più 8.
+  sia totale: Naturale64 = offset_stringhe più dim_stringhe.
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(totale).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, dim_codice, 4) più DescrittoreFunzioni(2, 2, offset_simboli, dim_simboli, 8) più DescrittoreFunzioni(3, 2, offset_rilocazioni, dim_rilocazioni, 8) più DescrittoreFunzioni(4, 2, offset_stringhe, dim_stringhe, 1).
+  sia padding: Naturale64 = offset_simboli meno 160 meno dim_codice.
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più ZeriFunzioni(padding) più simboli più rilocazioni più stringhe, totale).
+
+procedura TalecPrincipaleImportiParametrici(s: Elenco[Byte], n: Naturale64, tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  sia piano: Elenco[Byte] = AnalizzaImportiParametrici(s, n).
+  se piano[0] uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaPianoInterfacciaParametrico(piano, tali, dim_tali) diverso 1; allora restituisce [].; altrimenti restituisce TalecOggettoImportiParametrici(piano).
+
+procedura PianoDaClasseParametrica(classe: Naturale64) restituisce Elenco[Byte].
+  se classe uguale 1; allora restituisce [1,1].; altrimenti sia valido: Naturale64 = 1.
+  se classe uguale 2; allora restituisce [1,2].; altrimenti sia valido: Naturale64 = valido.
+  se classe uguale 3; allora restituisce [2,1,2].; altrimenti restituisce [2,2,1].
+
+procedura ClassePrincipaleParametrico(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia classe: Naturale64 = 1.
+  mentre classe minore 5; ripeti
+    sia piano: Elenco[Byte] = PianoDaClasseParametrica(classe).
+    sia atteso: Elenco[Byte] = TalecOggettoImportiParametrici(piano).
+    se classe uguale 1; allora sia dimensione_attesa: Naturale64 = 261.; altrimenti sia dimensione_attesa: Naturale64 = 260.
+    se classe maggiore 2; allora sia dimensione_attesa: Naturale64 = 320.; altrimenti sia dimensione_attesa: Naturale64 = dimensione_attesa.
+    se n uguale dimensione_attesa; allora sia dimensione_ok: Naturale64 = 1.; altrimenti sia dimensione_ok: Naturale64 = 0.
+    se dimensione_ok uguale 1; allora sia uguali: Naturale64 = UgualeByteModuloMultiplo(talo, 0, atteso, n).; altrimenti sia uguali: Naturale64 = 0.
+    se uguali uguale 1; allora restituisce classe.; altrimenti sia classe: Naturale64 = classe più 1.
+    sia classe: Naturale64 = classe.
+  .
+  restituisce 0.
+
+procedura CopiaIntervalloParametrico(e: Elenco[Byte], inizio: Naturale64, n: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia r: Elenco[Byte] = r più [e[inizio più i]].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura TaloCollegatoImportiParametrici(codice: Elenco[Byte], dim_codice: Naturale64) restituisce Elenco[Byte].
+  sia offset_simboli: Naturale64 = Allinea8Parametrico(128 più dim_codice).
+  sia offset_stringhe: Naturale64 = offset_simboli più 24.
+  sia totale: Naturale64 = offset_stringhe più 9.
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(totale).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, dim_codice, 4) più DescrittoreFunzioni(2, 2, offset_simboli, 24, 8) più DescrittoreFunzioni(4, 2, offset_stringhe, 9, 1).
+  sia padding: Naturale64 = offset_simboli meno 128 meno dim_codice.
+  sia payload: Elenco[Byte] = codice più ZeriFunzioni(padding) più SimboloModulo(1, 0, 0, 2) più [0,95,105,110,105,122,105,111,0].
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, payload, totale).
+
+procedura DestinazioneNomeImportoParametrico(libreria: Elenco[Byte], principale: Elenco[Byte], nome_principale: Naturale64, dim_codice_principale: Naturale64) restituisce Naturale64.
+  sia j: Naturale64 = 0.
+  mentre j minore 2; ripeti
+    sia simbolo_libreria: Naturale64 = 144 più (j per 24).
+    sia nome_libreria: Naturale64 = 192 più Leggi32Funzioni(libreria, simbolo_libreria).
+    se UgualeNomeTaloGuidato(principale, nome_principale, libreria, nome_libreria) uguale 1; allora restituisce dim_codice_principale più Leggi64Funzioni(libreria, simbolo_libreria più 8).; altrimenti sia j: Naturale64 = j più 1.
+    sia j: Naturale64 = j.
+  .
+  restituisce 0.
+
+procedura TaleldImportiParametrici(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se ValidaModuloLibreriaMultipla(libreria, dim_libreria) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  sia classe: Naturale64 = ClassePrincipaleParametrico(principale, dim_principale).
+  se classe uguale 0; allora restituisce [].; altrimenti sia piano: Elenco[Byte] = PianoDaClasseParametrica(classe).
+  sia quanti: Naturale64 = piano[0].
+  sia dim_codice_principale: Naturale64 = 12 più (quanti per 4).
+  sia offset_simboli: Naturale64 = Allinea8Parametrico(160 più dim_codice_principale).
+  sia dim_simboli: Naturale64 = (quanti più 1) per 24.
+  sia offset_rilocazioni: Naturale64 = offset_simboli più dim_simboli.
+  sia offset_stringhe: Naturale64 = offset_rilocazioni più (quanti per 16).
+  sia codice: Elenco[Byte] = CopiaIntervalloParametrico(principale, 160, 4).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record_rilocazione: Naturale64 = offset_rilocazioni più (i per 16).
+    sia indice_simbolo: Naturale64 = Leggi32Funzioni(principale, record_rilocazione più 8).
+    sia base_simbolo: Naturale64 = offset_simboli più (indice_simbolo per 24).
+    sia nome_principale: Naturale64 = offset_stringhe più Leggi32Funzioni(principale, base_simbolo).
+    sia destinazione: Naturale64 = DestinazioneNomeImportoParametrico(libreria, principale, nome_principale, dim_codice_principale).
+    se destinazione uguale 0; allora restituisce [].; altrimenti sia codice: Elenco[Byte] = codice più Pack32Funzioni(EncodeBlFormaFunzioni(4 più (i per 4), destinazione)).
+    sia i: Naturale64 = i più 1.
+  .
+  sia codice: Elenco[Byte] = codice più CopiaIntervalloParametrico(principale, 164 più (quanti per 4), 8) più CopiaIntervalloParametrico(libreria, 128, 16).
+  sia dim_codice: Naturale64 = dim_codice_principale più 16.
+  sia talo: Elenco[Byte] = TaloCollegatoImportiParametrici(codice, dim_codice).
+  se quanti uguale 1; allora sia dim_talo: Naturale64 = 193.; altrimenti sia dim_talo: Naturale64 = 201.
+  restituisce TaleldFunzioniForma(talo, dim_talo).
+
+procedura TalecModuliImportiParametrici(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  sia tali: Elenco[Byte] = TalecInterfacciaLibreria(libreria, dim_libreria).
+  sia piano: Elenco[Byte] = AnalizzaImportiParametrici(principale, dim_principale).
+  se piano[0] uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaPianoInterfacciaParametrico(piano, tali, 87) diverso 1; allora restituisce [].; altrimenti sia oggetto: Elenco[Byte] = TalecOggettoImportiParametrici(piano).
+  se piano[0] uguale 1; allora sia dimensione_oggetto: Naturale64 = 261.; altrimenti sia dimensione_oggetto: Naturale64 = 320.
+  se piano[0] uguale 1; allora sia tag_solo: Naturale64 = piano[1].; altrimenti sia tag_solo: Naturale64 = 0.
+  se tag_solo uguale 2; allora sia dimensione_oggetto: Naturale64 = 260.; altrimenti sia dimensione_oggetto: Naturale64 = dimensione_oggetto.
+  restituisce TaleldImportiParametrici(TalecModuloLibreriaMultiplaCanone(), 216, oggetto, dimensione_oggetto).
+
+procedura TestoCanonePrincipaleUnImportoS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,97,112,112,108,105,99,97,122,105,111,110,101,46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,105,110,99,114,101,109,101,110,116,97,46,10,112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,105,110,99,114,101,109,101,110,116,97,40,52,49,41,46,10].
+
+procedura TalecPrincipaleUnImportoCanone() restituisce Elenco[Byte].
+  restituisce TalecPrincipaleImportiParametrici(TestoCanonePrincipaleUnImportoS(), 119, InterfacciaMatematicaCanone(), 87).
+
+procedura TalecModuliImportiParametriciCanone() restituisce Elenco[Byte].
+  restituisce TalecModuliImportiParametrici(TestoCanoneLibreriaMultiplaS(), 182, TestoCanonePrincipaleUnImportoS(), 119).

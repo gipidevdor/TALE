@@ -21,6 +21,13 @@ REQUIRED_PATHS=(
   "docs/progetto/README.md"
   "docs/progetto/ARCHITETTURA.md"
   "docs/progetto/STATO.md"
+  "docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md"
+  "docs/progetto/PIANO-DELLE-CAPACITA.md"
+  "docs/progetto/MATRICE-DI-CONFORMITA.md"
+  "docs/progetto/BASE-FIDATA.md"
+  "docs/terminologia/README.md"
+  "docs/terminologia/REPERTORIO.md"
+  "docs/terminologia/regole-controllo.json"
   "docs/linguaggio/README.md"
   "docs/linguaggio/profilo-aritmetico.md"
   "docs/normativa/README.md"
@@ -69,7 +76,7 @@ while IFS= read -r -d '' f; do
   fi
 done < <(find . \
   \( -path './.git' -o -path './.github/workflows' -o -name node_modules -o -path './build' \) -prune -o \
-  \( -name '*.md' -o -name '*.yml' -o -name '*.yaml' -o -name '.editorconfig' -o -name '.gitignore' -o -name '.gitattributes' \) \
+  \( -name '*.md' -o -name '*.yml' -o -name '*.yaml' -o -name '*.json' -o -name '.editorconfig' -o -name '.gitignore' -o -name '.gitattributes' \) \
   -type f -print0)
 
 while IFS= read -r -d '' f; do
@@ -165,6 +172,16 @@ if errors:
     raise SystemExit(1)
 print("OK  stato F3km, oracolo unico e artefatti sotto FILE_CAP")
 PY
+
+# --- Terminologia della nuova prosa ---
+echo
+echo "== Terminologia =="
+if ! python3 strumenti/verifica-terminologia.py --self-test; then
+  ERR=1
+fi
+if ! python3 strumenti/verifica-terminologia.py; then
+  ERR=1
+fi
 
 # --- Coerenza PNT (talenorma: frontmatter ↔ INDICE; PNT-0015 §5.5) ---
 echo

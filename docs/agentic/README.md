@@ -10,7 +10,8 @@ TALE. Non è materiale di marketing: playbook, checklist e policy verificabili.
 3. [`mandato-sviluppo.md`](mandato-sviluppo.md) — **cultura** (orizzonte, spirito critico, leave-better)
 4. [`mappa-ingresso.md`](mappa-ingresso.md) — routing 30 s (regola `agent-entrypoint`)
 5. `make agent-check` — completezza ambiente agentic
-6. Playbook adatto al compito (sotto)
+6. Per capacità o terminologia: strategia e repertorio indicati sotto
+7. Playbook adatto al compito (sotto)
 
 ## Playbook
 
@@ -30,6 +31,8 @@ TALE. Non è materiale di marketing: playbook, checklist e policy verificabili.
 | [policy-evidenze.md](policy-evidenze.md) | Evidenze, determinismo, no API inventate |
 | [mcp.md](mcp.md) | Quali MCP usare e quando |
 | [coordinamento-onde.md](coordinamento-onde.md) | Freeze path caldi e owner chat parallele |
+| [Strategia di autocompilazione](../progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md) | Traguardo, condizioni e misure qualitative |
+| [Repertorio terminologico](../terminologia/README.md) | Italiano tecnico, nomi storici e controllo automatico |
 
 ## Skill di progetto
 
@@ -46,6 +49,7 @@ TALE. Non è materiale di marketing: playbook, checklist e policy verificabili.
 make help
 make docs-check
 make agent-check
+make verifica-terminologia
 ```
 
 Script: [`../../strumenti/agent-check.sh`](../../strumenti/agent-check.sh),

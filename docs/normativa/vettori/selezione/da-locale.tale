@@ -1,0 +1,3 @@
+procedura principale() restituisce Intero.
+sia atteso: Intero = 9.
+restituisce se atteso uguale 9 allora 42 altrimenti 0.

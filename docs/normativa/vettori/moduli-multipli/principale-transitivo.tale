@@ -1,0 +1,4 @@
+modulo applicazione.
+usa matematica.duevolte.
+procedura principale() restituisce Intero.
+restituisce duevolte(40).

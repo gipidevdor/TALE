@@ -1,0 +1,9 @@
+casi:
+  - file: coppia-incompleta.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: membro-non-letterale.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: elemento-senza-ripiego.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: lunghezza-non-coppia.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001

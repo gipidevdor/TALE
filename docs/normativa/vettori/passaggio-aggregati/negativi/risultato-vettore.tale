@@ -1,0 +1,5 @@
+procedura identita(dati: Vettore) restituisce Vettore.
+  restituisce dati.
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(42).
+  restituisce elemento(dati, 0, 0).

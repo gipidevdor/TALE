@@ -1,6 +1,6 @@
 # Indice delle Proposte Normative TALE (PNT)
 
-Ultimo aggiornamento: 2026-08-01.
+Ultimo aggiornamento: 2026-08-16.
 
 | Numero | Titolo | Stato | File |
 | ---: | --- | --- | --- |
@@ -323,11 +323,79 @@ Ultimo aggiornamento: 2026-08-01.
 | 0316 | Granularità, consolidamento e leggibilità delle PNT | Bozza | [PNT-0316-granularita-consolidamento-pnt.md](proposte/PNT-0316-granularita-consolidamento-pnt.md) |
 | 0317 | Profilo aritmetico consolidato di talec | Bozza | [PNT-0317-profilo-aritmetico-talec-consolidato.md](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) |
 | 0318 | Funzioni intere minime nel primo compilatore TALE | Bozza | [PNT-0318-funzioni-intere-minime.md](proposte/PNT-0318-funzioni-intere-minime.md) |
+| 0319 | Legami locali immutabili nelle procedure intere | Bozza | [PNT-0319-legami-locali-immutabili.md](proposte/PNT-0319-legami-locali-immutabili.md) |
+| 0320 | Selezione intera pura | Bozza | [PNT-0320-selezione-intera-pura.md](proposte/PNT-0320-selezione-intera-pura.md) |
+| 0321 | Ambiti lessicali e controllo condizionale | Bozza | [PNT-0321-ambiti-controllo-condizionale.md](proposte/PNT-0321-ambiti-controllo-condizionale.md) |
+| 0322 | Iterazione limitata e riduzione immutabile | Bozza | [PNT-0322-iterazione-limitata-riduzione.md](proposte/PNT-0322-iterazione-limitata-riduzione.md) |
+| 0323 | Coppia intera indicizzabile con accesso totalizzato | Bozza | [PNT-0323-coppia-indicizzabile-totalizzata.md](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) |
+| 0324 | Vettore immutabile nominabile con descrittore compatto | Bozza | [PNT-0324-vettore-immutabile-nominabile.md](proposte/PNT-0324-vettore-immutabile-nominabile.md) |
+| 0325 | Passaggio per valore del vettore compatto | Bozza | [PNT-0325-passaggio-vettore-per-valore.md](proposte/PNT-0325-passaggio-vettore-per-valore.md) |
+| 0326 | Vettore immutabile posseduto nel frame | Bozza | [PNT-0326-vettore-posseduto-nel-frame.md](proposte/PNT-0326-vettore-posseduto-nel-frame.md) |
+| 0327 | Prestito immutabile limitato alla chiamata | Bozza | [PNT-0327-prestito-immutabile-call-scoped.md](proposte/PNT-0327-prestito-immutabile-call-scoped.md) |
+| 0328 | Due prestiti immutabili nella stessa chiamata | Bozza | [PNT-0328-doppio-prestito-immutabile.md](proposte/PNT-0328-doppio-prestito-immutabile.md) |
+| 0329 | Collegamento separato minimo di due oggetti TALO | Bozza | [PNT-0329-collegamento-due-oggetti-talo.md](proposte/PNT-0329-collegamento-due-oggetti-talo.md) |
+| 0330 | Moduli sorgente minimi con esportazione e uso qualificato | Bozza | [PNT-0330-moduli-sorgente-minimi.md](proposte/PNT-0330-moduli-sorgente-minimi.md) |
+| 0331 | Interfaccia di modulo ordinata con due simboli | Bozza | [PNT-0331-interfaccia-modulo-due-simboli.md](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) |
+| 0332 | Interfaccia binaria parametrica dei moduli | Bozza | [PNT-0332-interfaccia-binaria-parametrica-moduli.md](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) |
+| 0333 | Codegen e collegamento guidati dall'interfaccia | Bozza | [PNT-0333-codegen-collegamento-guidati-interfaccia.md](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) |
+| 0334 | Importi parametrici guidati da TALI | Bozza | [PNT-0334-importi-parametrici-guidati-tali.md](proposte/PNT-0334-importi-parametrici-guidati-tali.md) |
+| 0335 | Firme nullarie nell'interfaccia TALI | Bozza | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
+| 0336 | Firma binaria omogenea nell'interfaccia TALI | Bozza | [PNT-0336-firma-binaria-omogenea-tali.md](proposte/PNT-0336-firma-binaria-omogenea-tali.md) |
+| 0337 | Collegamento di tre moduli guidato da due interfacce | Bozza | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
+| 0338 | Dipendenza transitiva fra moduli separati | Bozza | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
+| 0339 | Grafo a diamante di moduli separati | Bozza | [PNT-0339-grafo-diamante-moduli.md](proposte/PNT-0339-grafo-diamante-moduli.md) |
+| 0340 | Ordine indipendente degli oggetti nel collegamento | Bozza | [PNT-0340-ordine-oggetti-indipendente.md](proposte/PNT-0340-ordine-oggetti-indipendente.md) |
+| 0341 | Pacchetto auto-delimitante di oggetti TALO | Bozza | [PNT-0341-pacchetto-oggetti-talo.md](proposte/PNT-0341-pacchetto-oggetti-talo.md) |
+| 0342 | Pacchetto TALO parametrico per più profili di collegamento | Bozza | [PNT-0342-pacchetto-talo-parametrico.md](proposte/PNT-0342-pacchetto-talo-parametrico.md) |
+| 0343 | Grafo di collegamento derivato dai metadati TALO | Bozza | [PNT-0343-grafo-derivato-metadati-talo.md](proposte/PNT-0343-grafo-derivato-metadati-talo.md) |
+| 0344 | Ordinamento topologico deterministico del grafo TALO | Bozza | [PNT-0344-ordinamento-topologico-grafo-talo.md](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) |
+| 0345 | Piano topologico parametrico per due–quattro TALO | Bozza | [PNT-0345-piano-topologico-parametrico.md](proposte/PNT-0345-piano-topologico-parametrico.md) |
+| 0346 | Pacchetto TALO con pianificazione topologica integrata | Bozza | [PNT-0346-pacchetto-talo-topologico.md](proposte/PNT-0346-pacchetto-talo-topologico.md) |
+| 0347 | Emissione generale di layout e rilocazioni dal grafo TALO | Bozza | [PNT-0347-emissione-generale-grafo-talo.md](proposte/PNT-0347-emissione-generale-grafo-talo.md) |
+| 0348 | Emissione generale di un grafo TALO a cinque oggetti | Bozza | [PNT-0348-grafo-talo-cinque-oggetti.md](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) |
+| 0349 | Pacchetto TALO topologico a cinque oggetti | Bozza | [PNT-0349-pacchetto-topologico-cinque-oggetti.md](proposte/PNT-0349-pacchetto-topologico-cinque-oggetti.md) |
+| 0350 | Rappresentazione intermedia minima tipizzata | Bozza | [PNT-0350-rappresentazione-intermedia-minima.md](proposte/PNT-0350-rappresentazione-intermedia-minima.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
-**Bozze** di razionalizzazione; PNT-0318 è una **Bozza** per il primo incremento
-qualitativo a procedure intere. Non sostituiscono la serie vigente e non
-autorizzano estensioni implicite. Ogni modifica osservabile continua a
+**Bozze** di razionalizzazione; PNT-0316 propone anche il criterio semantico di
+selezione delle nuove fasi. PNT-0318…0350 sono **Bozze** per procedure intere,
+legami locali immutabili, selezione pura, controllo condizionale con ambiti e
+iterazione limitata, dati indicizzabili, vettore nominabile e relativo
+passaggio per valore, fino al possesso locale e al prestito call-scoped. PNT-0326 è attuata nel prodotto
+Seed con forma `T0M1` e vettore da quattro membri posseduto esclusivamente dal
+frame, senza alias né cessione. PNT-0327 è una **Bozza** attuata nel prodotto
+Seed con forma isolata `T0R1`, prestito immutabile limitato alla chiamata e
+validazione di durata/provenienza. PNT-0328 è una **Bozza** attuata nel prodotto
+Seed con forma isolata `T0B1`, due proprietari distinti e puntatori separati in
+`X0`/`X1`. PNT-0329 propone il primo collegamento separato fra due oggetti
+TALO; PNT-0330 vi sovrappone due unità sorgente candidate con esportazione e
+uso qualificato; PNT-0331 estende il profilo a due simboli ordinati e due
+rilocazioni distinte; PNT-0332 separa una TALI v1 con tabella parametrica,
+prodotta dalla libreria e consumata dal principale; PNT-0333 rende codegen e
+linker indipendenti dall'ordine tramite risoluzione per nome; PNT-0334 deriva
+con cicli quantità e layout per uno o due importi; PNT-0335 rende osservabile
+in TALI la distinzione fra firma unaria e nullaria; PNT-0336 aggiunge una
+firma binaria omogenea `somma(Intero, Intero)` e rende osservabile la
+disposizione degli argomenti in `X0`/`X1`; PNT-0337 separa `algebra` e
+`matematica` in due librerie con TALI autonome e collega tre TALO; PNT-0338
+rende `matematica` una libreria non foglia che importa `algebra.incrementa` e
+conserva due `CALL26` esterne fino al link; PNT-0339 aggiunge un diamante di
+quattro moduli nel quale due librerie condividono `algebra`; PNT-0340 rende
+l'ordine dei quattro oggetti irrilevante; PNT-0341 li incapsula nel contenitore
+auto-delimitante TALP v1; PNT-0342 introduce TALP v2 e seleziona per conteggio
+i profili a due, tre e quattro TALO; PNT-0343 ricava i ruoli del diamante da
+importi e definizioni nelle sezioni `SIMBOLI`/`STRINGHE`; PNT-0344 costruisce
+un piano topologico stabile e rifiuta i cicli; PNT-0345 applica lo stesso piano
+ai conteggi da due a quattro e instrada i tre emettitori verificati; PNT-0346
+integra il piano nel parser TALP v2 senza classificazione completa prima
+dell'ordinamento; PNT-0347 deriva layout e rilocazioni `CALL26` dal grafo e
+rimuove la selezione dei tre linker chiusi; PNT-0348 estende lo stesso
+algoritmo a cinque TALO con un quinto fornitore realmente chiamato; PNT-0349
+porta lo stesso grafo nel percorso TALP v2 auto-delimitante; PNT-0350 separa
+una RIM1 tipizzata per procedure, locali, selezione e controllo, con adattatore
+transitorio verso la parte posteriore TALE-0. Non definiscono
+ancora un sistema di moduli generale, non sostituiscono la serie vigente e
+non autorizzano estensioni implicite. Ogni modifica osservabile continua a
 richiedere il processo previsto da PNT-0000.
 
 ## Stati ammessi

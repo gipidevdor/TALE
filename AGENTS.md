@@ -373,7 +373,8 @@ Elenco metodologico breve; **dettaglio e ID normativi** solo in
   sicurezza statica; niente comportamento nascosto; tracciabilità;
   terminologia ufficiale del progetto;
 - rispettare la catena di compilazione e i formati dichiarati dal canone;
-- non introdurre dipendenze obbligatorie da toolchain esterne vietate dal canone;
+- non introdurre dipendenze obbligatorie da catene degli strumenti esterne
+  vietate dal canone;
 - non sostituire gli strumenti ufficiali del prodotto con implementazioni in
   linguaggi ospiti vietati (ospite ammessi solo come oracolo/diagnostica dove
   il canone lo consente).
@@ -387,9 +388,63 @@ Oltre a §13 e a `.cursor/rules/sicurezza-catena.mdc`:
 - non generare né committare exploit, malware o attacchi;
 - non inserire secret in codice, log, commit o documentazione;
 - dove la norma richiede determinismo dell’uscita (artefatti pre-firma,
-  vettori golden), preferire confronti byte-a-byte riproducibili
+  riferimenti canonici), preferire confronti byte-a-byte riproducibili
   (`policy-evidenze.md` e proposte Accettate citate da `progetto-tale.md`);
-- non dichiarare traguardi binari o «toolchain pronta» senza evidenza eseguita.
+- non dichiarare traguardi binari o «catena degli strumenti pronta» senza
+  evidenza eseguita.
+
+## 24. Scala di autosufficienza e selezione degli incrementi
+
+Per ogni nuova fase non banale, prima dell'attuazione registrare:
+
+1. quale nuova classe di programmi diventa esprimibile;
+2. quale nuova proprietà del compilatore viene realizzata;
+3. quanto la fase avvicina a scrivere `talec` in TALE.
+
+Privilegiare la minima estensione **semantica** che produca un avanzamento
+sostanziale lungo la scala: espressioni → procedure → variabili locali → ambiti
+→ condizioni → cicli → strutture dati → riferimenti/memoria → moduli →
+compilazione separata → libreria fondamentale → compilatore in TALE →
+autocompilazione riproducibile.
+
+Non aprire normalmente una PNT per aumentare una soglia interna già descritta
+da una regola parametrica. Serve una PNT quando cambia una proprietà osservabile
+o un confine normativo secondo §20; codifica, contratti di risorse e limiti
+architetturali restano casi osservabili. PNT-0316 propone l'adozione formale di
+questo criterio e resta Bozza: non trattarla come canone Accettato.
+
+Per gli stadi del compilatore, indicare quali ingressi e uscite sono
+osservabili, deterministici e verificabili e quali restano incorporati. Mappa e
+stato operativo:
+[`docs/progetto/SCALA-AUTOSUFFICIENZA.md`](docs/progetto/SCALA-AUTOSUFFICIENZA.md).
+
+## 25. Profilo di autocompilazione e terminologia
+
+Ogni nuova capacità deve essere motivata rispetto al
+[`Profilo di autocompilazione TALE`](docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md)
+e superare le condizioni normative, semantiche, rappresentative, attuative,
+negative, riproducibili e di regressione definite dalla strategia. Il
+[`piano delle capacità`](docs/progetto/PIANO-DELLE-CAPACITA.md) orienta la
+successione e non crea canone.
+
+Prima di introdurre termini nuovi:
+
+1. consultare [`docs/terminologia/REPERTORIO.md`](docs/terminologia/REPERTORIO.md);
+2. distinguere parole riservate, costrutti, effetti semantici, nomi pubblici,
+   formati e identificatori storici;
+3. usare nella nuova prosa le forme italiane preferite;
+4. non rinominare nomi pubblici, formati, percorsi, estensioni o comandi senza
+   processo e migrazione espliciti; l'elenco concreto vive nella guida di
+   prodotto;
+5. conservare `Seed` nei nomi storici e usare **Fondazione** per il concetto;
+6. eseguire `make verifica-terminologia` dopo modifiche ai documenti controllati.
+
+Una modifica normativa, una modifica attuativa osservabile già coperta e una
+modifica interna non osservabile seguono percorsi distinti. La prima richiede
+una PNT; la seconda richiede prove, evidenze e aggiornamento dello stato ma non
+necessariamente una nuova PNT; la terza richiede revisione ordinaria e prove
+di regressione. Non aprire PNT per un solo aumento di soglia privo di effetto
+su codifica, risorse o interfacce osservabili.
 
 ---
 
@@ -403,4 +458,8 @@ Oltre a §13 e a `.cursor/rules/sicurezza-catena.mdc`:
 | Routing / playbook | [`docs/agentic/mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) |
 | Indice agentic | [`docs/agentic/README.md`](docs/agentic/README.md) |
 | Materiali ChatGPT / Codex | [`docs/chatgpt/LEGGIMI.md`](docs/chatgpt/LEGGIMI.md) |
+| Scala di autosufficienza | [`docs/progetto/SCALA-AUTOSUFFICIENZA.md`](docs/progetto/SCALA-AUTOSUFFICIENZA.md) |
+| Strategia di autocompilazione | [`docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md`](docs/progetto/STRATEGIA-DI-AUTOCOMPILAZIONE.md) |
+| Piano delle capacità | [`docs/progetto/PIANO-DELLE-CAPACITA.md`](docs/progetto/PIANO-DELLE-CAPACITA.md) |
+| Repertorio terminologico | [`docs/terminologia/README.md`](docs/terminologia/README.md) |
 | Regole metodo (Cursor) | `.cursor/rules/autonomia.mdc`, `qualità.mdc`, `sicurezza.mdc` |

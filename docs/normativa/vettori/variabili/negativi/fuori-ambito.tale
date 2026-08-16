@@ -1,0 +1,5 @@
+procedura prepara() restituisce Intero.
+sia valore: Intero = 42.
+restituisce valore.
+procedura principale() restituisce Intero.
+restituisce valore.

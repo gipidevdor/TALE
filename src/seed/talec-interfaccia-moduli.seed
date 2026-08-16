@@ -1,0 +1,199 @@
+# talec-interfaccia-moduli.seed — candidato PNT-0332 (Bozza).
+# Produce e consuma TALI v1: interfaccia binaria autonoma, parametrica nel
+# numero di simboli, separata dagli oggetti TALO.
+
+procedura Pack16Interfaccia(n: Naturale64) restituisce Elenco[Byte].
+  restituisce [ByteFunzioni(n), ByteFunzioni(n diviso 256)].
+
+procedura IdentificatoreInterfaccia(e: Elenco[Byte], i: Naturale64, n: Naturale64) restituisce Naturale64.
+  se n uguale 0; allora restituisce 0.; altrimenti sia ok: Naturale64 = 1.
+  sia k: Naturale64 = 0.
+  mentre k minore n; ripeti
+    sia b: Naturale64 = e[i più k].
+    se b minore 97; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    se b maggiore 122; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    sia k: Naturale64 = k più 1.
+  .
+  restituisce ok.
+
+procedura UgualeInterfaccia(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia k: Naturale64 = 0.
+  sia ok: Naturale64 = 1.
+  mentre k minore n; ripeti
+    se a[ai più k] diverso b[bi più k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    sia k: Naturale64 = k più 1.
+  .
+  restituisce ok.
+
+procedura ConCrcZeroInterfaccia(tali: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    se i minore 24; allora sia b: Byte = tali[i].; altrimenti sia b: Byte = 0.
+    se i maggiore 27; allora sia b: Byte = tali[i].; altrimenti sia b: Byte = b.
+    sia r: Elenco[Byte] = r più [b].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura ApplicaCrcInterfaccia(tali: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia crc: Elenco[Byte] = Pack32Funzioni(CrcFunzioni(tali, n)).
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore 24; ripeti
+    sia r: Elenco[Byte] = r più [tali[i]].
+    sia i: Naturale64 = i più 1.
+  .
+  sia r: Elenco[Byte] = r più crc.
+  sia i: Naturale64 = 28.
+  mentre i minore n; ripeti
+    sia r: Elenco[Byte] = r più [tali[i]].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+# `stringhe` contiene nomi NUL-terminati contigui; `lunghezze` ne descrive i
+# record. Il profilo corrente espone procedure (Intero) -> Intero.
+procedura InterfacciaModulo(nome_modulo: Elenco[Byte], dim_modulo: Naturale64, stringhe: Elenco[Byte], dim_stringhe: Naturale64, lunghezze: Elenco[Byte], quanti: Naturale64) restituisce Elenco[Byte].
+  se dim_modulo uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se dim_modulo maggiore 63; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se IdentificatoreInterfaccia(nome_modulo, 0, dim_modulo) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 16; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_stringhe maggiore 1024; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia record: Elenco[Byte] = [].
+  sia offset: Naturale64 = 0.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia lunghezza: Naturale64 = lunghezze[i].
+    se lunghezza uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se lunghezza maggiore 63; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se (offset più lunghezza) maggiore dim_stringhe; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se IdentificatoreInterfaccia(stringhe, offset, lunghezza) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se (offset più lunghezza) uguale dim_stringhe; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se stringhe[offset più lunghezza] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    sia record: Elenco[Byte] = record più Pack32Funzioni(offset) più Pack16Interfaccia(lunghezza) più [1,1,1,0,0,0].
+    sia offset: Naturale64 = offset più lunghezza più 1.
+    sia i: Naturale64 = i più 1.
+  .
+  se offset diverso dim_stringhe; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia totale: Naturale64 = 32 più dim_modulo più (quanti per 12) più dim_stringhe.
+  sia testata: Elenco[Byte] = [84,65,76,73,1,0,0,0] più Pack16Interfaccia(quanti) più Pack16Interfaccia(dim_modulo) più Pack16Interfaccia(12) più [0,0] più Pack32Funzioni(dim_stringhe) più Pack32Funzioni(totale) più [0,0,0,0,0,0,0,0].
+  sia senza_crc: Elenco[Byte] = testata più nome_modulo più record più stringhe.
+  sia risultato: Elenco[Byte] = ApplicaCrcInterfaccia(senza_crc, totale).
+  se ValidaInterfacciaModulo(risultato, totale) diverso 1; allora restituisce [].; altrimenti restituisce risultato.
+
+procedura NomeDuplicatoInterfaccia(tali: Elenco[Byte], base_record: Naturale64, base_stringhe: Naturale64, quanti_precedenti: Naturale64, offset: Naturale64, lunghezza: Naturale64) restituisce Naturale64.
+  sia j: Naturale64 = 0.
+  mentre j minore quanti_precedenti; ripeti
+    sia precedente: Naturale64 = base_record più (j per 12).
+    sia p_offset: Naturale64 = Leggi32Funzioni(tali, precedente).
+    sia p_lunghezza: Naturale64 = Leggi16Funzioni(tali, precedente più 4).
+    se p_lunghezza uguale lunghezza; allora sia stessi: Naturale64 = UgualeInterfaccia(tali, base_stringhe più p_offset, tali, base_stringhe più offset, lunghezza).; altrimenti sia stessi: Naturale64 = 0.
+    se stessi uguale 1; allora restituisce 1.; altrimenti sia j: Naturale64 = j più 1.
+    sia j: Naturale64 = j.
+  .
+  restituisce 0.
+
+procedura ValidaInterfacciaModulo(tali: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n minore 32; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi32Funzioni(tali, 0) diverso 1229734228; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali, 4) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali, 6) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia quanti: Naturale64 = Leggi16Funzioni(tali, 8).
+  sia dim_modulo: Naturale64 = Leggi16Funzioni(tali, 10).
+  se quanti uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 16; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_modulo uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_modulo maggiore 63; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali, 12) diverso 12; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali, 14) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia dim_stringhe: Naturale64 = Leggi32Funzioni(tali, 16).
+  se dim_stringhe maggiore 1024; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia attesa: Naturale64 = 32 più dim_modulo più (quanti per 12) più dim_stringhe.
+  se attesa diverso n; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(tali, 20) diverso n; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(tali, 28) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se IdentificatoreInterfaccia(tali, 32, dim_modulo) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia zero: Elenco[Byte] = ConCrcZeroInterfaccia(tali, n).
+  se Leggi32Funzioni(tali, 24) diverso CrcFunzioni(zero, n); allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia base_record: Naturale64 = 32 più dim_modulo.
+  sia base_stringhe: Naturale64 = base_record più (quanti per 12).
+  sia atteso_offset: Naturale64 = 0.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia r: Naturale64 = base_record più (i per 12).
+    sia offset: Naturale64 = Leggi32Funzioni(tali, r).
+    sia lunghezza: Naturale64 = Leggi16Funzioni(tali, r più 4).
+    se offset diverso atteso_offset; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se lunghezza uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se lunghezza maggiore 63; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se (offset più lunghezza) maggiore dim_stringhe; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se (offset più lunghezza) uguale dim_stringhe; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se IdentificatoreInterfaccia(tali, base_stringhe più offset, lunghezza) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se tali[base_stringhe più offset più lunghezza] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se tali[r più 6] maggiore 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se tali[r più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se tali[r più 6] uguale 0; allora sia parametro_atteso: Naturale64 = 0.; altrimenti sia parametro_atteso: Naturale64 = 1.
+    se tali[r più 8] diverso parametro_atteso; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se tali[r più 9] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se Leggi16Funzioni(tali, r più 10) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se NomeDuplicatoInterfaccia(tali, base_record, base_stringhe, i, offset, lunghezza) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    sia atteso_offset: Naturale64 = offset più lunghezza più 1.
+    sia i: Naturale64 = i più 1.
+  .
+  se atteso_offset diverso dim_stringhe; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TrovaSimboloInterfaccia(tali: Elenco[Byte], nome: Elenco[Byte], dim_nome: Naturale64) restituisce Naturale64.
+  sia quanti: Naturale64 = Leggi16Funzioni(tali, 8).
+  sia base_record: Naturale64 = 32 più Leggi16Funzioni(tali, 10).
+  sia base_stringhe: Naturale64 = base_record più (quanti per 12).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia r: Naturale64 = base_record più (i per 12).
+    sia offset: Naturale64 = Leggi32Funzioni(tali, r).
+    sia lunghezza: Naturale64 = Leggi16Funzioni(tali, r più 4).
+    se lunghezza uguale dim_nome; allora sia stessi: Naturale64 = UgualeInterfaccia(tali, base_stringhe più offset, nome, 0, dim_nome).; altrimenti sia stessi: Naturale64 = 0.
+    se stessi uguale 1; allora restituisce i più 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura NomeModuloMatematicaInterfaccia() restituisce Elenco[Byte].
+  restituisce [109,97,116,101,109,97,116,105,99,97].
+
+procedura StringheMatematicaInterfaccia() restituisce Elenco[Byte].
+  restituisce [105,110,99,114,101,109,101,110,116,97,0,114,97,100,100,111,112,112,105,97,0].
+
+procedura InterfacciaMatematicaCanone() restituisce Elenco[Byte].
+  restituisce InterfacciaModulo(NomeModuloMatematicaInterfaccia(), 10, StringheMatematicaInterfaccia(), 21, [10,9], 2).
+
+procedura TalecInterfacciaLibreria(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgenteLibreriaMultipla(s, n) diverso 1; allora restituisce [].; altrimenti restituisce InterfacciaMatematicaCanone().
+
+procedura ValidaInterfacciaMatematica(tali: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, n) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se TrovaSimboloInterfaccia(tali, KwIncrementaS(), 10) uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se TrovaSimboloInterfaccia(tali, KwRaddoppiaModuloS(), 9) uguale 0; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TalecModuloPrincipaleConInterfaccia(s: Elenco[Byte], n: Naturale64, tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgentePrincipaleMultiplo(s, n) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaMatematica(tali, dim_tali) diverso 1; allora restituisce [].; altrimenti restituisce TalecModuloPrincipaleMultiploCanone().
+
+procedura TalecModuliConInterfaccia(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  sia tali: Elenco[Byte] = TalecInterfacciaLibreria(libreria, dim_libreria).
+  se ValidaInterfacciaMatematica(tali, 87) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  sia oggetto_principale: Elenco[Byte] = TalecModuloPrincipaleConInterfaccia(principale, dim_principale, tali, 87).
+  se ValidaModuloPrincipaleMultiplo(oggetto_principale, 320) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  restituisce TaleldDueSimboli(TalecModuloLibreriaMultiplaCanone(), 216, oggetto_principale, 320).
+
+procedura TalecInterfacciaLibreriaCanone() restituisce Elenco[Byte].
+  restituisce TalecInterfacciaLibreria(TestoCanoneLibreriaMultiplaS(), 182).
+
+procedura TalecPrincipaleDaInterfacciaCanone() restituisce Elenco[Byte].
+  restituisce TalecModuloPrincipaleConInterfaccia(TestoCanonePrincipaleMultiploS(), 156, InterfacciaMatematicaCanone(), 87).
+
+procedura TalecModuliConInterfacciaCanone() restituisce Elenco[Byte].
+  restituisce TalecModuliConInterfaccia(TestoCanoneLibreriaMultiplaS(), 182, TestoCanonePrincipaleMultiploS(), 156).

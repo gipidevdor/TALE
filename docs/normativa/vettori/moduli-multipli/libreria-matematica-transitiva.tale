@@ -1,0 +1,4 @@
+modulo matematica.
+usa algebra.incrementa.
+esporta procedura duevolte(x: Intero) restituisce Intero.
+restituisce incrementa(incrementa(x)).
