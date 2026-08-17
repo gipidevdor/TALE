@@ -1,0 +1,50 @@
+{
+  "formato": "RI-generale-v1",
+  "procedure": [
+    {
+      "blocchi": [
+        {"istruzioni": [
+          {"destinazione": "%0", "operazione": "costante", "tipo": "Intero", "valore": 20},
+          {"destinazione": "%1", "lato": 0, "operando": "%0", "operazione": "inietta_somma", "tipo": "Somma[Intero,Intero]"},
+          {"destra": "caso_destro", "operazione": "salta_somma", "sinistra": "caso_sinistro", "valore": "%1"}
+        ], "nome": "ingresso"},
+        {"istruzioni": [
+          {"destinazione": "%2", "indice": 0, "operazione": "parametro_blocco", "tipo": "Intero"},
+          {"operazione": "restituisci", "valore": "%2"}
+        ], "nome": "caso_sinistro"},
+        {"istruzioni": [
+          {"destinazione": "%3", "indice": 0, "operazione": "parametro_blocco", "tipo": "Intero"},
+          {"operazione": "restituisci", "valore": "%3"}
+        ], "nome": "caso_destro"}
+      ],
+      "categoria": "funzione", "effetti": [], "nome": "sinistro", "parametri": [], "risultato": "Intero"
+    },
+    {
+      "blocchi": [
+        {"istruzioni": [
+          {"destinazione": "%0", "operazione": "costante", "tipo": "Intero", "valore": 22},
+          {"destinazione": "%1", "lato": 1, "operando": "%0", "operazione": "inietta_somma", "tipo": "Somma[Intero,Intero]"},
+          {"destra": "caso_destro", "operazione": "salta_somma", "sinistra": "caso_sinistro", "valore": "%1"}
+        ], "nome": "ingresso"},
+        {"istruzioni": [
+          {"destinazione": "%2", "indice": 0, "operazione": "parametro_blocco", "tipo": "Intero"},
+          {"operazione": "restituisci", "valore": "%2"}
+        ], "nome": "caso_sinistro"},
+        {"istruzioni": [
+          {"destinazione": "%3", "indice": 0, "operazione": "parametro_blocco", "tipo": "Intero"},
+          {"operazione": "restituisci", "valore": "%3"}
+        ], "nome": "caso_destro"}
+      ],
+      "categoria": "funzione", "effetti": [], "nome": "destro", "parametri": [], "risultato": "Intero"
+    },
+    {
+      "blocchi": [{"istruzioni": [
+        {"argomenti": [], "destinazione": "%0", "operazione": "chiama", "procedura": "sinistro", "tipo": "Intero"},
+        {"argomenti": [], "destinazione": "%1", "operazione": "chiama", "procedura": "destro", "tipo": "Intero"},
+        {"destinazione": "%2", "operandi": ["%0", "%1"], "operazione": "somma", "tipo": "Intero"},
+        {"operazione": "restituisci", "valore": "%2"}
+      ], "nome": "ingresso"}],
+      "categoria": "funzione", "effetti": [], "nome": "principale", "parametri": [], "risultato": "Intero"
+    }
+  ]
+}

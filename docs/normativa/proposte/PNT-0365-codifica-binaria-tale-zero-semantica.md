@@ -4,7 +4,7 @@ titolo: "Codifica binaria della TALE-0 semantica v1"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-17
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -29,12 +29,12 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
+| Creata / aggiornata | 2026-08-16 / 2026-08-17 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0006, PNT-0318, PNT-0363 |
 | Grado | G2 |
-| Stato attuativo | Produttore Seed per procedure, funzioni pure, applicazioni, alternative, sottrazione provata e ricorsione diretta o mutua disciplinata |
+| Stato attuativo | Produttore Seed per procedure, funzioni pure, applicazioni, alternative, sottrazione provata, prodotto e ricorsione diretta o mutua disciplinata |
 
 ## 2. Abstract
 
@@ -95,7 +95,8 @@ Ogni record usa etichetta `1`, dimensione totale `u32` e carico:
 6. numero di effetti `u8`, seguito dagli effetti;
 7. corpo preceduto da dimensione `u32`.
 
-Il tipo `Intero` usa etichetta `1`; `Logico` usa etichetta `2`. Il profilo
+Il tipo `Intero` usa etichetta `1`; `Logico` usa etichetta `2`. PNT-0372
+assegna `3` a `Prodotto[Intero,Intero]`. Il profilo
 iniziale ammette al massimo due parametri, risultato `Intero` e nessun effetto. L'ordine delle dichiarazioni è
 l'ordine semantico del modulo e ne determina gli indici.
 
@@ -109,21 +110,36 @@ l'ordine semantico del modulo e ne determina gli indici.
 | 13 | operazione: tipo, operatore, quantità operandi, operandi dimensionati |
 | 14 | uguaglianza: tipo `Logico`, quantità `2`, operandi dimensionati |
 | 15 | alternativa: tipo, condizione e due rami dimensionati |
+| 16 | prodotto PNT-0372: tipo `3`, arità `2`, componenti dimensionate |
+| 17 | accesso totalizzato PNT-0372: tipo `1`, prodotto, indice e ripiego dimensionati |
+| 18 | legame composto PNT-0374: tipo risultato `1`, tipo legato `3`, indice, inizializzatore e corpo dimensionati |
+| 19 | riferimento locale PNT-0374: tipo `3`, categoria `2`, indice `u8` |
 
 L'operatore `1` è la somma; l'operatore `2` è la sottrazione controllata, ammessa
 nel profilo iniziale soltanto fra due letterali quando il sinistro non è minore
-del destro. Ogni applicazione ripete tipi dei parametri e del
+del destro; l'operatore `3` è il prodotto nel profilo compatibile PNT-0367.
+Ogni applicazione ripete tipi dei parametri e del
 risultato, quindi la firma può essere verificata senza consultare il sorgente.
-I riferimenti locali per nome non sono ammessi nel profilo iniziale.
+I riferimenti locali generali per nome non sono ammessi nel profilo iniziale;
+PNT-0374 assegna un indice risolto al solo legame composto ristretto.
 
 ### 5.4 Conversione iniziale
 
-Il produttore Seed riceve una `T0F1`, `T0S1` o `T0K1` già convalidata, risolve chiamate
+Il produttore Seed riceve una `T0F1`, `T0S1`, `T0D1`, `T0A1` o `T0K1` già convalidata, risolve chiamate
 in indici di dichiarazione, trasforma parametri in riferimenti per indice e
 scarta la tabella di provenienza. I tag di uguaglianza e selezione sono ammessi
 soltanto sotto firma `T0S1` o `T0K1`. `T0K1` usa record di categoria funzione e accetta
 soltanto dichiarazioni `funzione`; le forme d'ingresso restano ponti di
 migrazione e non vengono rinominate.
+PNT-0372 ammette da `T0D1` soltanto una coppia letterale indicizzata da zero o
+uno con ripiego letterale e conserva prodotto, indice e ripiego prima della
+specializzazione RIG1.
+PNT-0373 ammette da `T0A1` un solo vettore binario letterale nominato e un
+accesso statico monouso; risolve ed elimina il legame immutabile, producendo le
+stesse forme 16 e 17 senza nuovi codici.
+PNT-0374 ammette due accessi complementari allo stesso vettore: conserva una
+sola forma 16 mediante il legame 18 e due riferimenti locali 19, poi abbassa
+entrambi gli accessi senza duplicare la costruzione RIG1.
 
 ## 6. Proprietà
 
@@ -136,22 +152,28 @@ codifica non è una RI e non descrive ordine dei blocchi, registri o indirizzi.
 1. I sette vettori positivi PNT-0318, le loro sette varianti `funzione`, quattro
    vettori senza legami locali di PNT-0320, un'alternativa funzionale su parametro,
    una sottrazione letterale provata, una ricorsione diretta disciplinata, una
-   coppia mutuamente ricorsiva, una chiamata aciclica in avanti e due riduzioni ricorsive composte
-   producono `T0Z1` equivalenti all'oracolo.
+   componente mutuamente ricorsiva di tre funzioni, una riduzione ricorsiva
+   ramificata, un corpo con due destinazioni ricorsive, una chiamata aciclica in
+   avanti, due riduzioni ricorsive composte e il fattoriale moltiplicativo
+   e i prodotti centrale diretto, nominato e riusato producono trentadue `T0Z1`
+   equivalenti all'oracolo.
 2. Due produzioni Seed dello stesso ingresso coincidono byte per byte.
 3. Il canone costruito in seedbc sulla macchina Seed coincide con l'interprete.
-4. Firma, profilo, troncamento, etichetta, tipo, indice parametro e chiamata corrotti sono rifiutati.
+4. Firma, profilo, troncamento, etichetta, tipo, indice parametro, chiamata,
+   prodotto statico oltre `u16`, tre accessi T0D1, cinque T0A1 e dodici T0Z1 fuori profilo
+   sono rifiutati.
 5. Il documento decodificato non contiene il testo sorgente né scostamenti in esso.
 
 ## 8. Rischi e interazioni
 
-Il profilo non copre ancora legami locali, componenti ricorsive con più di due
-funzioni o corpi ricorsivi diversi dalla forma protetta iniziale e dalle sue
-catene di somme scalari. Non va
+Il profilo non copre ancora legami locali generali o corpi ricorsivi diversi dalla forma
+protetta con al massimo due destinazioni e dalle sue
+catene di somme o prodotti scalari. Non va
 presentato come attuazione completa di PNT-0363. La
 conversione da una forma storica è un passaggio di migrazione: il traguardo
 resta la produzione diretta dalla parte anteriore completa. La ricorsione mutua
-attuata è limitata a due archi reciproci `n meno 1`, uno per corpo. L'alternativa è
+attuata richiede che ogni destinazione su archi `n meno 1` possa raggiungere di
+nuovo il corpo d'origine; un corpo può usare al massimo due destinazioni. L'alternativa è
 pura: entrambi i rami provengono da `T0S1` o `T0K1` e non introducono controllo di flusso.
 
 ## 9. Evoluzione e compatibilità
@@ -159,17 +181,17 @@ pura: entrambi i rami provengono da `T0S1` o `T0K1` e non introducono controllo 
 L'aggiunta di etichette può restare compatibile se i consumatori rifiutano le
 forme sconosciute. Cambi a campi esistenti o alla loro interpretazione
 richiedono una nuova firma. Il prossimo incremento generalizza la validazione
-da componenti di due funzioni a componenti ricorsive generali e a operatori ulteriori
+da componenti funzionali a corpi ricorsivi generali e a operatori ulteriori
 prima dell'abbassamento in RI.
 
 ## 10. Profili
 
 Profilo iniziale: procedure e funzioni pure, zero…due parametri `Intero`, letterali
-`0…65.535`, riferimenti a parametro, somma, sottrazione controllata fra letterali
+`0…65.535`, riferimenti a parametro, somma, prodotto PNT-0367, sottrazione controllata fra letterali
 o come decremento unitario dell'arco ricorsivo,
 applicazioni, uguaglianza, alternativa pura e ricorsione unaria protetta diretta
-o mutua fra esattamente due funzioni,
-anche composta con catene di somme scalari;
+o mutua in una componente ciclica funzionale, con una o più chiamate verso non
+più di due destinazioni, anche composte con catene di somme o prodotti scalari;
 sono esclusi i legami locali.
 
 ## 11. Domande aperte

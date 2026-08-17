@@ -1,6 +1,6 @@
 # Indice delle Proposte Normative TALE (PNT)
 
-Ultimo aggiornamento: 2026-08-16.
+Ultimo aggiornamento: 2026-08-17.
 
 | Numero | Titolo | Stato | File |
 | ---: | --- | --- | --- |
@@ -370,6 +370,16 @@ Ultimo aggiornamento: 2026-08-16.
 | 0363 | TALE-0 semantica v1 | Bozza | [PNT-0363-tale-zero-semantica-v1.md](proposte/PNT-0363-tale-zero-semantica-v1.md) |
 | 0364 | RI generale a blocchi v1 | Bozza | [PNT-0364-ri-generale-a-blocchi-v1.md](proposte/PNT-0364-ri-generale-a-blocchi-v1.md) |
 | 0365 | Codifica binaria della TALE-0 semantica v1 | Bozza | [PNT-0365-codifica-binaria-tale-zero-semantica.md](proposte/PNT-0365-codifica-binaria-tale-zero-semantica.md) |
+| 0366 | Codifica binaria della RI generale v1 | Bozza | [PNT-0366-codifica-binaria-ri-generale.md](proposte/PNT-0366-codifica-binaria-ri-generale.md) |
+| 0367 | Profilo moltiplicativo dei confini centrali | Bozza | [PNT-0367-profilo-moltiplicativo-confini-centrali.md](proposte/PNT-0367-profilo-moltiplicativo-confini-centrali.md) |
+| 0368 | Valori fra blocchi nella RI generale | Bozza | [PNT-0368-valori-fra-blocchi-ri-generale.md](proposte/PNT-0368-valori-fra-blocchi-ri-generale.md) |
+| 0369 | Prodotto binario nella RI generale | Bozza | [PNT-0369-prodotto-binario-ri-generale.md](proposte/PNT-0369-prodotto-binario-ri-generale.md) |
+| 0370 | Somma binaria e analisi totale nella RI generale | Bozza | [PNT-0370-somma-binaria-ri-generale.md](proposte/PNT-0370-somma-binaria-ri-generale.md) |
+| 0371 | Prodotto binario nei confini centrali | Bozza | [PNT-0371-prodotto-binario-nei-confini-centrali.md](proposte/PNT-0371-prodotto-binario-nei-confini-centrali.md) |
+| 0372 | Migrazione del prodotto centrale nella catena Seed | Bozza | [PNT-0372-migrazione-prodotto-centrale-seed.md](proposte/PNT-0372-migrazione-prodotto-centrale-seed.md) |
+| 0373 | Prodotto nominato nei confini centrali | Bozza | [PNT-0373-prodotto-nominato-nei-confini-centrali.md](proposte/PNT-0373-prodotto-nominato-nei-confini-centrali.md) |
+| 0374 | Riuso del prodotto locale nei confini centrali | Bozza | [PNT-0374-riuso-prodotto-locale-nei-confini-centrali.md](proposte/PNT-0374-riuso-prodotto-locale-nei-confini-centrali.md) |
+| 0375 | Produzione diretta della TALE-0 centrale | Bozza | [PNT-0375-produzione-diretta-tale-zero-centrale.md](proposte/PNT-0375-produzione-diretta-tale-zero-centrale.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
 **Bozze** di razionalizzazione; PNT-0316 propone anche il criterio semantico di
@@ -427,7 +437,27 @@ PNT-0361 definisce il calcolo fondamentale; PNT-0362 distingue funzione pura,
 procedura ed effetti dichiarati; PNT-0363 propone una TALE-0 semantica centrale;
 PNT-0364 propone una RI generale a blocchi e ne prova nell'oracolo la catena
 fino al Mach-O con uscita 55; PNT-0365 propone `T0Z1`, prima codifica binaria
-centrale, e ne attua nel prodotto Seed procedure, funzioni e alternative pure.
+centrale, e ne attua nel prodotto Seed procedure, funzioni e alternative pure;
+PNT-0366 propone `RIG1` e ne attua nel prodotto Seed produzione, validazione
+strutturale e semantica, abbassamento AArch64/TALO e collegamento Mach-O in uno
+stadio separato, con diagnostica `TRG1` sui rifiuti; PNT-0367 propone il
+profilo compatibile del prodotto e lo dimostra fino a `MUL` AArch64 e al
+Mach-O con `fattoriale(5) = 120`; PNT-0368 propone parametri di blocco e archi
+con argomenti, rendendo la selezione un valore trasportabile fino al Mach-O;
+PNT-0369 aggiunge alla RI un prodotto binario immutabile, due proiezioni
+statiche e la relativa disposizione interna nel frame del backend Seed;
+PNT-0370 aggiunge una somma binaria locale e un terminale esaustivo che
+trasferisce il contenuto al parametro del ramo selezionato; PNT-0371 riusa la
+coppia letterale di PNT-0323 nel confine TALE-0 centrale e la specializza nel
+prodotto RIG1 esistente quando indice e ripiego sono letterali; PNT-0372 porta
+la stessa migrazione nella parte anteriore Seed da `T0D1` a `T0Z1`, conserva la
+categoria di procedura senza effetti e chiude il percorso fino al Mach-O;
+PNT-0373 risolve un vettore binario locale `T0A1`, elimina il legame immutabile
+monouso e lo normalizza nello stesso prodotto centrale e nella stessa RIG1;
+PNT-0374 conserva invece il legame composto quando entrambe le componenti sono
+usate, producendo una sola costruzione e due proiezioni nella RIG1; PNT-0375
+produce direttamente la stessa `T0Z1` dal sorgente senza materializzare `T0A1`
+nel percorso candidato.
 Non definiscono ancora un
 sistema di moduli generale o capacità dinamica, non
 sostituiscono la serie vigente e non autorizzano estensioni implicite. Ogni

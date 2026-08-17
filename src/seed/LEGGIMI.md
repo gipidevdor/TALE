@@ -23,9 +23,13 @@ PNT-0005.
 | [`talec.seed`](talec.seed) | F2/F3a…F3km: parser LL(1) consolidato, diagnostiche, A64 e TALO |
 | [`talec.seedbc.*`](talec.seedbc.bin) | Seedbc VM ingresso `TalecExit42` → A64 |
 | [`talec-talo.seedbc.*`](talec-talo.seedbc.bin) | Seedbc VM ingresso `TalecTaloExit42` → TALO |
-| [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318…0328/0350…0358 Bozze: parte posteriore AArch64, ingresso RIM1 esterno e diagnostica TRD1 |
-| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318…0328/0351…0356 Bozze: parser, forme `T0F1`…`T0B1`, `T0Q1`, `T0L1`, `T0N1` e `T0W1`, ambiti, tipi, UTF-8 e diagnostica TFD1 |
-| [`talec-tale0-semantica.seedbc.*`](talec-tale0-semantica.seedbc.bin) | PNT-0365 Bozza: prodotto Seed `T0F1`/`T0S1`/`T0K1` → TALE-0 centrale binaria `T0Z1`, senza sorgente incorporato |
+| [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318…0328/0350…0358/0366…0375 Bozze: parti posteriori AArch64 per RIM1 e RIG1, `MUL`, parametri di blocco, prodotto e somma binari, ingressi separati e diagnostiche TRD1/TRG1 |
+| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318…0328/0351…0356/0365…0375 Bozze: parser storico, prima produzione diretta `TALE → T0Z1`, migrazione dei formati storici, legame composto condiviso, abbassamento RIG1, ambiti, tipi, UTF-8 e diagnostica TFD1 |
+| [`talec-tale0-semantica.seedbc.*`](talec-tale0-semantica.seedbc.bin) | PNT-0365/0367/0372…0375 Bozze: prodotto Seed dai formati storici o dal primo ingresso diretto alla TALE-0 centrale binaria `T0Z1`, senza sorgente incorporato |
+| [`talec-rig1.seedbc.*`](talec-rig1.seedbc.bin) | PNT-0366/0372…0375 Bozze: abbassatore Seed `T0Z1` → RI generale binaria `RIG1`, con categorie funzione/procedura e prodotti diretto, nominato e riusato; RIM1 resta invariata |
+| [`talec-rig1-validatore.seedbc.*`](talec-rig1-validatore.seedbc.bin) | PNT-0366 Bozza: validatore Seed strutturale e semantico `RIG1`, incluse firme di chiamata, nomi, raggiungibilità e sottrazione guardata |
+| [`talec-rig1-backend.seedbc.*`](talec-rig1-backend.seedbc.bin) | PNT-0366 Bozza: parte posteriore Seed `RIG1` → AArch64/TALO oppure diagnostica TRG1 |
+| [`taleld-rig1.seedbc.*`](taleld-rig1.seedbc.bin) | PNT-0004 e PNT-0364/0366 Bozze: TALO RIG1 → Mach-O pre-firma oppure diagnostica TRG1 |
 | [`talec-funzioni-e2e.seedbc.*`](talec-funzioni-e2e.seedbc.bin) | VM: sorgente → TALE-0 → TALO → Mach-O pre-firma |
 | [`talec-funzioni.seedbc.*`](talec-funzioni.seedbc.bin) | Seedbc VM → TALO funzioni da 274 byte |
 | [`talec-funzioni-macho.seedbc.*`](talec-funzioni-macho.seedbc.bin) | Seedbc VM → Mach-O pre-firma da 20.480 byte |
@@ -226,12 +230,52 @@ posseduto dal frame e fino a due prestiti immutabili call-scoped distinti. Le PN
 
 Il terzo comando confronta sette procedure, le loro sette varianti `funzione`,
 quattro selezioni pure, inclusa quella annidata, un'alternativa funzionale su
-parametro, una sottrazione letterale provata, tre forme di ricorsione diretta
-disciplinata, una coppia mutuamente ricorsiva e una chiamata aciclica in avanti
+parametro, una sottrazione letterale provata, il fattoriale moltiplicativo, tre forme di ricorsione diretta
+disciplinata, una riduzione ramificata, un corpo con due destinazioni, una coppia
+e una componente di tre funzioni mutuamente ricorsive,
+oltre a una chiamata aciclica in avanti,
 con la TALE-0 semantica centrale;
 inoltre rifiuta ingressi ostili. Il quarto ricostruisce ed
-esegue sulla macchina Seed il produttore `T0Z1`. Questo passaggio aggiunge uno
-strumento di bootstrap, non una capacità al linguaggio TALE-Seed.
+esegue sulla macchina Seed il produttore `T0Z1`. `make verifica-rig1-seed` e
+`make prova-talec-rig1-vm` verificano poi l'abbassatore `T0Z1` → `RIG1`,
+byte-identico all'oracolo da 527 byte e capace di conservare Fibonacci 55;
+il profilo PNT-0367 produce inoltre una RIG1 da 253 byte per fattoriale(5),
+insieme al validatore strutturale e semantico e alla parte posteriore
+`RIG1` → AArch64/TALO eseguiti come seedbc. Il TALO risultante misura 871 byte
+ed è byte-identico all'oracolo; il TALO moltiplicativo misura 495 byte e
+contiene `MUL` reale. PNT-0368 aggiunge un parametro di blocco e un arco con
+argomento: la RIG1 da 245 byte produce un TALO da 478 byte e uscita 42.
+PNT-0369 aggiunge un prodotto RI locale di due interi: costruzione e due
+proiezioni attraversano la RIG1 da 95 byte, il TALO da 316 byte e il Mach-O
+con uscita 42, senza aggiungere sintassi a TALE-Seed.
+PNT-0370 aggiunge una somma RI locale: entrambe le iniezioni attraversano un
+terminale esaustivo verso blocchi parametrizzati; la RIG1 da 305 byte produce
+un TALO da 572 byte e un Mach-O con uscita 42.
+PNT-0371 non estende TALE-Seed: l'oracolo della parte anteriore specializza una
+coppia TALE statica nella RIG1 esistente da 80 byte; validatore, backend e
+collegatore Seed producono un TALO da 292 byte e un Mach-O con uscita 42.
+PNT-0372 chiude il tratto ospitante senza aggiungere costrutti a TALE-Seed: la
+parte anteriore Seed produce T0D1 da 119 byte, la migra nella T0Z1 composta da
+76 byte e la abbassa nella stessa RIG1 da 80 byte. La macchina Seed esegue tutti
+gli stadi fino al Mach-O con uscita 42; la categoria `procedura` resta distinta.
+PNT-0373 porta nello stesso percorso il primo prodotto nominato: il vettore
+binario locale di `accesso-diretto.tale` attraversa T0A1 da 159 byte, viene
+risolto e normalizzato nella T0Z1 da 76 byte, quindi produce RIG1 da 80 byte,
+TALO da 292 byte e Mach-O con uscita 42. Il legame monouso non diventa memoria.
+PNT-0374 conserva invece un legame composto T0Z1 quando entrambe le componenti
+sono usate: T0A1 da 196 byte diventa T0Z1 da 130 byte, quindi RIG1 da 95 byte
+con una sola costruzione, due proiezioni, TALO da 316 byte e uscita 42. Il
+seedbc transitorio del percorso migrato misura 61.892 byte, sotto il limite di
+65.536. PNT-0375 rende diretto il percorso candidato `TALE → T0Z1`: condivide
+scanner e parser, non materializza T0A1 e riduce il seedbc transitorio a 32.825
+byte. La T0Z1 da 130 byte è byte-identica a quella migrata; due varianti
+testuali reali sono accettate e cinque forme fuori profilo sono rifiutate.
+Quattro ingressi oltre il profilo di risorse sono
+rifiutati con diagnostica `TRG1` prima dell'emissione. Il quarto artefatto `taleld-rig1.seedbc`
+consuma il solo TALO, produce il Mach-O pre-firma da 20.480 byte byte-identico,
+diagnostica cinque TALO ostili e termina con stato 55, 120 o 42 dopo la firma ad hoc.
+Questi passaggi aggiungono strumenti di bootstrap, non capacità al linguaggio
+TALE-Seed.
 
 ## `taleas` (questo file / `taleas.seed`)
 

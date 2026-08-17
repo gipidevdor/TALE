@@ -1,6 +1,6 @@
 # Makefile — target di supporto della catena TALE
 .PHONY: FORCE help docs-check agent-check talenorma exit42-ref verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-onda-c verifica-onda-f-host verifica-onda-f-vm verifica-funzioni-tale verifica-variabili-tale verifica-selezione-tale verifica-controllo-tale verifica-iterazione-tale verifica-dati-tale verifica-aggregati-tale verifica-passaggio-aggregati-tale verifica-memoria-tale verifica-prestiti-tale verifica-doppio-prestito-tale verifica-ri-minima-tale prova-talec-ri-minima-vm verifica-moduli-tale verifica-moduli-sorgente-tale verifica-moduli-multipli-tale verifica-interfaccia-moduli-tale verifica-codegen-interfaccia-tale verifica-importi-parametrici-tale verifica-firme-interfaccia-tale verifica-firme-binarie-tale verifica-tre-moduli-tale verifica-dipendenza-transitiva-tale verifica-grafo-diamante-tale verifica-ordine-oggetti-tale verifica-pacchetto-oggetti-tale verifica-pacchetto-parametrico-tale verifica-grafo-metadati-tale verifica-ordinamento-topologico-tale verifica-piano-parametrico-tale verifica-pacchetto-topologico-tale verifica-emissione-generale-tale verifica-frontend-funzioni-seed prova-talec-funzioni-vm prova-taleld-moduli-vm prova-talec-moduli-sorgente-vm prova-talec-moduli-multipli-vm prova-talec-interfaccia-moduli-vm prova-talec-codegen-interfaccia-vm prova-talec-importi-parametrici-vm prova-talec-firme-interfaccia-vm prova-talec-firme-binarie-vm prova-talec-tre-moduli-vm prova-talec-dipendenza-transitiva-vm prova-talec-grafo-diamante-vm prova-taleld-ordine-oggetti-vm prova-taleld-pacchetto-oggetti-vm prova-taleld-pacchetto-parametrico-vm prova-taleld-grafo-metadati-vm prova-taleld-ordinamento-topologico-vm prova-taleld-piano-parametrico-vm prova-taleld-pacchetto-topologico-vm prova-taleld-emissione-generale-vm prova-talec-variabili-vm prova-talec-selezione-vm prova-talec-controllo-vm prova-talec-iterazione-vm prova-talec-dati-vm prova-talec-aggregati-vm prova-talec-passaggio-aggregati-vm prova-taleas-exit42 prova-taleas-catalogo prova-taleld-exit42 prova-talec-exit42 prova-talec-catena-vm prova-talec-talo-catena-vm prova-talec-e2e-vm prova-exit42-run verifica-seedbc verifica-seed-lower verifica-seed-lower-prodotto verifica-seed-lower-talec verifica-seed-lower-taleld-strutturato verifica-seed-lower-hex-e2 verifica-abbassa-host verifica-exit42-tale verifica-profili-f3-tale verifica-talec-seedbc seed-run-taleas seed-run-taleld seed-run-taleld-strutturato seed-run-talec seed-run-talec-talo
-.PHONY: verifica-terminologia verifica-funzionale-ricorsivo-tale verifica-nucleo-semantico-tale prova-nucleo-semantico-run verifica-tale0-semantica-seed prova-talec-tale0-semantica-vm verifica-norma verifica-bootstrap verifica-compilatore verifica-ri verifica-piattaforma verifica-end-to-end
+.PHONY: verifica-terminologia verifica-funzionale-ricorsivo-tale verifica-nucleo-semantico-tale prova-nucleo-semantico-run verifica-tale0-semantica-seed prova-talec-tale0-semantica-vm verifica-rig1-seed prova-talec-rig1-vm verifica-norma verifica-bootstrap verifica-compilatore verifica-ri verifica-piattaforma verifica-end-to-end
 
 FORCE:
 
@@ -49,10 +49,12 @@ help:
 	@echo "  make verifica-onda-f-vm — F2b VM (macOS arm64): seed-run-* + lower fixture + e2e"
 	@echo "  make verifica-funzioni-tale — PNT-0318…0328 prodotto Seed; include oracolo PNT-0360"
 	@echo "  make verifica-funzionale-ricorsivo-tale — PNT-0360 Bozza: oracolo ricorsivo nativo; Seed/RIM1 esclusi"
-	@echo "  make verifica-nucleo-semantico-tale — PNT-0361…0364: TALE-0 centrale e RI generale"
-	@echo "  make prova-nucleo-semantico-run — firma ed esegue Fibonacci 55 su Apple Silicon"
-	@echo "  make verifica-tale0-semantica-seed — PNT-0365: prodotto Seed T0F1 → T0Z1"
+	@echo "  make verifica-nucleo-semantico-tale — PNT-0361…0375: TALE-0/RI, ricorsione, prodotti e somme"
+	@echo "  make prova-nucleo-semantico-run — firma ed esegue Fibonacci 55, fattoriale 120 e unione 42"
+	@echo "  make verifica-tale0-semantica-seed — PNT-0365/0367/0372…0375: profili storici o sorgente diretto → T0Z1"
 	@echo "  make prova-talec-tale0-semantica-vm — esegue il produttore T0Z1 sulla macchina Seed"
+	@echo "  make verifica-rig1-seed — PNT-0364/0366…0375: sorgente/T0Z1/RIG1 → TALO → Mach-O, con TRG1"
+	@echo "  make prova-talec-rig1-vm — esegue produttore, validatore, backend e collegatore RIG1 sulla macchina Seed"
 	@echo "  make verifica-norma — livello concettuale: documentazione, PNT e ambiente agentic"
 	@echo "  make verifica-bootstrap — livello concettuale: fondazione, formati e macchina Seed"
 	@echo "  make verifica-compilatore — livello concettuale: profilo aritmetico e nucleo semantico"
@@ -483,14 +485,26 @@ prova-talec-tale0-semantica-vm:
 	@chmod +x strumenti/prova-talec-tale0-semantica-vm.py
 	python3 strumenti/prova-talec-tale0-semantica-vm.py
 
+verifica-rig1-seed:
+	@chmod +x strumenti/verifica-rig1-seed.py
+	python3 strumenti/verifica-rig1-seed.py
+	python3 strumenti/seed-emit-strutturato.py --talec-rig1
+	python3 strumenti/seed-emit-strutturato.py --talec-rig1-validatore
+	python3 strumenti/seed-emit-strutturato.py --talec-rig1-backend
+	python3 strumenti/seed-emit-strutturato.py --taleld-rig1
+
+prova-talec-rig1-vm:
+	@chmod +x strumenti/prova-talec-rig1-vm.py
+	python3 strumenti/prova-talec-rig1-vm.py
+
 # Livelli concettuali; i bersagli storici restano compatibili e componibili.
 verifica-norma: docs-check agent-check
 
 verifica-bootstrap: verifica-vettori verifica-decode verifica-talo verifica-negativi verifica-seed verifica-seedbc verifica-tale0-semantica-seed
 
-verifica-compilatore: verifica-exit42-tale verifica-profili-f3-tale verifica-nucleo-semantico-tale verifica-tale0-semantica-seed
+verifica-compilatore: verifica-exit42-tale verifica-profili-f3-tale verifica-nucleo-semantico-tale verifica-tale0-semantica-seed verifica-rig1-seed
 
-verifica-ri: verifica-ri-minima-tale verifica-nucleo-semantico-tale
+verifica-ri: verifica-ri-minima-tale verifica-nucleo-semantico-tale verifica-rig1-seed
 
 verifica-piattaforma: verifica-vettori verifica-decode verifica-talo verifica-negativi
 

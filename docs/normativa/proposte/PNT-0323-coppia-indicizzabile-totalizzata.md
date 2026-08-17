@@ -142,9 +142,12 @@ TALO ed eseguono il Mach-O prodotto tramite Seed VM con uscita 42.
 
 ## 9. Evoluzione e compatibilità
 
-Le firme precedenti restano invariate. Il passo successivo è rendere gli
-aggregati nominabili e di lunghezza variabile, definendone layout e ABI senza
-introdurre alias impliciti.
+Le firme precedenti restano invariate. PNT-0371 propone di riusare il
+sottoinsieme con indice statico nel confine semantico centrale e nel prodotto
+RIG1 locale, senza modificare `T0D1`; PNT-0372 propone la migrazione effettiva
+da `T0D1` nella catena Seed. Il passo successivo generale è rendere
+gli aggregati nominabili e di lunghezza variabile, definendone layout e ABI
+senza introdurre alias impliciti.
 
 ## 10. Profili
 

@@ -25,7 +25,7 @@ Artefatti documentali e binari di riferimento per il traguardo «eseguibile 42»
 | [moduli-multipli/](moduli-multipli/) | PNT-0331…0347 Bozze: TALI v1, diamante condiviso, TALP, piano topologico ed emissione generale |
 | [ri-minima/](ri-minima/) | PNT-0350…0358 Bozze: riferimento RIM1 diretto, ingresso esterno e diagnostica TRD1 |
 | [funzionale-ricorsivo/](funzionale-ricorsivo/) | PNT-0360 Bozza: Fibonacci ricorsivo e rifiuti della disciplina di diminuzione |
-| [nucleo-semantico/](nucleo-semantico/) | PNT-0361…0364 Bozze: `funzione`, TALE-0 centrale, RI generale a blocchi e Fibonacci 55 |
+| [nucleo-semantico/](nucleo-semantico/) | PNT-0361…0375 Bozze: `funzione`, TALE-0 centrale, prima produzione diretta, RI generale, `RIG1` binaria, Fibonacci 55, fattoriale 120, unione 42, prodotti diretto/nominato/riusato/RI e somma binaria 42 |
 
 SPEC bootstrap (algoritmi, non implementazione host):
 [`../../../src/bootstrap/SPEC-assemblatore.md`](../../../src/bootstrap/SPEC-assemblatore.md),
@@ -75,8 +75,9 @@ python3 strumenti/macho42-ref.py --no-sign \
 | `make verifica-emissione-generale-tale` | [`verifica-emissione-generale-tale.py`](../../../strumenti/verifica-emissione-generale-tale.py) | PNT-0347/0348 Bozza: layout N=2…5, `CALL26`, quinto fornitore reale, rinomina e negativi |
 | `make verifica-ri-minima-tale` | [`verifica-ri-minima-tale.py`](../../../strumenti/verifica-ri-minima-tale.py) | PNT-0350…0358 Bozze: RIM1, ingresso esterno, parte posteriore e diagnostiche negative |
 | `make verifica-funzionale-ricorsivo-tale` | [`verifica-funzioni-tale.py`](../../../strumenti/verifica-funzioni-tale.py) | PNT-0360 Bozza: oracolo TALE-0 testuale → AArch64 → TALO → Mach-O, `fibonacci(10) = 55`; non prodotto Seed/RIM1 |
-| `make verifica-nucleo-semantico-tale` | [`verifica-nucleo-semantico-tale.py`](../../../strumenti/verifica-nucleo-semantico-tale.py) | PNT-0361…0364 Bozze: TALE-0 semantica → RI a blocchi → AArch64/TALO/Mach-O e cinque RI ostili |
-| `make verifica-tale0-semantica-seed` | [`verifica-tale0-semantica-seed.py`](../../../strumenti/verifica-tale0-semantica-seed.py) | PNT-0365 Bozza: venticinque forme `T0F1`/`T0S1`/`T0K1` → `T0Z1`, incluse catene ricorsive di somme e una coppia mutuamente ricorsiva; confronto semantico e ventitré ingressi ostili |
+| `make verifica-nucleo-semantico-tale` | [`verifica-nucleo-semantico-tale.py`](../../../strumenti/verifica-nucleo-semantico-tale.py) | PNT-0361…0375 Bozze: RI a blocchi, RIG1 canoniche, AArch64/TALO/Mach-O, Fibonacci 55, fattoriale 120, unione, prodotti diretto/nominato/riusato/RI e somma binaria 42 |
+| `make verifica-tale0-semantica-seed` | [`verifica-tale0-semantica-seed.py`](../../../strumenti/verifica-tale0-semantica-seed.py) | PNT-0365/0367/0372…0375 Bozze: trentadue forme storiche e primo percorso sorgente diretto → `T0Z1`; confronto semantico e quarantaquattro ingressi ostili |
+| `make verifica-rig1-seed` | [`verifica-rig1-seed.py`](../../../strumenti/verifica-rig1-seed.py) | PNT-0366…0375 Bozze: catena Seed separata fino a Fibonacci 55, fattoriale 120, unione, prodotti diretto/nominato/riusato/RI e somma binari 42; `TRG1` per ingressi strutturali, semantici e di risorsa ostili |
 | `make verifica-seed-lower` | [`seed-lower.py`](../../../strumenti/seed-lower.py) | `.seed` ≡ golden `*.seedbc.bin` (Onda D; ≠ prodotto) |
 
 Nessuno di questi script è `talec`, `taleas` o `taleld`.

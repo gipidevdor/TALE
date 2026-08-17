@@ -91,6 +91,13 @@ class Sottrazione:
 
 
 @dataclass(frozen=True)
+class Prodotto:
+    sinistro: "Espressione"
+    destro: "Espressione"
+    token: Token
+
+
+@dataclass(frozen=True)
 class Chiamata:
     nome: str
     argomenti: tuple["Espressione", ...]
@@ -139,7 +146,7 @@ class Elemento:
     token: Token
 
 
-Espressione = Letterale | Nome | Somma | Sottrazione | Chiamata | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
+Espressione = Letterale | Nome | Somma | Sottrazione | Prodotto | Chiamata | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
 
 
 @dataclass(frozen=True)
@@ -389,11 +396,16 @@ class Parser:
             falso = self.espressione()
             return Selezione(sinistro, destro, vero, falso, token)
         expr = self.primaria()
-        while self.corrente.genere == "parola" and self.corrente.testo in ("più", "meno"):
+        while self.corrente.genere == "parola" and self.corrente.testo in ("più", "meno", "per"):
             op = self.corrente
             self.i += 1
             destro = self.primaria()
-            expr = Somma(expr, destro, op) if op.testo == "più" else Sottrazione(expr, destro, op)
+            if op.testo == "più":
+                expr = Somma(expr, destro, op)
+            elif op.testo == "meno":
+                expr = Sottrazione(expr, destro, op)
+            else:
+                expr = Prodotto(expr, destro, op)
         return expr
 
     def primaria(self) -> Espressione:
@@ -495,6 +507,10 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         if isinstance(expr, Sottrazione):
             if tipo_expr(expr.sinistro, proc, visibili) != "Intero" or tipo_expr(expr.destro, proc, visibili) != "Intero":
                 raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "sottrazione applicata a un valore non Intero")
+            return "Intero"
+        if isinstance(expr, Prodotto):
+            if tipo_expr(expr.sinistro, proc, visibili) != "Intero" or tipo_expr(expr.destro, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "prodotto applicato a un valore non Intero")
             return "Intero"
         if isinstance(expr, Coppia):
             raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", expr.token, "coppia fuori da lunghezza/elemento")
@@ -601,7 +617,7 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             return set()
         if isinstance(expr, Elemento):
             return chiamate(expr.indice) | chiamate(expr.ripiego)
-        if isinstance(expr, (Somma, Sottrazione)):
+        if isinstance(expr, (Somma, Sottrazione, Prodotto)):
             return chiamate(expr.sinistro) | chiamate(expr.destro)
         if isinstance(expr, Selezione):
             return (
@@ -664,7 +680,7 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
     def chiamate_nodo(expr: Espressione) -> list[Chiamata]:
         if isinstance(expr, Chiamata):
             return [expr] + [nodo for arg in expr.argomenti for nodo in chiamate_nodo(arg)]
-        if isinstance(expr, (Somma, Sottrazione)):
+        if isinstance(expr, (Somma, Sottrazione, Prodotto)):
             return chiamate_nodo(expr.sinistro) + chiamate_nodo(expr.destro)
         if isinstance(expr, Selezione):
             return sum((chiamate_nodo(x) for x in (expr.confronto_sinistro, expr.confronto_destro, expr.valore_vero, expr.valore_falso)), [])
@@ -685,7 +701,7 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
                 raise Diagnosi("TALE-E-TALEC-SOTTRAZIONE-001", expr.token, "sottrazione non dimostrata dal caso base")
             sottrazioni_valide(expr.sinistro, parametro, protetta)
             sottrazioni_valide(expr.destro, parametro, protetta)
-        elif isinstance(expr, Somma):
+        elif isinstance(expr, (Somma, Prodotto)):
             sottrazioni_valide(expr.sinistro, parametro, protetta)
             sottrazioni_valide(expr.destro, parametro, protetta)
         elif isinstance(expr, Chiamata):
@@ -752,7 +768,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     def contiene_sottrazione(e: Espressione) -> bool:
         if isinstance(e, Sottrazione):
             return True
-        if isinstance(e, Somma):
+        if isinstance(e, (Somma, Prodotto)):
             return contiene_sottrazione(e.sinistro) or contiene_sottrazione(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_sottrazione(a) for a in e.argomenti)
@@ -765,7 +781,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     def contiene_selezione(e: Espressione) -> bool:
         if isinstance(e, Selezione):
             return True
-        if isinstance(e, (Somma, Sottrazione)):
+        if isinstance(e, (Somma, Sottrazione, Prodotto)):
             return contiene_selezione(e.sinistro) or contiene_selezione(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_selezione(a) for a in e.argomenti)
@@ -776,7 +792,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     def contiene_dati(e: Espressione) -> bool:
         if isinstance(e, (Coppia, Lunghezza, Elemento)):
             return True
-        if isinstance(e, (Somma, Sottrazione)):
+        if isinstance(e, (Somma, Sottrazione, Prodotto)):
             return contiene_dati(e.sinistro) or contiene_dati(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_dati(a) for a in e.argomenti)
@@ -789,7 +805,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return True
         if isinstance(e, (Lunghezza, Elemento)) and isinstance(e.struttura, Nome):
             return True
-        if isinstance(e, (Somma, Sottrazione)):
+        if isinstance(e, (Somma, Sottrazione, Prodotto)):
             return contiene_aggregati(e.sinistro) or contiene_aggregati(e.destro)
         if isinstance(e, Chiamata):
             return any(contiene_aggregati(a) for a in e.argomenti)
@@ -800,7 +816,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         return False
 
     selezione = any(
-        (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Chiamata, Selezione)) and contiene_selezione(p.corpo))
+        (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Prodotto, Chiamata, Selezione)) and contiene_selezione(p.corpo))
         or any(contiene_selezione(l.inizializzatore) for l in p.locali)
         for p in procedure
     )
@@ -808,7 +824,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         any(contiene_dati(l.inizializzatore) for l in p.locali)
         or (isinstance(p.corpo, Iterazione) and any(contiene_dati(x) for x in (p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo)))
         or (isinstance(p.corpo, Controllo) and any(contiene_dati(x) for x in (p.corpo.confronto_sinistro, p.corpo.confronto_destro)))
-        or (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Chiamata, Selezione, Coppia, Lunghezza, Elemento)) and contiene_dati(p.corpo))
+        or (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Prodotto, Chiamata, Selezione, Coppia, Lunghezza, Elemento)) and contiene_dati(p.corpo))
         for p in procedure
     )
     aggregati = any(
@@ -816,7 +832,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         or
         any(contiene_aggregati(l.inizializzatore) for l in p.locali)
         or (isinstance(p.corpo, Iterazione) and any(contiene_aggregati(x) for x in (p.corpo.inizio, p.corpo.limite, p.corpo.iniziale, p.corpo.passo)))
-        or (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Chiamata, Selezione, Coppia, Vettore, Lunghezza, Elemento)) and contiene_aggregati(p.corpo))
+        or (isinstance(p.corpo, (Letterale, Nome, Somma, Sottrazione, Prodotto, Chiamata, Selezione, Coppia, Vettore, Lunghezza, Elemento)) and contiene_aggregati(p.corpo))
         for p in procedure
     )
 
@@ -840,6 +856,8 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return {"forma": "somma", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
         if isinstance(e, Sottrazione):
             return {"forma": "sottrazione_controllata", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
+        if isinstance(e, Prodotto):
+            return {"forma": "prodotto", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
         if isinstance(e, Selezione):
             return {
                 "forma": "selezione",
@@ -964,6 +982,10 @@ def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int
             sinistro, destro = ev(e.sinistro), ev(e.destro)
             assert isinstance(sinistro, int) and isinstance(destro, int) and sinistro >= destro
             return sinistro - destro
+        if isinstance(e, Prodotto):
+            sinistro, destro = ev(e.sinistro), ev(e.destro)
+            assert isinstance(sinistro, int) and isinstance(destro, int)
+            return sinistro * destro
         if isinstance(e, Selezione):
             sinistro = ev(e.confronto_sinistro)
             destro = ev(e.confronto_destro)
@@ -1068,6 +1090,12 @@ class A64:
             self.espressione(e.destro, parametri, locali)
             self.emetti(0xF84107E1)
             self.emetti(0xCB000020)  # sub x0,x1,x0
+        elif isinstance(e, Prodotto):
+            self.espressione(e.sinistro, parametri, locali)
+            self.emetti(0xF81F0FE0)
+            self.espressione(e.destro, parametri, locali)
+            self.emetti(0xF84107E1)
+            self.emetti(0x9B007C20)  # mul x0,x1,x0
         elif isinstance(e, Selezione):
             self.espressione(e.confronto_sinistro, parametri, locali)
             self.emetti(0xF81F0FE0)

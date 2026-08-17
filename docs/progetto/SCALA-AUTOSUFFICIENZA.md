@@ -44,7 +44,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Variabili locali | Candidato attuato, PNT-0319 Bozza | Legami locali tipati e frame verificabile |
 | Ambiti | Candidato attuato, PNT-0321 Bozza | Ambiti lessicali di ramo sottoposti al processo |
 | Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 candidati attuati | Valutazione del solo ramo scelto e flusso verificabile sottoposti al processo |
-| Ricorsione funzionale | Oracolo candidato PNT-0360…0364: `funzione`, TALE-0 centrale e RI a blocchi, Fibonacci 10 → 55 fino al Mach-O nativo | Trasferire produzione, validazione e abbassamento nel prodotto senza estendere Seed |
+| Ricorsione funzionale | PNT-0360…0375 candidate: `funzione`, TALE-0 centrale e RI a blocchi; Seed migra coppia diretta T0D1 e prodotto nominato T0A1, produce direttamente in T0Z1 il prodotto riusato, valida, diagnostica e abbassa `RIG1`, trasporta risultati fra blocchi, dispone prodotto e somma binari locali, collega il TALO ed esegue Fibonacci 55, fattoriale 120 e i dimostratori 42 nel Mach-O nativo | Prossimo nodo semantico: inizializzatore composto calcolato o ampliamento della produzione centrale diretta; provenienza resta un rafforzamento separato |
 | Cicli | Candidato attuato, PNT-0322 Bozza | Iterazione limitata e riduzione immutabile sottoposte al processo |
 | Strutture dati | Vettori candidati da 1…3 membri per valore e da quattro membri posseduto nel prodotto, PNT-0324…0326 Bozze | Sottoporre i profili al processo e definire composizione senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
@@ -71,9 +71,9 @@ serializzata autonoma.
 | Albero sintattico | Non autonomo | Definire una forma osservabile senza confonderla con TALE-0 |
 | Risoluzione dei nomi | Osservabile fino al candidato `T0B1`, inclusi locali posseduti e due prestiti espliciti | Estendere la gerarchia oltre blocchi e cicli terminali |
 | Controllo dei tipi | Parziale nei profili correnti | Produrre esito tipato indipendente dall'abbassamento |
-| TALE-0 | Varianti storiche fino a `T0W1`; venticinque `T0Z1` PNT-0365 prodotte in Seed, incluse catene ricorsive di somme e una coppia mutua | Generalizzare oltre componenti di due funzioni e ad operatori ulteriori |
-| Rappresentazione intermedia | RIM1 nel prodotto per profili 0…9; RI generale PNT-0364 a blocchi nell'oracolo | Trasferire validatore e parte posteriore generale senza sostituire implicitamente RIM1 |
-| Selezione delle istruzioni | Osservabile dall'ingresso RI generale nel nuovo oracolo | Trasferire la mappatura nel prodotto e ampliarla soltanto su richiesta semantica |
+| TALE-0 | Varianti storiche fino a `T0W1`; trentadue `T0Z1` PNT-0365/0367/0372…0375 prodotte in Seed, inclusi fattoriale ricorsivo, prodotti migrati e primo percorso diretto dal sorgente | Ampliare gradualmente la produzione diretta e relegare le forme storiche a oracoli del bootstrap |
+| Rappresentazione intermedia | RIM1 nel prodotto per profili 0…9; Seed produce, valida, diagnostica e abbassa `RIG1` PNT-0366…0375 da T0Z1 o da RI osservabile fino a TALO e Mach-O tramite stadi separati, inclusi `moltiplica`, parametro di blocco, prodotto e somma binari locali; il prodotto riusato mantiene una sola costruzione e due proiezioni | Aggiungere inizializzatori composti calcolati senza sostituire implicitamente RIM1 |
+| Selezione delle istruzioni | Osservabile e byte-identica dall'ingresso RIG1 nel prodotto Seed e nell'oracolo | Ampliarla soltanto su richiesta semantica |
 | AArch64 | Osservabile nel profilo | Estendere catalogo e validazione con le capacità semantiche |
 | TALO | Osservabile e validato | Supportare le nuove forme senza perdere determinismo |
 | Collegamento | Osservabile nel profilo minimo | Evolvere verso più unità e simboli |
@@ -89,21 +89,121 @@ Mach-O ed esecuzione nativa senza precalcolo ospitante. La selezione pura a
 valutazione completa di PNT-0320 resta inadatta al caso base perché valuta
 entrambi i rami.
 
-Il primo tratto del confine è ora nel prodotto: PNT-0365 propone `T0Z1` e il
+Il confine è ora nel prodotto fino al Mach-O: PNT-0365 propone `T0Z1` e il
 trasformatore scritto in Seed produce forme centrali per sette procedure, le
 sette varianti `funzione`, quattro alternative storiche, un'alternativa
 funzionale su parametro, una sottrazione letterale, tre forme di ricorsione
-diretta disciplinata e una coppia mutuamente ricorsiva, incluse catene di somme,
+diretta disciplinata, una riduzione ramificata, un corpo con due destinazioni,
+una coppia e una componente di tre funzioni mutuamente ricorsive, incluse catene di somme e il fattoriale moltiplicativo,
 senza sorgente incorporato.
-La macchina Seed produce il canone funzionale da 108 byte in modo byte-identico.
-Restano da generalizzare le componenti ricorsive oltre due funzioni e da trasferire altri operatori e la parte posteriore
-`RI-generale-v1`, senza far crescere il linguaggio Seed né reinterpretare RIM1.
+La macchina Seed produce il canone funzionale da 108 byte in modo byte-identico;
+PNT-0366/0368 lo abbassano nella `RIG1` da 527 byte, la validano e generano lo stesso TALO
+AArch64 da 871 byte dell'oracolo. Il collegatore Seed separato produce il Mach-O
+pre-firma da 20.480 byte e l'esecuzione termina con 55. PNT-0367 aggiunge la
+RIG1 del fattoriale da 253 byte e il TALO da 495 byte con `MUL`; il Mach-O
+termina con 120. PNT-0368 rende canonica l'unione esplicita: il dimostratore
+da 245 byte produce un TALO da 478 byte e termina con 42. PNT-0369 aggiunge un
+prodotto binario locale direttamente alla RI: il vettore da 95 byte produce un
+TALO da 316 byte e termina con 42 sulla macchina Seed. PNT-0370 aggiunge la
+somma binaria e l'analisi totale: entrambe le varianti attraversano la RIG1 da
+305 byte, il TALO da 572 byte e terminano complessivamente con 42. Le diagnostiche `TRG1`
+distinguono forma, semantica e risorse RIG1 dal TALO
+illecito. PNT-0371 porta `elemento(coppia(20, 42), 1, 0)` nel confine TALE-0
+centrale e lo specializza nella RIG1 da 80 byte e nel TALO da 292 byte; la
+parte posteriore Seed produce il Mach-O con uscita 42. PNT-0372 chiude il tratto
+anteriore: la macchina Seed produce T0D1 da 119 byte, T0Z1 da 76 byte e la
+stessa RIG1, conservando la categoria di procedura. PNT-0373 risolve poi un
+vettore binario locale T0A1 da 159 byte, elimina il legame immutabile monouso
+e lo normalizza nella stessa T0Z1/RIG1 fino al Mach-O con uscita 42. PNT-0374
+conserva un legame composto T0Z1 quando entrambe le componenti sono proiettate:
+T0A1 da 196 byte diventa T0Z1 da 130 byte e RIG1 da 95 byte con una costruzione
+e due proiezioni, fino al Mach-O con uscita 42. PNT-0375 produce direttamente
+la stessa T0Z1 dal sorgente e riduce il seedbc transitorio da 61.892 a 32.825
+byte, lasciando T0A1 al solo percorso di confronto. Il prossimo ampliamento utile
+introduce un inizializzatore composto calcolato o un'altra forma centrale diretta, senza far
+crescere Seed come linguaggio né reinterpretare RIM1.
 
 | Quesito | Risposta del varco selezionato |
 | --- | --- |
-| Nuova classe di programmi | Funzioni parametriche con sottoproblemi decrescenti e casi base |
-| Nuova proprietà del compilatore | Grafo di chiamata ricorsivo disciplinato, frame annidati e rami non selezionati non valutati |
-| Avanzamento verso `talec` in TALE | Parser e trasformazioni ricorsive su alberi finiti diventano esprimibili senza iterazioni ad hoc |
+| Nuova classe di programmi | Selezioni il cui risultato continua a vivere oltre la convergenza dei rami |
+| Nuova proprietà del compilatore | Parametri di blocco e argomenti sugli archi attraversano RIG1 e diventano copie verificate nel backend |
+| Avanzamento verso `talec` in TALE | Parser e verificatori possono condividere una continuazione dopo decisioni semantiche senza duplicarla nei rami |
+
+Il varco di **prodotto binario nella RI generale** è attuato come candidato
+PNT-0369. La coppia di interi è immutabile, locale al blocco e priva di identità:
+costruzione e proiezioni statiche sono tipizzate e serializzate in RIG1, mentre
+il backend usa due celle interne soltanto nelle procedure interessate. TALE-0,
+firme e ABI restano invariati.
+
+| Quesito | Risposta del varco del prodotto |
+| --- | --- |
+| Nuova classe di programmi | Trasformazioni RI che conservano e separano due risultati correlati |
+| Nuova proprietà del compilatore | Valore composto non scalare validato, serializzato e disposto nel frame |
+| Avanzamento verso `talec` in TALE | Parser e verificatori possono rappresentare risultati strutturati prima delle varianti d'errore |
+
+Il varco di **somma binaria nella RI generale** è attuato come candidato
+PNT-0370. Le iniezioni sinistra e destra conservano un contenuto intero; il
+terminale di analisi deve nominare due blocchi distinti e trasferisce il
+contenuto al parametro del solo ramo scelto.
+
+| Quesito | Risposta del varco della somma |
+| --- | --- |
+| Nuova classe di programmi | Trasformazioni RI con due esiti distinti e contenuto tipato |
+| Nuova proprietà del compilatore | Analisi esaustiva verificata e selezione del ramo dal discriminante |
+| Avanzamento verso `talec` in TALE | Risultati di parser e verificatori possono distinguere successo ed errore senza sentinelle |
+
+Il varco di **prodotto nei confini centrali** è attuato come candidato
+PNT-0371. Riusa la coppia letterale di PNT-0323, conserva prodotto e accesso
+totalizzato nella TALE-0 semantica e abbassa soltanto indici statici zero/uno
+nelle operazioni RIG1 già validate.
+
+| Quesito | Risposta del varco della parte anteriore |
+| --- | --- |
+| Nuova classe di programmi | Funzioni pure che costruiscono una coppia letterale e ne selezionano una componente statica |
+| Nuova proprietà del compilatore | Tipo e struttura composti attraversano sorgente, TALE-0 e RI senza una seconda grafia |
+| Avanzamento verso `talec` in TALE | Alberi e risultati strutturati iniziano a condividere la dorsale semantica centrale |
+
+Il varco di **migrazione composta nella catena Seed** è attuato come candidato
+PNT-0372. Il prodotto non è incorporato nella RI: nasce dal sorgente, attraversa
+la forma storica T0D1, viene conservato nella T0Z1 tipata e soltanto allora è
+specializzato nella proiezione RIG1.
+
+| Quesito | Risposta del varco Seed |
+| --- | --- |
+| Nuova classe di programmi | Procedure pure con coppia letterale e accesso statico compilate interamente dalla catena Seed |
+| Nuova proprietà del compilatore | Migrazione semantica composta e categoria di procedura restano osservabili e verificabili |
+| Avanzamento verso `talec` in TALE | La prima struttura dati centrale non dipende più da un abbassamento ospitante |
+
+Il varco di **prodotto nominato nei confini centrali** è attuato come candidato
+PNT-0373. Il vettore binario letterale di PNT-0324 acquisisce un nome locale;
+la migrazione Seed ne verifica l'unico uso, risolve il riferimento e normalizza
+il programma nelle forme prodotto già esistenti senza introdurre memoria.
+
+| Quesito | Risposta del varco nominato |
+| --- | --- |
+| Nuova classe di programmi | Procedure che nominano un prodotto immutabile prima di proiettarne una componente |
+| Nuova proprietà del compilatore | Un legame composto attraversa risoluzione e confine storico ed è eliminato con equivalenza verificata |
+| Avanzamento verso `talec` in TALE | Tabelle e risultati strutturati possono iniziare a essere nominati localmente senza alias o allocazione |
+
+Il varco di **riuso del prodotto locale** è attuato come candidato PNT-0374.
+La TALE-0 conserva il legame risolto e il riferimento composto; la RIG1 emette
+una sola costruzione e usa lo stesso valore virtuale per entrambe le proiezioni.
+
+| Quesito | Risposta del varco di riuso |
+| --- | --- |
+| Nuova classe di programmi | Procedure che usano entrambe le componenti di un prodotto immutabile |
+| Nuova proprietà del compilatore | Condivisione composta osservabile dal legame T0Z1 fino al valore virtuale RIG1 |
+| Avanzamento verso `talec` in TALE | Tabelle e risultati strutturati alimentano più trasformazioni senza duplicare la costruzione |
+
+Il varco di **produzione centrale diretta** è attuato come candidato PNT-0375:
+scanner e parser Seed costruiscono T0Z1 senza materializzare T0A1; la migrazione
+storica resta un oracolo byte-identico.
+
+| Quesito | Risposta del varco diretto |
+| --- | --- |
+| Nuova classe di programmi | Nessuna; il profilo PNT-0374 conserva la stessa semantica |
+| Nuova proprietà del compilatore | Produzione sorgente → TALE-0 centrale senza documento storico intermedio |
+| Avanzamento verso `talec` in TALE | Primo tratto della parte anteriore allineato all'architettura finale, con metà circa dell'artefatto transitorio |
 
 La sezione seguente conserva la cronologia dei varchi candidati già attuati.
 

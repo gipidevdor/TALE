@@ -4,7 +4,7 @@ titolo: "Calcolo funzionale intero con ricorsione disciplinata"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-17
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -33,12 +33,12 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
+| Creata / aggiornata | 2026-08-16 / 2026-08-17 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, 0003, 0005, 0013, 0318, 0321, 0350, 0359 |
 | Grado | G2 |
-| Stato attuativo | Oracolo nativo completo; prodotto Seed con ricorsione diretta o mutua fra due funzioni, su `n meno 1`, composta mediante catene di somme scalari |
+| Stato attuativo | Oracolo nativo completo; prodotto Seed con componenti ricorsive funzionali, su `n meno 1`, composte mediante catene di somme o prodotti scalari |
 
 ## 2. Abstract
 
@@ -83,6 +83,7 @@ composizione verificata di chiamata, diminuzione e scelta del solo ramo utile.
 Una funzione del profilo è pura, possiede un solo parametro `Intero` nel
 dominio `0…65535` e restituisce `Intero`. Il corpo distingue un caso base da un
 ramo ricorsivo; viene valutato esattamente un ramo. Sono ammesse somma,
+sotto il profilo PNT-0367 anche moltiplicazione,
 sottrazione, confronto di uguaglianza e chiamata.
 
 La sintassi italiana definitiva di `funzione`, della dichiarazione di dialetto
@@ -120,6 +121,7 @@ Il suo profilo ricorsivo prevede di estendere i record tipizzati di controllo co
 | Codice | Operazione | Effetto tipato |
 | ---: | --- | --- |
 | 33 | sottrazione controllata | consuma due `Intero`, produce `Intero` se la prova esclude il sottopasso |
+| 34 | prodotto (profilo PNT-0367) | consuma due `Intero`, produce `Intero` |
 
 Il controllo conserva l'operazione 17 di uguaglianza e la diramazione 19. Le
 chiamate restano operazione 12: la ricorsione è una proprietà verificata del
@@ -130,11 +132,13 @@ di PNT-0365. `T0K1` è soltanto il ponte interno già attuato per la categoria
 funzione: il codice 33 è attuato nel prodotto sia fra letterali sia, nel primo
 profilo ricorsivo, sull'argomento `n meno 1` della chiamata nel ramo
 protetto da `n uguale 0`; il risultato ricorsivo può inoltre partecipare a una
-catena di somme con letterali e parametro. Il prodotto riconosce sia l'arco
-diretto sia una componente di esattamente due funzioni con archi reciproci,
-entrambi protetti e decrescenti. Rifiuta sottrazione nulla, doppio arco, arco
+catena di somme o prodotti con letterali e parametro. Il prodotto riconosce componenti
+cicliche funzionali di cardinalità finita: ogni corpo contiene al massimo due
+destinazioni interne, raggiunte da chiamate protette e decrescenti, e ciascun
+cammino deve poter tornare alla funzione d'origine.
+Rifiuta sottrazione nulla, più di due destinazioni, arco
 non decrescente, ricorsione nel caso base e chiamate in avanti estranee alla
-coppia; componenti più grandi e forme di corpo più generali restano non attuate. Un
+componente; grafi con tre o più destinazioni per corpo o prove più generali restano non attuati. Un
 eventuale profilo RIM1 10 resta un'alternativa non attuata.
 
 ### 5.5 Convenzione AArch64
@@ -165,15 +169,15 @@ funzioni come valori, chiusure, tipi algebraici o corrispondenza strutturale.
    ampia per il caso base, caso base ricorsivo e sottrazione non provata.
 7. Il corpus preesistente continua a superare la stessa verifica.
 
-### 7.2 Criteri ancora da soddisfare nel prodotto
+### 7.2 Evidenza attuale del prodotto candidato
 
-1. Una codifica binaria dei confini centrali coincide byte per byte fra due costruzioni.
-2. La parte anteriore del prodotto produce il confine serializzato senza semantica
-   incorporata nell'involucro ospitante.
-3. La parte posteriore del prodotto valida e consuma direttamente la RI generale.
-4. Negativi aggiuntivi coprono ciclo privo di base, forma troncata e operazione
-   fuori profilo ai confini binari.
-5. Gli artefatti precedenti restano byte-identici.
+1. Le codifiche binarie `T0Z1` e `RIG1` coincidono byte per byte con l'oracolo.
+2. La parte anteriore Seed produce il confine serializzato senza sorgente
+   incorporato nell'involucro.
+3. La parte posteriore Seed valida e consuma direttamente la RI generale.
+4. I negativi coprono ciclo privo di base, forme troncate, operazioni fuori
+   profilo, semantica e risorse ai confini binari.
+5. Fibonacci 55 e fattoriale 120 attraversano stadi separati sulla macchina Seed.
 
 ## 8. Rischi e interazioni
 

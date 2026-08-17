@@ -32,7 +32,7 @@ grado: G2
 | Tipo | Standard |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0319, PNT-0322, PNT-0323 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato `T0A1`; non estende il canone Accettato |
+| Stato attuativo | Candidato `T0A1`; il sottoinsieme binario monouso attraversa i confini centrali PNT-0373; non estende il canone Accettato |
 
 ## 2. Abstract
 
@@ -141,6 +141,8 @@ eseguono il Mach-O prodotto dalla Seed VM con uscita 42.
 ## 9. Evoluzione e compatibilità
 
 PNT-0325 propone separatamente il passaggio per valore del descrittore compatto.
+PNT-0373 normalizza separatamente il solo vettore binario locale monouso nel
+prodotto centrale, senza cambiare il layout T0A1 o il profilo generale.
 Un layout in memoria per lunghezze maggiori richiede ancora proprietà, durata
 e assenza di alias impliciti espliciti.
 

@@ -2027,6 +2027,446 @@ procedura TalecRiMinimaBackendE2E(ri: Elenco[Byte], dim: Naturale64) restituisce
   .
   restituisce TaleldFunzioniForma(talo, Leggi64Funzioni(talo, 16)).
 
+# --- parte posteriore RIG1 (PNT-0364/0366…0374 Bozze) ---
+
+procedura PosProceduraRIGB(r: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore indice; ripeti
+    sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce p.
+
+procedura AritaProceduraRIGB(r: Elenco[Byte], procedura: Naturale64) restituisce Naturale64.
+  sia firma: Naturale64 = procedura più 7 più Leggi16F0(r, procedura più 5).
+  restituisce r[firma più 1].
+
+procedura BlocchiProceduraRIGB(r: Elenco[Byte], procedura: Naturale64) restituisce Naturale64.
+  sia firma: Naturale64 = procedura più 7 più Leggi16F0(r, procedura più 5).
+  restituisce Leggi16F0(r, firma più 4 più r[firma più 1]).
+
+procedura PosBloccoRIGB(r: Elenco[Byte], procedura: Naturale64, indice: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = InizioBlocchiProceduraRIG0(r, procedura).
+  sia i: Naturale64 = 0.
+  mentre i minore indice; ripeti
+    sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce p.
+
+procedura ContaValoriProceduraRIGB(r: Elenco[Byte], procedura: Naturale64) restituisce Naturale64.
+  sia blocchi: Naturale64 = BlocchiProceduraRIGB(r, procedura).
+  sia b: Naturale64 = InizioBlocchiProceduraRIG0(r, procedura).
+  sia valori: Naturale64 = 0.
+  sia i: Naturale64 = 0.
+  mentre i minore blocchi; ripeti
+    sia nome_n: Naturale64 = Leggi16F0(r, b più 5).
+    sia quante: Naturale64 = Leggi16F0(r, b più 7 più nome_n).
+    sia p: Naturale64 = b più 9 più nome_n.
+    sia k: Naturale64 = 0.
+    mentre k minore quante; ripeti
+      se r[p] minore 7; allora sia valori: Naturale64 = valori più 1.; altrimenti sia valori: Naturale64 = valori.
+      se r[p] uguale 10; allora sia valori: Naturale64 = valori più 1.; altrimenti sia valori: Naturale64 = valori.
+      se r[p] uguale 11; allora sia valori: Naturale64 = valori più 1.; altrimenti sia valori: Naturale64 = valori.
+      se r[p] uguale 13; allora sia valori: Naturale64 = valori più 1.; altrimenti sia valori: Naturale64 = valori.
+      se r[p] uguale 14; allora sia valori: Naturale64 = valori più 1.; altrimenti sia valori: Naturale64 = valori.
+      se r[p] uguale 15; allora sia valori: Naturale64 = valori più 1.; altrimenti sia valori: Naturale64 = valori.
+      sia p: Naturale64 = p più PassoIstruzioneRIG0(r, p).
+      sia k: Naturale64 = k più 1.
+    .
+    sia b: Naturale64 = b più Leggi32F0(r, b più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce valori.
+
+procedura HaCompostoProceduraRIGB(r: Elenco[Byte], procedura: Naturale64) restituisce Naturale64.
+  sia blocchi: Naturale64 = BlocchiProceduraRIGB(r, procedura).
+  sia b: Naturale64 = InizioBlocchiProceduraRIG0(r, procedura).
+  sia i: Naturale64 = 0.
+  mentre i minore blocchi; ripeti
+    sia nome_n: Naturale64 = Leggi16F0(r, b più 5).
+    sia quante: Naturale64 = Leggi16F0(r, b più 7 più nome_n).
+    sia p: Naturale64 = b più 9 più nome_n.
+    sia k: Naturale64 = 0.
+    mentre k minore quante; ripeti
+      se r[p] uguale 13; allora restituisce 1.; altrimenti sia composto: Naturale64 = 0.
+      se r[p] uguale 15; allora restituisce 1.; altrimenti sia p: Naturale64 = p più PassoIstruzioneRIG0(r, p).
+      sia k: Naturale64 = k più 1.
+    .
+    sia b: Naturale64 = b più Leggi32F0(r, b più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce 0.
+
+procedura CostoIstruzioneRIGB(r: Elenco[Byte], p: Naturale64) restituisce Naturale64.
+  sia codice: Naturale64 = r[p].
+  se codice uguale 1; allora restituisce 8.; altrimenti sia costo: Naturale64 = 0.
+  se codice uguale 2; allora restituisce 8.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 3; allora restituisce 16.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 4; allora restituisce 16.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 5; allora restituisce 20.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 6; allora restituisce (r[p più 6] più 2) per 4.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 7; allora restituisce 4.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 8; allora restituisce 16.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 9; allora restituisce 20.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 10; allora restituisce 16.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 11; allora restituisce 0.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 12; allora restituisce 12.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 13; allora restituisce 16.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 14; allora restituisce 8.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 15; allora restituisce 16.; altrimenti sia costo: Naturale64 = costo.
+  se codice uguale 16; allora restituisce 28.; altrimenti restituisce costo.
+
+procedura CostoBloccoRIGB(r: Elenco[Byte], blocco: Naturale64) restituisce Naturale64.
+  sia nome_n: Naturale64 = Leggi16F0(r, blocco più 5).
+  sia quante: Naturale64 = Leggi16F0(r, blocco più 7 più nome_n).
+  sia p: Naturale64 = blocco più 9 più nome_n.
+  sia costo: Naturale64 = 0.
+  sia i: Naturale64 = 0.
+  mentre i minore quante; ripeti
+    sia costo: Naturale64 = costo più CostoIstruzioneRIGB(r, p).
+    sia p: Naturale64 = p più PassoIstruzioneRIG0(r, p).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce costo.
+
+procedura CostoProceduraRIGB(r: Elenco[Byte], procedura: Naturale64) restituisce Naturale64.
+  sia costo: Naturale64 = 20 più (AritaProceduraRIGB(r, procedura) per 4).
+  sia blocchi: Naturale64 = BlocchiProceduraRIGB(r, procedura).
+  sia b: Naturale64 = InizioBlocchiProceduraRIG0(r, procedura).
+  sia i: Naturale64 = 0.
+  mentre i minore blocchi; ripeti
+    sia costo: Naturale64 = costo più CostoBloccoRIGB(r, b).
+    sia b: Naturale64 = b più Leggi32F0(r, b più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce costo.
+
+procedura OffsetProceduraRIGB(r: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  sia offset: Naturale64 = 12.
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore indice; ripeti
+    sia offset: Naturale64 = offset più CostoProceduraRIGB(r, p).
+    sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce offset.
+
+procedura OffsetBloccoRIGB(r: Elenco[Byte], indice_procedura: Naturale64, indice_blocco: Naturale64) restituisce Naturale64.
+  sia procedura: Naturale64 = PosProceduraRIGB(r, indice_procedura).
+  sia offset: Naturale64 = OffsetProceduraRIGB(r, indice_procedura) più 20 più (AritaProceduraRIGB(r, procedura) per 4).
+  sia b: Naturale64 = InizioBlocchiProceduraRIG0(r, procedura).
+  sia i: Naturale64 = 0.
+  mentre i minore indice_blocco; ripeti
+    sia offset: Naturale64 = offset più CostoBloccoRIGB(r, b).
+    sia b: Naturale64 = b più Leggi32F0(r, b più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce offset.
+
+procedura IndicePrincipaleRIGB(r: Elenco[Byte]) restituisce Naturale64.
+  sia procedure: Naturale64 = Leggi16F0(r, 4).
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore procedure; ripeti
+    sia nome_n: Naturale64 = Leggi16F0(r, p più 5).
+    se nome_n uguale 10; allora sia principale: Naturale64 = UgualeF0(r, p più 7, p più 17, [112,114,105,110,99,105,112,97,108,101], 0, 10).; altrimenti sia principale: Naturale64 = 0.
+    se principale uguale 1; allora restituisce i.; altrimenti sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce procedure.
+
+procedura EncodeLdurRIGB(slot: Naturale64, registro: Naturale64) restituisce Naturale64.
+  restituisce 4166976416 meno (slot per 65536) più registro.
+
+procedura EncodeSturRIGB(slot: Naturale64, registro: Naturale64) restituisce Naturale64.
+  restituisce 4162782112 meno (slot per 65536) più registro.
+
+procedura EncodeBNeRIGB(pos: Naturale64, destinazione: Naturale64) restituisce Naturale64.
+  se destinazione minore pos; allora sia distanza: Naturale64 = (pos meno destinazione) diviso 4.; altrimenti sia distanza: Naturale64 = (destinazione meno pos) diviso 4.
+  se destinazione minore pos; allora sia imm: Naturale64 = 524288 meno distanza.; altrimenti sia imm: Naturale64 = distanza.
+  restituisce 1409286145 più (imm per 32).
+
+procedura ValoreParametroBloccoRIGB(r: Elenco[Byte], indice_procedura: Naturale64, indice_blocco: Naturale64) restituisce Naturale64.
+  sia procedura: Naturale64 = PosProceduraRIGB(r, indice_procedura).
+  sia blocco: Naturale64 = PosBloccoRIGB(r, procedura, indice_blocco).
+  sia nome_n: Naturale64 = Leggi16F0(r, blocco più 5).
+  sia prima: Naturale64 = blocco più 9 più nome_n.
+  se r[prima] diverso 11; allora restituisce 65535.; altrimenti restituisce Leggi16F0(r, prima più 1).
+
+procedura EmettiIstruzioneRIGB(r: Elenco[Byte], p: Naturale64, indice_procedura: Naturale64, base_parametri: Naturale64, base_componenti: Naturale64, pos: Naturale64) restituisce Elenco[Byte].
+  sia codice: Naturale64 = r[p].
+  sia destinazione: Naturale64 = Leggi16F0(r, p più 1).
+  se codice uguale 1; allora restituisce Pack32Funzioni(EncodeLdurRIGB(base_parametri più r[p più 4], 0)) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = [].
+  se codice uguale 2; allora restituisce Pack32Funzioni(EncodeMovzFunzioni(0, Leggi16F0(r, p più 4))) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice minore 3; allora sia binaria: Naturale64 = 0.; altrimenti sia binaria: Naturale64 = 1.
+  se codice maggiore 5; allora sia binaria: Naturale64 = 0.; altrimenti sia binaria: Naturale64 = binaria.
+  se binaria uguale 1; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 4), 1)) più Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 6), 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 3; allora restituisce pezzo più Pack32Funzioni(2332033056) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 4; allora restituisce pezzo più Pack32Funzioni(3405774880) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 5; allora restituisce pezzo più Pack32Funzioni(3942645823) più Pack32Funzioni(2594117600) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 10; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 4), 1)) più Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 6), 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 10; allora restituisce pezzo più Pack32Funzioni(2600500256) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 11; allora restituisce [].; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 6; allora sia arita: Naturale64 = r[p più 6].; altrimenti sia arita: Naturale64 = 0.
+  se codice uguale 6; allora sia argomenti: Elenco[Byte] = [].; altrimenti sia argomenti: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore arita; ripeti
+    sia argomenti: Elenco[Byte] = argomenti più Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 7 più (i per 2)), i)).
+    sia i: Naturale64 = i più 1.
+  .
+  se codice uguale 6; allora sia bersaglio: Naturale64 = OffsetProceduraRIGB(r, Leggi16F0(r, p più 4)).; altrimenti sia bersaglio: Naturale64 = pos.
+  se codice uguale 6; allora restituisce argomenti più Pack32Funzioni(EncodeBlFormaFunzioni(pos più (arita per 4), bersaglio)) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 7; allora sia bersaglio: Naturale64 = OffsetBloccoRIGB(r, indice_procedura, Leggi16F0(r, p più 1)).; altrimenti sia bersaglio: Naturale64 = pos.
+  se codice uguale 7; allora restituisce Pack32Funzioni(EncodeBFormaFunzioni(pos, bersaglio)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 8; allora sia vero: Naturale64 = OffsetBloccoRIGB(r, indice_procedura, Leggi16F0(r, p più 3)).; altrimenti sia vero: Naturale64 = pos.
+  se codice uguale 8; allora sia falso: Naturale64 = OffsetBloccoRIGB(r, indice_procedura, Leggi16F0(r, p più 5)).; altrimenti sia falso: Naturale64 = pos.
+  se codice uguale 8; allora restituisce Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 1), 0)) più Pack32Funzioni(4043309087) più Pack32Funzioni(EncodeBNeRIGB(pos più 8, vero)) più Pack32Funzioni(EncodeBFormaFunzioni(pos più 12, falso)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 9; allora restituisce Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 1), 0)) più Pack32Funzioni(2432697279) più Pack32Funzioni(2839630835) più Pack32Funzioni(2831318013) più Pack32Funzioni(3596551104).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 12; allora sia blocco_destinazione: Naturale64 = Leggi16F0(r, p più 1).; altrimenti sia blocco_destinazione: Naturale64 = 0.
+  se codice uguale 12; allora sia valore_destinazione: Naturale64 = ValoreParametroBloccoRIGB(r, indice_procedura, blocco_destinazione).; altrimenti sia valore_destinazione: Naturale64 = 0.
+  se codice uguale 12; allora sia bersaglio_unione: Naturale64 = OffsetBloccoRIGB(r, indice_procedura, blocco_destinazione).; altrimenti sia bersaglio_unione: Naturale64 = pos.
+  se codice uguale 12; allora restituisce Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 4), 0)) più Pack32Funzioni(EncodeSturRIGB(valore_destinazione, 0)) più Pack32Funzioni(EncodeBFormaFunzioni(pos più 8, bersaglio_unione)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 13; allora restituisce Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 4), 0)) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)) più Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 6), 0)) più Pack32Funzioni(EncodeSturRIGB(base_componenti più destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 14; allora sia slot_prodotto: Naturale64 = Leggi16F0(r, p più 4).; altrimenti sia slot_prodotto: Naturale64 = 0.
+  se codice uguale 14; allora sia slot_prodotto: Naturale64 = slot_prodotto più (r[p più 6] per base_componenti).; altrimenti sia slot_prodotto: Naturale64 = slot_prodotto.
+  se codice uguale 14; allora restituisce Pack32Funzioni(EncodeLdurRIGB(slot_prodotto, 0)) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 15; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(EncodeMovzFunzioni(0, r[p più 4])) più Pack32Funzioni(EncodeSturRIGB(destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 15; allora restituisce pezzo più Pack32Funzioni(EncodeLdurRIGB(Leggi16F0(r, p più 5), 0)) più Pack32Funzioni(EncodeSturRIGB(base_componenti più destinazione, 0)).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 16; allora sia ramo_sinistro: Naturale64 = Leggi16F0(r, p più 3).; altrimenti sia ramo_sinistro: Naturale64 = 0.
+  se codice uguale 16; allora sia ramo_destro: Naturale64 = Leggi16F0(r, p più 5).; altrimenti sia ramo_destro: Naturale64 = 0.
+  se codice uguale 16; allora sia parametro_sinistro: Naturale64 = ValoreParametroBloccoRIGB(r, indice_procedura, ramo_sinistro).; altrimenti sia parametro_sinistro: Naturale64 = 0.
+  se codice uguale 16; allora sia parametro_destro: Naturale64 = ValoreParametroBloccoRIGB(r, indice_procedura, ramo_destro).; altrimenti sia parametro_destro: Naturale64 = 0.
+  se codice uguale 16; allora sia bersaglio_sinistro: Naturale64 = OffsetBloccoRIGB(r, indice_procedura, ramo_sinistro).; altrimenti sia bersaglio_sinistro: Naturale64 = pos.
+  se codice uguale 16; allora sia bersaglio_destro: Naturale64 = OffsetBloccoRIGB(r, indice_procedura, ramo_destro).; altrimenti sia bersaglio_destro: Naturale64 = pos.
+  se codice uguale 16; allora sia valore_somma: Naturale64 = Leggi16F0(r, p più 1).; altrimenti sia valore_somma: Naturale64 = 0.
+  se codice uguale 16; allora sia pezzo: Elenco[Byte] = Pack32Funzioni(EncodeLdurRIGB(base_componenti più valore_somma, 0)) più Pack32Funzioni(EncodeSturRIGB(parametro_sinistro, 0)) più Pack32Funzioni(EncodeSturRIGB(parametro_destro, 0)) più Pack32Funzioni(EncodeLdurRIGB(valore_somma, 0)) più Pack32Funzioni(4043309087).; altrimenti sia pezzo: Elenco[Byte] = pezzo.
+  se codice uguale 16; allora restituisce pezzo più Pack32Funzioni(EncodeBNeRIGB(pos più 20, bersaglio_destro)) più Pack32Funzioni(EncodeBFormaFunzioni(pos più 24, bersaglio_sinistro)).; altrimenti restituisce pezzo.
+
+procedura EmettiProceduraRIGB(r: Elenco[Byte], procedura: Naturale64, indice: Naturale64, pos0: Naturale64) restituisce Elenco[Byte].
+  sia arita: Naturale64 = AritaProceduraRIGB(r, procedura).
+  sia valori: Naturale64 = ContaValoriProceduraRIGB(r, procedura).
+  sia ha_composto: Naturale64 = HaCompostoProceduraRIGB(r, procedura).
+  sia base_componenti: Naturale64 = valori più arita.
+  sia frame: Naturale64 = (valori più arita più (valori per ha_composto)) per 16.
+  sia codice: Elenco[Byte] = Pack32Funzioni(2847833085) più Pack32Funzioni(2835436531) più Pack32Funzioni(2432697341) più Pack32Funzioni(2852127731) più Pack32Funzioni(3506439167 più (frame per 1024)).
+  sia pos: Naturale64 = pos0 più 20.
+  sia i: Naturale64 = 0.
+  mentre i minore arita; ripeti
+    sia codice: Elenco[Byte] = codice più Pack32Funzioni(EncodeSturRIGB(valori più i, i)).
+    sia pos: Naturale64 = pos più 4.
+    sia i: Naturale64 = i più 1.
+  .
+  sia blocchi: Naturale64 = BlocchiProceduraRIGB(r, procedura).
+  sia b: Naturale64 = InizioBlocchiProceduraRIG0(r, procedura).
+  sia j: Naturale64 = 0.
+  mentre j minore blocchi; ripeti
+    sia nome_n: Naturale64 = Leggi16F0(r, b più 5).
+    sia quante: Naturale64 = Leggi16F0(r, b più 7 più nome_n).
+    sia p: Naturale64 = b più 9 più nome_n.
+    sia k: Naturale64 = 0.
+    mentre k minore quante; ripeti
+      sia pezzo: Elenco[Byte] = EmettiIstruzioneRIGB(r, p, indice, valori, base_componenti, pos).
+      sia codice: Elenco[Byte] = codice più pezzo.
+      sia pos: Naturale64 = pos più CostoIstruzioneRIGB(r, p).
+      sia p: Naturale64 = p più PassoIstruzioneRIG0(r, p).
+      sia k: Naturale64 = k più 1.
+    .
+    sia b: Naturale64 = b più Leggi32F0(r, b più 1).
+    sia j: Naturale64 = j più 1.
+  .
+  restituisce codice.
+
+procedura CodiceRIGB(r: Elenco[Byte]) restituisce Elenco[Byte].
+  sia principale: Naturale64 = OffsetProceduraRIGB(r, IndicePrincipaleRIGB(r)).
+  sia codice: Elenco[Byte] = Pack32Funzioni(EncodeBlFormaFunzioni(0, principale)) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia pos: Naturale64 = 12.
+  sia procedure: Naturale64 = Leggi16F0(r, 4).
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore procedure; ripeti
+    sia pezzo: Elenco[Byte] = EmettiProceduraRIGB(r, p, i, pos).
+    sia codice: Elenco[Byte] = codice più pezzo.
+    sia pos: Naturale64 = pos più CostoProceduraRIGB(r, p).
+    sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce codice.
+
+procedura NomeMinoreRIGB(r: Elenco[Byte], indice1: Naturale64, indice2: Naturale64) restituisce Naturale64.
+  sia p1: Naturale64 = PosProceduraRIGB(r, indice1).
+  sia p2: Naturale64 = PosProceduraRIGB(r, indice2).
+  sia n1: Naturale64 = Leggi16F0(r, p1 più 5).
+  sia n2: Naturale64 = Leggi16F0(r, p2 più 5).
+  sia limite: Naturale64 = n1.
+  se n2 minore limite; allora sia limite: Naturale64 = n2.; altrimenti sia limite: Naturale64 = limite.
+  sia i: Naturale64 = 0.
+  mentre i minore limite; ripeti
+    se r[p1 più 7 più i] minore r[p2 più 7 più i]; allora restituisce 1.; altrimenti sia maggiore: Naturale64 = 0.
+    se r[p1 più 7 più i] maggiore r[p2 più 7 più i]; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    .
+  .
+  se n1 minore n2; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura InserisciNomeRIGB(r: Elenco[Byte], ordine: Elenco[Byte], dim: Naturale64, indice: Naturale64) restituisce Elenco[Byte].
+  sia p: Naturale64 = 0.
+  mentre p minore dim; ripeti
+    se NomeMinoreRIGB(r, indice, Leggi16F0(ordine, p)) uguale 1; allora restituisce CopiaIntervalloRiMinima(ordine, 0, p) più Pack16RiMinima(indice) più CopiaIntervalloRiMinima(ordine, p, dim).; altrimenti sia p: Naturale64 = p più 2.
+    .
+  .
+  restituisce ordine più Pack16RiMinima(indice).
+
+procedura OrdineNomiRIGB(r: Elenco[Byte]) restituisce Elenco[Byte].
+  sia procedure: Naturale64 = Leggi16F0(r, 4).
+  sia ordine: Elenco[Byte] = [].
+  sia dim: Naturale64 = 0.
+  sia i: Naturale64 = 0.
+  mentre i minore procedure; ripeti
+    sia ordine: Elenco[Byte] = InserisciNomeRIGB(r, ordine, dim, i).
+    sia dim: Naturale64 = dim più 2.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce ordine.
+
+procedura RisorseRIGB(r: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n maggiore 65535; allora restituisce 0.; altrimenti sia procedure: Naturale64 = Leggi16F0(r, 4).
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore procedure; ripeti
+    sia valori: Naturale64 = ContaValoriProceduraRIGB(r, p).
+    se valori maggiore 16; allora restituisce 0.; altrimenti sia arita: Naturale64 = AritaProceduraRIGB(r, p).
+    se HaCompostoProceduraRIGB(r, p) uguale 1; allora sia celle_prodotto: Naturale64 = (valori per 2) più arita.; altrimenti sia celle_prodotto: Naturale64 = 0.
+    se celle_prodotto maggiore 15; allora restituisce 0.; altrimenti sia nome_n: Naturale64 = Leggi16F0(r, p più 5).
+    sia k: Naturale64 = 0.
+    mentre k minore nome_n; ripeti
+      se r[p più 7 più k] uguale 0; allora restituisce 0.; altrimenti sia k: Naturale64 = k più 1.
+      .
+    .
+    se nome_n uguale 7; allora sia riservato: Naturale64 = UgualeF0(r, p più 7, p più 14, [95,105,110,105,122,105,111], 0, 7).; altrimenti sia riservato: Naturale64 = 0.
+    se riservato uguale 1; allora restituisce 0.; altrimenti sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce 1.
+
+procedura PosErroreRIGD(r: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n minore 4; allora restituisce n.; altrimenti sia pos: Naturale64 = 0.
+  se r[0] diverso 82; allora restituisce 0.; altrimenti sia pos: Naturale64 = pos.
+  se r[1] diverso 73; allora restituisce 1.; altrimenti sia pos: Naturale64 = pos.
+  se r[2] diverso 71; allora restituisce 2.; altrimenti sia pos: Naturale64 = pos.
+  se r[3] diverso 49; allora restituisce 3.; altrimenti sia pos: Naturale64 = pos.
+  se n minore 10; allora restituisce n.; altrimenti sia dichiarata: Naturale64 = Leggi32F0(r, 6).
+  se dichiarata maggiore n; allora restituisce n.; altrimenti sia pos: Naturale64 = pos.
+  se dichiarata minore n; allora restituisce dichiarata.; altrimenti restituisce 10.
+
+procedura PosRisorsaRIGD(r: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n maggiore 65535; allora restituisce 65535.; altrimenti sia procedure: Naturale64 = Leggi16F0(r, 4).
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore procedure; ripeti
+    sia valori: Naturale64 = ContaValoriProceduraRIGB(r, p).
+    se valori maggiore 16; allora restituisce p.; altrimenti sia arita: Naturale64 = AritaProceduraRIGB(r, p).
+    se HaCompostoProceduraRIGB(r, p) uguale 1; allora sia celle_prodotto: Naturale64 = (valori per 2) più arita.; altrimenti sia celle_prodotto: Naturale64 = 0.
+    se celle_prodotto maggiore 15; allora restituisce p.; altrimenti sia nome_n: Naturale64 = Leggi16F0(r, p più 5).
+    sia k: Naturale64 = 0.
+    mentre k minore nome_n; ripeti
+      se r[p più 7 più k] uguale 0; allora restituisce p più 7 più k.; altrimenti sia k: Naturale64 = k più 1.
+      .
+    .
+    se nome_n uguale 7; allora sia riservato: Naturale64 = UgualeF0(r, p più 7, p più 14, [95,105,110,105,122,105,111], 0, 7).; altrimenti sia riservato: Naturale64 = 0.
+    se riservato uguale 1; allora restituisce p più 7.; altrimenti sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce 0.
+
+# TRG1 | stadio u8 | categoria u8 | lunghezza-codice u16 | codice UTF-8 | offset u32.
+procedura DiagnosticaRIGD(stadio: Naturale64, categoria: Naturale64, codice: Elenco[Byte], dim_codice: Naturale64, posizione: Naturale64) restituisce Elenco[Byte].
+  restituisce [84,82,71,49,stadio,categoria] più Pack16RiMinima(dim_codice) più codice più Pack32Funzioni(posizione).
+
+procedura DiagnosticaRIG1Forma(r: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = [84,65,76,69,45,69,45,84,65,76,69,67,45,82,73,71,49,45,70,79,82,77,65,84,79,45,48,48,49].
+  restituisce DiagnosticaRIGD(1, 1, codice, 29, PosErroreRIGD(r, n)).
+
+procedura DiagnosticaRIG1Semantica() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = [84,65,76,69,45,69,45,84,65,76,69,67,45,82,73,71,49,45,83,69,77,65,78,84,73,67,65,45,48,48,49].
+  restituisce DiagnosticaRIGD(1, 2, codice, 31, 10).
+
+procedura DiagnosticaRIG1Risorse(r: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = [84,65,76,69,45,69,45,84,65,76,69,67,45,82,73,71,49,45,82,73,83,79,82,83,69,45,48,48,49].
+  restituisce DiagnosticaRIGD(1, 3, codice, 29, PosRisorsaRIGD(r, n)).
+
+procedura TaloRIGB(r: Elenco[Byte], codice: Elenco[Byte]) restituisce Elenco[Byte].
+  sia dim_codice: Naturale64 = 0.
+  sia procedure: Naturale64 = Leggi16F0(r, 4).
+  sia p: Naturale64 = 10.
+  sia i: Naturale64 = 0.
+  mentre i minore procedure; ripeti
+    sia dim_codice: Naturale64 = dim_codice più CostoProceduraRIGB(r, p).
+    sia p: Naturale64 = p più Leggi32F0(r, p più 1).
+    sia i: Naturale64 = i più 1.
+  .
+  sia dim_codice: Naturale64 = dim_codice più 12.
+  sia ordine: Elenco[Byte] = OrdineNomiRIGB(r).
+  sia simboli: Elenco[Byte] = SimboloFunzioni(1, 0).
+  sia stringhe: Elenco[Byte] = [0,95,105,110,105,122,105,111,0].
+  sia dim_stringhe: Naturale64 = 9.
+  sia j: Naturale64 = 0.
+  mentre j minore procedure; ripeti
+    sia indice: Naturale64 = Leggi16F0(ordine, j per 2).
+    sia proc: Naturale64 = PosProceduraRIGB(r, indice).
+    sia nome_n: Naturale64 = Leggi16F0(r, proc più 5).
+    sia simboli: Elenco[Byte] = simboli più SimboloFunzioni(dim_stringhe, OffsetProceduraRIGB(r, indice)).
+    sia stringhe: Elenco[Byte] = stringhe più CopiaIntervalloRiMinima(r, proc più 7, proc più 7 più nome_n) più [0].
+    sia dim_stringhe: Naturale64 = dim_stringhe più nome_n più 1.
+    sia j: Naturale64 = j più 1.
+  .
+  sia quanti: Naturale64 = procedure più 1.
+  sia off_codice: Naturale64 = 128.
+  sia off_simboli: Naturale64 = Allinea8Funzioni(off_codice più dim_codice).
+  sia dim_simboli: Naturale64 = quanti per 24.
+  sia off_stringhe: Naturale64 = off_simboli più dim_simboli.
+  sia dim_oggetto: Naturale64 = off_stringhe più dim_stringhe.
+  sia testata: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(dim_oggetto) più ZeriFunzioni(8).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, off_codice, dim_codice, 4) più DescrittoreFunzioni(2, 2, off_simboli, dim_simboli, 8) più DescrittoreFunzioni(4, 2, off_stringhe, dim_stringhe, 1).
+  sia padding: Elenco[Byte] = ZeriFunzioni(off_simboli meno (off_codice più dim_codice)).
+  sia senza: Elenco[Byte] = testata più sezioni più codice più padding più simboli più stringhe.
+  sia crc: Naturale64 = CrcFunzioni(senza, dim_oggetto).
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(dim_oggetto) più Pack64Funzioni(crc).
+  restituisce prefisso più sezioni più codice più padding più simboli più stringhe.
+
+procedura TalecRIG1Backend(r: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaRIG1Semantica(r, n) diverso 1; allora restituisce [].; altrimenti sia risorse: Naturale64 = RisorseRIGB(r, n).
+  se risorse diverso 1; allora restituisce [].; altrimenti sia codice: Elenco[Byte] = CodiceRIGB(r).
+  restituisce TaloRIGB(r, codice).
+
+procedura TalecRIG1BackendDiagnostico(r: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaRIG1Strutturale(r, n) diverso 1; allora restituisce DiagnosticaRIG1Forma(r, n).; altrimenti sia valido: Naturale64 = 1.
+  se ValidaRIG1Semantica(r, n) diverso 1; allora restituisce DiagnosticaRIG1Semantica().; altrimenti sia valido: Naturale64 = valido.
+  se RisorseRIGB(r, n) diverso 1; allora restituisce DiagnosticaRIG1Risorse(r, n).; altrimenti restituisce TalecRIG1Backend(r, n).
+
+# Stadio separato: riceve esclusivamente il TALO prodotto dalla parte posteriore.
+procedura TaleldRIG1Talo(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  restituisce TaleldFunzioniForma(talo, n).
+
+procedura PosErroreTaloRIGD(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n minore 4; allora restituisce n.; altrimenti sia pos: Naturale64 = 0.
+  se talo[0] diverso 84; allora restituisce 0.; altrimenti sia pos: Naturale64 = pos.
+  se talo[1] diverso 65; allora restituisce 1.; altrimenti sia pos: Naturale64 = pos.
+  se talo[2] diverso 76; allora restituisce 2.; altrimenti sia pos: Naturale64 = pos.
+  se talo[3] diverso 79; allora restituisce 3.; altrimenti sia pos: Naturale64 = pos.
+  se n minore 32; allora restituisce n.; altrimenti sia dichiarata: Naturale64 = Leggi64Funzioni(talo, 16).
+  se dichiarata maggiore n; allora restituisce n.; altrimenti sia pos: Naturale64 = pos.
+  se dichiarata minore n; allora restituisce dichiarata.; altrimenti sia zero: Elenco[Byte] = ConImprontaZeroFormaFunzioni(talo, n).
+  se Leggi32Funzioni(talo, 24) diverso CrcFunzioni(zero, n); allora restituisce 24.; altrimenti restituisce 32.
+
+procedura DiagnosticaTaloRIG1(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = [84,65,76,69,45,69,45,84,65,76,69,76,68,45,84,65,76,79,45,70,79,82,77,65,84,79,45,48,48,49].
+  restituisce DiagnosticaRIGD(2, 1, codice, 30, PosErroreTaloRIGD(talo, n)).
+
+procedura TaleldRIG1TaloDiagnostico(talo: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaTaloFormaFunzioni(talo, n) diverso 1; allora restituisce DiagnosticaTaloRIG1(talo, n).; altrimenti restituisce TaleldRIG1Talo(talo, n).
+
 procedura TalecIterazioneE2ECanone() restituisce Elenco[Byte].
   sia testo: Elenco[Byte] = TestoCanoneIterazioneF0().
   sia analisi: Elenco[Byte] = TalecIterazioneFrontend(testo, 120).

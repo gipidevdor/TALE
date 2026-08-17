@@ -37,8 +37,9 @@ def _is_elenco_type(typ: str) -> bool:
     return typ.startswith("Elenco[")
 
 class StructuredEmitter:
-    def __init__(self, si: Any, prog: Any) -> None:
+    def __init__(self, si: Any, prog: Any, *, compatta_codice: bool = False) -> None:
         self.si, self.prog = si, prog
+        self.compatta_codice = compatta_codice
         self.code = bytearray()
         self.entries: dict[str, int] = {}
         self._call_patches: list[tuple[int, str]] = []
@@ -59,6 +60,14 @@ class StructuredEmitter:
         self._call_patches.append((off, name))
     def salto_placeholder(self, op: int) -> int:
         off = self.pos(); self.raw(op); self.code.extend(b"\x00\x00\x00\x00"); return off
+    def termina(self, st: Any) -> bool:
+        if isinstance(st, self.si.Restituisce):
+            return True
+        return (
+            isinstance(st, self.si.Se)
+            and self.termina(st.then)
+            and self.termina(st.altrimenti)
+        )
     def patch_rel(self, op_off: int, dest: int) -> None:
         struct.pack_into("<i", self.code, op_off + 1, dest - (op_off + 5))
     def patch_calls(self) -> None:
@@ -126,6 +135,13 @@ class StructuredEmitter:
         raise RuntimeError(type(expr).__name__)
     def emit_stmt(self, st: Any, slots: dict[str, int], types: dict[str, str]) -> None:
         if isinstance(st, self.si.Sia):
+            if (
+                self.compatta_codice
+                and isinstance(st.expr, self.si.Name)
+                and st.expr.name == st.name
+            ):
+                types[st.name] = st.typ
+                return
             self.emit_expr(st.expr, slots, types); self.deposita(slots[st.name]); types[st.name] = st.typ; return
         if isinstance(st, self.si.Restituisce):
             self.emit_expr(st.expr, slots, types); self.raw(OP_RET); return
@@ -133,6 +149,10 @@ class StructuredEmitter:
             self.emit_expr(st.cond, slots, types)
             jz = self.salto_placeholder(OP_SALTO_SE_ZERO)
             self.emit_stmt(st.then, slots, types)
+            if self.compatta_codice and self.termina(st.then):
+                self.patch_rel(jz, self.pos())
+                self.emit_stmt(st.altrimenti, slots, types)
+                return
             jmp_end = self.salto_placeholder(OP_SALTO)
             else_pos = self.pos(); self.patch_rel(jz, else_pos)
             self.emit_stmt(st.altrimenti, slots, types)
@@ -332,6 +352,14 @@ OUT_TALEC_FUNZIONI_FRONTEND_BIN = ROOT / "src" / "seed" / "talec-funzioni-fronte
 OUT_TALEC_FUNZIONI_FRONTEND_HEX = ROOT / "src" / "seed" / "talec-funzioni-frontend.seedbc.hex"
 OUT_TALEC_TALE0_SEMANTICA_BIN = ROOT / "src" / "seed" / "talec-tale0-semantica.seedbc.bin"
 OUT_TALEC_TALE0_SEMANTICA_HEX = ROOT / "src" / "seed" / "talec-tale0-semantica.seedbc.hex"
+OUT_TALEC_RIG1_BIN = ROOT / "src" / "seed" / "talec-rig1.seedbc.bin"
+OUT_TALEC_RIG1_HEX = ROOT / "src" / "seed" / "talec-rig1.seedbc.hex"
+OUT_TALEC_RIG1_VALIDATORE_BIN = ROOT / "src" / "seed" / "talec-rig1-validatore.seedbc.bin"
+OUT_TALEC_RIG1_VALIDATORE_HEX = ROOT / "src" / "seed" / "talec-rig1-validatore.seedbc.hex"
+OUT_TALEC_RIG1_BACKEND_BIN = ROOT / "src" / "seed" / "talec-rig1-backend.seedbc.bin"
+OUT_TALEC_RIG1_BACKEND_HEX = ROOT / "src" / "seed" / "talec-rig1-backend.seedbc.hex"
+OUT_TALELD_RIG1_BIN = ROOT / "src" / "seed" / "taleld-rig1.seedbc.bin"
+OUT_TALELD_RIG1_HEX = ROOT / "src" / "seed" / "taleld-rig1.seedbc.hex"
 OUT_TALEC_FUNZIONI_E2E_BIN = ROOT / "src" / "seed" / "talec-funzioni-e2e.seedbc.bin"
 OUT_TALEC_FUNZIONI_E2E_HEX = ROOT / "src" / "seed" / "talec-funzioni-e2e.seedbc.hex"
 OUT_TALEC_VARIABILI_FRONTEND_BIN = ROOT / "src" / "seed" / "talec-variabili-frontend.seedbc.bin"
@@ -510,7 +538,7 @@ def emit_talec_funzioni_frontend(*, write: bool, verbose: bool) -> bytes:
 
 
 def emit_talec_tale0_semantica(*, write: bool, verbose: bool) -> bytes:
-    """PNT-0365 Bozza: T0F1 → T0Z1 nel prodotto TALE-Seed."""
+    """PNT-0365/0372…0375 Bozze: forme storiche → T0Z1 nel prodotto Seed."""
     si = _load_interprete()
     prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
     ingresso = "TalecTale0SemanticaCanone"
@@ -526,6 +554,117 @@ def emit_talec_tale0_semantica(*, write: bool, verbose: bool) -> bytes:
     if write:
         OUT_TALEC_TALE0_SEMANTICA_BIN.write_bytes(blob)
         OUT_TALEC_TALE0_SEMANTICA_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_talec_rig1(
+    *, write: bool, verbose: bool, ingresso: str = "TalecRIG1Canone"
+) -> bytes:
+    """PNT-0366/0372…0375 Bozze: T0Z1 → RIG1 nel prodotto TALE-Seed."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-rig1.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-rig1 oltre FILE_CAP")
+    if write:
+        OUT_TALEC_RIG1_BIN.write_bytes(blob)
+        OUT_TALEC_RIG1_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_talec_rig1_validatore(*, write: bool, verbose: bool) -> bytes:
+    """PNT-0366 Bozza: validatore strutturale e semantico RIG1 in TALE-Seed."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+    ingresso = "TalecValidaRIG1Canone"
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry(ingresso)
+    if verbose:
+        print(
+            f"talec-rig1-validatore.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-rig1-validatore oltre FILE_CAP")
+    if write:
+        OUT_TALEC_RIG1_VALIDATORE_BIN.write_bytes(blob)
+        OUT_TALEC_RIG1_VALIDATORE_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_talec_rig1_backend(
+    *, write: bool, verbose: bool, input_rig1: bytes | None = None
+) -> bytes:
+    """PNT-0364/0366 Bozze: RIG1 esterna validata → AArch64/TALO."""
+    si = _load_interprete()
+    prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+    backend = si.load_seed(SEED_TALEC_FUNZIONI)
+    duplicati = set(prog.routines) & set(backend.routines)
+    if duplicati:
+        raise RuntimeError(f"procedure duplicate nei moduli RIG1: {sorted(duplicati)}")
+    prog.routines.update(backend.routines)
+    payload = input_rig1
+    if payload is None:
+        payload = bytes(si.Interpreter(prog).call("TalecRIG1Canone", []))
+    ingresso = "TalecRIG1BackendDiagnostico"
+    em = StructuredEmitter(si, prog)
+    blob = em.build_entry_with_bytes(ingresso, payload)
+    if verbose:
+        print(
+            f"talec-rig1-backend.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso} rig1={len(payload)}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("talec-rig1-backend oltre FILE_CAP")
+    if write:
+        OUT_TALEC_RIG1_BACKEND_BIN.write_bytes(blob)
+        OUT_TALEC_RIG1_BACKEND_HEX.write_text(
+            bytes_to_hex_tipografico(blob), encoding="utf-8"
+        )
+    return blob
+
+
+def emit_taleld_rig1(
+    *, write: bool, verbose: bool, input_talo: bytes | None = None
+) -> bytes:
+    """PNT-0004 e PNT-0364/0366: TALO RIG1 esterno → Mach-O pre-firma."""
+    si = _load_interprete()
+    linker = si.load_seed(SEED_TALEC_FUNZIONI)
+    payload = input_talo
+    if payload is None:
+        frontend = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
+        duplicati = set(frontend.routines) & set(linker.routines)
+        if duplicati:
+            raise RuntimeError(f"procedure duplicate nei moduli RIG1: {sorted(duplicati)}")
+        frontend.routines.update(linker.routines)
+        interprete = si.Interpreter(frontend)
+        rig1 = interprete.call("TalecRIG1Canone", [])
+        payload = bytes(interprete.call("TalecRIG1Backend", [rig1, len(rig1)]))
+    ingresso = "TaleldRIG1TaloDiagnostico"
+    em = StructuredEmitter(si, linker)
+    blob = em.build_entry_with_bytes(ingresso, payload)
+    if verbose:
+        print(
+            f"taleld-rig1.seedbc: {len(blob)} byte; "
+            f"procs={len(em.entries)} ingresso={ingresso} talo={len(payload)}"
+        )
+    if len(blob) > 0x10000:
+        raise RuntimeError("taleld-rig1 oltre FILE_CAP")
+    if write:
+        OUT_TALELD_RIG1_BIN.write_bytes(blob)
+        OUT_TALELD_RIG1_HEX.write_text(
             bytes_to_hex_tipografico(blob), encoding="utf-8"
         )
     return blob
@@ -696,7 +835,9 @@ def _emit_talec_ri_minima(
     if duplicati:
         raise RuntimeError(f"procedure duplicate nei moduli RI: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
-    em = StructuredEmitter(si, prog)
+    # Il prodotto composto resta entro FILE_CAP eliminando soltanto salti dopo
+    # ritorni terminali e autoassegnazioni semanticamente neutre.
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"{nome}.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -2045,7 +2186,37 @@ def main() -> int:
     ap.add_argument(
         "--talec-tale0-semantica",
         action="store_true",
-        help="emetti produttore Seed T0F1 → T0Z1 PNT-0365",
+        help="emetti migratore Seed T0F1/T0S1/T0D1/T0A1/T0K1 → T0Z1 PNT-0365/0367/0372…0374",
+    )
+    ap.add_argument(
+        "--talec-rig1",
+        action="store_true",
+        help="emetti abbassatore Seed T0Z1 → RIG1 PNT-0366",
+    )
+    ap.add_argument(
+        "--talec-rig1-validatore",
+        action="store_true",
+        help="emetti validatore strutturale e semantico Seed RIG1 PNT-0366",
+    )
+    ap.add_argument(
+        "--talec-rig1-backend",
+        action="store_true",
+        help="emetti parte posteriore Seed RIG1 → AArch64/TALO PNT-0364/0366",
+    )
+    ap.add_argument(
+        "--rig1-input",
+        type=Path,
+        help="file RIG1 esterno per la parte posteriore RIG1",
+    )
+    ap.add_argument(
+        "--taleld-rig1",
+        action="store_true",
+        help="emetti collegatore Seed separato TALO RIG1 → Mach-O",
+    )
+    ap.add_argument(
+        "--talo-input",
+        type=Path,
+        help="file TALO esterno per il collegatore RIG1",
     )
     ap.add_argument(
         "--talec-funzioni",
@@ -2095,6 +2266,10 @@ def main() -> int:
                 args.talec_funzioni_e2e,
                 args.talec_funzioni_frontend,
                 args.talec_tale0_semantica,
+                args.talec_rig1,
+                args.talec_rig1_validatore,
+                args.talec_rig1_backend,
+                args.taleld_rig1,
                 args.talec_funzioni,
                 args.talec_funzioni_macho,
                 args.talec_variabili_e2e,
@@ -2224,6 +2399,12 @@ def main() -> int:
             return 2
         if args.ri_input is not None and not args.talec_ri_minima_backend_e2e:
             print("FAIL: --ri-input richiede --talec-ri-minima-backend-e2e", file=sys.stderr)
+            return 2
+        if args.rig1_input is not None and not args.talec_rig1_backend:
+            print("FAIL: --rig1-input richiede --talec-rig1-backend", file=sys.stderr)
+            return 2
+        if args.talo_input is not None and not args.taleld_rig1:
+            print("FAIL: --talo-input richiede --taleld-rig1", file=sys.stderr)
             return 2
         if args.talec_ri_minima_backend_e2e:
             input_ri = args.ri_input.read_bytes() if args.ri_input is not None else None
@@ -2395,6 +2576,26 @@ def main() -> int:
         elif args.talec_tale0_semantica:
             emit_talec_tale0_semantica(
                 write=args.write, verbose=args.verbose or args.write
+            )
+        elif args.talec_rig1:
+            emit_talec_rig1(write=args.write, verbose=args.verbose or args.write)
+        elif args.talec_rig1_validatore:
+            emit_talec_rig1_validatore(
+                write=args.write, verbose=args.verbose or args.write
+            )
+        elif args.talec_rig1_backend:
+            payload = args.rig1_input.read_bytes() if args.rig1_input else None
+            emit_talec_rig1_backend(
+                write=args.write,
+                verbose=args.verbose or args.write,
+                input_rig1=payload,
+            )
+        elif args.taleld_rig1:
+            payload = args.talo_input.read_bytes() if args.talo_input else None
+            emit_taleld_rig1(
+                write=args.write,
+                verbose=args.verbose or args.write,
+                input_talo=payload,
             )
         elif args.talec_funzioni_macho:
             emit_talec_funzioni_macho(write=args.write, verbose=args.verbose or args.write)

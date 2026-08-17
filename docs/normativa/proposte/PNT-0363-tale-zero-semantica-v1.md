@@ -34,7 +34,7 @@ grado: G2
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0013, PNT-0361, PNT-0362 |
 | Grado | G2 |
-| Stato attuativo | Forma testuale completa nell'oracolo; `T0Z1` PNT-0365 nel prodotto Seed per il primo sottoinsieme |
+| Stato attuativo | Forma testuale completa nell'oracolo; `T0Z1` PNT-0365/0367/0372…0374 nel prodotto Seed, inclusi prodotto diretto, nominato e riusato |
 
 ## 2. Abstract
 
@@ -104,8 +104,9 @@ il testo naturale come fonte del significato dopo la risoluzione.
 ## 6. Proprietà
 
 Forma deterministica, tipata, risolta, indipendente dalla piattaforma e
-abbassabile in più RI. La codifica binaria candidata `T0Z1` di PNT-0365 copre
-il primo sottoinsieme di prodotto; tipi algebraici e memoria restano assenti.
+abbassabile in più RI. La codifica binaria candidata `T0Z1` di PNT-0365,
+estesa dai profili PNT-0367 e PNT-0372…0374, copre il primo sottoinsieme di prodotto e legame composto;
+somma e memoria restano assenti.
 
 ## 7. Verifica
 
@@ -139,5 +140,5 @@ ammessi senza reinterpretarli.
 
 ## 12. Riferimenti
 
-PNT-0001 §50.5; PNT-0318…0328, PNT-0350, PNT-0361, PNT-0362 e PNT-0365
-(Bozze).
+PNT-0001 §50.5; PNT-0318…0328, PNT-0350, PNT-0361, PNT-0362,
+PNT-0365, PNT-0367 e PNT-0372…0374 (Bozze).

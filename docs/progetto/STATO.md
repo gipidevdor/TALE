@@ -20,9 +20,9 @@ essere ancora canone.
 | `taleld` | Attuato per il TALO minimo | validazione, CRC e costruzione Mach-O del profilo |
 | `talec` | Attuato per il profilo aritmetico F2–F3km | analisi consolidata, emissione AArch64/TALO e prove F |
 | Nucleo semantico | Oracolo candidato completo nel profilo intero puro; non ancora prodotto né canone | PNT-0361/0362 Bozze, `funzione`, riferimenti risolti, tipi ed effetti vuoti |
-| TALE-0 semantica | Confine centrale testuale completo nell'oracolo; primo sottoinsieme binario nel prodotto Seed | PNT-0363/0365 Bozze, venticinque `T0Z1` tipizzate e risolte, incluse catene ricorsive di somme e una coppia mutua; canone funzionale da 108 byte sulla macchina Seed |
-| RI generale | Confine a blocchi candidato e parte posteriore ospitante; prodotto Seed assente | PNT-0364 Bozza, valori virtuali, controllo, cinque rifiuti e generazione guidata dalla RI |
-| Calcolo funzionale ricorsivo | Oracolo candidato completo; primo profilo diretto e mutuo a due funzioni nel prodotto, non ancora canone | PNT-0360…0365 Bozze: prodotto Seed per `n meno 1` protetto, diretto o reciproco e composto mediante somme scalari; Fibonacci 10 → 55 resta completo nell'oracolo fino al Mach-O nativo |
+| TALE-0 semantica | Confine centrale testuale completo nell'oracolo; primo sottoinsieme binario nel prodotto Seed | PNT-0363/0365/0367/0368/0371…0375 Bozze, trentadue `T0Z1` tipizzate e risolte; coppia e vettore nominato migrati da T0D1/T0A1, legame composto riusato prodotto direttamente dal sorgente; canone funzionale da 108 byte sulla macchina Seed |
+| RI generale | Catena candidata separata nel prodotto Seed fino al Mach-O pre-firma, con diagnostica TRG1; non ancora canone | PNT-0364/0366…0375 Bozze, RIG1 Fibonacci/fattoriale/unione/prodotto diretto/prodotto nominato/prodotto riusato/prodotto RI/somma da 527/253/245/80/80/95/95/305 byte → TALO da 871/495/478/292/292/316/316/572 byte → Mach-O da 20.480 byte, byte-identici all'oracolo; categorie funzione/procedura, `MUL`, parametri di blocco, composti locali e casi ostili verificati |
+| Calcolo funzionale ricorsivo | Oracolo e catena Seed candidati completi; non ancora canone | PNT-0360…0368 Bozze: ricorsione disciplinata, unioni esplicite, confini binari separati e macchina Seed → Mach-O nativo → uscite 55, 120 e 42 |
 | Procedure intere | Catena prodotto candidata completa; non ancora canone | PNT-0318 Bozza, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 | Legami locali immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0319 Bozza, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
 | Selezione intera pura | Catena prodotto candidata completa; non ancora canone | PNT-0320 Bozza, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
@@ -79,8 +79,9 @@ Il deposito non dimostra ancora:
 
 - il linguaggio TALE completo delineato nel documento fondativo;
 - una forma TALE-0 generale per tutti i costrutti previsti;
-- il calcolo funzionale ricorsivo mutuo nel prodotto Seed o in RIM1; PNT-0360 è una
-  Bozza dimostrata soltanto dall'oracolo ospitante e dalla relativa prova nativa;
+- il calcolo funzionale ricorsivo come parte del canone Accettato o in RIM1;
+  PNT-0360…0375 restano Bozze, pur essendo dimostrate nell'oracolo e, dai
+  rispettivi confini osservabili, nel prodotto Seed;
 - una RI completa e stabile; RIM1 copre soltanto procedure, locali, selezione,
   controllo terminale, iterazione limitata, la coppia incorporata di T0D1 e la
   sequenza/testo compatta di T0Q1, il parametro `SequenzaByte` di T0L1, il suo
@@ -142,11 +143,21 @@ la parte anteriore con traduttore occupa 49.792 byte e la parte posteriore
 RIM1→Mach-O o TRD1 30.495, con confine da 421 byte e risultato valido
 byte-identico al monolite storico da 64.780. PNT-0358 propone il risultato
 d'errore strutturato con codice e posizione. PNT-0359 e PNT-0360 aprono ora il
-percorso funzionale: l'oracolo dimostra ricorsione disciplinata fino al Mach-O
-nativo con uscita 55; il prodotto Seed dimostra ora archi diretti e coppie
-reciproche protette fino a `T0Z1`. Il prossimo incremento prioritario è generalizzare la
-prova oltre componenti di due funzioni e trasferirla nel confine RIM1, prima di estenderla con
-funzioni come valori o dati algebraici.
+percorso funzionale: oracolo e prodotto Seed dimostrano ricorsione disciplinata
+fino al Mach-O nativo con uscite 55 e 120. PNT-0364…0375 trasferiscono il
+confine in `RI-generale-v1`/`RIG1`, lasciando RIM1 invariata, selezionano
+`MUL` dai dati d'ingresso, trasportano un risultato attraverso un parametro
+di blocco, dispongono un prodotto binario, analizzano esaustivamente una somma
+binaria locale e portano prodotti diretto e nominato dal sorgente, tramite
+T0D1/T0A1, alla T0Z1 centrale e alla RIG1 fino all'uscita 42 sulla macchina
+Seed. Il legame composto binario monouso è risolto ed eliminato prima della RI;
+quando entrambe le componenti sono usate, PNT-0374 lo conserva in T0Z1 e genera
+una sola costruzione RIG1. PNT-0375 elimina T0A1 dal percorso candidato di
+questo caso, produce direttamente la T0Z1 byte-identica e riduce il seedbc
+transitorio da 61.892 a 32.825 byte. Il prossimo incremento prioritario riguarda
+un inizializzatore composto calcolato o un'altra classe centrale diretta; provenienza
+diagnostica autenticata e contratto
+generale di traboccamento restano rafforzamenti distinti.
 Più definizioni, sezioni dati e collezioni oltre i limiti correnti sono
 giustificate soltanto quando uno di questi dimostratori le richiede.
 

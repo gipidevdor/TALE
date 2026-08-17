@@ -4,7 +4,7 @@ titolo: "RI generale a blocchi v1"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-17
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -30,19 +30,20 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
+| Creata / aggiornata | 2026-08-16 / 2026-08-17 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0003, PNT-0350, PNT-0361, PNT-0363 |
 | Grado | G2 |
-| Stato attuativo | Oracolo completo per funzioni intere pure e Fibonacci; prodotto Seed assente |
+| Stato attuativo | Oracolo e prodotto Seed separato completi fino a diagnostica TRG1, Mach-O pre-firma ed esecuzione Fibonacci 55 / fattoriale 120 |
 
 ## 2. Abstract
 
 La proposta introduce `RI-generale-v1`, una rappresentazione del calcolo
 eseguibile distinta da TALE-0, da RIM1 e dalla piattaforma. È organizzata in
 procedure, blocchi, valori virtuali tipati e istruzioni. Il profilo iniziale
-comprende parametro, costante, somma, sottrazione controllata, confronto di
+comprende parametro, costante, somma, sottrazione controllata, prodotto nel
+profilo PNT-0367, confronto di
 uguaglianza, chiamata, salto, salto condizionato e restituzione.
 
 ## 3. Motivazione
@@ -78,10 +79,11 @@ condizionato o restituzione.
 
 ### 5.2 Valori virtuali
 
-Ogni istruzione produttiva definisce una sola volta un valore virtuale tipato
-nel blocco. Un uso deve seguire la definizione nello stesso blocco nel profilo
-iniziale. I parametri possono essere materializzati in più blocchi senza
-condividere disposizione o registro.
+Ogni istruzione produttiva definisce una sola volta nella procedura un valore
+virtuale tipato. Un uso deve seguire la definizione nello stesso blocco; il profilo
+PNT-0368 trasferisce un valore soltanto come argomento esplicito di un arco e
+lo ridefinisce come parametro nel successore. I parametri di procedura possono
+essere materializzati in più blocchi senza condividere disposizione o registro.
 
 ### 5.3 Istruzioni iniziali
 
@@ -89,10 +91,13 @@ condividere disposizione o registro.
 | --- | --- |
 | parametro | produce il parametro tipato per indice |
 | costante | produce un `Intero` nel dominio |
-| somma / sottrai | consumano due `Intero`, producono `Intero` |
+| somma / sottrai / moltiplica | consumano due `Intero`, producono `Intero` |
 | confronta_uguale | consuma due `Intero`, produce `Logico` |
 | chiama | consuma gli argomenti della firma, produce il risultato |
 | salta | trasferisce il controllo a un blocco esistente |
+| parametro_blocco / salta_con | profilo PNT-0368: definisce un ingresso di blocco / trasferisce argomenti tipati |
+| forma_prodotto / componente_prodotto | profilo PNT-0369: costruisce una coppia intera locale / proietta una componente statica |
+| inietta_somma / salta_somma | profilo PNT-0370: costruisce una variante / analizza esaustivamente i due casi |
 | salta_se | consuma `Logico` e sceglie uno di due blocchi |
 | restituisci | consuma il valore del tipo restituito |
 
@@ -119,8 +124,9 @@ quadro prima di eseguire i blocchi.
 
 Controllo di flusso osservabile, nessun dettaglio AArch64 nella RI, generazione
 guidata dall'ingresso, determinismo e validazione prima dell'emissione. Non
-sono ancora presenti memoria, più risultati, valori fra blocchi, unioni di
-flusso, moltiplicazione o codifica binaria.
+sono ancora presenti memoria o più risultati. PNT-0366 propone la codifica
+binaria separata, PNT-0367 il profilo moltiplicativo e PNT-0368 i parametri di
+blocco compatibili.
 
 ## 7. Verifica
 
@@ -130,31 +136,51 @@ flusso, moltiplicazione o codifica binaria.
 4. AArch64 contiene `SUB`, salti, chiamate all'indietro e `RET` reali.
 5. Cinque corruzioni coprono formato, operazione, uso, arco ed effetto.
 6. Il TALO è validato prima del collegamento.
+7. La parte posteriore Seed produce un TALO da 871 byte identico all'oracolo,
+   anche come seedbc, e rifiuta ingressi illeciti prima della selezione.
+8. Il collegatore Seed separato produce un Mach-O pre-firma da 20.480 byte
+   identico all'oracolo, rifiuta cinque TALO ostili e il risultato termina con 55.
+9. I rifiuti RIG1 e TALO producono diagnostiche `TRG1` distinte per stadio,
+   forma, semantica e risorse, con codice stabile e posizione nell'ingresso.
+10. `fattoriale(5)` attraversa il prodotto Seed, seleziona `MUL` reale e
+    termina con 120 nel Mach-O nativo.
+11. Una selezione converge su un parametro di blocco, attraversa il prodotto
+    Seed e termina con 42 nel Mach-O nativo.
+12. Una coppia letterale sorgente con indice statico attraversa la TALE-0
+    centrale e viene specializzata da PNT-0371 nel prodotto locale della RI;
+    validatore, backend e collegatore Seed terminano con 42.
 
 ## 8. Rischi e interazioni
 
-RIM1 resta il confine candidato del prodotto Seed corrente; `RI-generale-v1`
+RIM1 resta il confine dei profili storici del prodotto Seed; `RI-generale-v1`
 non lo sostituisce finché manca una migrazione normativa e di prodotto. La
-codifica testuale è evidenza dell'oracolo, non formato definitivo.
+codifica testuale è evidenza dell'oracolo; il produttore Seed di PNT-0366
+emette e valida `RIG1`, incluse firme di chiamata, nomi, raggiungibilità e prova
+della sottrazione. La parte posteriore Seed consuma lo stesso documento e
+produce AArch64/TALO; un prodotto Seed distinto valida il TALO e collega il
+Mach-O pre-firma.
 
 ## 9. Evoluzione e compatibilità
 
-Il prossimo incremento aggiunge valori fra blocchi o parametri di blocco,
-moltiplicazione e diagnostica strutturata, poi trasferisce validatore e parte
-posteriore nel prodotto Seed senza estendere il linguaggio di fondazione.
+Le diagnostiche dei confini RIG1 e TALO sono strutturate da PNT-0366. PNT-0368
+propone valori fra blocchi e parametri di blocco; PNT-0371 collega il prodotto
+locale al sottoinsieme sorgente statico; PNT-0372 conserva inoltre la categoria
+di procedura senza effetti. La provenienza autenticata resta un'estensione
+successiva.
 
 ## 10. Profili
 
-Profilo funzionale intero puro, chiuso e limitato a otto parametri e sedici
-valori virtuali per procedura nella parte posteriore candidata.
+Profilo intero puro, chiuso e limitato a otto parametri e sedici valori virtuali
+per dichiarazione nella parte posteriore candidata. PNT-0372 ammette funzioni e
+procedure soltanto con effetti vuoti.
 
 ## 11. Domande aperte
 
-1. Codifica binaria, versione e provenienza.
-2. Valori di unione fra predecessori senza imporre subito forma SSA.
+1. Provenienza diagnostica associata alla codifica binaria.
+2. Generalizzazione dei parametri di blocco oltre il profilo unitario PNT-0368.
 3. Contratto di risorse e profondità ricorsiva.
 
 ## 12. Riferimenti
 
-PNT-0001 §§40, 50.5; PNT-0003; PNT-0350, PNT-0360, PNT-0361 e PNT-0363
+PNT-0001 §§40, 50.5; PNT-0003; PNT-0350, PNT-0360, PNT-0361, PNT-0363, PNT-0366, PNT-0367, PNT-0368, PNT-0369, PNT-0370, PNT-0371, PNT-0372, PNT-0373 e PNT-0374
 (Bozze); `docs/agentic/policy-evidenze.md`.
