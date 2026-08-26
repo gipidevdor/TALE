@@ -4,7 +4,7 @@ titolo: "Codifica binaria della RI generale v1"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-17
-aggiornata: 2026-08-17
+aggiornata: 2026-08-26
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -27,12 +27,12 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-17 |
+| Creata / aggiornata | 2026-08-17 / 2026-08-26 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0364 |
 | Grado | G2 |
-| Stato attuativo | Prodotto Seed separato fino ad AArch64/TALO, diagnostica TRG1, Mach-O pre-firma ed esecuzioni 55/120/42; prodotto e somma binari PNT-0369…0374 inclusi |
+| Stato attuativo | Prodotto Seed separato fino ad AArch64/TALO, diagnostica TRG1, Mach-O pre-firma ed esecuzioni 55/120/42/24; prodotto, somma, chiamate composte, risultati di procedure distinte, riuso, ricomposizione, ventaglio condizionale e risultato d'errore interprocedurali PNT-0369…0392 inclusi |
 
 ## 2. Abstract
 
@@ -145,7 +145,7 @@ piattaforma, assenza del sorgente e separazione netta da TALE-0, RIM1 e seedbc.
 3. La RI decodificata supera il validatore PNT-0364 ed esegue con risultato 55.
 4. Firma, troncamento, byte residui ed etichetta procedura corrotti sono rifiutati.
 5. Il produttore Seed emette gli stessi 527 byte dell'oracolo, sia interpretato
-   sia eseguito come seedbc sulla macchina Seed; cinque T0Z1 ostili sono rifiutate.
+   sia eseguito come seedbc sulla macchina Seed; sedici T0Z1 ostili sono rifiutate.
 6. Il validatore Seed accetta il canone, rifiuta quattordici corruzioni di contenitore,
    firme, blocchi, istruzioni, tipi, valori virtuali e ingresso, ed è eseguito
    anche come seedbc sulla macchina Seed.
@@ -180,9 +180,49 @@ piattaforma, assenza del sorgente e separazione netta da TALE-0, RIM1 e seedbc.
     anteriore Seed, conserva la categoria `procedura` nel round-trip e rifiuta
     ogni categoria fuori da `1…2`.
 17. PNT-0373 risolve il prodotto nominato T0A1 nella stessa RIG1 da 80 byte;
-18. PNT-0374 conserva il prodotto riusato in una RIG1 da 95 byte con una sola costruzione;
     backend e collegatore Seed producono il TALO da 292 byte e il Mach-O con
-    risultato 42 senza nuovi codici RIG1.
+    risultato 42.
+18. PNT-0374 conserva il prodotto riusato in una RIG1 da 95 byte con una sola
+    costruzione; backend e collegatore Seed producono il TALO da 316 byte e il
+    Mach-O con risultato 42 senza nuovi codici RIG1.
+19. PNT-0378 conserva due componenti calcolate nella RIG1 da 108 byte; il TALO
+    da 340 byte e il Mach-O terminano con 42.
+20. PNT-0379 elimina il legame intero in favore di un solo valore virtuale
+    condiviso nelle due componenti; la RIG1 da 102 byte produce un TALO da 332
+    byte e il Mach-O termina con 42.
+21. PNT-0380 elimina due legami interi dipendenti in favore di due valori
+    virtuali condivisi; la RIG1 da 110 byte produce un TALO da 348 byte e il
+    Mach-O termina con 42.
+22. PNT-0381 mantiene distinti parametro e legame locale, verifica l'arità
+    della destinazione e produce RIG1 da 151 byte, TALO da 420 byte e Mach-O
+    con risultato 42.
+23. PNT-0382 mantiene distinte due posizioni parametriche, verifica la chiamata
+    binaria e produce RIG1 da 159 byte, TALO da 436 byte e Mach-O con risultato
+    42.
+24. PNT-0383 conserva il risultato della chiamata binaria come argomento della
+    chiamata unaria successiva e produce RIG1 da 231 byte, TALO da 559 byte e
+    Mach-O con risultato 42.
+25. PNT-0384 conserva il risultato della chiamata unaria in un solo valore
+    virtuale, lo usa come entrambi gli operandi della somma e produce RIG1 da
+    239 byte, TALO da 575 byte e Mach-O con risultato 42.
+26. PNT-0385 conserva due risultati di chiamata unaria in valori virtuali
+    distinti, li passa nell'ordine alla chiamata binaria e produce RIG1 da 240
+    byte, TALO da 567 byte e Mach-O con risultato 42.
+27. PNT-0386 assegna gli stessi risultati a due legami T0Z1 distinti, li elimina
+    mantenendo i valori virtuali e produce la medesima RIG1 da 240 byte, TALO
+    da 567 byte e Mach-O con risultato 42.
+28. PNT-0387 mantiene distinti due produttori e produce RIG1 da 302 byte, TALO
+    da 681 byte e Mach-O con risultato 42.
+29. PNT-0388 riusa il valore virtuale del primo produttore come argomento del
+    secondo e del consumatore finale; produce RIG1 da 294 byte, TALO da 671
+    byte e Mach-O con risultato 42.
+30. PNT-0389 riusa il valore virtuale del produttore presso due consumatori
+    distinti e inoltra in ordine i loro risultati al ricompositore; produce
+    RIG1 da 365 byte, TALO da 793 byte e Mach-O con risultato 42.
+31. PNT-0390 conserva l'indice dello stesso parametro formale in due blocchi
+    esclusivi, esegue una sola chiamata consumatrice e riunisce il risultato;
+    produce RIG1 da 438 byte, TALO da 816 byte e Mach-O con risultato 42. La
+    testata dell'alternativa viene validata prima dell'abbassamento.
 
 ## 8. Rischi e interazioni
 
@@ -204,7 +244,8 @@ classi semantiche richiedono un incremento separato.
 ## 10. Profili
 
 Profilo funzionale puro di PNT-0364: tipi `Intero`, `Logico` e, nel profilo
-PNT-0369/0370/0371/0372, `Prodotto[Intero,Intero]` e `Somma[Intero,Intero]` locali; indici `u16`,
+PNT-0369…0392, `Prodotto[Intero,Intero]` e `Somma[Intero,Intero]` locali o,
+nel profilo chiuso PNT-0392, restituiti fra funzioni; indici `u16`,
 costanti `u16`, nessun effetto e consumo esatto del documento. Il consumatore
 Seed iniziale accetta documenti fino a 65.535 byte, al massimo sedici valori
 virtuali per procedura e nomi di procedura privi di NUL e diversi da `_inizio`.
@@ -217,4 +258,4 @@ virtuali per procedura e nomi di procedura privi di NUL e diversi da `_inizio`.
 
 ## 12. Riferimenti
 
-PNT-0001 §50.5; PNT-0364 e PNT-0369…0374 (Bozze); `docs/agentic/policy-evidenze.md`.
+PNT-0001 §50.5; PNT-0364 e PNT-0369…0392 (Bozze); `docs/agentic/policy-evidenze.md`.

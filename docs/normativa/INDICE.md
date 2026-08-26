@@ -1,6 +1,6 @@
 # Indice delle Proposte Normative TALE (PNT)
 
-Ultimo aggiornamento: 2026-08-17.
+Ultimo aggiornamento: 2026-08-26.
 
 | Numero | Titolo | Stato | File |
 | ---: | --- | --- | --- |
@@ -380,6 +380,42 @@ Ultimo aggiornamento: 2026-08-17.
 | 0373 | Prodotto nominato nei confini centrali | Bozza | [PNT-0373-prodotto-nominato-nei-confini-centrali.md](proposte/PNT-0373-prodotto-nominato-nei-confini-centrali.md) |
 | 0374 | Riuso del prodotto locale nei confini centrali | Bozza | [PNT-0374-riuso-prodotto-locale-nei-confini-centrali.md](proposte/PNT-0374-riuso-prodotto-locale-nei-confini-centrali.md) |
 | 0375 | Produzione diretta della TALE-0 centrale | Bozza | [PNT-0375-produzione-diretta-tale-zero-centrale.md](proposte/PNT-0375-produzione-diretta-tale-zero-centrale.md) |
+| 0376 | Produzione diretta del prodotto nominato | Bozza | [PNT-0376-produzione-diretta-prodotto-nominato.md](proposte/PNT-0376-produzione-diretta-prodotto-nominato.md) |
+| 0377 | Produzione diretta della coppia incorporata | Bozza | [PNT-0377-produzione-diretta-coppia-incorporata.md](proposte/PNT-0377-produzione-diretta-coppia-incorporata.md) |
+| 0378 | Componenti calcolate del prodotto locale | Bozza | [PNT-0378-componenti-calcolate-prodotto-locale.md](proposte/PNT-0378-componenti-calcolate-prodotto-locale.md) |
+| 0379 | Legame intero nelle componenti del prodotto | Bozza | [PNT-0379-legame-intero-nelle-componenti-prodotto.md](proposte/PNT-0379-legame-intero-nelle-componenti-prodotto.md) |
+| 0380 | Due legami interi dipendenti nel prodotto | Bozza | [PNT-0380-due-legami-interi-dipendenti-prodotto.md](proposte/PNT-0380-due-legami-interi-dipendenti-prodotto.md) |
+| 0381 | Parametro e legame immutabile nel prodotto | Bozza | [PNT-0381-parametro-e-legame-nel-prodotto.md](proposte/PNT-0381-parametro-e-legame-nel-prodotto.md) |
+| 0382 | Due parametri e legame immutabile nel prodotto | Bozza | [PNT-0382-due-parametri-e-legame-nel-prodotto.md](proposte/PNT-0382-due-parametri-e-legame-nel-prodotto.md) |
+| 0383 | Risultato calcolato come argomento | Bozza | [PNT-0383-risultato-calcolato-come-argomento.md](proposte/PNT-0383-risultato-calcolato-come-argomento.md) |
+| 0384 | Legame locale del risultato composto | Bozza | [PNT-0384-legame-locale-del-risultato-composto.md](proposte/PNT-0384-legame-locale-del-risultato-composto.md) |
+| 0385 | Due risultati calcolati come argomenti | Bozza | [PNT-0385-due-risultati-calcolati-come-argomenti.md](proposte/PNT-0385-due-risultati-calcolati-come-argomenti.md) |
+| 0386 | Due risultati calcolati in legami distinti | Bozza | [PNT-0386-due-risultati-calcolati-in-legami-distinti.md](proposte/PNT-0386-due-risultati-calcolati-in-legami-distinti.md) |
+| 0387 | Due procedure produttrici distinte | Bozza | [PNT-0387-due-procedure-produttrici-distinte.md](proposte/PNT-0387-due-procedure-produttrici-distinte.md) |
+| 0388 | Riuso interprocedurale di un risultato | Bozza | [PNT-0388-riuso-interprocedurale-risultato.md](proposte/PNT-0388-riuso-interprocedurale-risultato.md) |
+| 0389 | Ricomposizione di due consumatori distinti | Bozza | [PNT-0389-ricomposizione-due-consumatori.md](proposte/PNT-0389-ricomposizione-due-consumatori.md) |
+| 0390 | Ventaglio condizionale di due consumatori | Bozza | [PNT-0390-ventaglio-condizionale-due-consumatori.md](proposte/PNT-0390-ventaglio-condizionale-due-consumatori.md) |
+| 0391 | Confine monostadio del ventaglio condizionale | Bozza | [PNT-0391-confine-monostadio-ventaglio-condizionale.md](proposte/PNT-0391-confine-monostadio-ventaglio-condizionale.md) |
+| 0392 | Risultato d'errore interprocedurale | Bozza | [PNT-0392-risultato-errore-interprocedurale.md](proposte/PNT-0392-risultato-errore-interprocedurale.md) |
+| 0393 | Legame locale del risultato interprocedurale | Bozza | [PNT-0393-legame-locale-risultato-interprocedurale.md](proposte/PNT-0393-legame-locale-risultato-interprocedurale.md) |
+| 0394 | Parametro risultato interprocedurale | Bozza | [PNT-0394-parametro-risultato-interprocedurale.md](proposte/PNT-0394-parametro-risultato-interprocedurale.md) |
+| 0395 | Ripiego scalare nel parametro risultato | Bozza | [PNT-0395-ripiego-scalare-parametro-risultato.md](proposte/PNT-0395-ripiego-scalare-parametro-risultato.md) |
+| 0396 | Ripiego calcolato nel parametro risultato | Bozza | [PNT-0396-ripiego-calcolato-parametro-risultato.md](proposte/PNT-0396-ripiego-calcolato-parametro-risultato.md) |
+| 0397 | Ripiego locale calcolato nel parametro risultato | Bozza | [PNT-0397-ripiego-locale-calcolato-parametro-risultato.md](proposte/PNT-0397-ripiego-locale-calcolato-parametro-risultato.md) |
+| 0398 | Due dichiarazioni dipendenti nel ripiego calcolato | Bozza | [PNT-0398-due-legami-dipendenti-ripiego-calcolato.md](proposte/PNT-0398-due-legami-dipendenti-ripiego-calcolato.md) |
+| 0399 | Secondo calcolo dipendente nel ripiego | Bozza | [PNT-0399-secondo-calcolo-dipendente-ripiego.md](proposte/PNT-0399-secondo-calcolo-dipendente-ripiego.md) |
+| 0400 | Riuso locale in due consumatori del ripiego | Bozza | [PNT-0400-riuso-locale-due-consumatori-ripiego.md](proposte/PNT-0400-riuso-locale-due-consumatori-ripiego.md) |
+| 0401 | Riuso locale attraverso blocchi dominati | Bozza | [PNT-0401-riuso-locale-blocchi-dominati.md](proposte/PNT-0401-riuso-locale-blocchi-dominati.md) |
+| 0402 | Unione locale dopo rami dominati | Bozza | [PNT-0402-unione-locale-dopo-rami-dominati.md](proposte/PNT-0402-unione-locale-dopo-rami-dominati.md) |
+| 0403 | Riuso locale nella continuazione dell'unione | Bozza | [PNT-0403-riuso-locale-continuazione-unione.md](proposte/PNT-0403-riuso-locale-continuazione-unione.md) |
+| 0404 | Due componenti nella stessa unione | Bozza | [PNT-0404-due-componenti-stessa-unione.md](proposte/PNT-0404-due-componenti-stessa-unione.md) |
+| 0405 | Risultato composto attraverso l'unione | Bozza | [PNT-0405-risultato-composto-attraverso-unione.md](proposte/PNT-0405-risultato-composto-attraverso-unione.md) |
+| 0406 | Due risultati locali composti | Bozza | [PNT-0406-due-risultati-locali-composti.md](proposte/PNT-0406-due-risultati-locali-composti.md) |
+| 0407 | Inoltro di due risultati composti | Bozza | [PNT-0407-inoltro-due-risultati-composti.md](proposte/PNT-0407-inoltro-due-risultati-composti.md) |
+| 0408 | Ripiego scalare nell'inoltro di due risultati | Bozza | [PNT-0408-ripiego-scalare-inoltro-due-risultati.md](proposte/PNT-0408-ripiego-scalare-inoltro-due-risultati.md) |
+| 0409 | Verifiche parametriche con risultati inoltrati | Bozza | [PNT-0409-verifiche-parametriche-risultati-inoltrati.md](proposte/PNT-0409-verifiche-parametriche-risultati-inoltrati.md) |
+| 0410 | Verifiche di fase con valore atteso e osservato | Bozza | [PNT-0410-verifiche-fase-atteso-osservato.md](proposte/PNT-0410-verifiche-fase-atteso-osservato.md) |
+| 0411 | Osservazioni di fase calcolate con risultati inoltrati | Bozza | [PNT-0411-osservazioni-fase-calcolate-risultati-inoltrati.md](proposte/PNT-0411-osservazioni-fase-calcolate-risultati-inoltrati.md) |
 
 La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 e PNT-0317 sono
 **Bozze** di razionalizzazione; PNT-0316 propone anche il criterio semantico di
@@ -457,7 +493,118 @@ monouso e lo normalizza nello stesso prodotto centrale e nella stessa RIG1;
 PNT-0374 conserva invece il legame composto quando entrambe le componenti sono
 usate, producendo una sola costruzione e due proiezioni nella RIG1; PNT-0375
 produce direttamente la stessa `T0Z1` dal sorgente senza materializzare `T0A1`
-nel percorso candidato.
+nel percorso candidato; PNT-0376 generalizza il frontend diretto al prodotto
+nominato monouso, mantenendo la migrazione storica come oracolo byte-identico;
+PNT-0377 porta sullo stesso varco diretto la coppia incorporata ed elimina
+T0D1 dal relativo percorso candidato; PNT-0378 conserva nella T0Z1 le prime
+componenti aritmetiche calcolate di un prodotto locale binario, senza estendere
+il descrittore storico T0A1; PNT-0379 conserva un legame intero precedente e
+lo riusa nelle componenti del prodotto attraverso un riferimento risolto;
+PNT-0380 compone due legami interi in ordine lessicale, rende il secondo
+dipendente dal primo e riusa entrambi nelle componenti del prodotto; PNT-0381
+compone un parametro di procedura, un legame immutabile locale, un prodotto
+binario e la chiamata dalla procedura `principale`; PNT-0382 rende distinte due
+posizioni parametriche nella firma e nella chiamata, combinandole con lo stesso
+ambiente locale e prodotto binario; PNT-0383 usa il risultato della chiamata
+binaria come unico argomento di una seconda procedura unaria, rendendo
+osservabile la composizione fra stadi di calcolo; PNT-0384 nomina il risultato
+composto in un legame locale e lo legge due volte senza rieseguire le chiamate;
+PNT-0385 conserva due risultati unari distinti come posizioni zero e uno di
+una chiamata binaria, con ordine osservabile; PNT-0386 assegna prima quei
+risultati a due legami immutabili distinti e ne conserva identità e ordine fino
+alla stessa chiamata binaria; PNT-0387 usa due procedure produttrici distinte
+e ne conserva record, corpi e destinazioni di chiamata fino alla RIG1 e al
+risultato nativo; PNT-0388 usa il risultato della prima procedura sia come
+argomento della seconda sia nella chiamata binaria finale, conservando un solo
+valore prodotto lungo due archi interprocedurali; PNT-0389 dirama un risultato
+verso due consumatori distinti e ne ricompone in ordine i risultati, chiudendo
+un grafo interprocedurale a diamante; PNT-0390 rende i due consumatori
+mutuamente esclusivi, conserva l'identità del parametro formale nei due blocchi
+e riunisce il solo risultato selezionato mediante un parametro di blocco;
+PNT-0391 elimina T0K1 dai confini osservabili del relativo percorso candidato
+e produce T0Z1 dal sorgente in un solo stadio Seed; PNT-0392 aggiunge il tipo
+chiuso `RisultatoIntero`, ne conserva variante e contenuto lungo due chiamate e
+lo gestisce esplicitamente con `recupera`, fino alle uscite native 42 e 24.
+PNT-0393 conserva lo stesso risultato in un legame locale immutabile, ne
+mantiene tipo e ambito nei confini centrali e lo elimina nella RI senza
+duplicare la chiamata produttrice; PNT-0394 inoltra quel legame a una funzione
+eliminatrice con parametro `RisultatoIntero`, conservando la firma composta e
+l'ABI candidata `X0`/`X1` fino alle uscite native 42 e 24.
+PNT-0395 aggiunge un ripiego `Intero` scelto dal chiamante dopo il risultato
+composto, conserva la firma mista e usa l'ABI candidata `X0`/`X1`/`X2` fino
+alle uscite native 42, 24 e 37.
+PNT-0396 aggiunge un secondo scalare e calcola il ripiego come `base più
+incremento` nel consumatore, conserva la firma ternaria mista e usa l'ABI
+candidata `X0`/`X1`/`X2`/`X3` fino alle stesse uscite native discriminanti
+42, 24 e 37.
+PNT-0397 nomina la somma in un legame locale immutabile: T0Z1 conserva tipo,
+indice e riferimento in 249 byte, mentre l'abbassamento elimina il legame puro
+e monouso e torna agli stessi RIG1/TALO/Mach-O 302/675/20.480 byte di PNT-0396,
+con le medesime uscite 42, 24 e 37.
+PNT-0398 aggiunge un secondo legame scalare dipendente che aliasa il primo:
+T0Z1 conserva entrambi gli indici e la dipendenza in 265 byte, mentre RIG1
+elimina l'alias e resta byte-identica ai profili PNT-0396/0397 fino alle uscite
+native 42, 24 e 37, senza cambiare ABI o contratto di risorsa.
+PNT-0399 rende il secondo legame una somma dipendente reale: T0Z1/RIG1/TALO
+misurano 281/310/691 byte, il codice usa dodici celle effettivamente
+indirizzate in un fotogramma con diciotto posizioni riservate e le uscite
+native restano 42, 24 e 37.
+PNT-0400 aggiunge un terzo calcolo e riusa `parziale` in due consumatori:
+T0Z1/RIG1/TALO misurano 313/318/707 byte, il fotogramma riserva venti
+posizioni e ne indirizza tredici; le uscite native restano 42, 24 e 37.
+PNT-0401 sposta il riuso oltre una diramazione: `parziale` domina i blocchi
+`ripiego_vero` e `ripiego_falso`, mentre gli usi fra blocchi fratelli sono
+rifiutati. T0Z1/RIG1/TALO misurano 334/385/771 byte, il fotogramma riserva
+ventiquattro posizioni e ne indirizza quindici; le uscite native restano
+42, 24 e 37.
+PNT-0402 nomina quindi il valore prodotto dai rami e lo consuma in una somma
+successiva. RIG1 aggiunge un blocco `unione` con parametro `Intero`; entrambi
+i predecessori usano `salta_con`, mentre le definizioni dei rami restano
+invisibili fuori dal loro blocco. T0Z1/RIG1/TALO misurano 366/416/779 byte,
+il fotogramma riserva ventisei posizioni e ne indirizza sedici; le uscite
+native discriminanti sono 42, 24 e 40.
+PNT-0403 riusa lo stesso parametro di `unione` in due somme dipendenti. Il
+ramo falso inoltra direttamente il valore dominante, così RIG1/TALO restano
+di 416/779 byte mentre T0Z1 cresce a 382 byte; il fotogramma conserva sedici
+celle indirizzate in ventisei posizioni e le uscite native discriminanti sono
+42, 24 e 70.
+PNT-0404 trasporta due componenti ordinate attraverso la stessa `unione`.
+Entrambi i predecessori forniscono due argomenti `Intero`, il successore li
+riceve in due parametri distinti e li ricompone in due somme dipendenti.
+T0Z1/RIG1/TALO misurano 403/417/779 byte; il fotogramma conserva sedici celle
+indirizzate in ventisei posizioni e le uscite native discriminanti sono 42,
+24 e 30.
+PNT-0405 trasporta invece un solo `RisultatoIntero` logico attraverso
+`unione`: ciascun predecessore fornisce insieme variante e contenuto, il
+successore li riceve in un parametro `Somma[Intero,Intero]` e applica
+`salta_somma`. T0Z1/RIG1/TALO misurano 160/325/610 byte; il fotogramma di
+`principale` conserva sedici celle indirizzate in diciotto posizioni e le
+uscite native discriminanti sono 42, 24 e 30.
+PNT-0406 conserva due `RisultatoIntero` prodotti da funzioni distinte in due
+legami locali e li totalizza in ordine. T0Z1/RIG1/TALO misurano 176/330/585
+byte; `principale` mantiene due destinazioni composte separate e le uscite
+native discriminanti sono 42, 30 e 24.
+PNT-0407 inoltra invece entrambi i risultati a `gestisce`, che espone due
+parametri `RisultatoIntero` e li totalizza nello stesso ordine. Le due coppie
+ABI occupano `X0`/`X1` e `X2`/`X3`; T0Z1/RIG1/TALO misurano 242/394/730 byte
+e le uscite native discriminanti restano 42, 30 e 24.
+PNT-0408 aggiunge alla stessa chiamata un ripiego `Intero` scelto dal
+chiamante. Il quinto slot ABI `X4` resta distinto dalle due coppie composte;
+T0Z1/RIG1/TALO misurano 261/402/746 byte e le uscite native discriminanti
+sono 42, 30, 24 e 37.
+PNT-0409 rende parametriche le due produttrici: `verificaSintassi` e
+`verificaTipi` ricevono un codice intero, producono successo per zero oppure
+un errore contenente il codice, quindi inoltrano i due risultati al
+consumatore di PNT-0408. T0Z1/RIG1/TALO misurano 394/643/1.003 byte; le
+uscite native discriminanti restano 42, 30, 24 e 37.
+PNT-0410 separa il riferimento dalla misura: entrambe le verifiche ricevono
+`atteso` e `osservato`, confrontano i due parametri e conservano il valore
+osservato nell'errore. T0Z1/RIG1/TALO misurano 436/659/1.035 byte; i produttori
+binari mantengono le stesse quattro uscite e la stessa ABI del risultato.
+PNT-0411 produce quindi le osservazioni con due funzioni nulle e pure, ciascuna
+formata da una somma, e le inoltra come chiamate annidate alle verifiche
+binarie. T0Z1/RIG1/TALO misurano 538/793/1.255 byte; le uscite native restano
+42, 30, 24 e 37 senza cambiare formati, ABI o limite del frame.
 Non definiscono ancora un
 sistema di moduli generale o capacità dinamica, non
 sostituiscono la serie vigente e non autorizzano estensioni implicite. Ogni

@@ -49,11 +49,11 @@ help:
 	@echo "  make verifica-onda-f-vm — F2b VM (macOS arm64): seed-run-* + lower fixture + e2e"
 	@echo "  make verifica-funzioni-tale — PNT-0318…0328 prodotto Seed; include oracolo PNT-0360"
 	@echo "  make verifica-funzionale-ricorsivo-tale — PNT-0360 Bozza: oracolo ricorsivo nativo; Seed/RIM1 esclusi"
-	@echo "  make verifica-nucleo-semantico-tale — PNT-0361…0375: TALE-0/RI, ricorsione, prodotti e somme"
+	@echo "  make verifica-nucleo-semantico-tale — PNT-0361…0411: TALE-0/RI, ricorsione, prodotti, somme, risultati, dominanza, unione e osservazioni di fase"
 	@echo "  make prova-nucleo-semantico-run — firma ed esegue Fibonacci 55, fattoriale 120 e unione 42"
-	@echo "  make verifica-tale0-semantica-seed — PNT-0365/0367/0372…0375: profili storici o sorgente diretto → T0Z1"
+	@echo "  make verifica-tale0-semantica-seed — PNT-0365/0367/0372…0411: profili storici o sorgente diretto → T0Z1"
 	@echo "  make prova-talec-tale0-semantica-vm — esegue il produttore T0Z1 sulla macchina Seed"
-	@echo "  make verifica-rig1-seed — PNT-0364/0366…0375: sorgente/T0Z1/RIG1 → TALO → Mach-O, con TRG1"
+	@echo "  make verifica-rig1-seed — PNT-0364/0366…0411: sorgente/T0Z1/RIG1 → TALO → Mach-O, con TRG1"
 	@echo "  make prova-talec-rig1-vm — esegue produttore, validatore, backend e collegatore RIG1 sulla macchina Seed"
 	@echo "  make verifica-norma — livello concettuale: documentazione, PNT e ambiente agentic"
 	@echo "  make verifica-bootstrap — livello concettuale: fondazione, formati e macchina Seed"
@@ -479,7 +479,7 @@ prova-nucleo-semantico-run:
 verifica-tale0-semantica-seed:
 	@chmod +x strumenti/verifica-tale0-semantica-seed.py
 	python3 strumenti/verifica-tale0-semantica-seed.py
-	python3 strumenti/seed-emit-strutturato.py --talec-tale0-semantica
+	python3 strumenti/seed-emit-strutturato.py --talec-tale0-semantica --write
 
 prova-talec-tale0-semantica-vm:
 	@chmod +x strumenti/prova-talec-tale0-semantica-vm.py
@@ -488,10 +488,10 @@ prova-talec-tale0-semantica-vm:
 verifica-rig1-seed:
 	@chmod +x strumenti/verifica-rig1-seed.py
 	python3 strumenti/verifica-rig1-seed.py
-	python3 strumenti/seed-emit-strutturato.py --talec-rig1
-	python3 strumenti/seed-emit-strutturato.py --talec-rig1-validatore
-	python3 strumenti/seed-emit-strutturato.py --talec-rig1-backend
-	python3 strumenti/seed-emit-strutturato.py --taleld-rig1
+	python3 strumenti/seed-emit-strutturato.py --talec-rig1 --write
+	python3 strumenti/seed-emit-strutturato.py --talec-rig1-validatore --write
+	python3 strumenti/seed-emit-strutturato.py --talec-rig1-backend --write
+	python3 strumenti/seed-emit-strutturato.py --taleld-rig1 --write
 
 prova-talec-rig1-vm:
 	@chmod +x strumenti/prova-talec-rig1-vm.py

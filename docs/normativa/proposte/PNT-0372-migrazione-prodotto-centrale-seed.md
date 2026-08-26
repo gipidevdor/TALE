@@ -124,6 +124,8 @@ migrato implicitamente nel profilo centrale statico.
 
 Le T0Z1 e RIG1 precedenti restano valide e byte-invariate. I nuovi codici erano
 liberi. PNT-0373 aggiunge separatamente il solo prodotto nominato monouso;
+PNT-0377 produce direttamente la stessa T0Z1 dal sorgente, lasciando la
+migrazione qui definita come radice storica e oracolo byte-identico;
 accesso dinamico, più usi, prodotti in firme e trasferimento fra blocchi
 richiedono incrementi separati. Una futura parte anteriore TALE potrà produrre
 direttamente le stesse forme centrali, eliminando la migrazione storica.
@@ -137,10 +139,10 @@ applicabili i limiti di valori virtuali e frame composto di PNT-0369.
 ## 11. Domande aperte
 
 1. Accesso totalizzato dinamico nella RI generale.
-2. Produzione diretta della T0Z1 composta senza passare da `T0D1`.
+2. Inizializzatori composti calcolati senza duplicazione.
 3. Legami e parametri di tipo prodotto.
 
 ## 12. Riferimenti
 
-PNT-0001 (Accettata); PNT-0323, PNT-0365, PNT-0366, PNT-0369, PNT-0371 e
-questa proposta (Bozze); `docs/agentic/policy-evidenze.md`.
+PNT-0001 (Accettata); PNT-0323, PNT-0365, PNT-0366, PNT-0369, PNT-0371,
+PNT-0377 e questa proposta (Bozze); `docs/agentic/policy-evidenze.md`.

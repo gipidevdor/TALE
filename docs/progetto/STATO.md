@@ -20,8 +20,8 @@ essere ancora canone.
 | `taleld` | Attuato per il TALO minimo | validazione, CRC e costruzione Mach-O del profilo |
 | `talec` | Attuato per il profilo aritmetico F2–F3km | analisi consolidata, emissione AArch64/TALO e prove F |
 | Nucleo semantico | Oracolo candidato completo nel profilo intero puro; non ancora prodotto né canone | PNT-0361/0362 Bozze, `funzione`, riferimenti risolti, tipi ed effetti vuoti |
-| TALE-0 semantica | Confine centrale testuale completo nell'oracolo; primo sottoinsieme binario nel prodotto Seed | PNT-0363/0365/0367/0368/0371…0375 Bozze, trentadue `T0Z1` tipizzate e risolte; coppia e vettore nominato migrati da T0D1/T0A1, legame composto riusato prodotto direttamente dal sorgente; canone funzionale da 108 byte sulla macchina Seed |
-| RI generale | Catena candidata separata nel prodotto Seed fino al Mach-O pre-firma, con diagnostica TRG1; non ancora canone | PNT-0364/0366…0375 Bozze, RIG1 Fibonacci/fattoriale/unione/prodotto diretto/prodotto nominato/prodotto riusato/prodotto RI/somma da 527/253/245/80/80/95/95/305 byte → TALO da 871/495/478/292/292/316/316/572 byte → Mach-O da 20.480 byte, byte-identici all'oracolo; categorie funzione/procedura, `MUL`, parametri di blocco, composti locali e casi ostili verificati |
+| TALE-0 semantica | Confine centrale testuale completo nell'oracolo; primo sottoinsieme binario nel prodotto Seed | PNT-0363/0365/0367/0368/0371…0411 Bozze, sessantacinque `T0Z1` tipizzate e risolte; trentasei prodotti diretti fino a due osservazioni scalari calcolate che alimentano verifiche binarie con risultati composti e ripiego scalare, con T0K1 relegato a oracolo storico; vettore funzionale di riferimento da 108 byte sulla macchina Seed |
+| RI generale | Catena candidata separata nel prodotto Seed fino al Mach-O pre-firma, con diagnostica TRG1; non ancora canone | PNT-0364/0366…0411 Bozze; il nuovo profilo calcola due osservazioni in funzioni nulle, le inoltra a verifiche binarie che producono `Somma[Intero,Intero]` e usa un ripiego `Intero`; T0Z1/RIG1/TALO misurano 538/793/1.255 byte, il Mach-O da 20.480 byte è byte-identico all'oracolo; ritorno scalare `X0`, ABI composta `X0`/`X1` e consumo `X0`…`X4` verificati per le uscite 42, 30, 24 e 37 |
 | Calcolo funzionale ricorsivo | Oracolo e catena Seed candidati completi; non ancora canone | PNT-0360…0368 Bozze: ricorsione disciplinata, unioni esplicite, confini binari separati e macchina Seed → Mach-O nativo → uscite 55, 120 e 42 |
 | Procedure intere | Catena prodotto candidata completa; non ancora canone | PNT-0318 Bozza, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 | Legami locali immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0319 Bozza, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
@@ -80,7 +80,7 @@ Il deposito non dimostra ancora:
 - il linguaggio TALE completo delineato nel documento fondativo;
 - una forma TALE-0 generale per tutti i costrutti previsti;
 - il calcolo funzionale ricorsivo come parte del canone Accettato o in RIM1;
-  PNT-0360…0375 restano Bozze, pur essendo dimostrate nell'oracolo e, dai
+  PNT-0360…0411 restano Bozze, pur essendo dimostrate nell'oracolo e, dai
   rispettivi confini osservabili, nel prodotto Seed;
 - una RI completa e stabile; RIM1 copre soltanto procedure, locali, selezione,
   controllo terminale, iterazione limitata, la coppia incorporata di T0D1 e la
@@ -144,20 +144,137 @@ RIM1→Mach-O o TRD1 30.495, con confine da 421 byte e risultato valido
 byte-identico al monolite storico da 64.780. PNT-0358 propone il risultato
 d'errore strutturato con codice e posizione. PNT-0359 e PNT-0360 aprono ora il
 percorso funzionale: oracolo e prodotto Seed dimostrano ricorsione disciplinata
-fino al Mach-O nativo con uscite 55 e 120. PNT-0364…0375 trasferiscono il
+fino al Mach-O nativo con uscite 55 e 120. PNT-0364…0411 trasferiscono il
 confine in `RI-generale-v1`/`RIG1`, lasciando RIM1 invariata, selezionano
 `MUL` dai dati d'ingresso, trasportano un risultato attraverso un parametro
 di blocco, dispongono un prodotto binario, analizzano esaustivamente una somma
-binaria locale e portano prodotti diretto e nominato dal sorgente, tramite
-T0D1/T0A1, alla T0Z1 centrale e alla RIG1 fino all'uscita 42 sulla macchina
+binaria locale e portano prodotti incorporato, nominato e riusato dal sorgente
+alla T0Z1 centrale e alla RIG1 fino all'uscita 42 sulla macchina
 Seed. Il legame composto binario monouso è risolto ed eliminato prima della RI;
 quando entrambe le componenti sono usate, PNT-0374 lo conserva in T0Z1 e genera
 una sola costruzione RIG1. PNT-0375 elimina T0A1 dal percorso candidato di
-questo caso, produce direttamente la T0Z1 byte-identica e riduce il seedbc
-transitorio da 61.892 a 32.825 byte. Il prossimo incremento prioritario riguarda
-un inizializzatore composto calcolato o un'altra classe centrale diretta; provenienza
-diagnostica autenticata e contratto
-generale di traboccamento restano rafforzamenti distinti.
+questo caso e produce direttamente la T0Z1 byte-identica. PNT-0376 generalizza
+il frontend diretto al prodotto nominato monouso; PNT-0377 porta sullo stesso
+varco la coppia incorporata. Gli artefatti diretti riusato/nominato/incorporato
+misurano 36.232/36.124/33.775 byte dopo la validazione condivisa PNT-0390;
+PNT-0387, PNT-0388 e PNT-0389 restano isolate. I percorsi migrati misurano
+64.418/64.310/64.194 byte. PNT-0378 conserva
+due componenti aritmetiche nella T0Z1/RIG1 da 108 byte e usa un frontend
+separato da 43.128 byte; il TALO da 340 byte e il Mach-O terminano con 42.
+PNT-0379 conserva un legame intero precedente nella T0Z1 da 124 byte e ne
+riusa un solo valore virtuale nella RIG1 da 102 byte; il frontend da 46.456
+byte produce TALO da 332 byte e Mach-O con uscita 42. PNT-0380 annida due
+legami interi nella T0Z1 da 156 byte e li elimina in due valori virtuali RIG1
+condivisi; RIG1 110 byte, TALO 348 byte, frontend 46.624 byte e uscita 42.
+PNT-0381 compone una procedura unaria, un legame locale e una chiamata: T0Z1
+169 byte, RIG1 151 byte, TALO 420 byte, frontend 63.986 byte e uscita 42.
+PNT-0382 distingue due parametri e due argomenti nella stessa composizione:
+T0Z1 191 byte, RIG1 159 byte, TALO 436 byte, frontend 64.137 byte e uscita 42.
+PNT-0383 inoltra poi il risultato di questa chiamata binaria a una seconda
+procedura unaria: T0Z1 257 byte, RIG1 231 byte, TALO 559 byte, frontend 64.540
+byte e uscita RI e nativa 42. PNT-0384 nomina il risultato composto in un
+legame locale e lo usa due volte senza ricalcolo: T0Z1 289 byte, RIG1 239 byte,
+TALO 575 byte, frontend 64.744 byte e uscita RI e nativa 42. PNT-0385 conserva
+due risultati unari distinti come argomenti ordinati di una chiamata binaria:
+T0Z1 269 byte, RIG1 240 byte, TALO 567 byte, frontend 64.588 byte e uscita RI
+e nativa 42. PNT-0386 conserva gli stessi risultati in due legami distinti:
+T0Z1 301 byte, RIG1 240 byte, TALO 567 byte, frontend 64.836 byte e uscita RI
+e nativa 42. PNT-0387 distingue anche le procedure `incrementa` e `raddoppia`:
+T0Z1 354 byte, RIG1 302 byte, TALO 681 byte, frontend dedicato 55.167 byte e
+uscita RI e nativa 42; inversione e alias producono rispettivamente 54 e 32.
+PNT-0388 riusa poi il risultato di `incrementa(12)` sia presso `aumenta` sia
+nella chiamata finale: T0Z1 352 byte, RIG1 294 byte, TALO 671 byte, frontend
+dedicato 56.272 byte con 9.264 byte di margine e uscita RI e nativa 42. La
+sostituzione con il letterale equivalente resta fuori dal profilo.
+PNT-0389 dirama invece `incrementa(8)` verso `aumenta` e `raddoppia`, poi
+ricompone i risultati distinti: T0Z1 433 byte, RIG1 365 byte, TALO 793 byte,
+frontend dedicato 57.725 byte con 7.811 byte di margine e uscita RI e nativa
+42. L'inversione produce 48 e gli alias producono 36 o 54. PNT-0390 rende i
+consumatori mutuamente esclusivi: T0K1 620 byte, T0Z1 337 byte, RIG1 438 byte,
+TALO 816 byte e uscita RI e nativa 42; il selettore vero produce 24. La
+macchina Seed usa stadi da 42.744/13.092/14.546/25.407/8.080 byte e rifiuta
+anche il tipo corrotto della testata dell'alternativa. PNT-0391 sostituisce i
+primi due stadi candidati con una parte anteriore monostadio da 52.936 byte: riceve il
+sorgente, produce direttamente la stessa T0Z1 da 337 byte e lascia T0K1 al
+solo oracolo storico. RIG1, TALO, Mach-O e uscite restano invariati. PNT-0392
+introduce poi `RisultatoIntero`: T0Z1 116 byte, RIG1 216 byte, TALO 506 byte e
+stadi Seed 20.667/2.354/31.967/6.840 byte conservano variante e contenuto lungo
+due chiamate; `errore(7)` gestito produce 42 e `successo(24)` produce 24.
+PNT-0393 nomina il risultato in un legame immutabile: T0Z1 132 byte e stadi
+Seed 21.359/2.829/31.967/6.840 byte conservano tipo e ambito; RIG1/TALO/Mach-O
+restano byte-identici a PNT-0392 e le uscite restano 42/24. PNT-0394 passa il
+legame a `gestisce(esito: RisultatoIntero)`: T0Z1/RIG1/TALO misurano
+179/272/619 byte, gli stadi Seed 22.535/3.972/32.198/7.292 byte e il parametro
+composto attraversa `X0`/`X1` con uscite 42/24. PNT-0395 aggiunge
+`ripiego: Intero`: T0Z1/RIG1/TALO misurano 198/280/635 byte, gli stadi Seed
+22.882/4.170/32.230/7.356 byte e l'ABI `X0`/`X1`/`X2` produce 42/24/37.
+PNT-0396 aggiunge `base: Intero` e `incremento: Intero`: il ripiego è la loro
+somma reale nel blocco d'errore; T0Z1/RIG1/TALO misurano 233/302/675 byte, gli
+stadi Seed 23.484/4.596/32.318/7.516 byte e l'ABI
+`X0`/`X1`/`X2`/`X3` conserva le uscite 42/24/37. PNT-0397 nomina la somma in
+un legame locale: T0Z1 cresce a 249 byte, gli stadi Seed misurano
+23.869/4.754/32.318/7.516 byte e l'eliminazione pura e monouso torna agli
+stessi RIG1/TALO/Mach-O di PNT-0396. PNT-0398 aggiunge `ripiego` come alias
+tipato del locale `parziale`: T0Z1 cresce a 265 byte, gli stadi Seed misurano
+24.280/4.924/32.318/7.516 byte e l'alias è eliminato senza cambiare ABI o
+risorse. PNT-0399 rende il secondo legame una nuova somma dipendente:
+T0Z1/RIG1/TALO crescono a 281/310/691 byte, gli stadi Seed misurano
+25.676/5.060/32.350/7.580 byte e il criterio delle celle effettivamente
+indirizzate accetta dodici accessi in diciotto posizioni riservate. PNT-0400
+riusa `parziale` sia nel secondo sia nel terzo calcolo: T0Z1/RIG1/TALO
+misurano 313/318/707 byte, gli stadi Seed 24.989/5.348/32.382/7.644 byte e
+tredici celle sono indirizzate in venti posizioni riservate. PNT-0401 porta
+`parziale` attraverso la diramazione verso due blocchi dominati: T0Z1/RIG1/TALO
+misurano 334/385/771 byte, gli stadi Seed 25.247/5.806/32.650/7.900 byte e
+quindici celle sono indirizzate in ventiquattro posizioni riservate. Il
+PNT-0402 riunisce poi i valori dei due rami in un parametro `Intero` e lo
+consuma in una somma successiva: T0Z1/RIG1/TALO misurano 366/416/779 byte, gli
+stadi Seed 27.635/6.168/32.774/7.932 byte e sedici celle sono indirizzate in
+ventisei posizioni riservate. PNT-0403 inoltra direttamente `parziale` dal
+ramo falso e riusa il parametro di `unione` nelle somme di `ripiego` e
+`totale`: T0Z1/RIG1/TALO misurano 382/416/779 byte, gli stadi Seed
+27.759/6.328/32.774/7.932 byte e le sedici celle indirizzate restano entro
+ventisei posizioni riservate. PNT-0404 trasporta invece due componenti
+ordinate attraverso la stessa `unione`: i due predecessori usano `salta_con`
+di arità due e la continuazione riceve parametri distinti. T0Z1/RIG1/TALO
+misurano 403/417/779 byte, gli stadi Seed 26.167/6.388/32.778/7.932 byte e le
+uscite native sono 42/24/30; il fotogramma conserva sedici celle indirizzate
+in ventisei posizioni riservate. PNT-0405 trasporta quindi un solo
+`RisultatoIntero` attraverso l'unione: variante e contenuto occupano un
+parametro `Somma[Intero,Intero]` e alimentano `salta_somma` nella
+continuazione. T0Z1/RIG1/TALO misurano 160/325/610 byte, gli stadi Seed
+22.216/4.077/34.215/7.256 byte e le uscite native sono 42/24/30; il
+fotogramma di `principale` conserva sedici celle indirizzate in diciotto
+posizioni riservate. PNT-0406 conserva poi due risultati composti locali
+prodotti da `iniziale()` e `alternativo()`: T0Z1/RIG1/TALO misurano
+176/330/585 byte, gli stadi Seed 22.059/3.378/35.665/7.156 byte e le uscite
+native 42/30/24 provano la priorità dei due recuperi; il fotogramma resta entro
+quattordici posizioni. PNT-0407 inoltra poi i due risultati insieme a
+`gestisce`: T0Z1/RIG1/TALO misurano 242/394/730 byte, gli stadi Seed
+23.359/4.232/37.637/7.736 byte e le due coppie composte attraversano l'ABI in
+`X0`/`X1` e `X2`/`X3`; le uscite native restano 42/30/24. PNT-0408 aggiunge
+il ripiego scalare scelto dal chiamante: T0Z1/RIG1/TALO misurano
+261/402/746 byte, gli stadi Seed 23.720/4.472/39.421/7.800 byte e `X4` resta
+distinto dalle due coppie; le uscite native sono 42/30/24/37. PNT-0409 rende
+poi unarie entrambe le produttrici: il codice zero produce successo, gli altri
+codici diventano il contenuto dell'errore; l'esito attraversa unione, ritorno
+e chiamata prima del consumatore ternario. T0Z1/RIG1/TALO misurano
+394/643/1.003 byte, gli stadi Seed 24.890/5.940/42.655/8.828 byte e le uscite
+native restano 42/30/24/37 senza aumentare il limite del frame. PNT-0410
+separa quindi riferimento e misura: `verificaSintassi` e `verificaTipi`
+ricevono `atteso` e `osservato`, confrontano i due parametri e conservano il
+valore osservato nell'errore. T0Z1/RIG1/TALO misurano 436/659/1.035 byte, gli
+stadi Seed 25.694/6.412/45.103/8.956 byte e le uscite native restano
+42/30/24/37 con produttori binari. PNT-0411 calcola poi le osservazioni in due
+funzioni nulle e pure, ciascuna composta da una somma, e le usa come secondi
+argomenti annidati delle verifiche. T0Z1/RIG1/TALO misurano 538/793/1.255
+byte, gli stadi Seed 27.268/7.632/48.277/9.836 byte e le uscite native restano
+42/30/24/37. Il profilo rende osservabile il confine di chiamata scalare ma
+non rappresenta ancora fasi reali di `talec`. Il prossimo incremento può
+introdurre diagnostici strutturati, osservazioni prodotte da una fase reale o
+un contratto di frame per osservatori parametrici;
+provenienza diagnostica autenticata e contratto generale di traboccamento
+restano rafforzamenti distinti.
 Più definizioni, sezioni dati e collezioni oltre i limiti correnti sono
 giustificate soltanto quando uno di questi dimostratori le richiede.
 

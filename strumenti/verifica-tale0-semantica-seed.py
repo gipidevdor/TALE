@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Verifica T0Z1 prodotta dal componente TALE-Seed (PNT-0365/0372…0375 Bozze)."""
+"""Verifica T0Z1 prodotta dal componente TALE-Seed (PNT-0365/0372…0411 Bozze)."""
 from __future__ import annotations
 
 import importlib.util
@@ -48,14 +48,16 @@ def segmento(dati: bytes, posizione: int, dimensione: int) -> tuple[bytes, int]:
 
 
 def tipo(dati: bytes, posizione: int) -> tuple[str, int]:
-    tipi = {1: "Intero", 2: "Logico", 3: "Prodotto[Intero,Intero]"}
+    tipi = {1: "Intero", 2: "Logico", 3: "Prodotto[Intero,Intero]", 4: "Risultato[Intero,Intero]"}
     if posizione >= len(dati) or dati[posizione] not in tipi:
         raise ValueError("tipo T0Z1 sconosciuto")
     return tipi[dati[posizione]], posizione + 1
 
 
-def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
-    def nodo(posizione: int, limite: int, locali: frozenset[int] = frozenset()) -> tuple[dict[str, Any], int]:
+def decodifica_espressione(dati: bytes, tipi_parametri_procedura: list[str]) -> dict[str, Any]:
+    def nodo(posizione: int, limite: int, locali: dict[int, str] | None = None) -> tuple[dict[str, Any], int]:
+        if locali is None:
+            locali = {}
         if posizione >= limite:
             raise ValueError("espressione assente")
         etichetta = dati[posizione]
@@ -67,18 +69,21 @@ def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
             valore = u16(dati, posizione)
             return {"forma": "letterale", "tipo": tipo_nodo, "valore": valore}, posizione + 2
         if etichetta == 11:
-            if tipo_nodo != "Intero" or posizione + 2 > limite or dati[posizione] != 1:
+            if posizione + 2 > limite or dati[posizione] != 1:
                 raise ValueError("categoria di riferimento illecita")
             indice = dati[posizione + 1]
-            if indice >= arita_procedura:
+            if (
+                indice >= len(tipi_parametri_procedura)
+                or tipi_parametri_procedura[indice] != tipo_nodo
+            ):
                 raise ValueError("indice parametro fuori firma")
             return {"forma": "riferimento", "tipo": tipo_nodo, "categoria": "parametro", "indice": indice}, posizione + 2
         if etichetta == 19:
-            if tipo_nodo != "Prodotto[Intero,Intero]" or posizione + 2 > limite or dati[posizione] != 2:
-                raise ValueError("riferimento locale composto illecito")
+            if posizione + 2 > limite or dati[posizione] != 2:
+                raise ValueError("riferimento locale illecito")
             indice = dati[posizione + 1]
-            if indice not in locali:
-                raise ValueError("riferimento locale composto fuori ambito")
+            if locali.get(indice) != tipo_nodo:
+                raise ValueError("riferimento locale fuori ambito o incompatibile")
             return {"forma": "riferimento", "tipo": tipo_nodo, "categoria": "locale", "indice": indice}, posizione + 2
         if etichetta == 13:
             if tipo_nodo != "Intero" or posizione + 2 > limite or dati[posizione] not in (1, 2, 3) or dati[posizione + 1] != 2:
@@ -112,7 +117,7 @@ def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
                 posizione = fine
             return {"forma": "uguaglianza", "tipo": tipo_nodo, "operandi": operandi}, posizione
         if etichetta == 15:
-            if tipo_nodo != "Intero":
+            if tipo_nodo not in ("Intero", "Risultato[Intero,Intero]"):
                 raise ValueError("tipo dell'alternativa illecito")
             parti: list[dict[str, Any]] = []
             for _ in range(3):
@@ -167,23 +172,32 @@ def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
                 "indice": parti[1], "ripiego": parti[2], "tipo": tipo_nodo,
             }, posizione
         if etichetta == 18:
-            if tipo_nodo != "Intero" or posizione + 2 > limite or dati[posizione] != 3:
-                raise ValueError("legame composto T0Z1 illecito")
-            indice = dati[posizione + 1]
-            if indice in locali or indice != 0:
-                raise ValueError("indice del legame composto illecito")
-            posizione += 2
+            if tipo_nodo != "Intero" or posizione + 2 > limite:
+                raise ValueError("legame T0Z1 illecito")
+            tipo_inizializzatore, posizione = tipo(dati, posizione)
+            if tipo_inizializzatore not in (
+                "Intero", "Prodotto[Intero,Intero]", "Risultato[Intero,Intero]",
+            ):
+                raise ValueError("tipo dell'inizializzatore locale illecito")
+            indice = dati[posizione]
+            if indice in locali or indice != len(locali):
+                raise ValueError("indice del legame illecito")
+            posizione += 1
             dim_inizializzatore = u32(dati, posizione)
             posizione += 4
             fine_inizializzatore = posizione + dim_inizializzatore
             inizializzatore, consumato = nodo(posizione, fine_inizializzatore, locali)
-            if consumato != fine_inizializzatore or fine_inizializzatore > limite or inizializzatore.get("forma") != "prodotto":
+            if consumato != fine_inizializzatore or fine_inizializzatore > limite or inizializzatore.get("tipo") != tipo_inizializzatore:
+                raise ValueError("inizializzatore locale non canonico")
+            if tipo_inizializzatore == "Prodotto[Intero,Intero]" and inizializzatore.get("forma") != "prodotto":
                 raise ValueError("inizializzatore composto non canonico")
             posizione = fine_inizializzatore
             dim_corpo = u32(dati, posizione)
             posizione += 4
             fine_corpo = posizione + dim_corpo
-            corpo, consumato = nodo(posizione, fine_corpo, locali | {indice})
+            locali_corpo = dict(locali)
+            locali_corpo[indice] = tipo_inizializzatore
+            corpo, consumato = nodo(posizione, fine_corpo, locali_corpo)
             if consumato != fine_corpo or fine_corpo != limite or corpo.get("tipo") != tipo_nodo:
                 raise ValueError("corpo del legame composto non canonico")
             return {
@@ -191,7 +205,7 @@ def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
                 "inizializzatore": inizializzatore, "corpo": corpo,
             }, fine_corpo
         if etichetta == 12:
-            if tipo_nodo != "Intero":
+            if tipo_nodo not in ("Intero", "Risultato[Intero,Intero]"):
                 raise ValueError("tipo dell'applicazione illecito")
             indice = u16(dati, posizione)
             posizione += 2
@@ -199,14 +213,25 @@ def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
                 raise ValueError("firma di applicazione troncata")
             arita = dati[posizione]
             posizione += 1
-            if arita > 2:
+            if arita > 3:
                 raise ValueError("arità fuori profilo")
             tipi_parametri: list[str] = []
             for _ in range(arita):
                 t, posizione = tipo(dati, posizione)
                 tipi_parametri.append(t)
             risultato, posizione = tipo(dati, posizione)
-            if risultato != "Intero" or any(t != "Intero" for t in tipi_parametri):
+            firma_parametro_risultato = tipi_parametri in (
+                ["Risultato[Intero,Intero]"],
+                ["Risultato[Intero,Intero]", "Intero"],
+                ["Risultato[Intero,Intero]", "Intero", "Intero"],
+                ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]"],
+                ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]", "Intero"],
+            )
+            if (
+                risultato != tipo_nodo
+                or risultato not in ("Intero", "Risultato[Intero,Intero]")
+                or (any(t != "Intero" for t in tipi_parametri) and not firma_parametro_risultato)
+            ):
                 raise ValueError("firma dell'applicazione fuori profilo")
             if posizione >= limite or dati[posizione] != arita:
                 raise ValueError("argomenti e firma divergono")
@@ -228,12 +253,60 @@ def decodifica_espressione(dati: bytes, arita_procedura: int) -> dict[str, Any]:
                 "argomenti": argomenti,
                 "tipo": tipo_nodo,
             }, posizione
+        if etichetta == 20:
+            if tipo_nodo != "Risultato[Intero,Intero]" or posizione >= limite or dati[posizione] not in (0, 1):
+                raise ValueError("costruzione di risultato illecita")
+            variante = "successo" if dati[posizione] == 0 else "errore"
+            posizione += 1
+            dimensione = u32(dati, posizione)
+            posizione += 4
+            fine = posizione + dimensione
+            contenuto, consumato = nodo(posizione, fine, locali)
+            if consumato != fine or fine != limite or contenuto.get("tipo") != "Intero":
+                raise ValueError("contenuto del risultato non canonico")
+            return {
+                "forma": "risultato", "variante": variante,
+                "contenuto": contenuto, "tipo": tipo_nodo,
+            }, fine
+        if etichetta == 21:
+            if tipo_nodo != "Intero":
+                raise ValueError("recupero di risultato illecito")
+            parti: list[dict[str, Any]] = []
+            for _ in range(2):
+                dimensione = u32(dati, posizione)
+                posizione += 4
+                fine = posizione + dimensione
+                parte, consumato = nodo(posizione, fine, locali)
+                if consumato != fine or fine > limite:
+                    raise ValueError("parte del recupero non canonica")
+                parti.append(parte)
+                posizione = fine
+            if posizione != limite or parti[0].get("tipo") != "Risultato[Intero,Intero]" or parti[1].get("tipo") != "Intero":
+                raise ValueError("tipi del recupero incompatibili")
+            return {
+                "forma": "recupero_risultato", "risultato": parti[0],
+                "ripiego": parti[1], "tipo": tipo_nodo,
+            }, posizione
         raise ValueError(f"etichetta di espressione sconosciuta: {etichetta}")
 
-    risultato, fine = nodo(0, len(dati))
+    risultato, fine = nodo(0, len(dati), {})
     if fine != len(dati):
         raise ValueError("byte residui nell'espressione")
     return risultato
+
+
+def contiene_legame_risultato(nodo: Any) -> bool:
+    if isinstance(nodo, dict):
+        if (
+            nodo.get("forma") == "legame"
+            and nodo.get("inizializzatore", {}).get("tipo")
+            == "Risultato[Intero,Intero]"
+        ):
+            return True
+        return any(contiene_legame_risultato(valore) for valore in nodo.values())
+    if isinstance(nodo, list):
+        return any(contiene_legame_risultato(valore) for valore in nodo)
+    return False
 
 
 def decodifica(documento: bytes) -> dict[str, Any]:
@@ -268,8 +341,36 @@ def decodifica(documento: bytes) -> dict[str, Any]:
             tipo_parametro, posizione = tipo(documento, posizione)
             parametri.append({"nome": nome_parametro_raw.decode("utf-8"), "tipo": tipo_parametro})
         risultato, posizione = tipo(documento, posizione)
-        if risultato != "Intero" or any(p["tipo"] != "Intero" for p in parametri):
+        firma_parametro_risultato = (
+            nome == "gestisce"
+            and categoria == 1
+            and risultato == "Intero"
+            and [p["tipo"] for p in parametri] in (
+                ["Risultato[Intero,Intero]"],
+                ["Risultato[Intero,Intero]", "Intero"],
+                ["Risultato[Intero,Intero]", "Intero", "Intero"],
+                ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]"],
+                ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]", "Intero"],
+            )
+        )
+        firma_produttore_risultato = (
+            categoria == 1
+            and risultato == "Risultato[Intero,Intero]"
+            and [p["tipo"] for p in parametri]
+            in (["Intero"], ["Intero", "Intero"])
+            and nome != "principale"
+        )
+        if (
+            risultato not in ("Intero", "Risultato[Intero,Intero]")
+            or (any(p["tipo"] != "Intero" for p in parametri) and not firma_parametro_risultato)
+        ):
             raise ValueError("firma dichiarazione fuori profilo")
+        if risultato == "Risultato[Intero,Intero]" and (
+            categoria != 1
+            or nome == "principale"
+            or (parametri and not firma_produttore_risultato)
+        ):
+            raise ValueError("firma risultato fuori profilo")
         if posizione >= fine_record or documento[posizione] != 0:
             raise ValueError("effetti fuori dal profilo puro")
         posizione += 1
@@ -278,9 +379,649 @@ def decodifica(documento: bytes) -> dict[str, Any]:
         corpo_raw, posizione = segmento(documento, posizione, dimensione_corpo)
         if posizione != fine_record:
             raise ValueError("byte residui nella dichiarazione")
-        corpo = decodifica_espressione(corpo_raw, arita)
+        corpo = decodifica_espressione(
+            corpo_raw, [parametro["tipo"] for parametro in parametri]
+        )
         if corpo.get("tipo") != risultato:
             raise ValueError("tipo del corpo diverso dal risultato")
+        if firma_produttore_risultato:
+            condizione = corpo.get("condizione", {})
+            vero = corpo.get("quando_vero", {})
+            falso = corpo.get("quando_falso", {})
+            riferimento0 = {
+                "forma": "riferimento", "tipo": "Intero",
+                "categoria": "parametro", "indice": 0,
+            }
+            riferimento1 = {
+                "forma": "riferimento", "tipo": "Intero",
+                "categoria": "parametro", "indice": 1,
+            }
+            unario = len(parametri) == 1
+            operandi_attesi = (
+                [riferimento0, {"forma": "letterale", "tipo": "Intero", "valore": 0}]
+                if unario else [riferimento1, riferimento0]
+            )
+            if not (
+                corpo.get("forma") == "alternativa"
+                and condizione.get("forma") == "uguaglianza"
+                and condizione.get("operandi") == operandi_attesi
+                and vero.get("forma") == "risultato"
+                and vero.get("variante") == "successo"
+                and vero.get("contenuto", {}).get("forma") == "letterale"
+                and falso == {
+                    "forma": "risultato", "variante": "errore",
+                    "contenuto": riferimento0 if unario else riferimento1,
+                    "tipo": "Risultato[Intero,Intero]",
+                }
+            ):
+                raise ValueError("corpo del produttore risultato fuori profilo")
+        if firma_parametro_risultato:
+            corpo_eliminatore = corpo
+            legame_ripiego_calcolato = False
+            due_parametri_composti = (
+                [parametro["tipo"] for parametro in parametri] in (
+                    ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]"],
+                    ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]", "Intero"],
+                )
+            )
+            if len(parametri) == 1:
+                ripiego_atteso = {"forma": "letterale"}
+            elif len(parametri) == 2:
+                ripiego_atteso = {
+                    "forma": "riferimento", "tipo": "Intero",
+                    "categoria": "parametro", "indice": 1,
+                }
+            else:
+                somma_attesa = {
+                    "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                    "operandi": [
+                        {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 1},
+                        {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                    ],
+                }
+                legame_ripiego_calcolato = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 0,
+                    }
+                )
+                due_legami_ripiego_calcolato = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 0,
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma")
+                    == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 1,
+                    }
+                )
+                due_calcoli_ripiego = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                        "operandi": [
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma")
+                    == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 1,
+                    }
+                )
+                riuso_locale_ripiego = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                        "operandi": [
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("indice") == 2
+                    and corpo.get("corpo", {}).get("corpo", {}).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                        "operandi": [
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 1},
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("forma")
+                    == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 2,
+                    }
+                )
+                riuso_blocchi_dominati = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "alternativa", "tipo": "Intero",
+                        "condizione": {
+                            "forma": "uguaglianza", "tipo": "Logico",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                                {"forma": "letterale", "tipo": "Intero", "valore": 2},
+                            ],
+                        },
+                        "quando_vero": {
+                            "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                            ],
+                        },
+                        "quando_falso": {
+                            "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 1},
+                            ],
+                        },
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma")
+                    == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 1,
+                    }
+                )
+                unione_post_ramo = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "alternativa", "tipo": "Intero",
+                        "condizione": {
+                            "forma": "uguaglianza", "tipo": "Logico",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 1},
+                            ],
+                        },
+                        "quando_vero": {
+                            "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                            ],
+                        },
+                        "quando_falso": {
+                            "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 1},
+                            ],
+                        },
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("indice") == 2
+                    and corpo.get("corpo", {}).get("corpo", {}).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                        "operandi": [
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 1},
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("forma")
+                    == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 2,
+                    }
+                )
+                riuso_post_unione = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == somma_attesa
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "alternativa", "tipo": "Intero",
+                        "condizione": {
+                            "forma": "uguaglianza", "tipo": "Logico",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 1},
+                            ],
+                        },
+                        "quando_vero": {
+                            "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                            "operandi": [
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 0},
+                                {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                            ],
+                        },
+                        "quando_falso": {
+                            "forma": "riferimento", "tipo": "Intero",
+                            "categoria": "locale", "indice": 0,
+                        },
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("indice") == 2
+                    and corpo.get("corpo", {}).get("corpo", {}).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                        "operandi": [
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 1},
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "parametro", "indice": 2},
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("indice") == 3
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma", "tipo": "Intero",
+                        "operandi": [
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 1},
+                            {"forma": "riferimento", "tipo": "Intero", "categoria": "locale", "indice": 2},
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("corpo", {}).get("forma")
+                    == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("corpo", {}).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 3,
+                    }
+                )
+                condizione_due_componenti = {
+                    "forma": "uguaglianza", "tipo": "Logico",
+                    "operandi": [
+                        {
+                            "forma": "riferimento", "tipo": "Intero",
+                            "categoria": "parametro", "indice": 2,
+                        },
+                        {
+                            "forma": "riferimento", "tipo": "Intero",
+                            "categoria": "parametro", "indice": 1,
+                        },
+                    ],
+                }
+                due_componenti_unione = (
+                    corpo.get("forma") == "legame"
+                    and corpo.get("indice") == 0
+                    and corpo.get("inizializzatore") == {
+                        "forma": "alternativa", "tipo": "Intero",
+                        "condizione": condizione_due_componenti,
+                        "quando_vero": {
+                            "forma": "riferimento", "tipo": "Intero",
+                            "categoria": "parametro", "indice": 1,
+                        },
+                        "quando_falso": {
+                            "forma": "operazione", "operatore": "somma",
+                            "tipo": "Intero",
+                            "operandi": [
+                                {
+                                    "forma": "riferimento", "tipo": "Intero",
+                                    "categoria": "parametro", "indice": 1,
+                                },
+                                {
+                                    "forma": "riferimento", "tipo": "Intero",
+                                    "categoria": "parametro", "indice": 2,
+                                },
+                            ],
+                        },
+                    }
+                    and corpo.get("corpo", {}).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("indice") == 1
+                    and corpo.get("corpo", {}).get("inizializzatore") == {
+                        "forma": "alternativa", "tipo": "Intero",
+                        "condizione": condizione_due_componenti,
+                        "quando_vero": {
+                            "forma": "riferimento", "tipo": "Intero",
+                            "categoria": "parametro", "indice": 2,
+                        },
+                        "quando_falso": {
+                            "forma": "riferimento", "tipo": "Intero",
+                            "categoria": "parametro", "indice": 1,
+                        },
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get("forma")
+                    == "legame"
+                    and corpo.get("corpo", {}).get("corpo", {}).get("indice") == 2
+                    and corpo.get("corpo", {}).get("corpo", {}).get(
+                        "inizializzatore"
+                    ) == {
+                        "forma": "operazione", "operatore": "somma",
+                        "tipo": "Intero",
+                        "operandi": [
+                            {
+                                "forma": "riferimento", "tipo": "Intero",
+                                "categoria": "locale", "indice": 0,
+                            },
+                            {
+                                "forma": "riferimento", "tipo": "Intero",
+                                "categoria": "locale", "indice": 1,
+                            },
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get(
+                        "corpo", {}
+                    ).get("forma") == "legame"
+                    and corpo.get("corpo", {}).get("corpo", {}).get(
+                        "corpo", {}
+                    ).get("indice") == 3
+                    and corpo.get("corpo", {}).get("corpo", {}).get(
+                        "corpo", {}
+                    ).get("inizializzatore") == {
+                        "forma": "operazione", "operatore": "somma",
+                        "tipo": "Intero",
+                        "operandi": [
+                            {
+                                "forma": "riferimento", "tipo": "Intero",
+                                "categoria": "locale", "indice": 0,
+                            },
+                            {
+                                "forma": "riferimento", "tipo": "Intero",
+                                "categoria": "locale", "indice": 2,
+                            },
+                        ],
+                    }
+                    and corpo.get("corpo", {}).get("corpo", {}).get(
+                        "corpo", {}
+                    ).get("corpo", {}).get("forma") == "recupero_risultato"
+                    and corpo.get("corpo", {}).get("corpo", {}).get(
+                        "corpo", {}
+                    ).get("corpo", {}).get("ripiego") == {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 3,
+                    }
+                )
+                if riuso_post_unione or due_componenti_unione:
+                    corpo_eliminatore = corpo["corpo"]["corpo"]["corpo"]["corpo"]
+                    ripiego_atteso = {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 3,
+                    }
+                elif riuso_locale_ripiego or unione_post_ramo:
+                    corpo_eliminatore = corpo["corpo"]["corpo"]["corpo"]
+                    ripiego_atteso = {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 2,
+                    }
+                elif (
+                    due_legami_ripiego_calcolato
+                    or due_calcoli_ripiego
+                    or riuso_blocchi_dominati
+                ):
+                    corpo_eliminatore = corpo["corpo"]["corpo"]
+                    ripiego_atteso = {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 1,
+                    }
+                elif legame_ripiego_calcolato:
+                    corpo_eliminatore = corpo["corpo"]
+                    ripiego_atteso = {
+                        "forma": "riferimento", "tipo": "Intero",
+                        "categoria": "locale", "indice": 0,
+                    }
+                else:
+                    ripiego_atteso = somma_attesa
+            ripiego_effettivo = corpo_eliminatore.get("ripiego", {})
+            if due_parametri_composti:
+                ripiego_valido = (
+                    ripiego_effettivo.get("forma") == "recupero_risultato"
+                    and ripiego_effettivo.get("risultato") == {
+                        "forma": "riferimento",
+                        "tipo": "Risultato[Intero,Intero]",
+                        "categoria": "parametro", "indice": 1,
+                    }
+                    and (
+                        (
+                            len(parametri) == 2
+                            and ripiego_effettivo.get("ripiego", {}).get("forma")
+                            == "letterale"
+                        )
+                        or (
+                            len(parametri) == 3
+                            and ripiego_effettivo.get("ripiego") == {
+                                "forma": "riferimento", "tipo": "Intero",
+                                "categoria": "parametro", "indice": 2,
+                            }
+                        )
+                    )
+                )
+            else:
+                ripiego_valido = (
+                    ripiego_effettivo.get("forma") == "letterale"
+                    if len(parametri) == 1
+                    else ripiego_effettivo == ripiego_atteso
+                )
+            if not (
+                corpo_eliminatore.get("forma") == "recupero_risultato"
+                and corpo_eliminatore.get("risultato") == {
+                    "forma": "riferimento", "tipo": "Risultato[Intero,Intero]",
+                    "categoria": "parametro", "indice": 0,
+                }
+                and ripiego_valido
+            ):
+                raise ValueError("eliminatore di risultato fuori profilo")
+        if contiene_legame_risultato(corpo):
+            recupero = corpo.get("corpo", {})
+            riferimento = recupero.get("risultato", {})
+            inizializzatore_risultato = corpo.get("inizializzatore", {})
+            secondo_legame = corpo.get("corpo", {})
+            inizializzatore_secondo = secondo_legame.get("inizializzatore", {})
+            recupero_doppio = secondo_legame.get("corpo", {})
+            recupero_secondario = recupero_doppio.get("ripiego", {})
+
+            def applicazione_produttrice(nodo: dict[str, Any]) -> bool:
+                argomenti = nodo.get("argomenti", [])
+                firma = nodo.get("firma", {})
+                return (
+                    nodo.get("forma") == "applicazione"
+                    and (
+                        (
+                            argomenti == []
+                            and firma.get("parametri") == []
+                        )
+                        or (
+                            len(argomenti) == 1
+                            and argomenti[0].get("forma") == "letterale"
+                            and argomenti[0].get("tipo") == "Intero"
+                            and firma.get("parametri") == ["Intero"]
+                        )
+                        or (
+                            len(argomenti) == 2
+                            and all(
+                                argomento.get("forma") == "letterale"
+                                and argomento.get("tipo") == "Intero"
+                                for argomento in argomenti
+                            )
+                            and firma.get("parametri") == ["Intero", "Intero"]
+                        )
+                        or (
+                            len(argomenti) == 2
+                            and argomenti[0].get("forma") == "letterale"
+                            and argomenti[0].get("tipo") == "Intero"
+                            and argomenti[1].get("forma") == "applicazione"
+                            and argomenti[1].get("tipo") == "Intero"
+                            and argomenti[1].get("firma") == {
+                                "parametri": [], "risultato": "Intero",
+                            }
+                            and not argomenti[1].get("argomenti", [])
+                            and firma.get("parametri") == ["Intero", "Intero"]
+                        )
+                    )
+                    and firma.get("risultato")
+                    == "Risultato[Intero,Intero]"
+                )
+
+            due_risultati_locali = (
+                nome == "principale"
+                and risultato == "Intero"
+                and arita == 0
+                and corpo.get("indice") == 0
+                and inizializzatore_risultato.get("tipo")
+                == "Risultato[Intero,Intero]"
+                and inizializzatore_risultato.get("forma") == "applicazione"
+                and inizializzatore_risultato.get("argomenti") == []
+                and inizializzatore_risultato.get("firma") == {
+                    "parametri": [], "risultato": "Risultato[Intero,Intero]",
+                }
+                and secondo_legame.get("forma") == "legame"
+                and secondo_legame.get("indice") == 1
+                and inizializzatore_secondo.get("tipo")
+                == "Risultato[Intero,Intero]"
+                and inizializzatore_secondo.get("forma") == "applicazione"
+                and inizializzatore_secondo.get("argomenti") == []
+                and inizializzatore_secondo.get("firma") == {
+                    "parametri": [], "risultato": "Risultato[Intero,Intero]",
+                }
+                and inizializzatore_risultato.get("_indice")
+                != inizializzatore_secondo.get("_indice")
+                and recupero_doppio.get("forma") == "recupero_risultato"
+                and recupero_doppio.get("risultato") == {
+                    "forma": "riferimento", "tipo": "Risultato[Intero,Intero]",
+                    "categoria": "locale", "indice": 0,
+                }
+                and recupero_secondario.get("forma") == "recupero_risultato"
+                and recupero_secondario.get("risultato") == {
+                    "forma": "riferimento", "tipo": "Risultato[Intero,Intero]",
+                    "categoria": "locale", "indice": 1,
+                }
+                and recupero_secondario.get("ripiego", {}).get("forma")
+                == "letterale"
+            )
+            passaggio_due_risultati = (
+                nome == "principale"
+                and risultato == "Intero"
+                and arita == 0
+                and corpo.get("indice") == 0
+                and inizializzatore_risultato.get("tipo")
+                == "Risultato[Intero,Intero]"
+                and applicazione_produttrice(inizializzatore_risultato)
+                and secondo_legame.get("forma") == "legame"
+                and secondo_legame.get("indice") == 1
+                and inizializzatore_secondo.get("tipo")
+                == "Risultato[Intero,Intero]"
+                and applicazione_produttrice(inizializzatore_secondo)
+                and len(inizializzatore_risultato.get("argomenti", []))
+                == len(inizializzatore_secondo.get("argomenti", []))
+                and [
+                    argomento.get("forma")
+                    for argomento in inizializzatore_risultato.get("argomenti", [])
+                ]
+                == [
+                    argomento.get("forma")
+                    for argomento in inizializzatore_secondo.get("argomenti", [])
+                ]
+                and (
+                    len(inizializzatore_risultato.get("argomenti", [])) != 2
+                    or inizializzatore_risultato["argomenti"][1].get("forma")
+                    != "applicazione"
+                    or inizializzatore_risultato["argomenti"][1].get("_indice")
+                    != inizializzatore_secondo["argomenti"][1].get("_indice")
+                )
+                and inizializzatore_risultato.get("_indice")
+                != inizializzatore_secondo.get("_indice")
+                and recupero_doppio.get("forma") == "applicazione"
+                and recupero_doppio.get("firma", {}).get("parametri") in (
+                    ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]"],
+                    ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]", "Intero"],
+                )
+                and recupero_doppio.get("firma", {}).get("risultato") == "Intero"
+                and recupero_doppio.get("argomenti", [])[:2] == [
+                    {
+                        "forma": "riferimento",
+                        "tipo": "Risultato[Intero,Intero]",
+                        "categoria": "locale", "indice": 0,
+                    },
+                    {
+                        "forma": "riferimento",
+                        "tipo": "Risultato[Intero,Intero]",
+                        "categoria": "locale", "indice": 1,
+                    },
+                ]
+                and (
+                    len(recupero_doppio.get("argomenti", [])) == 2
+                    or (
+                        len(recupero_doppio.get("argomenti", [])) == 3
+                        and recupero_doppio["argomenti"][2].get("forma") == "letterale"
+                        and recupero_doppio["argomenti"][2].get("tipo") == "Intero"
+                    )
+                )
+            )
+            recupero_locale = (
+                nome == "principale"
+                and risultato == "Intero"
+                and arita == 0
+                and corpo.get("indice") == 0
+                and inizializzatore_risultato.get("tipo") == "Risultato[Intero,Intero]"
+                and inizializzatore_risultato.get("forma") == "applicazione"
+                and inizializzatore_risultato.get("argomenti") == []
+                and inizializzatore_risultato.get("firma") == {
+                    "parametri": [], "risultato": "Risultato[Intero,Intero]",
+                }
+                and recupero.get("forma") == "recupero_risultato"
+                and riferimento == {
+                    "forma": "riferimento", "tipo": "Risultato[Intero,Intero]",
+                    "categoria": "locale", "indice": 0,
+                }
+                and recupero.get("ripiego", {}).get("forma") == "letterale"
+            )
+            passaggio_locale = (
+                nome == "principale"
+                and risultato == "Intero"
+                and arita == 0
+                and corpo.get("indice") == 0
+                and inizializzatore_risultato.get("tipo") == "Risultato[Intero,Intero]"
+                and inizializzatore_risultato.get("forma") == "applicazione"
+                and inizializzatore_risultato.get("argomenti") == []
+                and recupero.get("forma") == "applicazione"
+                and recupero.get("firma", {}).get("parametri") in (
+                    ["Risultato[Intero,Intero]"],
+                    ["Risultato[Intero,Intero]", "Intero"],
+                    ["Risultato[Intero,Intero]", "Intero", "Intero"],
+                    ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]"],
+                    ["Risultato[Intero,Intero]", "Risultato[Intero,Intero]", "Intero"],
+                )
+                and recupero.get("firma", {}).get("risultato") == "Intero"
+                and recupero.get("argomenti", [{}])[0] == {
+                    "forma": "riferimento", "tipo": "Risultato[Intero,Intero]",
+                    "categoria": "locale", "indice": 0,
+                }
+                and (
+                    len(recupero.get("argomenti", [])) == 1
+                    or all(
+                        arg.get("forma") == "letterale" and arg.get("tipo") == "Intero"
+                        for arg in recupero.get("argomenti", [])[1:]
+                    )
+                )
+            )
+            if not (
+                recupero_locale
+                or passaggio_locale
+                or due_risultati_locali
+                or passaggio_due_risultati
+            ):
+                raise ValueError("legame locale di risultato fuori profilo")
         dichiarazioni.append({
             "forma": "funzione" if categoria == 1 else "procedura",
             "nome": nome,
@@ -325,10 +1066,107 @@ def decodifica(documento: bytes) -> dict[str, Any]:
         elif espressione["forma"] == "legame":
             risolvi(espressione["inizializzatore"])
             risolvi(espressione["corpo"])
+        elif espressione["forma"] == "risultato":
+            risolvi(espressione["contenuto"])
+        elif espressione["forma"] == "recupero_risultato":
+            risolvi(espressione["risultato"])
+            risolvi(espressione["ripiego"])
 
     for dichiarazione in dichiarazioni:
         risolvi(dichiarazione["corpo"])
     return {"formato": "TALE-0-semantica-v1", "modulo": {"dichiarazioni": dichiarazioni}}
+
+
+def codifica_risultato_interprocedurale(documento: dict[str, Any]) -> bytes:
+    """Codifica i profili T0Z1 chiusi PNT-0392…0411 (Bozze)."""
+    dichiarazioni = documento["modulo"]["dichiarazioni"]
+    indici = {d["nome"]: i for i, d in enumerate(dichiarazioni)}
+    codici_tipo = {"Intero": 1, "Logico": 2, "Risultato[Intero,Intero]": 4}
+
+    def segmento_codificato(dati: bytes) -> bytes:
+        return len(dati).to_bytes(4, "little") + dati
+
+    def espressione(nodo: dict[str, Any]) -> bytes:
+        forma = nodo["forma"]
+        tipo_nodo = codici_tipo[nodo["tipo"]]
+        if forma == "letterale":
+            return bytes((10, tipo_nodo)) + int(nodo["valore"]).to_bytes(2, "little")
+        if forma == "applicazione":
+            firma = nodo["firma"]
+            argomenti = [espressione(a) for a in nodo["argomenti"]]
+            return (
+                bytes((12, tipo_nodo))
+                + indici[nodo["dichiarazione"]].to_bytes(2, "little")
+                + bytes((len(firma["parametri"]),))
+                + bytes(codici_tipo[t] for t in firma["parametri"])
+                + bytes((codici_tipo[firma["risultato"]], len(argomenti)))
+                + b"".join(segmento_codificato(a) for a in argomenti)
+            )
+        if forma == "riferimento":
+            categoria = nodo["categoria"]
+            if categoria == "parametro":
+                return bytes((11, tipo_nodo, 1, int(nodo["indice"])))
+            if categoria == "locale":
+                return bytes((19, tipo_nodo, 2, int(nodo["indice"])))
+            raise ValueError("categoria di riferimento fuori dal profilo risultato")
+        if forma == "operazione" and nodo.get("operatore") == "somma":
+            operandi = [espressione(o) for o in nodo["operandi"]]
+            return bytes((13, tipo_nodo, 1, 2)) + b"".join(
+                segmento_codificato(o) for o in operandi
+            )
+        if forma == "uguaglianza":
+            operandi = [espressione(o) for o in nodo["operandi"]]
+            return bytes((14, 2, 2)) + b"".join(
+                segmento_codificato(o) for o in operandi
+            )
+        if forma == "alternativa":
+            condizione = espressione(nodo["condizione"])
+            vero = espressione(nodo["quando_vero"])
+            falso = espressione(nodo["quando_falso"])
+            return (
+                bytes((15, tipo_nodo))
+                + segmento_codificato(condizione)
+                + segmento_codificato(vero)
+                + segmento_codificato(falso)
+            )
+        if forma == "legame":
+            inizializzatore = espressione(nodo["inizializzatore"])
+            corpo = espressione(nodo["corpo"])
+            tipo_inizializzatore = codici_tipo[nodo["inizializzatore"]["tipo"]]
+            return (
+                bytes((18, tipo_nodo, tipo_inizializzatore, int(nodo["indice"])))
+                + segmento_codificato(inizializzatore)
+                + segmento_codificato(corpo)
+            )
+        if forma == "risultato":
+            contenuto = espressione(nodo["contenuto"])
+            variante = 0 if nodo["variante"] == "successo" else 1
+            return bytes((20, tipo_nodo, variante)) + segmento_codificato(contenuto)
+        if forma == "recupero_risultato":
+            risultato = espressione(nodo["risultato"])
+            ripiego = espressione(nodo["ripiego"])
+            return bytes((21, tipo_nodo)) + segmento_codificato(risultato) + segmento_codificato(ripiego)
+        raise ValueError(f"forma fuori dai profili PNT-0392…0411: {forma}")
+
+    record = bytearray()
+    for dichiarazione in dichiarazioni:
+        nome = dichiarazione["nome"].encode("utf-8")
+        parametri = dichiarazione["parametri"]
+        corpo = espressione(dichiarazione["corpo"])
+        carico = bytearray((1 if dichiarazione["forma"] == "funzione" else 2,))
+        carico += len(nome).to_bytes(2, "little") + nome + bytes((len(parametri),))
+        for parametro in parametri:
+            nome_parametro = parametro["nome"].encode("utf-8")
+            carico += len(nome_parametro).to_bytes(2, "little") + nome_parametro
+            carico.append(codici_tipo[parametro["tipo"]])
+        carico += bytes((codici_tipo[dichiarazione["risultato"]], 0))
+        carico += len(corpo).to_bytes(4, "little") + corpo
+        record += bytes((1,)) + (len(carico) + 5).to_bytes(4, "little") + carico
+    risultato = bytearray(b"T0Z1" + len(dichiarazioni).to_bytes(2, "little") + b"\x00\x00\x00\x00") + record
+    risultato[6:10] = len(risultato).to_bytes(4, "little")
+    if decodifica(bytes(risultato)) != documento:
+        raise AssertionError("codifica T0Z1 PNT-0392…0411 non canonica")
+    return bytes(risultato)
 
 
 def corpo_prima_dichiarazione(documento: bytes) -> int:
@@ -399,6 +1237,14 @@ def main() -> int:
             "TalecTale0SemanticaDaT0",
             [list(storica_prodotto_centrale), len(storica_prodotto_centrale)],
         ))
+        esito_prodotto_centrale_diretto = bytes(interprete.call(
+            "TalecProdottoIncorporatoDirettoFrontend",
+            [list(sorgente_prodotto_centrale), len(sorgente_prodotto_centrale)],
+        ))
+        if len(esito_prodotto_centrale_diretto) < 12 or u32(esito_prodotto_centrale_diretto, 4) != 0:
+            errori.append("prodotto-centrale: produzione T0Z1 diretta fallita")
+        elif esito_prodotto_centrale_diretto[12:] != centrale_prodotto_centrale:
+            errori.append("prodotto-centrale: percorso diretto diverso dalla migrazione T0D1")
         try:
             ottenuta_prodotto_centrale = decodifica(centrale_prodotto_centrale)
             procedure_prodotto_centrale = semantica.tale.analizza(
@@ -436,6 +1282,63 @@ def main() -> int:
             [list(storica_fuori_profilo), len(storica_fuori_profilo)],
         ) != []:
             errori.append(f"prodotto-centrale-fuori-profilo-{indice}: T0Z1 prodotta")
+        esito_diretto_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoIncorporatoDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_diretto_fuori_profilo) >= 12 and u32(esito_diretto_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-centrale-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    variante_incorporata_diretta = (
+        b"; coppia incorporata\nprocedura principale ( ) restituisce Intero .\n"
+        b" restituisce elemento ( coppia ( 5 , 41 ) , 0 , 9 ) .\n"
+    )
+    esito_variante_incorporata = bytes(interprete.call(
+        "TalecProdottoIncorporatoDirettoFrontend",
+        [list(variante_incorporata_diretta), len(variante_incorporata_diretta)],
+    ))
+    if len(esito_variante_incorporata) < 12 or u32(esito_variante_incorporata, 4) != 0:
+        errori.append("prodotto-centrale-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_incorporata = semantica.tale.analizza(
+                variante_incorporata_diretta.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_incorporata)
+            if decodifica(esito_variante_incorporata[12:]) != semantica.tale0_centrale(procedure_variante_incorporata):
+                errori.append("prodotto-centrale-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-centrale-diretto-variante: forma non valida: {exc}")
+
+    sorgente_senza_principale = (
+        b"procedura calcola() restituisce Intero. "
+        b"restituisce elemento(coppia(20, 22), 0, 9)."
+    )
+    for ingresso in (
+        "TalecProdottoIncorporatoDirettoFrontend",
+        "TalecProdottoNominatoDirettoFrontend",
+        "TalecProdottoRiusatoDirettoFrontend",
+        "TalecProdottoCalcolatoDirettoFrontend",
+        "TalecProdottoConLegameDirettoFrontend",
+        "TalecProdottoConDueLegamiDirettoFrontend",
+        "TalecProdottoConParametroDirettoFrontend",
+        "TalecProdottoConDueParametriDirettoFrontend",
+        "TalecProdottoCompostoDirettoFrontend",
+        "TalecProdottoCompostoNominatoDirettoFrontend",
+        "TalecDueRisultatiCalcolatiDirettoFrontend",
+        "TalecDueRisultatiCalcolatiNominatiDirettoFrontend",
+        "TalecDueProduttoriDistintiNominatiDirettoFrontend",
+        "TalecRiusoRisultatoFraProcedureDirettoFrontend",
+        "TalecRicomposizioneDueConsumatoriDirettoFrontend",
+    ):
+        esito_senza_principale = bytes(interprete.call(
+            ingresso,
+            [list(sorgente_senza_principale), len(sorgente_senza_principale)],
+        ))
+        if len(esito_senza_principale) >= 12 and u32(esito_senza_principale, 4) == 0:
+            errori.append(f"{ingresso}: procedura principale assente accettata")
 
     percorso_prodotto_nominato = VETTORI_AGGREGATI / "accesso-diretto.tale"
     sorgente_prodotto_nominato = percorso_prodotto_nominato.read_bytes()
@@ -451,6 +1354,14 @@ def main() -> int:
             "TalecTale0SemanticaDaT0",
             [list(storica_prodotto_nominato), len(storica_prodotto_nominato)],
         ))
+        esito_prodotto_nominato_diretto = bytes(interprete.call(
+            "TalecProdottoNominatoDirettoFrontend",
+            [list(sorgente_prodotto_nominato), len(sorgente_prodotto_nominato)],
+        ))
+        if len(esito_prodotto_nominato_diretto) < 12 or u32(esito_prodotto_nominato_diretto, 4) != 0:
+            errori.append("prodotto-nominato: produzione T0Z1 diretta fallita")
+        elif esito_prodotto_nominato_diretto[12:] != centrale_prodotto_nominato:
+            errori.append("prodotto-nominato: percorso diretto diverso dalla migrazione T0A1")
         try:
             ottenuta_prodotto_nominato = decodifica(centrale_prodotto_nominato)
             procedure_prodotto_nominato = semantica.tale.analizza(
@@ -561,6 +1472,3732 @@ def main() -> int:
                 f"prodotto-riusato-diretto-variante-{indice}: forma non valida: {exc}"
             )
 
+    variante_nominata_diretta = (
+        b"; prodotto monouso\nprocedura principale ( ) restituisce Intero .\n"
+        b" sia coppia : Vettore = vettore ( 9 , 33 ) .\n"
+        b" restituisce elemento ( coppia , 1 , 7 ) .\n"
+    )
+    esito_variante_nominata = bytes(interprete.call(
+        "TalecProdottoNominatoDirettoFrontend",
+        [list(variante_nominata_diretta), len(variante_nominata_diretta)],
+    ))
+    if len(esito_variante_nominata) < 12 or u32(esito_variante_nominata, 4) != 0:
+        errori.append("prodotto-nominato-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_nominata = semantica.tale.analizza(
+                variante_nominata_diretta.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_nominata)
+            if decodifica(esito_variante_nominata[12:]) != semantica.tale0_centrale(procedure_variante_nominata):
+                errori.append("prodotto-nominato-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-nominato-diretto-variante: forma non valida: {exc}")
+
+    percorso_prodotto_calcolato = VETTORI_AGGREGATI / "calcolo-binario.tale"
+    sorgente_prodotto_calcolato = percorso_prodotto_calcolato.read_bytes()
+    esito_prodotto_calcolato = bytes(interprete.call(
+        "TalecProdottoCalcolatoDirettoFrontend",
+        [list(sorgente_prodotto_calcolato), len(sorgente_prodotto_calcolato)],
+    ))
+    if len(esito_prodotto_calcolato) < 12 or u32(esito_prodotto_calcolato, 4) != 0:
+        errori.append("prodotto-calcolato: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_calcolato = esito_prodotto_calcolato[12:]
+        try:
+            procedure_prodotto_calcolato = semantica.tale.analizza(
+                sorgente_prodotto_calcolato.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_calcolato)
+            attesa_prodotto_calcolato = semantica.tale0_centrale(
+                procedure_prodotto_calcolato
+            )
+            if decodifica(centrale_prodotto_calcolato) != attesa_prodotto_calcolato:
+                errori.append("prodotto-calcolato: T0Z1 diversa dalla forma semantica")
+            if sorgente_prodotto_calcolato in centrale_prodotto_calcolato:
+                errori.append("prodotto-calcolato: sorgente ancora incorporato")
+            forme["aggregati/calcolo-binario-prodotto.tale"] = (
+                b"",
+                centrale_prodotto_calcolato,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-calcolato: produzione non valida: {exc}")
+
+    variante_calcolata = (
+        b"; componenti calcolate\nprocedura principale ( ) restituisce Intero .\n"
+        b" sia valori : Vettore = vettore ( 43 meno 1 , 5 per 4 ) .\n"
+        b" restituisce elemento ( valori , 0 , 9 ) .\n"
+    )
+    esito_variante_calcolata = bytes(interprete.call(
+        "TalecProdottoCalcolatoDirettoFrontend",
+        [list(variante_calcolata), len(variante_calcolata)],
+    ))
+    if len(esito_variante_calcolata) < 12 or u32(esito_variante_calcolata, 4) != 0:
+        errori.append("prodotto-calcolato-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_calcolata = semantica.tale.analizza(
+                variante_calcolata.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_calcolata)
+            if decodifica(esito_variante_calcolata[12:]) != semantica.tale0_centrale(procedure_variante_calcolata):
+                errori.append("prodotto-calcolato-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-calcolato-diretto-variante: forma non valida: {exc}")
+
+    sorgenti_calcolati_fuori_profilo = (
+        b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(40 pi\xc3\xb9 2). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(40 pi\xc3\xb9 2, 10 per 2, 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 40. sia dati: Vettore = vettore(base pi\xc3\xb9 2, 10 per 2). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(40 pi\xc3\xb9 2, 10 per 2). restituisce elemento(dati, 0, 0) pi\xc3\xb9 elemento(dati, 1, 0).",
+        b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(40 pi\xc3\xb9 2, 10 per 2). restituisce elemento(dati, 0 pi\xc3\xb9 1, 0).",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(sorgenti_calcolati_fuori_profilo):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoCalcolatoDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-calcolato-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_prodotto_con_legame = VETTORI_AGGREGATI / "calcolo-con-legame.tale"
+    sorgente_prodotto_con_legame = percorso_prodotto_con_legame.read_bytes()
+    esito_prodotto_con_legame = bytes(interprete.call(
+        "TalecProdottoConLegameDirettoFrontend",
+        [list(sorgente_prodotto_con_legame), len(sorgente_prodotto_con_legame)],
+    ))
+    if len(esito_prodotto_con_legame) < 12 or u32(esito_prodotto_con_legame, 4) != 0:
+        errori.append("prodotto-con-legame: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_con_legame = esito_prodotto_con_legame[12:]
+        try:
+            procedure_prodotto_con_legame = semantica.tale.analizza(
+                sorgente_prodotto_con_legame.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_con_legame)
+            attesa_prodotto_con_legame = semantica.tale0_centrale(
+                procedure_prodotto_con_legame
+            )
+            if decodifica(centrale_prodotto_con_legame) != attesa_prodotto_con_legame:
+                errori.append("prodotto-con-legame: T0Z1 diversa dalla forma semantica")
+            if sorgente_prodotto_con_legame in centrale_prodotto_con_legame:
+                errori.append("prodotto-con-legame: sorgente ancora incorporato")
+            forme["aggregati/calcolo-con-legame-prodotto.tale"] = (
+                b"",
+                centrale_prodotto_con_legame,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-con-legame: produzione non valida: {exc}")
+
+    variante_con_legame = (
+        b"; legame scalare\nprocedura principale ( ) restituisce Intero .\n"
+        b" sia valore : Intero = 10 pi\xc3\xb9 10 .\n"
+        b" sia coppia : Vettore = vettore ( valore pi\xc3\xb9 22 , valore per 1 ) .\n"
+        b" restituisce elemento ( coppia , 0 , 9 ) .\n"
+    )
+    esito_variante_con_legame = bytes(interprete.call(
+        "TalecProdottoConLegameDirettoFrontend",
+        [list(variante_con_legame), len(variante_con_legame)],
+    ))
+    if len(esito_variante_con_legame) < 12 or u32(esito_variante_con_legame, 4) != 0:
+        errori.append("prodotto-con-legame-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_con_legame = semantica.tale.analizza(
+                variante_con_legame.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_con_legame)
+            if decodifica(esito_variante_con_legame[12:]) != semantica.tale0_centrale(procedure_variante_con_legame):
+                errori.append("prodotto-con-legame-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-con-legame-diretto-variante: forma non valida: {exc}")
+
+    sorgenti_con_legame_fuori_profilo = (
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia dati: Vettore = vettore(assente pi\xc3\xb9 22, base per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Vettore = vettore(1, 2). sia dati: Vettore = vettore(20 pi\xc3\xb9 22, 20 per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(20 pi\xc3\xb9 22, 20 per 1). sia base: Intero = 20. restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia dati: Vettore = vettore(20 pi\xc3\xb9 22, 20 per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia dati: Vettore = vettore(base pi\xc3\xb9 22, base per 1). restituisce elemento(dati, 0 pi\xc3\xb9 1, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia dati: Vettore = vettore(base pi\xc3\xb9 22, base per 1). restituisce elemento(dati, 0, 0) pi\xc3\xb9 elemento(dati, 1, 0).",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(sorgenti_con_legame_fuori_profilo):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoConLegameDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-con-legame-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_prodotto_con_due_legami = VETTORI_AGGREGATI / "calcolo-con-due-legami.tale"
+    sorgente_prodotto_con_due_legami = percorso_prodotto_con_due_legami.read_bytes()
+    esito_prodotto_con_due_legami = bytes(interprete.call(
+        "TalecProdottoConDueLegamiDirettoFrontend",
+        [list(sorgente_prodotto_con_due_legami), len(sorgente_prodotto_con_due_legami)],
+    ))
+    if len(esito_prodotto_con_due_legami) < 12 or u32(esito_prodotto_con_due_legami, 4) != 0:
+        errori.append("prodotto-con-due-legami: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_con_due_legami = esito_prodotto_con_due_legami[12:]
+        try:
+            procedure_prodotto_con_due_legami = semantica.tale.analizza(
+                sorgente_prodotto_con_due_legami.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_con_due_legami)
+            attesa_prodotto_con_due_legami = semantica.tale0_centrale(
+                procedure_prodotto_con_due_legami
+            )
+            if decodifica(centrale_prodotto_con_due_legami) != attesa_prodotto_con_due_legami:
+                errori.append("prodotto-con-due-legami: T0Z1 diversa dalla forma semantica")
+            if sorgente_prodotto_con_due_legami in centrale_prodotto_con_due_legami:
+                errori.append("prodotto-con-due-legami: sorgente ancora incorporato")
+            forme["aggregati/calcolo-con-due-legami-prodotto.tale"] = (
+                b"", centrale_prodotto_con_due_legami,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-con-due-legami: produzione non valida: {exc}")
+
+    variante_con_due_legami = (
+        b"; due legami\nprocedura principale ( ) restituisce Intero .\n"
+        b" sia primo : Intero = 10 pi\xc3\xb9 10 .\n"
+        b" sia secondo : Intero = primo pi\xc3\xb9 2 .\n"
+        b" sia coppia : Vettore = vettore ( primo pi\xc3\xb9 secondo , secondo per 1 ) .\n"
+        b" restituisce elemento ( coppia , 0 , 9 ) .\n"
+    )
+    esito_variante_con_due_legami = bytes(interprete.call(
+        "TalecProdottoConDueLegamiDirettoFrontend",
+        [list(variante_con_due_legami), len(variante_con_due_legami)],
+    ))
+    if len(esito_variante_con_due_legami) < 12 or u32(esito_variante_con_due_legami, 4) != 0:
+        errori.append("prodotto-con-due-legami-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_con_due_legami = semantica.tale.analizza(
+                variante_con_due_legami.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_con_due_legami)
+            if decodifica(esito_variante_con_due_legami[12:]) != semantica.tale0_centrale(procedure_variante_con_due_legami):
+                errori.append("prodotto-con-due-legami-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-con-due-legami-diretto-variante: forma non valida: {exc}")
+
+    sorgenti_con_due_legami_fuori_profilo = (
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = 22. sia dati: Vettore = vettore(base pi\xc3\xb9 scarto, scarto per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = scarto. sia scarto: Intero = base pi\xc3\xb9 2. sia dati: Vettore = vettore(base pi\xc3\xb9 scarto, scarto per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = scarto pi\xc3\xb9 2. sia dati: Vettore = vettore(base pi\xc3\xb9 scarto, scarto per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia base: Intero = base pi\xc3\xb9 2. sia dati: Vettore = vettore(base pi\xc3\xb9 base, base per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = base pi\xc3\xb9 2. sia dati: Vettore = vettore(scarto pi\xc3\xb9 20, scarto per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = base pi\xc3\xb9 2. sia dati: Vettore = vettore(base pi\xc3\xb9 22, base per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = base pi\xc3\xb9 2. sia altro: Intero = scarto. sia dati: Vettore = vettore(base pi\xc3\xb9 scarto, scarto per 1). restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia dati: Vettore = vettore(base pi\xc3\xb9 22, base per 1). sia scarto: Intero = base pi\xc3\xb9 2. restituisce elemento(dati, 0, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = base pi\xc3\xb9 2. sia dati: Vettore = vettore(base pi\xc3\xb9 scarto, scarto per 1). restituisce elemento(dati, 0 pi\xc3\xb9 1, 0).",
+        b"procedura principale() restituisce Intero. sia base: Intero = 20. sia scarto: Intero = base pi\xc3\xb9 2. sia dati: Vettore = vettore(base pi\xc3\xb9 scarto, scarto per 1). restituisce elemento(dati, 0, 0) pi\xc3\xb9 elemento(dati, 1, 0).",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(sorgenti_con_due_legami_fuori_profilo):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoConDueLegamiDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-con-due-legami-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_prodotto_con_parametro = VETTORI_AGGREGATI / "calcolo-con-parametro.tale"
+    sorgente_prodotto_con_parametro = percorso_prodotto_con_parametro.read_bytes()
+    esito_prodotto_con_parametro = bytes(interprete.call(
+        "TalecProdottoConParametroDirettoFrontend",
+        [list(sorgente_prodotto_con_parametro), len(sorgente_prodotto_con_parametro)],
+    ))
+    if len(esito_prodotto_con_parametro) < 12 or u32(esito_prodotto_con_parametro, 4) != 0:
+        errori.append("prodotto-con-parametro: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_con_parametro = esito_prodotto_con_parametro[12:]
+        incorporata_prodotto_con_parametro = bytes(interprete.call(
+            "TalecTale0ProdottoConParametroDirettoCanone", []
+        ))
+        try:
+            procedure_prodotto_con_parametro = semantica.tale.analizza(
+                sorgente_prodotto_con_parametro.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_con_parametro)
+            attesa_prodotto_con_parametro = semantica.tale0_centrale(
+                procedure_prodotto_con_parametro
+            )
+            if decodifica(centrale_prodotto_con_parametro) != attesa_prodotto_con_parametro:
+                errori.append("prodotto-con-parametro: T0Z1 diversa dalla forma semantica")
+            if incorporata_prodotto_con_parametro != centrale_prodotto_con_parametro:
+                errori.append("prodotto-con-parametro: canone incorporato diverso")
+            if sorgente_prodotto_con_parametro in centrale_prodotto_con_parametro:
+                errori.append("prodotto-con-parametro: sorgente ancora incorporato")
+            forme["aggregati/calcolo-con-parametro-prodotto.tale"] = (
+                b"", centrale_prodotto_con_parametro,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-con-parametro: produzione non valida: {exc}")
+
+    variante_con_parametro = (
+        b"; parametro e legame\nprocedura combina ( ingresso : Intero ) restituisce Intero .\n"
+        b" sia scarto : Intero = ingresso pi\xc3\xb9 2 .\n"
+        b" sia coppia : Vettore = vettore ( ingresso pi\xc3\xb9 scarto , scarto ) .\n"
+        b" restituisce elemento ( coppia , 0 , 9 ) .\n"
+        b" procedura principale ( ) restituisce Intero .\n"
+        b" restituisce combina ( 20 ) .\n"
+    )
+    esito_variante_con_parametro = bytes(interprete.call(
+        "TalecProdottoConParametroDirettoFrontend",
+        [list(variante_con_parametro), len(variante_con_parametro)],
+    ))
+    if len(esito_variante_con_parametro) < 12 or u32(esito_variante_con_parametro, 4) != 0:
+        errori.append("prodotto-con-parametro-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_con_parametro = semantica.tale.analizza(
+                variante_con_parametro.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_con_parametro)
+            if decodifica(esito_variante_con_parametro[12:]) != semantica.tale0_centrale(procedure_variante_con_parametro):
+                errori.append("prodotto-con-parametro-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-con-parametro-diretto-variante: forma non valida: {exc}")
+
+    sorgenti_con_parametro_fuori_profilo = (
+        sorgente_prodotto_con_parametro.replace(b"base pi\xc3\xb9 2", b"20 pi\xc3\xb9 2", 1),
+        sorgente_prodotto_con_parametro.replace(b"base pi\xc3\xb9 scarto, scarto", b"scarto pi\xc3\xb9 0, scarto", 1),
+        sorgente_prodotto_con_parametro.replace(b"base pi\xc3\xb9 scarto, scarto", b"base pi\xc3\xb9 2, base", 1),
+        sorgente_prodotto_con_parametro.replace(b"calcola(20)", b"altra(20)", 1),
+        sorgente_prodotto_con_parametro.replace(b"calcola(20)", b"calcola()", 1),
+        sorgente_prodotto_con_parametro.replace(b"calcola(20)", b"calcola(20, 1)", 1),
+        sorgente_prodotto_con_parametro.replace(b"principale()", b"principale(n: Intero)", 1),
+        sorgente_prodotto_con_parametro.replace(b"calcola(base: Intero)", b"calcola(base: Intero, altro: Intero)", 1),
+        sorgente_prodotto_con_parametro.replace(b"  sia dati:", b"  sia altro: Intero = scarto.\n  sia dati:", 1),
+        sorgente_prodotto_con_parametro.replace(b"sia scarto: Intero", b"sia base: Intero", 1),
+        sorgente_prodotto_con_parametro + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(sorgenti_con_parametro_fuori_profilo):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoConParametroDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-con-parametro-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_prodotto_con_due_parametri = VETTORI_AGGREGATI / "calcolo-con-due-parametri.tale"
+    sorgente_prodotto_con_due_parametri = percorso_prodotto_con_due_parametri.read_bytes()
+    esito_prodotto_con_due_parametri = bytes(interprete.call(
+        "TalecProdottoConDueParametriDirettoFrontend",
+        [list(sorgente_prodotto_con_due_parametri), len(sorgente_prodotto_con_due_parametri)],
+    ))
+    if len(esito_prodotto_con_due_parametri) < 12 or u32(esito_prodotto_con_due_parametri, 4) != 0:
+        errori.append("prodotto-con-due-parametri: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_con_due_parametri = esito_prodotto_con_due_parametri[12:]
+        incorporata_prodotto_con_due_parametri = bytes(interprete.call(
+            "TalecTale0ProdottoConDueParametriDirettoCanone", []
+        ))
+        try:
+            procedure_prodotto_con_due_parametri = semantica.tale.analizza(
+                sorgente_prodotto_con_due_parametri.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_con_due_parametri)
+            attesa_prodotto_con_due_parametri = semantica.tale0_centrale(
+                procedure_prodotto_con_due_parametri
+            )
+            if decodifica(centrale_prodotto_con_due_parametri) != attesa_prodotto_con_due_parametri:
+                errori.append("prodotto-con-due-parametri: T0Z1 diversa dalla forma semantica")
+            if incorporata_prodotto_con_due_parametri != centrale_prodotto_con_due_parametri:
+                errori.append("prodotto-con-due-parametri: canone incorporato diverso")
+            if sorgente_prodotto_con_due_parametri in centrale_prodotto_con_due_parametri:
+                errori.append("prodotto-con-due-parametri: sorgente ancora incorporato")
+            forme["aggregati/calcolo-con-due-parametri-prodotto.tale"] = (
+                b"", centrale_prodotto_con_due_parametri,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-con-due-parametri: produzione non valida: {exc}")
+
+    variante_con_due_parametri = (
+        b"; due parametri e legame\nprocedura combina ( sinistro : Intero , destro : Intero ) restituisce Intero .\n"
+        b" sia totale : Intero = sinistro pi\xc3\xb9 destro .\n"
+        b" sia coppia : Vettore = vettore ( totale pi\xc3\xb9 sinistro , destro ) .\n"
+        b" restituisce elemento ( coppia , 0 , 9 ) .\n"
+        b" procedura principale ( ) restituisce Intero .\n"
+        b" restituisce combina ( 17 , 8 ) .\n"
+    )
+    esito_variante_con_due_parametri = bytes(interprete.call(
+        "TalecProdottoConDueParametriDirettoFrontend",
+        [list(variante_con_due_parametri), len(variante_con_due_parametri)],
+    ))
+    if len(esito_variante_con_due_parametri) < 12 or u32(esito_variante_con_due_parametri, 4) != 0:
+        errori.append("prodotto-con-due-parametri-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_con_due_parametri = semantica.tale.analizza(
+                variante_con_due_parametri.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_con_due_parametri)
+            if decodifica(esito_variante_con_due_parametri[12:]) != semantica.tale0_centrale(procedure_variante_con_due_parametri):
+                errori.append("prodotto-con-due-parametri-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-con-due-parametri-diretto-variante: forma non valida: {exc}")
+
+    sorgenti_con_due_parametri_fuori_profilo = (
+        sorgente_prodotto_con_due_parametri.replace(b"base pi\xc3\xb9 incremento", b"base pi\xc3\xb9 8", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"base pi\xc3\xb9 incremento", b"17 pi\xc3\xb9 incremento", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"totale pi\xc3\xb9 base, incremento", b"totale pi\xc3\xb9 0, incremento", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"calcola(17, 8)", b"altra(17, 8)", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"calcola(17, 8)", b"calcola()", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"calcola(17, 8)", b"calcola(17)", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"calcola(17, 8)", b"calcola(17, 8, 1)", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"incremento: Intero", b"base: Intero", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"incremento: Intero", b"incremento: Logico", 1),
+        sorgente_prodotto_con_due_parametri.replace(b"  sia dati:", b"  sia altro: Intero = totale.\n  sia dati:", 1),
+        sorgente_prodotto_con_due_parametri + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(sorgenti_con_due_parametri_fuori_profilo):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoConDueParametriDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-con-due-parametri-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_prodotto_composto = VETTORI_AGGREGATI / "calcolo-composto.tale"
+    sorgente_prodotto_composto = percorso_prodotto_composto.read_bytes()
+    esito_prodotto_composto = bytes(interprete.call(
+        "TalecProdottoCompostoDirettoFrontend",
+        [list(sorgente_prodotto_composto), len(sorgente_prodotto_composto)],
+    ))
+    if len(esito_prodotto_composto) < 12 or u32(esito_prodotto_composto, 4) != 0:
+        errori.append("prodotto-composto: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_composto = esito_prodotto_composto[12:]
+        incorporata_prodotto_composto = bytes(interprete.call(
+            "TalecTale0ProdottoCompostoDirettoCanone", []
+        ))
+        try:
+            procedure_prodotto_composto = semantica.tale.analizza(
+                sorgente_prodotto_composto.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_composto)
+            attesa_prodotto_composto = semantica.tale0_centrale(
+                procedure_prodotto_composto
+            )
+            if decodifica(centrale_prodotto_composto) != attesa_prodotto_composto:
+                errori.append("prodotto-composto: T0Z1 diversa dalla forma semantica")
+            if incorporata_prodotto_composto != centrale_prodotto_composto:
+                errori.append("prodotto-composto: canone incorporato diverso")
+            if sorgente_prodotto_composto in centrale_prodotto_composto:
+                errori.append("prodotto-composto: sorgente ancora incorporato")
+            forme["aggregati/calcolo-composto-prodotto.tale"] = (
+                b"", centrale_prodotto_composto,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-composto: produzione non valida: {exc}")
+
+    variante_prodotto_composto = (
+        b"; composizione di due chiamate\nprocedura combina ( sinistro : Intero , destro : Intero ) restituisce Intero .\n"
+        b" sia totale : Intero = sinistro pi\xc3\xb9 destro .\n"
+        b" sia coppia : Vettore = vettore ( totale pi\xc3\xb9 sinistro , destro ) .\n"
+        b" restituisce elemento ( coppia , 0 , 9 ) .\n"
+        b" procedura avanza ( ingresso : Intero ) restituisce Intero .\n"
+        b" restituisce ingresso pi\xc3\xb9 1 .\n"
+        b" procedura principale ( ) restituisce Intero .\n"
+        b" restituisce avanza ( combina ( 17 , 7 ) ) .\n"
+    )
+    esito_variante_prodotto_composto = bytes(interprete.call(
+        "TalecProdottoCompostoDirettoFrontend",
+        [list(variante_prodotto_composto), len(variante_prodotto_composto)],
+    ))
+    if len(esito_variante_prodotto_composto) < 12 or u32(esito_variante_prodotto_composto, 4) != 0:
+        errori.append("prodotto-composto-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_prodotto_composto = semantica.tale.analizza(
+                variante_prodotto_composto.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_prodotto_composto)
+            if decodifica(esito_variante_prodotto_composto[12:]) != semantica.tale0_centrale(procedure_variante_prodotto_composto):
+                errori.append("prodotto-composto-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"prodotto-composto-diretto-variante: forma non valida: {exc}")
+
+    sorgenti_prodotto_composto_fuori_profilo = (
+        sorgente_prodotto_composto.replace(b"valore pi\xc3\xb9 1", b"1 pi\xc3\xb9 1", 1),
+        sorgente_prodotto_composto.replace(b"valore: Intero", b"valore: Intero, altro: Intero", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(valore", b"calcola(valore", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(valore", b"incrementa(incrementa", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(calcola", b"altra(calcola", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(calcola", b"incrementa(altra", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(calcola(17, 7))", b"calcola(17, 7)", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(calcola(17, 7))", b"incrementa(41)", 1),
+        sorgente_prodotto_composto.replace(b"incrementa(calcola(17, 7))", b"incrementa(incrementa(calcola(17, 7)))", 1),
+        sorgente_prodotto_composto.replace(b"restituisce valore pi\xc3\xb9 1", b"restituisce calcola(17, 7)", 1),
+        sorgente_prodotto_composto.replace(b"procedura incrementa", b"procedura principale", 1),
+        sorgente_prodotto_composto + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(sorgenti_prodotto_composto_fuori_profilo):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoCompostoDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-composto-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_prodotto_composto_nominato = (
+        VETTORI_AGGREGATI / "calcolo-composto-nominato.tale"
+    )
+    sorgente_prodotto_composto_nominato = percorso_prodotto_composto_nominato.read_bytes()
+    esito_prodotto_composto_nominato = bytes(interprete.call(
+        "TalecProdottoCompostoNominatoDirettoFrontend",
+        [list(sorgente_prodotto_composto_nominato), len(sorgente_prodotto_composto_nominato)],
+    ))
+    if (
+        len(esito_prodotto_composto_nominato) < 12
+        or u32(esito_prodotto_composto_nominato, 4) != 0
+    ):
+        errori.append("prodotto-composto-nominato: produzione T0Z1 diretta fallita")
+    else:
+        centrale_prodotto_composto_nominato = esito_prodotto_composto_nominato[12:]
+        incorporata_prodotto_composto_nominato = bytes(interprete.call(
+            "TalecTale0ProdottoCompostoNominatoDirettoCanone", []
+        ))
+        try:
+            procedure_prodotto_composto_nominato = semantica.tale.analizza(
+                sorgente_prodotto_composto_nominato.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_prodotto_composto_nominato)
+            attesa_prodotto_composto_nominato = semantica.tale0_centrale(
+                procedure_prodotto_composto_nominato
+            )
+            if decodifica(centrale_prodotto_composto_nominato) != attesa_prodotto_composto_nominato:
+                errori.append("prodotto-composto-nominato: T0Z1 diversa dalla forma semantica")
+            if incorporata_prodotto_composto_nominato != centrale_prodotto_composto_nominato:
+                errori.append("prodotto-composto-nominato: canone incorporato diverso")
+            if sorgente_prodotto_composto_nominato in centrale_prodotto_composto_nominato:
+                errori.append("prodotto-composto-nominato: sorgente ancora incorporato")
+            forme["aggregati/calcolo-composto-nominato-prodotto.tale"] = (
+                b"", centrale_prodotto_composto_nominato,
+            )
+        except ValueError as exc:
+            errori.append(f"prodotto-composto-nominato: produzione non valida: {exc}")
+
+    variante_prodotto_composto_nominato = (
+        sorgente_prodotto_composto_nominato
+        .replace(b"risultato", b"uscita")
+        .replace(b"calcola(8, 4)", b"calcola ( 7 , 5 )")
+    )
+    esito_variante_prodotto_composto_nominato = bytes(interprete.call(
+        "TalecProdottoCompostoNominatoDirettoFrontend",
+        [list(variante_prodotto_composto_nominato), len(variante_prodotto_composto_nominato)],
+    ))
+    if (
+        len(esito_variante_prodotto_composto_nominato) < 12
+        or u32(esito_variante_prodotto_composto_nominato, 4) != 0
+    ):
+        errori.append("prodotto-composto-nominato-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_prodotto_composto_nominato = semantica.tale.analizza(
+                variante_prodotto_composto_nominato.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_prodotto_composto_nominato)
+            if (
+                decodifica(esito_variante_prodotto_composto_nominato[12:])
+                != semantica.tale0_centrale(procedure_variante_prodotto_composto_nominato)
+            ):
+                errori.append("prodotto-composto-nominato-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(
+                f"prodotto-composto-nominato-diretto-variante: forma non valida: {exc}"
+            )
+
+    sorgenti_prodotto_composto_nominato_fuori_profilo = (
+        sorgente_prodotto_composto_nominato.replace(b"risultato: Intero", b"risultato: Logico", 1),
+        sorgente_prodotto_composto_nominato.replace(b"incrementa(calcola(8, 4))", b"calcola(8, 4)", 1),
+        sorgente_prodotto_composto_nominato.replace(b"incrementa(calcola(8, 4))", b"incrementa(20)", 1),
+        sorgente_prodotto_composto_nominato.replace(b"incrementa(calcola(8, 4))", b"incrementa(incrementa(calcola(8, 4)))", 1),
+        sorgente_prodotto_composto_nominato.replace(b"risultato pi\xc3\xb9 risultato", b"risultato", 1),
+        sorgente_prodotto_composto_nominato.replace(b"risultato pi\xc3\xb9 risultato", b"risultato pi\xc3\xb9 0", 1),
+        sorgente_prodotto_composto_nominato.replace(b"risultato pi\xc3\xb9 risultato", b"incrementa(calcola(8, 4)) pi\xc3\xb9 risultato", 1),
+        sorgente_prodotto_composto_nominato.replace(b"  restituisce risultato", b"  sia altro: Intero = risultato.\n  restituisce risultato", 1),
+        sorgente_prodotto_composto_nominato.replace(b"sia risultato: Intero", b"sia calcola: Intero", 1),
+        sorgente_prodotto_composto_nominato.replace(b"risultato pi\xc3\xb9 risultato", b"risultato pi\xc3\xb9 assente", 1),
+        sorgente_prodotto_composto_nominato.replace(b"incrementa(calcola(8, 4))", b"altra(calcola(8, 4))", 1),
+        sorgente_prodotto_composto_nominato + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(
+        sorgenti_prodotto_composto_nominato_fuori_profilo
+    ):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoCompostoNominatoDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-composto-nominato-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_due_risultati_calcolati = (
+        VETTORI_AGGREGATI / "due-risultati-calcolati.tale"
+    )
+    sorgente_due_risultati_calcolati = percorso_due_risultati_calcolati.read_bytes()
+    esito_due_risultati_calcolati = bytes(interprete.call(
+        "TalecDueRisultatiCalcolatiDirettoFrontend",
+        [list(sorgente_due_risultati_calcolati), len(sorgente_due_risultati_calcolati)],
+    ))
+    if (
+        len(esito_due_risultati_calcolati) < 12
+        or u32(esito_due_risultati_calcolati, 4) != 0
+    ):
+        errori.append("due-risultati-calcolati: produzione T0Z1 diretta fallita")
+    else:
+        centrale_due_risultati_calcolati = esito_due_risultati_calcolati[12:]
+        incorporata_due_risultati_calcolati = bytes(interprete.call(
+            "TalecTale0DueRisultatiCalcolatiDirettoCanone", []
+        ))
+        try:
+            procedure_due_risultati_calcolati = semantica.tale.analizza(
+                sorgente_due_risultati_calcolati.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_due_risultati_calcolati)
+            attesa_due_risultati_calcolati = semantica.tale0_centrale(
+                procedure_due_risultati_calcolati
+            )
+            if decodifica(centrale_due_risultati_calcolati) != attesa_due_risultati_calcolati:
+                errori.append("due-risultati-calcolati: T0Z1 diversa dalla forma semantica")
+            if incorporata_due_risultati_calcolati != centrale_due_risultati_calcolati:
+                errori.append("due-risultati-calcolati: canone incorporato diverso")
+            if sorgente_due_risultati_calcolati in centrale_due_risultati_calcolati:
+                errori.append("due-risultati-calcolati: sorgente ancora incorporato")
+            forme["aggregati/due-risultati-calcolati-prodotto.tale"] = (
+                b"", centrale_due_risultati_calcolati,
+            )
+        except ValueError as exc:
+            errori.append(f"due-risultati-calcolati: produzione non valida: {exc}")
+
+    variante_due_risultati_calcolati = (
+        sorgente_due_risultati_calcolati
+        .replace(b"calcola", b"combina")
+        .replace(b"incrementa", b"avanza")
+        .replace(b"avanza(9)", b"avanza ( 8 )")
+        .replace(b"avanza(21)", b"avanza ( 25 )")
+    )
+    esito_variante_due_risultati_calcolati = bytes(interprete.call(
+        "TalecDueRisultatiCalcolatiDirettoFrontend",
+        [list(variante_due_risultati_calcolati), len(variante_due_risultati_calcolati)],
+    ))
+    if (
+        len(esito_variante_due_risultati_calcolati) < 12
+        or u32(esito_variante_due_risultati_calcolati, 4) != 0
+    ):
+        errori.append("due-risultati-calcolati-diretto-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_due_risultati = semantica.tale.analizza(
+                variante_due_risultati_calcolati.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_due_risultati)
+            if (
+                decodifica(esito_variante_due_risultati_calcolati[12:])
+                != semantica.tale0_centrale(procedure_variante_due_risultati)
+            ):
+                errori.append("due-risultati-calcolati-diretto-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(
+                f"due-risultati-calcolati-diretto-variante: forma non valida: {exc}"
+            )
+
+    sorgenti_due_risultati_fuori_profilo = (
+        sorgente_due_risultati_calcolati.replace(b"incrementa(9)", b"9", 1),
+        sorgente_due_risultati_calcolati.replace(b"incrementa(21)", b"21", 1),
+        sorgente_due_risultati_calcolati.replace(b"calcola(incrementa(9), incrementa(21))", b"calcola(9, 21)", 1),
+        sorgente_due_risultati_calcolati.replace(b"calcola(incrementa(9), incrementa(21))", b"incrementa(incrementa(9))", 1),
+        sorgente_due_risultati_calcolati.replace(b"incrementa(9)", b"altra(9)", 1),
+        sorgente_due_risultati_calcolati.replace(b"incrementa(9)", b"incrementa(incrementa(9))", 1),
+        sorgente_due_risultati_calcolati.replace(b"incrementa(9)", b"incrementa(9, 0)", 1),
+        sorgente_due_risultati_calcolati.replace(b"incrementa(9)", b"incrementa(9 pi\xc3\xb9 0)", 1),
+        sorgente_due_risultati_calcolati.replace(b"incrementa(21)", b"calcola(10, 1)", 1),
+        sorgente_due_risultati_calcolati.replace(b"valore pi\xc3\xb9 1", b"1 pi\xc3\xb9 1", 1),
+        sorgente_due_risultati_calcolati.replace(b", incrementa(21)", b"", 1),
+        sorgente_due_risultati_calcolati + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(
+        sorgenti_due_risultati_fuori_profilo
+    ):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecDueRisultatiCalcolatiDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"due-risultati-calcolati-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_due_risultati_calcolati_nominati = (
+        VETTORI_AGGREGATI / "due-risultati-calcolati-nominati.tale"
+    )
+    sorgente_due_risultati_calcolati_nominati = (
+        percorso_due_risultati_calcolati_nominati.read_bytes()
+    )
+    esito_due_risultati_calcolati_nominati = bytes(interprete.call(
+        "TalecDueRisultatiCalcolatiNominatiDirettoFrontend",
+        [
+            list(sorgente_due_risultati_calcolati_nominati),
+            len(sorgente_due_risultati_calcolati_nominati),
+        ],
+    ))
+    if (
+        len(esito_due_risultati_calcolati_nominati) < 12
+        or u32(esito_due_risultati_calcolati_nominati, 4) != 0
+    ):
+        errori.append(
+            "due-risultati-calcolati-nominati: produzione T0Z1 diretta fallita"
+        )
+    else:
+        centrale_due_risultati_calcolati_nominati = (
+            esito_due_risultati_calcolati_nominati[12:]
+        )
+        incorporata_due_risultati_calcolati_nominati = bytes(interprete.call(
+            "TalecTale0DueRisultatiCalcolatiNominatiDirettoCanone", []
+        ))
+        try:
+            procedure_due_risultati_calcolati_nominati = semantica.tale.analizza(
+                sorgente_due_risultati_calcolati_nominati.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(
+                procedure_due_risultati_calcolati_nominati
+            )
+            attesa_due_risultati_calcolati_nominati = semantica.tale0_centrale(
+                procedure_due_risultati_calcolati_nominati
+            )
+            if (
+                decodifica(centrale_due_risultati_calcolati_nominati)
+                != attesa_due_risultati_calcolati_nominati
+            ):
+                errori.append(
+                    "due-risultati-calcolati-nominati: T0Z1 diversa dalla forma semantica"
+                )
+            if (
+                incorporata_due_risultati_calcolati_nominati
+                != centrale_due_risultati_calcolati_nominati
+            ):
+                errori.append(
+                    "due-risultati-calcolati-nominati: canone incorporato diverso"
+                )
+            if (
+                sorgente_due_risultati_calcolati_nominati
+                in centrale_due_risultati_calcolati_nominati
+            ):
+                errori.append(
+                    "due-risultati-calcolati-nominati: sorgente ancora incorporato"
+                )
+            forme["aggregati/due-risultati-calcolati-nominati-prodotto.tale"] = (
+                b"", centrale_due_risultati_calcolati_nominati,
+            )
+        except ValueError as exc:
+            errori.append(
+                f"due-risultati-calcolati-nominati: produzione non valida: {exc}"
+            )
+
+    variante_due_risultati_calcolati_nominati = (
+        sorgente_due_risultati_calcolati_nominati
+        .replace(b"calcola", b"combina")
+        .replace(b"incrementa", b"avanza")
+        .replace(b"primo", b"iniziale")
+        .replace(b"secondo", b"finale")
+        .replace(b"avanza(9)", b"avanza ( 8 )")
+        .replace(b"avanza(21)", b"avanza ( 23 )")
+    )
+    esito_variante_due_risultati_calcolati_nominati = bytes(interprete.call(
+        "TalecDueRisultatiCalcolatiNominatiDirettoFrontend",
+        [
+            list(variante_due_risultati_calcolati_nominati),
+            len(variante_due_risultati_calcolati_nominati),
+        ],
+    ))
+    if (
+        len(esito_variante_due_risultati_calcolati_nominati) < 12
+        or u32(esito_variante_due_risultati_calcolati_nominati, 4) != 0
+    ):
+        errori.append("due-risultati-calcolati-nominati-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_due_risultati_nominati = semantica.tale.analizza(
+                variante_due_risultati_calcolati_nominati.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(
+                procedure_variante_due_risultati_nominati
+            )
+            if (
+                decodifica(esito_variante_due_risultati_calcolati_nominati[12:])
+                != semantica.tale0_centrale(
+                    procedure_variante_due_risultati_nominati
+                )
+            ):
+                errori.append(
+                    "due-risultati-calcolati-nominati-variante: semantica diversa"
+                )
+        except ValueError as exc:
+            errori.append(
+                f"due-risultati-calcolati-nominati-variante: forma non valida: {exc}"
+            )
+
+    prima_riga_legame = b"  sia primo: Intero = incrementa(9).\n"
+    seconda_riga_legame = b"  sia secondo: Intero = incrementa(21).\n"
+    sorgenti_due_risultati_nominati_fuori_profilo = (
+        sorgente_due_risultati_calcolati_nominati.replace(prima_riga_legame, b"", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(seconda_riga_legame, b"", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"sia secondo:", b"sia primo:", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"primo: Intero", b"primo: Logico", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"incrementa(9)", b"9", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"incrementa(21)", b"21", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"incrementa(9)", b"altra(9)", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"incrementa(21)", b"incrementa(incrementa(21))", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"calcola(primo, secondo)", b"calcola(secondo, primo)", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"calcola(primo, secondo)", b"calcola(primo, primo)", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"calcola(primo, secondo)", b"calcola(primo, 22)", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(b"incrementa(21)", b"incrementa(primo)", 1),
+        sorgente_due_risultati_calcolati_nominati.replace(
+            b"  restituisce calcola(primo, secondo).",
+            b"  sia terzo: Intero = incrementa(0).\n  restituisce calcola(primo, secondo).",
+            1,
+        ),
+        sorgente_due_risultati_calcolati_nominati
+        + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(
+        sorgenti_due_risultati_nominati_fuori_profilo
+    ):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecDueRisultatiCalcolatiNominatiDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"due-risultati-calcolati-nominati-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_due_produttori_distinti = (
+        VETTORI_AGGREGATI / "due-produttori-distinti-nominati.tale"
+    )
+    sorgente_due_produttori_distinti = percorso_due_produttori_distinti.read_bytes()
+    esito_due_produttori_distinti = bytes(interprete.call(
+        "TalecDueProduttoriDistintiNominatiDirettoFrontend",
+        [list(sorgente_due_produttori_distinti), len(sorgente_due_produttori_distinti)],
+    ))
+    if (
+        len(esito_due_produttori_distinti) < 12
+        or u32(esito_due_produttori_distinti, 4) != 0
+    ):
+        errori.append("due-produttori-distinti: produzione T0Z1 diretta fallita")
+    else:
+        centrale_due_produttori_distinti = esito_due_produttori_distinti[12:]
+        incorporata_due_produttori_distinti = bytes(interprete.call(
+            "TalecTale0DueProduttoriDistintiNominatiDirettoCanone", []
+        ))
+        try:
+            procedure_due_produttori_distinti = semantica.tale.analizza(
+                sorgente_due_produttori_distinti.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_due_produttori_distinti)
+            attesa_due_produttori_distinti = semantica.tale0_centrale(
+                procedure_due_produttori_distinti
+            )
+            if decodifica(centrale_due_produttori_distinti) != attesa_due_produttori_distinti:
+                errori.append("due-produttori-distinti: T0Z1 diversa dalla forma semantica")
+            if incorporata_due_produttori_distinti != centrale_due_produttori_distinti:
+                errori.append("due-produttori-distinti: canone incorporato diverso")
+            if sorgente_due_produttori_distinti in centrale_due_produttori_distinti:
+                errori.append("due-produttori-distinti: sorgente ancora incorporato")
+            forme["aggregati/due-produttori-distinti-nominati-prodotto.tale"] = (
+                b"", centrale_due_produttori_distinti,
+            )
+        except ValueError as exc:
+            errori.append(f"due-produttori-distinti: produzione non valida: {exc}")
+
+    variante_due_produttori_distinti = (
+        sorgente_due_produttori_distinti
+        .replace(b"calcola", b"combina")
+        .replace(b"incrementa", b"avanza")
+        .replace(b"raddoppia", b"duplica")
+        .replace(b"valore", b"dato")
+        .replace(b"primo", b"iniziale")
+        .replace(b"secondo", b"finale")
+        .replace(b"avanza(9)", b"avanza ( 8 )")
+        .replace(b"duplica(11)", b"duplica ( 12 )")
+    )
+    esito_variante_due_produttori_distinti = bytes(interprete.call(
+        "TalecDueProduttoriDistintiNominatiDirettoFrontend",
+        [list(variante_due_produttori_distinti), len(variante_due_produttori_distinti)],
+    ))
+    if (
+        len(esito_variante_due_produttori_distinti) < 12
+        or u32(esito_variante_due_produttori_distinti, 4) != 0
+    ):
+        errori.append("due-produttori-distinti-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_due_produttori = semantica.tale.analizza(
+                variante_due_produttori_distinti.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_due_produttori)
+            if (
+                decodifica(esito_variante_due_produttori_distinti[12:])
+                != semantica.tale0_centrale(procedure_variante_due_produttori)
+            ):
+                errori.append("due-produttori-distinti-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"due-produttori-distinti-variante: forma non valida: {exc}")
+
+    prima_riga_produttori = b"  sia primo: Intero = incrementa(9).\n"
+    seconda_riga_produttori = b"  sia secondo: Intero = raddoppia(11).\n"
+    sorgenti_due_produttori_fuori_profilo = (
+        sorgente_due_produttori_distinti.replace(prima_riga_produttori, b"", 1),
+        sorgente_due_produttori_distinti.replace(seconda_riga_produttori, b"", 1),
+        sorgente_due_produttori_distinti.replace(b"procedura raddoppia", b"procedura incrementa", 1),
+        sorgente_due_produttori_distinti.replace(b"incrementa(9)", b"raddoppia(9)", 1),
+        sorgente_due_produttori_distinti.replace(b"raddoppia(11)", b"incrementa(11)", 1),
+        sorgente_due_produttori_distinti.replace(b"incrementa(9)", b"9", 1),
+        sorgente_due_produttori_distinti.replace(b"raddoppia(11)", b"11", 1),
+        sorgente_due_produttori_distinti.replace(b"raddoppia(11)", b"raddoppia(raddoppia(11))", 1),
+        sorgente_due_produttori_distinti.replace(b"raddoppia(11)", b"raddoppia(primo)", 1),
+        sorgente_due_produttori_distinti.replace(b"calcola(primo, secondo)", b"calcola(secondo, primo)", 1),
+        sorgente_due_produttori_distinti.replace(b"calcola(primo, secondo)", b"calcola(primo, primo)", 1),
+        sorgente_due_produttori_distinti.replace(b"valore per 2", b"valore pi\xc3\xb9 1", 1),
+        sorgente_due_produttori_distinti.replace(b"valore per 2", b"2 per 2", 1),
+        sorgente_due_produttori_distinti.replace(b"raddoppia(valore: Intero)", b"raddoppia(valore: Intero, altro: Intero)", 1),
+        sorgente_due_produttori_distinti.replace(
+            b"  restituisce calcola(primo, secondo).",
+            b"  sia terzo: Intero = incrementa(0).\n  restituisce calcola(primo, secondo).",
+            1,
+        ),
+        sorgente_due_produttori_distinti
+        + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(
+        sorgenti_due_produttori_fuori_profilo
+    ):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecDueProduttoriDistintiNominatiDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"due-produttori-distinti-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    percorso_riuso_risultato = (
+        VETTORI_AGGREGATI / "riuso-risultato-fra-procedure.tale"
+    )
+    sorgente_riuso_risultato = percorso_riuso_risultato.read_bytes()
+    esito_riuso_risultato = bytes(interprete.call(
+        "TalecRiusoRisultatoFraProcedureDirettoFrontend",
+        [list(sorgente_riuso_risultato), len(sorgente_riuso_risultato)],
+    ))
+    if len(esito_riuso_risultato) < 12 or u32(esito_riuso_risultato, 4) != 0:
+        errori.append("riuso-risultato: produzione T0Z1 diretta fallita")
+    else:
+        centrale_riuso_risultato = esito_riuso_risultato[12:]
+        incorporata_riuso_risultato = bytes(interprete.call(
+            "TalecTale0RiusoRisultatoFraProcedureDirettoCanone", []
+        ))
+        try:
+            procedure_riuso_risultato = semantica.tale.analizza(
+                sorgente_riuso_risultato.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_riuso_risultato)
+            attesa_riuso_risultato = semantica.tale0_centrale(
+                procedure_riuso_risultato
+            )
+            if decodifica(centrale_riuso_risultato) != attesa_riuso_risultato:
+                errori.append("riuso-risultato: T0Z1 diversa dalla forma semantica")
+            if incorporata_riuso_risultato != centrale_riuso_risultato:
+                errori.append("riuso-risultato: canone incorporato diverso")
+            if sorgente_riuso_risultato in centrale_riuso_risultato:
+                errori.append("riuso-risultato: sorgente ancora incorporato")
+            forme["aggregati/riuso-risultato-fra-procedure-prodotto.tale"] = (
+                b"", centrale_riuso_risultato,
+            )
+        except ValueError as exc:
+            errori.append(f"riuso-risultato: produzione non valida: {exc}")
+
+    variante_riuso_risultato = (
+        sorgente_riuso_risultato
+        .replace(b"calcola", b"combina")
+        .replace(b"incrementa", b"prepara")
+        .replace(b"aumenta", b"estendi")
+        .replace(b"valore", b"dato")
+        .replace(b"primo", b"origine")
+        .replace(b"secondo", b"derivato")
+        .replace(b"prepara(12)", b"prepara ( 12 )")
+        .replace(b"estendi(origine)", b"estendi ( origine )")
+    )
+    esito_variante_riuso = bytes(interprete.call(
+        "TalecRiusoRisultatoFraProcedureDirettoFrontend",
+        [list(variante_riuso_risultato), len(variante_riuso_risultato)],
+    ))
+    if len(esito_variante_riuso) < 12 or u32(esito_variante_riuso, 4) != 0:
+        errori.append("riuso-risultato-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_riuso = semantica.tale.analizza(
+                variante_riuso_risultato.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_riuso)
+            if (
+                decodifica(esito_variante_riuso[12:])
+                != semantica.tale0_centrale(procedure_variante_riuso)
+            ):
+                errori.append("riuso-risultato-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"riuso-risultato-variante: forma non valida: {exc}")
+
+    prima_riga_riuso = b"  sia primo: Intero = incrementa(12).\n"
+    seconda_riga_riuso = b"  sia secondo: Intero = aumenta(primo).\n"
+    sorgenti_riuso_fuori_profilo = (
+        sorgente_riuso_risultato.replace(prima_riga_riuso, b"", 1),
+        sorgente_riuso_risultato.replace(seconda_riga_riuso, b"", 1),
+        sorgente_riuso_risultato.replace(b"procedura aumenta", b"procedura incrementa", 1),
+        sorgente_riuso_risultato.replace(b"valore pi\xc3\xb9 3", b"valore pi\xc3\xb9 1", 1),
+        sorgente_riuso_risultato.replace(b"aumenta(primo)", b"aumenta(13)", 1),
+        sorgente_riuso_risultato.replace(b"aumenta(primo)", b"aumenta(secondo)", 1),
+        sorgente_riuso_risultato.replace(b"aumenta(primo)", b"aumenta(ignoto)", 1),
+        sorgente_riuso_risultato.replace(b"aumenta(primo)", b"aumenta(incrementa(12))", 1),
+        sorgente_riuso_risultato.replace(b"aumenta(primo)", b"incrementa(primo)", 1),
+        sorgente_riuso_risultato.replace(b"incrementa(12)", b"aumenta(12)", 1),
+        sorgente_riuso_risultato.replace(b"incrementa(12)", b"12", 1),
+        sorgente_riuso_risultato.replace(b"calcola(primo, secondo)", b"calcola(secondo, primo)", 1),
+        sorgente_riuso_risultato.replace(b"calcola(primo, secondo)", b"calcola(primo, primo)", 1),
+        sorgente_riuso_risultato.replace(b"calcola(primo, secondo)", b"calcola(secondo, secondo)", 1),
+        sorgente_riuso_risultato.replace(b"valore pi\xc3\xb9 3", b"3 pi\xc3\xb9 3", 1),
+        sorgente_riuso_risultato.replace(b"aumenta(valore: Intero)", b"aumenta(valore: Intero, altro: Intero)", 1),
+        sorgente_riuso_risultato.replace(
+            b"  restituisce calcola(primo, secondo).",
+            b"  sia terzo: Intero = incrementa(primo).\n  restituisce calcola(primo, secondo).",
+            1,
+        ),
+        sorgente_riuso_risultato
+        + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(
+        sorgenti_riuso_fuori_profilo
+    ):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecRiusoRisultatoFraProcedureDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(f"riuso-risultato-fuori-profilo-{indice}: T0Z1 prodotta")
+
+    percorso_ricomposizione = (
+        VETTORI_AGGREGATI / "ricomposizione-due-consumatori.tale"
+    )
+    sorgente_ricomposizione = percorso_ricomposizione.read_bytes()
+    esito_ricomposizione = bytes(interprete.call(
+        "TalecRicomposizioneDueConsumatoriDirettoFrontend",
+        [list(sorgente_ricomposizione), len(sorgente_ricomposizione)],
+    ))
+    if len(esito_ricomposizione) < 12 or u32(esito_ricomposizione, 4) != 0:
+        errori.append("ricomposizione-consumatori: produzione T0Z1 diretta fallita")
+    else:
+        centrale_ricomposizione = esito_ricomposizione[12:]
+        incorporata_ricomposizione = bytes(interprete.call(
+            "TalecTale0RicomposizioneDueConsumatoriDirettoCanone", []
+        ))
+        try:
+            procedure_ricomposizione = semantica.tale.analizza(
+                sorgente_ricomposizione.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_ricomposizione)
+            attesa_ricomposizione = semantica.tale0_centrale(
+                procedure_ricomposizione
+            )
+            if decodifica(centrale_ricomposizione) != attesa_ricomposizione:
+                errori.append("ricomposizione-consumatori: T0Z1 diversa dalla forma semantica")
+            if incorporata_ricomposizione != centrale_ricomposizione:
+                errori.append("ricomposizione-consumatori: canone incorporato diverso")
+            if sorgente_ricomposizione in centrale_ricomposizione:
+                errori.append("ricomposizione-consumatori: sorgente ancora incorporato")
+            forme["aggregati/ricomposizione-due-consumatori-prodotto.tale"] = (
+                b"", centrale_ricomposizione,
+            )
+        except ValueError as exc:
+            errori.append(f"ricomposizione-consumatori: produzione non valida: {exc}")
+
+    variante_ricomposizione = (
+        sorgente_ricomposizione
+        .replace(b"calcola", b"combina")
+        .replace(b"incrementa", b"prepara")
+        .replace(b"aumenta", b"estendi")
+        .replace(b"raddoppia", b"duplica")
+        .replace(b"valore", b"dato")
+        .replace(b"origine", b"radice")
+        .replace(b"primo", b"sinistro")
+        .replace(b"secondo", b"destro")
+        .replace(b"prepara(8)", b"prepara ( 8 )")
+        .replace(b"estendi(radice)", b"estendi ( radice )")
+        .replace(b"duplica(radice)", b"duplica ( radice )")
+    )
+    esito_variante_ricomposizione = bytes(interprete.call(
+        "TalecRicomposizioneDueConsumatoriDirettoFrontend",
+        [list(variante_ricomposizione), len(variante_ricomposizione)],
+    ))
+    if (
+        len(esito_variante_ricomposizione) < 12
+        or u32(esito_variante_ricomposizione, 4) != 0
+    ):
+        errori.append("ricomposizione-consumatori-variante: rifiutata")
+    else:
+        try:
+            procedure_variante_ricomposizione = semantica.tale.analizza(
+                variante_ricomposizione.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_ricomposizione)
+            if (
+                decodifica(esito_variante_ricomposizione[12:])
+                != semantica.tale0_centrale(procedure_variante_ricomposizione)
+            ):
+                errori.append("ricomposizione-consumatori-variante: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"ricomposizione-consumatori-variante: forma non valida: {exc}")
+
+    riga_origine = b"  sia origine: Intero = incrementa(8).\n"
+    riga_primo = b"  sia primo: Intero = aumenta(origine).\n"
+    riga_secondo = b"  sia secondo: Intero = raddoppia(origine).\n"
+    sorgenti_ricomposizione_fuori_profilo = (
+        sorgente_ricomposizione.replace(riga_origine, b"", 1),
+        sorgente_ricomposizione.replace(riga_primo, b"", 1),
+        sorgente_ricomposizione.replace(riga_secondo, b"", 1),
+        sorgente_ricomposizione.replace(b"procedura raddoppia", b"procedura aumenta", 1),
+        sorgente_ricomposizione.replace(b"valore per 2", b"valore pi\xc3\xb9 3", 1),
+        sorgente_ricomposizione.replace(b"valore pi\xc3\xb9 3", b"valore pi\xc3\xb9 1", 1),
+        sorgente_ricomposizione.replace(b"aumenta(origine)", b"aumenta(9)", 1),
+        sorgente_ricomposizione.replace(b"raddoppia(origine)", b"raddoppia(9)", 1),
+        sorgente_ricomposizione.replace(b"aumenta(origine)", b"aumenta(ignoto)", 1),
+        sorgente_ricomposizione.replace(b"raddoppia(origine)", b"raddoppia(ignoto)", 1),
+        sorgente_ricomposizione.replace(b"aumenta(origine)", b"aumenta(incrementa(8))", 1),
+        sorgente_ricomposizione.replace(b"raddoppia(origine)", b"raddoppia(incrementa(8))", 1),
+        sorgente_ricomposizione.replace(b"aumenta(origine)", b"raddoppia(origine)", 1),
+        sorgente_ricomposizione.replace(b"raddoppia(origine)", b"aumenta(origine)", 1),
+        sorgente_ricomposizione.replace(b"incrementa(8)", b"aumenta(8)", 1),
+        sorgente_ricomposizione.replace(b"incrementa(8)", b"8", 1),
+        sorgente_ricomposizione.replace(b"calcola(primo, secondo)", b"calcola(secondo, primo)", 1),
+        sorgente_ricomposizione.replace(b"calcola(primo, secondo)", b"calcola(primo, primo)", 1),
+        sorgente_ricomposizione.replace(b"calcola(primo, secondo)", b"calcola(secondo, secondo)", 1),
+        sorgente_ricomposizione.replace(
+            b"raddoppia(valore: Intero)",
+            b"raddoppia(valore: Intero, altro: Intero)",
+            1,
+        ),
+        sorgente_ricomposizione.replace(
+            b"  restituisce calcola(primo, secondo).",
+            b"  sia quarto: Intero = incrementa(origine).\n  restituisce calcola(primo, secondo).",
+            1,
+        ),
+        sorgente_ricomposizione
+        + b"procedura extra() restituisce Intero. restituisce 0.\n",
+    )
+    for indice, sorgente_fuori_profilo in enumerate(
+        sorgenti_ricomposizione_fuori_profilo
+    ):
+        esito_fuori_profilo = bytes(interprete.call(
+            "TalecRicomposizioneDueConsumatoriDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_fuori_profilo) >= 12 and u32(esito_fuori_profilo, 4) == 0:
+            errori.append(
+                f"ricomposizione-consumatori-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+
+    sorgente_ventaglio_condizionale = (
+        semantica.VETTORE_VENTAGLIO_CONDIZIONALE_DUE_CONSUMATORI.read_bytes()
+    )
+    esito_storico_ventaglio = bytes(interprete.call(
+        "TalecFunzioniPureFrontend",
+        [list(sorgente_ventaglio_condizionale), len(sorgente_ventaglio_condizionale)],
+    ))
+    if len(esito_storico_ventaglio) < 12 or u32(esito_storico_ventaglio, 4) != 0:
+        errori.append("ventaglio-condizionale: oracolo storico T0K1 fallito")
+    else:
+        storica_ventaglio_condizionale = esito_storico_ventaglio[12:]
+        centrale_storica_ventaglio = bytes(interprete.call(
+            "TalecTale0SemanticaDaT0",
+            [list(storica_ventaglio_condizionale), len(storica_ventaglio_condizionale)],
+        ))
+        esito_diretto_ventaglio = bytes(interprete.call(
+            "TalecVentaglioCondizionaleDueConsumatoriDirettoFrontend",
+            [list(sorgente_ventaglio_condizionale), len(sorgente_ventaglio_condizionale)],
+        ))
+        if (
+            len(esito_diretto_ventaglio) < 12
+            or u32(esito_diretto_ventaglio, 4) != 0
+            or u32(esito_diretto_ventaglio, 8) != len(esito_diretto_ventaglio) - 12
+        ):
+            errori.append("ventaglio-condizionale: parte anteriore monostadio fallita")
+        else:
+            centrale_ventaglio_condizionale = esito_diretto_ventaglio[12:]
+            incorporata_ventaglio_condizionale = bytes(interprete.call(
+                "TalecTale0VentaglioCondizionaleDueConsumatoriCanone", []
+            ))
+            try:
+                procedure_ventaglio_condizionale = semantica.tale.analizza(
+                    sorgente_ventaglio_condizionale.decode("utf-8")
+                )
+                semantica.tale.verifica_tipi(procedure_ventaglio_condizionale)
+                attesa_ventaglio_condizionale = semantica.tale0_centrale(
+                    procedure_ventaglio_condizionale
+                )
+                if centrale_storica_ventaglio != centrale_ventaglio_condizionale:
+                    errori.append("ventaglio-condizionale: percorso diretto diverso dall'oracolo T0K1")
+                if decodifica(centrale_ventaglio_condizionale) != attesa_ventaglio_condizionale:
+                    errori.append("ventaglio-condizionale: T0Z1 diversa dalla forma semantica")
+                if incorporata_ventaglio_condizionale != centrale_ventaglio_condizionale:
+                    errori.append("ventaglio-condizionale: canone incorporato diverso")
+                if sorgente_ventaglio_condizionale in centrale_ventaglio_condizionale:
+                    errori.append("ventaglio-condizionale: sorgente ancora incorporato")
+                forme["nucleo-semantico/ventaglio-condizionale-due-consumatori.tale"] = (
+                    storica_ventaglio_condizionale,
+                    centrale_ventaglio_condizionale,
+                )
+            except ValueError as exc:
+                errori.append(f"ventaglio-condizionale: produzione non valida: {exc}")
+
+    variante_vera_ventaglio = sorgente_ventaglio_condizionale.replace(
+        b", 1).", b", 0)."
+    )
+    esito_variante_vera = bytes(interprete.call(
+        "TalecVentaglioCondizionaleDueConsumatoriDirettoFrontend",
+        [list(variante_vera_ventaglio), len(variante_vera_ventaglio)],
+    ))
+    if (
+        len(esito_variante_vera) < 12
+        or u32(esito_variante_vera, 4) != 0
+        or u32(esito_variante_vera, 8) != len(esito_variante_vera) - 12
+    ):
+        errori.append("ventaglio-condizionale-vero: parte anteriore monostadio fallita")
+    else:
+        centrale_variante_vera = esito_variante_vera[12:]
+        esito_storico_variante = bytes(interprete.call(
+            "TalecFunzioniPureFrontend",
+            [list(variante_vera_ventaglio), len(variante_vera_ventaglio)],
+        ))
+        if len(esito_storico_variante) < 12 or u32(esito_storico_variante, 4) != 0:
+            errori.append("ventaglio-condizionale-vero: oracolo storico T0K1 fallito")
+        else:
+            centrale_storica_variante = bytes(interprete.call(
+                "TalecTale0SemanticaDaT0",
+                [list(esito_storico_variante[12:]), len(esito_storico_variante) - 12],
+            ))
+            if centrale_storica_variante != centrale_variante_vera:
+                errori.append("ventaglio-condizionale-vero: percorso diretto diverso dall'oracolo T0K1")
+        try:
+            procedure_variante_vera = semantica.tale.analizza(
+                variante_vera_ventaglio.decode("utf-8")
+            )
+            semantica.tale.verifica_tipi(procedure_variante_vera)
+            if decodifica(centrale_variante_vera) != semantica.tale0_centrale(
+                procedure_variante_vera
+            ):
+                errori.append("ventaglio-condizionale-vero: semantica diversa")
+        except ValueError as exc:
+            errori.append(f"ventaglio-condizionale-vero: forma non valida: {exc}")
+
+    sorgenti_ventaglio_ostili = (
+        sorgente_ventaglio_condizionale.replace(b"aumenta(valore)", b"ignota(valore)", 1),
+        sorgente_ventaglio_condizionale.replace(b"aumenta(valore)", b"aumenta()", 1),
+        sorgente_ventaglio_condizionale.replace(b"scegli(incrementa(20), 1)", b"scegli(incrementa(20))", 1),
+        sorgente_ventaglio_condizionale.replace(b"scegli(incrementa(20), 1)", b"scegli(incrementa(20), 1, 0)", 1),
+        sorgente_ventaglio_condizionale.replace(b"selettore uguale 0", b"ignoto uguale 0", 1),
+        sorgente_ventaglio_condizionale.replace(b"aumenta(valore) altrimenti", b"selettore uguale 0 altrimenti", 1),
+        sorgente_ventaglio_condizionale.replace(b" altrimenti raddoppia(valore)", b" raddoppia(valore)", 1),
+        sorgente_ventaglio_condizionale.replace(b"raddoppia(valore)", b"raddoppia(valore, selettore)", 1),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_ventaglio_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecVentaglioCondizionaleDueConsumatoriDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"ventaglio-condizionale-sorgente-ostile-{indice}: accettata")
+
+    sorgente_risultato = (
+        semantica.VETTORE_RISULTATO_ERRORE_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_risultato = semantica.tale.analizza(
+        sorgente_risultato.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_risultato)
+    documento_risultato = semantica.tale0_centrale(procedure_risultato)
+    risultato_risultato = bytes(interprete.call(
+        "TalecRisultatoInterproceduraleDirettoFrontend",
+        [list(sorgente_risultato), len(sorgente_risultato)],
+    ))
+    if (
+        len(risultato_risultato) < 12
+        or u32(risultato_risultato, 4) != 0
+        or u32(risultato_risultato, 8) != len(risultato_risultato) - 12
+    ):
+        errori.append("risultato-interprocedurale: parte anteriore diretta fallita")
+        centrale_risultato = b""
+    else:
+        centrale_risultato = risultato_risultato[12:]
+        attesa_risultato = codifica_risultato_interprocedurale(documento_risultato)
+        if centrale_risultato != attesa_risultato:
+            errori.append("risultato-interprocedurale: T0Z1 diversa dall'oracolo")
+        try:
+            if decodifica(centrale_risultato) != documento_risultato:
+                errori.append("risultato-interprocedurale: forma semantica diversa")
+        except ValueError as exc:
+            errori.append(f"risultato-interprocedurale: T0Z1 non valida: {exc}")
+        if sorgente_risultato in centrale_risultato:
+            errori.append("risultato-interprocedurale: sorgente ancora incorporato")
+        forme[
+            "nucleo-semantico/risultato-errore-interprocedurale.tale"
+        ] = (centrale_risultato, centrale_risultato)
+
+    sorgente_successo = sorgente_risultato.replace(
+        b"errore(7)", b"successo(24)", 1
+    )
+    procedure_successo = semantica.tale.analizza(sorgente_successo.decode("utf-8"))
+    semantica.tale.verifica_tipi(procedure_successo)
+    documento_successo = semantica.tale0_centrale(procedure_successo)
+    risultato_successo = bytes(interprete.call(
+        "TalecRisultatoInterproceduraleDirettoFrontend",
+        [list(sorgente_successo), len(sorgente_successo)],
+    ))
+    if (
+        len(risultato_successo) < 12
+        or u32(risultato_successo, 4) != 0
+        or u32(risultato_successo, 8) != len(risultato_successo) - 12
+    ):
+        errori.append("risultato-interprocedurale-successo: parte anteriore fallita")
+    else:
+        centrale_successo = risultato_successo[12:]
+        if centrale_successo != codifica_risultato_interprocedurale(
+            documento_successo
+        ):
+            errori.append("risultato-interprocedurale-successo: T0Z1 diversa")
+        if centrale_successo == centrale_risultato:
+            errori.append("risultato-interprocedurale: le varianti collassano")
+
+    sorgenti_risultato_ostili = (
+        sorgente_risultato.replace(b"errore(7)", b"7", 1),
+        sorgente_risultato.replace(b"errore(7)", b"errore()", 1),
+        sorgente_risultato.replace(b"errore(7)", b"errore(7, 8)", 1),
+        sorgente_risultato.replace(b"tenta().", b"ignota().", 1),
+        sorgente_risultato.replace(
+            b"recupera(inoltra(), 42)", b"recupera(inoltra())", 1
+        ),
+        sorgente_risultato.replace(
+            b"recupera(inoltra(), 42)", b"inoltra()", 1
+        ),
+        sorgente_risultato.replace(
+            b"principale() restituisce Intero",
+            b"principale() restituisce RisultatoIntero",
+            1,
+        ),
+        sorgente_risultato.replace(b"tenta()", b"tenta(n: Intero)", 1),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_risultato_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRisultatoInterproceduraleDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"risultato-interprocedurale-sorgente-ostile-{indice}: accettata")
+
+    sorgente_risultato_locale = (
+        semantica.VETTORE_RISULTATO_LOCALE_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_risultato_locale = semantica.tale.analizza(
+        sorgente_risultato_locale.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_risultato_locale)
+    documento_risultato_locale = semantica.tale0_centrale(
+        procedure_risultato_locale
+    )
+    risultato_risultato_locale = bytes(interprete.call(
+        "TalecRisultatoLocaleDirettoFrontend",
+        [list(sorgente_risultato_locale), len(sorgente_risultato_locale)],
+    ))
+    if (
+        len(risultato_risultato_locale) < 12
+        or u32(risultato_risultato_locale, 4) != 0
+        or u32(risultato_risultato_locale, 8)
+        != len(risultato_risultato_locale) - 12
+    ):
+        errori.append("risultato-locale: parte anteriore diretta fallita")
+        centrale_risultato_locale = b""
+    else:
+        centrale_risultato_locale = risultato_risultato_locale[12:]
+        attesa_risultato_locale = codifica_risultato_interprocedurale(
+            documento_risultato_locale
+        )
+        if centrale_risultato_locale != attesa_risultato_locale:
+            errori.append("risultato-locale: T0Z1 diversa dall'oracolo")
+        try:
+            if decodifica(centrale_risultato_locale) != documento_risultato_locale:
+                errori.append("risultato-locale: forma semantica diversa")
+        except ValueError as exc:
+            errori.append(f"risultato-locale: T0Z1 non valida: {exc}")
+        if sorgente_risultato_locale in centrale_risultato_locale:
+            errori.append("risultato-locale: sorgente ancora incorporato")
+        forme[
+            "nucleo-semantico/risultato-locale-interprocedurale.tale"
+        ] = (centrale_risultato_locale, centrale_risultato_locale)
+
+    sorgente_risultato_locale_successo = sorgente_risultato_locale.replace(
+        b"errore(7)", b"successo(24)", 1
+    )
+    procedure_risultato_locale_successo = semantica.tale.analizza(
+        sorgente_risultato_locale_successo.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_risultato_locale_successo)
+    documento_risultato_locale_successo = semantica.tale0_centrale(
+        procedure_risultato_locale_successo
+    )
+    risultato_risultato_locale_successo = bytes(interprete.call(
+        "TalecRisultatoLocaleDirettoFrontend",
+        [
+            list(sorgente_risultato_locale_successo),
+            len(sorgente_risultato_locale_successo),
+        ],
+    ))
+    if (
+        len(risultato_risultato_locale_successo) < 12
+        or u32(risultato_risultato_locale_successo, 4) != 0
+    ):
+        errori.append("risultato-locale-successo: parte anteriore fallita")
+    else:
+        centrale_risultato_locale_successo = risultato_risultato_locale_successo[12:]
+        if centrale_risultato_locale_successo != codifica_risultato_interprocedurale(
+            documento_risultato_locale_successo
+        ):
+            errori.append("risultato-locale-successo: T0Z1 diversa")
+        if centrale_risultato_locale_successo == centrale_risultato_locale:
+            errori.append("risultato-locale: le varianti collassano")
+
+    sorgenti_risultato_locale_ostili = (
+        sorgente_risultato_locale.replace(b"sia esito", b"esito", 1),
+        sorgente_risultato_locale.replace(b": RisultatoIntero =", b": Intero =", 1),
+        sorgente_risultato_locale.replace(b"sia esito", b"sia altro", 1),
+        sorgente_risultato_locale.replace(b"= inoltra()", b"= 7", 1),
+        sorgente_risultato_locale.replace(b"inoltra().\n  restituisce", b"inoltra()\n  restituisce", 1),
+        sorgente_risultato_locale.replace(b"recupera(esito, 42)", b"recupera(inoltra(), 42)", 1),
+        sorgente_risultato_locale.replace(b"recupera(esito, 42)", b"recupera(altro, 42)", 1),
+        sorgente_risultato_locale.replace(
+            b"sia esito: RisultatoIntero = inoltra().",
+            b"sia esito: RisultatoIntero = inoltra(). sia altro: RisultatoIntero = inoltra().",
+            1,
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_risultato_locale_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRisultatoLocaleDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"risultato-locale-sorgente-ostile-{indice}: accettata")
+
+    sorgente_parametro_risultato = (
+        semantica.VETTORE_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_parametro_risultato = semantica.tale.analizza(
+        sorgente_parametro_risultato.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_parametro_risultato)
+    documento_parametro_risultato = semantica.tale0_centrale(
+        procedure_parametro_risultato
+    )
+    risultato_parametro_risultato = bytes(interprete.call(
+        "TalecParametroRisultatoDirettoFrontend",
+        [list(sorgente_parametro_risultato), len(sorgente_parametro_risultato)],
+    ))
+    if (
+        len(risultato_parametro_risultato) < 12
+        or u32(risultato_parametro_risultato, 4) != 0
+        or u32(risultato_parametro_risultato, 8)
+        != len(risultato_parametro_risultato) - 12
+    ):
+        errori.append("parametro-risultato: parte anteriore diretta fallita")
+        centrale_parametro_risultato = b""
+    else:
+        centrale_parametro_risultato = risultato_parametro_risultato[12:]
+        attesa_parametro_risultato = codifica_risultato_interprocedurale(
+            documento_parametro_risultato
+        )
+        if (
+            len(centrale_parametro_risultato) != 179
+            or centrale_parametro_risultato != attesa_parametro_risultato
+        ):
+            errori.append("parametro-risultato: T0Z1 diversa dall'oracolo")
+        try:
+            if decodifica(centrale_parametro_risultato) != documento_parametro_risultato:
+                errori.append("parametro-risultato: forma semantica diversa")
+        except ValueError as exc:
+            errori.append(f"parametro-risultato: T0Z1 non valida: {exc}")
+        if sorgente_parametro_risultato in centrale_parametro_risultato:
+            errori.append("parametro-risultato: sorgente ancora incorporato")
+        forme[
+            "nucleo-semantico/parametro-risultato-interprocedurale.tale"
+        ] = (centrale_parametro_risultato, centrale_parametro_risultato)
+
+    sorgente_parametro_risultato_successo = sorgente_parametro_risultato.replace(
+        b"errore(7)", b"successo(24)", 1
+    )
+    procedure_parametro_risultato_successo = semantica.tale.analizza(
+        sorgente_parametro_risultato_successo.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_parametro_risultato_successo)
+    documento_parametro_risultato_successo = semantica.tale0_centrale(
+        procedure_parametro_risultato_successo
+    )
+    risultato_parametro_risultato_successo = bytes(interprete.call(
+        "TalecParametroRisultatoDirettoFrontend",
+        [
+            list(sorgente_parametro_risultato_successo),
+            len(sorgente_parametro_risultato_successo),
+        ],
+    ))
+    if (
+        len(risultato_parametro_risultato_successo) < 12
+        or u32(risultato_parametro_risultato_successo, 4) != 0
+    ):
+        errori.append("parametro-risultato-successo: parte anteriore fallita")
+    else:
+        centrale_parametro_risultato_successo = (
+            risultato_parametro_risultato_successo[12:]
+        )
+        if centrale_parametro_risultato_successo != codifica_risultato_interprocedurale(
+            documento_parametro_risultato_successo
+        ):
+            errori.append("parametro-risultato-successo: T0Z1 diversa")
+        if centrale_parametro_risultato_successo == centrale_parametro_risultato:
+            errori.append("parametro-risultato: le varianti collassano")
+
+    sorgenti_parametro_risultato_ostili = (
+        sorgente_parametro_risultato.replace(
+            b"esito: RisultatoIntero", b"esito: Intero", 1
+        ),
+        sorgente_parametro_risultato.replace(
+            b"esito: RisultatoIntero",
+            b"esito: RisultatoIntero, altro: Intero",
+            1,
+        ),
+        sorgente_parametro_risultato.replace(b"funzione gestisce", b"funzione tratta", 1),
+        sorgente_parametro_risultato.replace(
+            b"recupera(esito, 42)", b"recupera(inoltra(), 42)", 1
+        ),
+        sorgente_parametro_risultato.replace(
+            b"gestisce(esito)", b"gestisce(inoltra())", 1
+        ),
+        sorgente_parametro_risultato.replace(
+            b"gestisce(esito)", b"gestisce()", 1
+        ),
+        sorgente_parametro_risultato.replace(
+            b"sia esito: RisultatoIntero", b"sia altro: RisultatoIntero", 1
+        ),
+        sorgente_parametro_risultato.replace(
+            b"restituisce gestisce(esito).", b"restituisce inoltra().", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_parametro_risultato_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"parametro-risultato-sorgente-ostile-{indice}: accettata")
+
+    sorgente_ripiego_parametro = (
+        semantica.VETTORE_RIPIEGO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_ripiego_parametro = semantica.tale.analizza(
+        sorgente_ripiego_parametro.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_ripiego_parametro)
+    documento_ripiego_parametro = semantica.tale0_centrale(
+        procedure_ripiego_parametro
+    )
+    risultato_ripiego_parametro = bytes(interprete.call(
+        "TalecRipiegoParametroRisultatoDirettoFrontend",
+        [list(sorgente_ripiego_parametro), len(sorgente_ripiego_parametro)],
+    ))
+    if (
+        len(risultato_ripiego_parametro) < 12
+        or u32(risultato_ripiego_parametro, 4) != 0
+        or u32(risultato_ripiego_parametro, 8)
+        != len(risultato_ripiego_parametro) - 12
+    ):
+        errori.append("ripiego-parametro: parte anteriore diretta fallita")
+        centrale_ripiego_parametro = b""
+    else:
+        centrale_ripiego_parametro = risultato_ripiego_parametro[12:]
+        attesa_ripiego_parametro = codifica_risultato_interprocedurale(
+            documento_ripiego_parametro
+        )
+        if (
+            len(centrale_ripiego_parametro) != 198
+            or centrale_ripiego_parametro != attesa_ripiego_parametro
+        ):
+            errori.append("ripiego-parametro: T0Z1 diversa dall'oracolo")
+        try:
+            if decodifica(centrale_ripiego_parametro) != documento_ripiego_parametro:
+                errori.append("ripiego-parametro: forma semantica diversa")
+        except ValueError as exc:
+            errori.append(f"ripiego-parametro: T0Z1 non valida: {exc}")
+        if sorgente_ripiego_parametro in centrale_ripiego_parametro:
+            errori.append("ripiego-parametro: sorgente ancora incorporato")
+        forme[
+            "nucleo-semantico/ripiego-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_ripiego_parametro, centrale_ripiego_parametro)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_ripiego_parametro.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ripiego-37",
+            sorgente_ripiego_parametro.replace(b"gestisce(esito, 42)", b"gestisce(esito, 37)", 1),
+            37,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRipiegoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"ripiego-parametro-{etichetta}: variante non conservata")
+
+    sorgenti_ripiego_parametro_ostili = (
+        sorgente_ripiego_parametro.replace(
+            b"esito: RisultatoIntero, ripiego: Intero",
+            b"ripiego: Intero, esito: RisultatoIntero",
+            1,
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"esito: RisultatoIntero, ripiego: Intero",
+            b"esito: RisultatoIntero, ripiego: Intero, altro: Intero",
+            1,
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"esito: RisultatoIntero, ripiego: Intero",
+            b"esito: RisultatoIntero, altro: RisultatoIntero",
+            1,
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"ripiego: Intero", b"ripiego: RisultatoIntero", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, 42)", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, assente)", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"gestisce(esito, 42)", b"gestisce(esito)", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"gestisce(esito, 42)", b"gestisce(42, esito)", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"gestisce(esito, 42)", b"gestisce(esito, esito)", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"funzione gestisce", b"funzione tratta", 1
+        ),
+        sorgente_ripiego_parametro.replace(
+            b"sia esito: RisultatoIntero", b"sia altro: RisultatoIntero", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_ripiego_parametro_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRipiegoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"ripiego-parametro-sorgente-ostile-{indice}: accettata")
+
+    sorgente_ripiego_calcolato = (
+        semantica.VETTORE_RIPIEGO_CALCOLATO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_ripiego_calcolato = semantica.tale.analizza(
+        sorgente_ripiego_calcolato.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_ripiego_calcolato)
+    documento_ripiego_calcolato = semantica.tale0_centrale(
+        procedure_ripiego_calcolato
+    )
+    risultato_ripiego_calcolato = bytes(interprete.call(
+        "TalecRipiegoCalcolatoParametroRisultatoDirettoFrontend",
+        [list(sorgente_ripiego_calcolato), len(sorgente_ripiego_calcolato)],
+    ))
+    if (
+        len(risultato_ripiego_calcolato) < 12
+        or u32(risultato_ripiego_calcolato, 4) != 0
+    ):
+        errori.append("ripiego-calcolato: parte anteriore diretta fallita")
+        centrale_ripiego_calcolato = b""
+    else:
+        centrale_ripiego_calcolato = risultato_ripiego_calcolato[12:]
+        attesa_ripiego_calcolato = codifica_risultato_interprocedurale(
+            documento_ripiego_calcolato
+        )
+        if (
+            len(centrale_ripiego_calcolato) != 233
+            or centrale_ripiego_calcolato != attesa_ripiego_calcolato
+            or decodifica(centrale_ripiego_calcolato) != documento_ripiego_calcolato
+        ):
+            errori.append("ripiego-calcolato: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/ripiego-calcolato-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_ripiego_calcolato, centrale_ripiego_calcolato)
+
+    for etichetta, sorgente_variante, atteso in (
+        ("successo", sorgente_ripiego_calcolato.replace(b"errore(7)", b"successo(24)", 1), 24),
+        ("ripiego-37", sorgente_ripiego_calcolato.replace(b"gestisce(esito, 40, 2)", b"gestisce(esito, 35, 2)", 1), 37),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRipiegoCalcolatoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:] != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"ripiego-calcolato-{etichetta}: variante non conservata")
+
+    sorgenti_ripiego_calcolato_ostili = (
+        sorgente_ripiego_calcolato.replace(b"base pi\xc3\xb9 incremento", b"base meno incremento", 1),
+        sorgente_ripiego_calcolato.replace(b"base pi\xc3\xb9 incremento", b"base pi\xc3\xb9 base", 1),
+        sorgente_ripiego_calcolato.replace(b"base pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 incremento", 1),
+        sorgente_ripiego_calcolato.replace(b", incremento: Intero", b"", 1),
+        sorgente_ripiego_calcolato.replace(b"gestisce(esito, 40, 2)", b"gestisce(esito, 40)", 1),
+        sorgente_ripiego_calcolato.replace(b"incremento: Intero", b"incremento: RisultatoIntero", 1),
+        sorgente_ripiego_calcolato.replace(b"gestisce(esito, 40, 2)", b"gestisce(esito, 40, esito)", 1),
+        sorgente_ripiego_calcolato.replace(b"funzione gestisce", b"funzione tratta", 1),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_ripiego_calcolato_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRipiegoCalcolatoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"ripiego-calcolato-sorgente-ostile-{indice}: accettata")
+
+    sorgente_ripiego_locale_calcolato = (
+        semantica.VETTORE_RIPIEGO_LOCALE_CALCOLATO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_ripiego_locale_calcolato = semantica.tale.analizza(
+        sorgente_ripiego_locale_calcolato.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_ripiego_locale_calcolato)
+    documento_ripiego_locale_calcolato = semantica.tale0_centrale(
+        procedure_ripiego_locale_calcolato
+    )
+    risultato_ripiego_locale_calcolato = bytes(interprete.call(
+        "TalecRipiegoLocaleCalcolatoParametroRisultatoDirettoFrontend",
+        [list(sorgente_ripiego_locale_calcolato), len(sorgente_ripiego_locale_calcolato)],
+    ))
+    if (
+        len(risultato_ripiego_locale_calcolato) < 12
+        or u32(risultato_ripiego_locale_calcolato, 4) != 0
+    ):
+        errori.append("ripiego-locale-calcolato: parte anteriore diretta fallita")
+        centrale_ripiego_locale_calcolato = b""
+    else:
+        centrale_ripiego_locale_calcolato = risultato_ripiego_locale_calcolato[12:]
+        attesa_ripiego_locale_calcolato = codifica_risultato_interprocedurale(
+            documento_ripiego_locale_calcolato
+        )
+        if (
+            len(centrale_ripiego_locale_calcolato) != 249
+            or centrale_ripiego_locale_calcolato != attesa_ripiego_locale_calcolato
+            or decodifica(centrale_ripiego_locale_calcolato)
+            != documento_ripiego_locale_calcolato
+        ):
+            errori.append("ripiego-locale-calcolato: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/ripiego-locale-calcolato-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_ripiego_locale_calcolato, centrale_ripiego_locale_calcolato)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_ripiego_locale_calcolato.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ripiego-37",
+            sorgente_ripiego_locale_calcolato.replace(
+                b"gestisce(esito, 40, 2)", b"gestisce(esito, 35, 2)", 1
+            ),
+            37,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRipiegoLocaleCalcolatoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(
+                f"ripiego-locale-calcolato-{etichetta}: variante non conservata"
+            )
+
+    sorgenti_ripiego_locale_calcolato_ostili = (
+        sorgente_ripiego_locale_calcolato.replace(
+            b"  sia ripiego: Intero = base pi\xc3\xb9 incremento.\n", b"", 1
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"ripiego: Intero", b"ripiego: RisultatoIntero", 1
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"base pi\xc3\xb9 incremento", b"base pi\xc3\xb9 base", 1
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"base pi\xc3\xb9 incremento", b"42", 1
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"restituisce recupera(esito, ripiego).", b"restituisce base.", 1
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"restituisce recupera(esito, ripiego).",
+            b"restituisce base pi\xc3\xb9 incremento.",
+            1,
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"sia ripiego: Intero", b"sia altro: Intero", 1
+        ),
+        sorgente_ripiego_locale_calcolato.replace(
+            b"  restituisce recupera(esito, ripiego).",
+            b"  sia altro: Intero = base.\n  restituisce recupera(esito, ripiego).",
+            1,
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(
+        sorgenti_ripiego_locale_calcolato_ostili
+    ):
+        esito_ostile = bytes(interprete.call(
+            "TalecRipiegoLocaleCalcolatoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(
+                f"ripiego-locale-calcolato-sorgente-ostile-{indice}: accettata"
+            )
+
+    sorgente_due_legami_ripiego = (
+        semantica.VETTORE_DUE_LEGAMI_RIPIEGO_CALCOLATO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_due_legami_ripiego = semantica.tale.analizza(
+        sorgente_due_legami_ripiego.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_due_legami_ripiego)
+    documento_due_legami_ripiego = semantica.tale0_centrale(
+        procedure_due_legami_ripiego
+    )
+    risultato_due_legami_ripiego = bytes(interprete.call(
+        "TalecDueLegamiRipiegoCalcolatoParametroRisultatoDirettoFrontend",
+        [list(sorgente_due_legami_ripiego), len(sorgente_due_legami_ripiego)],
+    ))
+    if (
+        len(risultato_due_legami_ripiego) < 12
+        or u32(risultato_due_legami_ripiego, 4) != 0
+    ):
+        errori.append("due-legami-ripiego: parte anteriore diretta fallita")
+        centrale_due_legami_ripiego = b""
+    else:
+        centrale_due_legami_ripiego = risultato_due_legami_ripiego[12:]
+        attesa_due_legami_ripiego = codifica_risultato_interprocedurale(
+            documento_due_legami_ripiego
+        )
+        if (
+            len(centrale_due_legami_ripiego) != 265
+            or centrale_due_legami_ripiego != attesa_due_legami_ripiego
+            or decodifica(centrale_due_legami_ripiego)
+            != documento_due_legami_ripiego
+        ):
+            errori.append("due-legami-ripiego: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/due-legami-ripiego-calcolato-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_due_legami_ripiego, centrale_due_legami_ripiego)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_due_legami_ripiego.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ripiego-37",
+            sorgente_due_legami_ripiego.replace(
+                b"gestisce(esito, 40, 2)", b"gestisce(esito, 35, 2)", 1
+            ),
+            37,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecDueLegamiRipiegoCalcolatoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"due-legami-ripiego-{etichetta}: variante non conservata")
+
+    sorgenti_due_legami_ripiego_ostili = (
+        sorgente_due_legami_ripiego.replace(
+            b"  sia ripiego: Intero = parziale.\n", b"", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"ripiego: Intero", b"ripiego: RisultatoIntero", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"base pi\xc3\xb9 incremento", b"base pi\xc3\xb9 base", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"ripiego: Intero = parziale", b"ripiego: Intero = incremento", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"ripiego: Intero = parziale", b"ripiego: Intero = parziale pi\xc3\xb9 incremento", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, parziale)", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"sia ripiego: Intero", b"sia altro: Intero", 1
+        ),
+        sorgente_due_legami_ripiego.replace(
+            b"  restituisce recupera(esito, ripiego).",
+            b"  sia altro: Intero = ripiego.\n  restituisce recupera(esito, ripiego).",
+            1,
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_due_legami_ripiego_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecDueLegamiRipiegoCalcolatoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"due-legami-ripiego-sorgente-ostile-{indice}: accettata")
+
+    sorgente_due_calcoli_ripiego = (
+        semantica.VETTORE_DUE_CALCOLI_RIPIEGO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_due_calcoli_ripiego = semantica.tale.analizza(
+        sorgente_due_calcoli_ripiego.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_due_calcoli_ripiego)
+    documento_due_calcoli_ripiego = semantica.tale0_centrale(
+        procedure_due_calcoli_ripiego
+    )
+    risultato_due_calcoli_ripiego = bytes(interprete.call(
+        "TalecDueCalcoliRipiegoParametroRisultatoDirettoFrontend",
+        [list(sorgente_due_calcoli_ripiego), len(sorgente_due_calcoli_ripiego)],
+    ))
+    if (
+        len(risultato_due_calcoli_ripiego) < 12
+        or u32(risultato_due_calcoli_ripiego, 4) != 0
+    ):
+        errori.append("due-calcoli-ripiego: parte anteriore diretta fallita")
+        centrale_due_calcoli_ripiego = b""
+    else:
+        centrale_due_calcoli_ripiego = risultato_due_calcoli_ripiego[12:]
+        attesa_due_calcoli_ripiego = codifica_risultato_interprocedurale(
+            documento_due_calcoli_ripiego
+        )
+        if (
+            len(centrale_due_calcoli_ripiego) != 281
+            or centrale_due_calcoli_ripiego != attesa_due_calcoli_ripiego
+            or decodifica(centrale_due_calcoli_ripiego)
+            != documento_due_calcoli_ripiego
+        ):
+            errori.append("due-calcoli-ripiego: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/due-calcoli-ripiego-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_due_calcoli_ripiego, centrale_due_calcoli_ripiego)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_due_calcoli_ripiego.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ripiego-37",
+            sorgente_due_calcoli_ripiego.replace(
+                b"gestisce(esito, 38, 2)", b"gestisce(esito, 33, 2)", 1
+            ),
+            37,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecDueCalcoliRipiegoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"due-calcoli-ripiego-{etichetta}: variante non conservata")
+
+    sorgenti_due_calcoli_ripiego_ostili = (
+        sorgente_due_calcoli_ripiego.replace(
+            b"base pi\xc3\xb9 incremento", b"base pi\xc3\xb9 base", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"parziale pi\xc3\xb9 incremento", b"parziale pi\xc3\xb9 base", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"parziale pi\xc3\xb9 incremento", b"parziale pi\xc3\xb9 parziale", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"parziale pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 parziale", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"ripiego: Intero", b"ripiego: RisultatoIntero", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, parziale)", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"sia ripiego: Intero", b"sia altro: Intero", 1
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"sia parziale: Intero = base pi\xc3\xb9 incremento.",
+            b"sia parziale: Intero = ripiego.",
+            1,
+        ),
+        sorgente_due_calcoli_ripiego.replace(
+            b"  restituisce recupera(esito, ripiego).",
+            b"  sia altro: Intero = ripiego.\n  restituisce recupera(esito, ripiego).",
+            1,
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_due_calcoli_ripiego_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecDueCalcoliRipiegoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"due-calcoli-ripiego-sorgente-ostile-{indice}: accettata")
+
+    if centrale_due_calcoli_ripiego:
+        legame_parziale = centrale_due_calcoli_ripiego.find(b"\x12\x01\x01\x00")
+        legame_ripiego = centrale_due_calcoli_ripiego.find(
+            b"\x12\x01\x01\x01", legame_parziale + 1
+        )
+        prima_somma = centrale_due_calcoli_ripiego.find(b"\x0d\x01\x01\x02")
+        seconda_somma = centrale_due_calcoli_ripiego.find(
+            b"\x0d\x01\x01\x02", prima_somma + 1
+        )
+        riferimento_parziale = centrale_due_calcoli_ripiego.find(
+            b"\x13\x01\x02\x00", seconda_somma
+        )
+        riferimento_ripiego = centrale_due_calcoli_ripiego.find(
+            b"\x13\x01\x02\x01", riferimento_parziale + 1
+        )
+        chiamata = centrale_due_calcoli_ripiego.find(
+            b"\x0c\x01\x02\x00\x03\x04\x01\x01\x01\x03"
+        )
+        posizioni = (
+            legame_parziale, legame_ripiego, prima_somma, seconda_somma,
+            riferimento_parziale, riferimento_ripiego, chiamata,
+        )
+        if min(posizioni) < 0:
+            errori.append("due-calcoli-ripiego: struttura T0Z1 incompleta")
+        else:
+            casi_due_calcoli_t0z: list[bytes] = []
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[legame_parziale + 1] = 4; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[legame_parziale + 3] = 1; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[prima_somma + 2] = 2; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[legame_ripiego + 3] = 0; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[seconda_somma + 3] = 1; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[riferimento_parziale + 2] = 1; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[riferimento_ripiego + 3] = 2; casi_due_calcoli_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_calcoli_ripiego); mutato[chiamata + 4] = 2; casi_due_calcoli_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_due_calcoli_t0z):
+                if interprete.call(
+                    "TalecRIG1DueCalcoliRipiegoParametroRisultatoDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(f"due-calcoli-ripiego-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_riuso_locale_ripiego = (
+        semantica.VETTORE_RIUSO_LOCALE_RIPIEGO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_riuso_locale_ripiego = semantica.tale.analizza(
+        sorgente_riuso_locale_ripiego.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_riuso_locale_ripiego)
+    documento_riuso_locale_ripiego = semantica.tale0_centrale(
+        procedure_riuso_locale_ripiego
+    )
+    risultato_riuso_locale_ripiego = bytes(interprete.call(
+        "TalecRiusoLocaleRipiegoParametroRisultatoDirettoFrontend",
+        [list(sorgente_riuso_locale_ripiego), len(sorgente_riuso_locale_ripiego)],
+    ))
+    if (
+        len(risultato_riuso_locale_ripiego) < 12
+        or u32(risultato_riuso_locale_ripiego, 4) != 0
+    ):
+        errori.append("riuso-locale-ripiego: parte anteriore diretta fallita")
+        centrale_riuso_locale_ripiego = b""
+    else:
+        centrale_riuso_locale_ripiego = risultato_riuso_locale_ripiego[12:]
+        attesa_riuso_locale_ripiego = codifica_risultato_interprocedurale(
+            documento_riuso_locale_ripiego
+        )
+        if (
+            len(centrale_riuso_locale_ripiego) != 313
+            or centrale_riuso_locale_ripiego != attesa_riuso_locale_ripiego
+            or decodifica(centrale_riuso_locale_ripiego)
+            != documento_riuso_locale_ripiego
+        ):
+            errori.append("riuso-locale-ripiego: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/riuso-locale-ripiego-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_riuso_locale_ripiego, centrale_riuso_locale_ripiego)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_riuso_locale_ripiego.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ripiego-37",
+            sorgente_riuso_locale_ripiego.replace(
+                b"gestisce(esito, 18, 2)", b"gestisce(esito, 17, 1)", 1
+            ),
+            37,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRiusoLocaleRipiegoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"riuso-locale-ripiego-{etichetta}: variante non conservata")
+
+    sorgenti_riuso_locale_ripiego_ostili = (
+        sorgente_riuso_locale_ripiego.replace(
+            b"base pi\xc3\xb9 incremento", b"base pi\xc3\xb9 base", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"avanzato: Intero = parziale pi\xc3\xb9 incremento",
+            b"avanzato: Intero = base pi\xc3\xb9 incremento", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"ripiego: Intero = parziale pi\xc3\xb9 avanzato",
+            b"ripiego: Intero = avanzato pi\xc3\xb9 parziale", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, avanzato)", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"avanzato: Intero", b"avanzato: RisultatoIntero", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"sia ripiego: Intero", b"sia altro: Intero", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"  sia avanzato: Intero = parziale pi\xc3\xb9 incremento.\n", b"", 1
+        ),
+        sorgente_riuso_locale_ripiego.replace(
+            b"  restituisce recupera(esito, ripiego).",
+            b"  sia altro: Intero = ripiego.\n  restituisce recupera(esito, ripiego).",
+            1,
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_riuso_locale_ripiego_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRiusoLocaleRipiegoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"riuso-locale-ripiego-sorgente-ostile-{indice}: accettata")
+
+    if centrale_riuso_locale_ripiego:
+        legame_parziale = centrale_riuso_locale_ripiego.find(b"\x12\x01\x01\x00")
+        legame_avanzato = centrale_riuso_locale_ripiego.find(
+            b"\x12\x01\x01\x01", legame_parziale + 1
+        )
+        legame_ripiego = centrale_riuso_locale_ripiego.find(
+            b"\x12\x01\x01\x02", legame_avanzato + 1
+        )
+        prima_somma = centrale_riuso_locale_ripiego.find(b"\x0d\x01\x01\x02")
+        seconda_somma = centrale_riuso_locale_ripiego.find(
+            b"\x0d\x01\x01\x02", prima_somma + 1
+        )
+        terza_somma = centrale_riuso_locale_ripiego.find(
+            b"\x0d\x01\x01\x02", seconda_somma + 1
+        )
+        riferimento_parziale = centrale_riuso_locale_ripiego.find(
+            b"\x13\x01\x02\x00", terza_somma
+        )
+        riferimento_avanzato = centrale_riuso_locale_ripiego.find(
+            b"\x13\x01\x02\x01", riferimento_parziale + 1
+        )
+        posizioni = (
+            legame_parziale, legame_avanzato, legame_ripiego, prima_somma,
+            seconda_somma, terza_somma, riferimento_parziale, riferimento_avanzato,
+        )
+        if min(posizioni) < 0:
+            errori.append("riuso-locale-ripiego: struttura T0Z1 incompleta")
+        else:
+            casi_riuso_t0z: list[bytes] = []
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[legame_parziale + 3] = 1; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[legame_avanzato + 3] = 2; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[legame_ripiego + 3] = 1; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[prima_somma + 2] = 2; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[seconda_somma + 3] = 1; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[terza_somma + 2] = 3; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[riferimento_parziale + 3] = 1; casi_riuso_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_locale_ripiego); mutato[riferimento_avanzato + 3] = 0; casi_riuso_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_riuso_t0z):
+                if interprete.call(
+                    "TalecRIG1RiusoLocaleRipiegoParametroRisultatoDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(f"riuso-locale-ripiego-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_blocchi_dominati = (
+        semantica.VETTORE_RIUSO_LOCALE_BLOCCHI_DOMINATI_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_blocchi_dominati = semantica.tale.analizza(
+        sorgente_blocchi_dominati.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_blocchi_dominati)
+    documento_blocchi_dominati = semantica.tale0_centrale(
+        procedure_blocchi_dominati
+    )
+    risultato_blocchi_dominati = bytes(interprete.call(
+        "TalecRiusoLocaleBlocchiDominatiParametroRisultatoDirettoFrontend",
+        [list(sorgente_blocchi_dominati), len(sorgente_blocchi_dominati)],
+    ))
+    if (
+        len(risultato_blocchi_dominati) < 12
+        or u32(risultato_blocchi_dominati, 4) != 0
+    ):
+        errori.append("blocchi-dominati: parte anteriore diretta fallita")
+        centrale_blocchi_dominati = b""
+    else:
+        centrale_blocchi_dominati = risultato_blocchi_dominati[12:]
+        attesa_blocchi_dominati = codifica_risultato_interprocedurale(
+            documento_blocchi_dominati
+        )
+        if (
+            len(centrale_blocchi_dominati) != 334
+            or centrale_blocchi_dominati != attesa_blocchi_dominati
+            or decodifica(centrale_blocchi_dominati)
+            != documento_blocchi_dominati
+        ):
+            errori.append("blocchi-dominati: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/riuso-locale-blocchi-dominati-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_blocchi_dominati, centrale_blocchi_dominati)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_blocchi_dominati.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ripiego-falso-37",
+            sorgente_blocchi_dominati.replace(
+                b"gestisce(esito, 38, 2)", b"gestisce(esito, 18, 1)", 1
+            ),
+            37,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRiusoLocaleBlocchiDominatiParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"blocchi-dominati-{etichetta}: variante non conservata")
+
+    sorgenti_blocchi_dominati_ostili = (
+        sorgente_blocchi_dominati.replace(
+            b"base pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 base", 1
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"incremento uguale 2", b"base uguale 2", 1
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"incremento uguale 2", b"incremento uguale 3", 1
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"parziale pi\xc3\xb9 incremento altrimenti",
+            b"base pi\xc3\xb9 incremento altrimenti", 1,
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"altrimenti parziale pi\xc3\xb9 base",
+            b"altrimenti parziale pi\xc3\xb9 incremento", 1,
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"altrimenti parziale pi\xc3\xb9 base",
+            b"altrimenti base pi\xc3\xb9 parziale", 1,
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, parziale)", 1
+        ),
+        sorgente_blocchi_dominati.replace(
+            b"ripiego: Intero", b"ripiego: RisultatoIntero", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_blocchi_dominati_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRiusoLocaleBlocchiDominatiParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"blocchi-dominati-sorgente-ostile-{indice}: accettata")
+
+    if centrale_blocchi_dominati:
+        legame_parziale = centrale_blocchi_dominati.find(b"\x12\x01\x01\x00")
+        legame_ripiego = centrale_blocchi_dominati.find(
+            b"\x12\x01\x01\x01", legame_parziale + 1
+        )
+        alternativa = centrale_blocchi_dominati.find(b"\x0f\x01", legame_ripiego)
+        uguaglianza = centrale_blocchi_dominati.find(b"\x0e\x02\x02", alternativa)
+        prima_somma_ramo = centrale_blocchi_dominati.find(
+            b"\x0d\x01\x01\x02", alternativa
+        )
+        seconda_somma_ramo = centrale_blocchi_dominati.find(
+            b"\x0d\x01\x01\x02", prima_somma_ramo + 1
+        )
+        riferimenti_parziale = [
+            centrale_blocchi_dominati.find(
+                b"\x13\x01\x02\x00", inizio
+            )
+            for inizio in (prima_somma_ramo, seconda_somma_ramo)
+        ]
+        posizioni = (
+            legame_parziale, legame_ripiego, alternativa, uguaglianza,
+            prima_somma_ramo, seconda_somma_ramo, *riferimenti_parziale,
+        )
+        if min(posizioni) < 0:
+            errori.append("blocchi-dominati: struttura T0Z1 incompleta")
+        else:
+            casi_dominanza_t0z: list[bytes] = []
+            mutato = bytearray(centrale_blocchi_dominati); mutato[legame_parziale + 3] = 1; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[legame_ripiego + 3] = 0; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[alternativa + 1] = 2; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[uguaglianza + 1] = 1; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[prima_somma_ramo + 2] = 2; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[seconda_somma_ramo + 3] = 1; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[riferimenti_parziale[0] + 3] = 1; casi_dominanza_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_blocchi_dominati); mutato[riferimenti_parziale[1] + 3] = 1; casi_dominanza_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_dominanza_t0z):
+                if interprete.call(
+                    "TalecRIG1RiusoLocaleBlocchiDominatiParametroRisultatoDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(f"blocchi-dominati-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_unione_post_ramo = (
+        semantica.VETTORE_UNIONE_LOCALE_POST_RAMO_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_unione_post_ramo = semantica.tale.analizza(
+        sorgente_unione_post_ramo.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_unione_post_ramo)
+    documento_unione_post_ramo = semantica.tale0_centrale(
+        procedure_unione_post_ramo
+    )
+    risultato_unione_post_ramo = bytes(interprete.call(
+        "TalecUnioneLocalePostRamoParametroRisultatoDirettoFrontend",
+        [list(sorgente_unione_post_ramo), len(sorgente_unione_post_ramo)],
+    ))
+    if (
+        len(risultato_unione_post_ramo) < 12
+        or u32(risultato_unione_post_ramo, 4) != 0
+    ):
+        errori.append("unione-post-ramo: parte anteriore diretta fallita")
+        centrale_unione_post_ramo = b""
+    else:
+        centrale_unione_post_ramo = risultato_unione_post_ramo[12:]
+        attesa_unione_post_ramo = codifica_risultato_interprocedurale(
+            documento_unione_post_ramo
+        )
+        if (
+            len(centrale_unione_post_ramo) != 366
+            or centrale_unione_post_ramo != attesa_unione_post_ramo
+            or decodifica(centrale_unione_post_ramo) != documento_unione_post_ramo
+        ):
+            errori.append("unione-post-ramo: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/unione-locale-post-ramo-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_unione_post_ramo, centrale_unione_post_ramo)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_unione_post_ramo.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ramo-vero-40",
+            sorgente_unione_post_ramo.replace(
+                b"gestisce(esito, 19, 2)", b"gestisce(esito, 10, 10)", 1
+            ),
+            40,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecUnioneLocalePostRamoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"unione-post-ramo-{etichetta}: variante non conservata")
+
+    sorgenti_unione_post_ramo_ostili = (
+        sorgente_unione_post_ramo.replace(
+            b"base pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 base", 1
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"incremento uguale base", b"base uguale incremento", 1
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"incremento uguale base", b"incremento uguale incremento", 1
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"parziale pi\xc3\xb9 incremento altrimenti",
+            b"base pi\xc3\xb9 incremento altrimenti", 1,
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"altrimenti parziale pi\xc3\xb9 base",
+            b"altrimenti parziale pi\xc3\xb9 incremento", 1,
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"scelto pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 scelto", 1
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"scelto pi\xc3\xb9 incremento", b"parziale pi\xc3\xb9 incremento", 1
+        ),
+        sorgente_unione_post_ramo.replace(
+            b"recupera(esito, ripiego)", b"recupera(esito, scelto)", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_unione_post_ramo_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecUnioneLocalePostRamoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"unione-post-ramo-sorgente-ostile-{indice}: accettata")
+
+    if centrale_unione_post_ramo:
+        legame_parziale = centrale_unione_post_ramo.find(b"\x12\x01\x01\x00")
+        legame_scelto = centrale_unione_post_ramo.find(
+            b"\x12\x01\x01\x01", legame_parziale + 1
+        )
+        legame_ripiego = centrale_unione_post_ramo.find(
+            b"\x12\x01\x01\x02", legame_scelto + 1
+        )
+        alternativa = centrale_unione_post_ramo.find(b"\x0f\x01", legame_scelto)
+        uguaglianza = centrale_unione_post_ramo.find(b"\x0e\x02\x02", alternativa)
+        somma_post_ramo = centrale_unione_post_ramo.find(
+            b"\x0d\x01\x01\x02", legame_ripiego
+        )
+        riferimento_scelto = centrale_unione_post_ramo.find(
+            b"\x13\x01\x02\x01", somma_post_ramo
+        )
+        riferimento_ripiego = centrale_unione_post_ramo.find(
+            b"\x13\x01\x02\x02", riferimento_scelto + 1
+        )
+        posizioni = (
+            legame_parziale, legame_scelto, legame_ripiego, alternativa,
+            uguaglianza, somma_post_ramo, riferimento_scelto,
+            riferimento_ripiego,
+        )
+        if min(posizioni) < 0:
+            errori.append("unione-post-ramo: struttura T0Z1 incompleta")
+        else:
+            casi_unione_post_ramo_t0z: list[bytes] = []
+            mutato = bytearray(centrale_unione_post_ramo); mutato[legame_parziale + 3] = 1; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[legame_scelto + 3] = 2; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[legame_ripiego + 3] = 1; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[alternativa + 1] = 2; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[uguaglianza + 1] = 1; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[somma_post_ramo + 2] = 2; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[riferimento_scelto + 3] = 0; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_unione_post_ramo); mutato[riferimento_ripiego + 3] = 1; casi_unione_post_ramo_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_unione_post_ramo_t0z):
+                if interprete.call(
+                    "TalecRIG1UnioneLocalePostRamoParametroRisultatoDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(f"unione-post-ramo-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_riuso_post_unione = (
+        semantica.VETTORE_RIUSO_LOCALE_CONTINUAZIONE_UNIONE_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_riuso_post_unione = semantica.tale.analizza(
+        sorgente_riuso_post_unione.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_riuso_post_unione)
+    documento_riuso_post_unione = semantica.tale0_centrale(
+        procedure_riuso_post_unione
+    )
+    risultato_riuso_post_unione = bytes(interprete.call(
+        "TalecUnioneLocalePostRamoParametroRisultatoDirettoFrontend",
+        [list(sorgente_riuso_post_unione), len(sorgente_riuso_post_unione)],
+    ))
+    if (
+        len(risultato_riuso_post_unione) < 12
+        or u32(risultato_riuso_post_unione, 4) != 0
+    ):
+        errori.append("riuso-post-unione: parte anteriore diretta fallita")
+        centrale_riuso_post_unione = b""
+    else:
+        centrale_riuso_post_unione = risultato_riuso_post_unione[12:]
+        attesa_riuso_post_unione = codifica_risultato_interprocedurale(
+            documento_riuso_post_unione
+        )
+        if (
+            len(centrale_riuso_post_unione) != 382
+            or centrale_riuso_post_unione != attesa_riuso_post_unione
+            or decodifica(centrale_riuso_post_unione)
+            != documento_riuso_post_unione
+        ):
+            errori.append("riuso-post-unione: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/riuso-locale-continuazione-unione-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_riuso_post_unione, centrale_riuso_post_unione)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_riuso_post_unione.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ramo-vero-70",
+            sorgente_riuso_post_unione.replace(
+                b"gestisce(esito, 18, 2)", b"gestisce(esito, 10, 10)", 1
+            ),
+            70,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecUnioneLocalePostRamoParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"riuso-post-unione-{etichetta}: variante non conservata")
+
+    sorgenti_riuso_post_unione_ostili = (
+        sorgente_riuso_post_unione.replace(
+            b"base pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 base", 1
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"incremento uguale base", b"base uguale incremento", 1
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"incremento uguale base", b"incremento uguale incremento", 1
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"parziale pi\xc3\xb9 incremento altrimenti",
+            b"base pi\xc3\xb9 incremento altrimenti", 1,
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"altrimenti parziale.", b"altrimenti incremento.", 1
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"scelto pi\xc3\xb9 incremento", b"incremento pi\xc3\xb9 scelto", 1
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"scelto pi\xc3\xb9 ripiego", b"ripiego pi\xc3\xb9 scelto", 1
+        ),
+        sorgente_riuso_post_unione.replace(
+            b"recupera(esito, totale)", b"recupera(esito, ripiego)", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_riuso_post_unione_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecUnioneLocalePostRamoParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"riuso-post-unione-sorgente-ostile-{indice}: accettata")
+
+    if centrale_riuso_post_unione:
+        legame_parziale = centrale_riuso_post_unione.find(b"\x12\x01\x01\x00")
+        legame_scelto = centrale_riuso_post_unione.find(
+            b"\x12\x01\x01\x01", legame_parziale + 1
+        )
+        legame_ripiego = centrale_riuso_post_unione.find(
+            b"\x12\x01\x01\x02", legame_scelto + 1
+        )
+        legame_totale = centrale_riuso_post_unione.find(
+            b"\x12\x01\x01\x03", legame_ripiego + 1
+        )
+        alternativa = centrale_riuso_post_unione.find(b"\x0f\x01", legame_scelto)
+        uguaglianza = centrale_riuso_post_unione.find(b"\x0e\x02\x02", alternativa)
+        riferimento_falso = centrale_riuso_post_unione.find(
+            b"\x13\x01\x02\x00",
+            centrale_riuso_post_unione.find(b"\x13\x01\x02\x00", alternativa) + 1,
+        )
+        somma_totale = centrale_riuso_post_unione.find(
+            b"\x0d\x01\x01\x02", legame_totale
+        )
+        posizioni = (
+            legame_parziale, legame_scelto, legame_ripiego, legame_totale,
+            alternativa, uguaglianza, riferimento_falso, somma_totale,
+        )
+        if min(posizioni) < 0:
+            errori.append("riuso-post-unione: struttura T0Z1 incompleta")
+        else:
+            casi_riuso_post_unione_t0z: list[bytes] = []
+            mutato = bytearray(centrale_riuso_post_unione); mutato[legame_parziale + 3] = 1; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[legame_scelto + 3] = 2; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[legame_ripiego + 3] = 1; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[legame_totale + 3] = 2; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[alternativa + 1] = 2; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[uguaglianza + 1] = 1; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[riferimento_falso + 3] = 1; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_riuso_post_unione); mutato[somma_totale + 2] = 2; casi_riuso_post_unione_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_riuso_post_unione_t0z):
+                if interprete.call(
+                    "TalecRIG1RiusoLocaleContinuazioneUnioneParametroRisultatoDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(f"riuso-post-unione-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_due_componenti = (
+        semantica.VETTORE_DUE_COMPONENTI_UNIONE_PARAMETRO_RISULTATO_INTERPROCEDURALE.read_bytes()
+    )
+    procedure_due_componenti = semantica.tale.analizza(
+        sorgente_due_componenti.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_due_componenti)
+    documento_due_componenti = semantica.tale0_centrale(
+        procedure_due_componenti
+    )
+    risultato_due_componenti = bytes(interprete.call(
+        "TalecDueComponentiUnioneParametroRisultatoDirettoFrontend",
+        [list(sorgente_due_componenti), len(sorgente_due_componenti)],
+    ))
+    if (
+        len(risultato_due_componenti) < 12
+        or u32(risultato_due_componenti, 4) != 0
+    ):
+        errori.append("due-componenti-unione: parte anteriore diretta fallita")
+        centrale_due_componenti = b""
+    else:
+        centrale_due_componenti = risultato_due_componenti[12:]
+        attesa_due_componenti = codifica_risultato_interprocedurale(
+            documento_due_componenti
+        )
+        if (
+            len(centrale_due_componenti) != 403
+            or centrale_due_componenti != attesa_due_componenti
+            or decodifica(centrale_due_componenti) != documento_due_componenti
+        ):
+            errori.append("due-componenti-unione: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/due-componenti-unione-parametro-risultato-interprocedurale.tale"
+        ] = (centrale_due_componenti, centrale_due_componenti)
+
+    for etichetta, sorgente_variante, atteso in (
+        (
+            "successo",
+            sorgente_due_componenti.replace(b"errore(7)", b"successo(24)", 1),
+            24,
+        ),
+        (
+            "ramo-vero-30",
+            sorgente_due_componenti.replace(
+                b"gestisce(esito, 10, 6)", b"gestisce(esito, 10, 10)", 1
+            ),
+            30,
+        ),
+    ):
+        procedure_variante = semantica.tale.analizza(
+            sorgente_variante.decode("utf-8")
+        )
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecDueComponentiUnioneParametroRisultatoDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(
+                f"due-componenti-unione-{etichetta}: variante non conservata"
+            )
+
+    sorgenti_due_componenti_ostili = (
+        sorgente_due_componenti.replace(
+            b"sia scelto: Intero = se incremento uguale base",
+            b"sia scelto: Intero = se base uguale incremento", 1,
+        ),
+        sorgente_due_componenti.replace(
+            b"allora base altrimenti base pi\xc3\xb9 incremento",
+            b"allora incremento altrimenti base pi\xc3\xb9 incremento", 1,
+        ),
+        sorgente_due_componenti.replace(
+            b"altrimenti base pi\xc3\xb9 incremento.",
+            b"altrimenti incremento pi\xc3\xb9 base.", 1,
+        ),
+        sorgente_due_componenti.replace(
+            b"sia passo: Intero = se incremento uguale base",
+            b"sia passo: Intero = se base uguale incremento", 1,
+        ),
+        sorgente_due_componenti.replace(
+            b"allora incremento altrimenti base.",
+            b"allora base altrimenti base.", 1,
+        ),
+        sorgente_due_componenti.replace(
+            b"allora incremento altrimenti base.",
+            b"allora incremento altrimenti incremento.", 1,
+        ),
+        sorgente_due_componenti.replace(
+            b"scelto pi\xc3\xb9 passo", b"passo pi\xc3\xb9 scelto", 1
+        ),
+        sorgente_due_componenti.replace(
+            b"recupera(esito, totale)", b"recupera(esito, ripiego)", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_due_componenti_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecDueComponentiUnioneParametroRisultatoDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(
+                f"due-componenti-unione-sorgente-ostile-{indice}: accettata"
+            )
+
+    if centrale_due_componenti:
+        legami_due_componenti = [
+            centrale_due_componenti.find(marcatore)
+            for marcatore in (
+                b"\x12\x01\x01\x00", b"\x12\x01\x01\x01",
+                b"\x12\x01\x01\x02", b"\x12\x01\x01\x03",
+            )
+        ]
+        alternative_due_componenti = [
+            centrale_due_componenti.find(
+                b"\x0f\x01", legami_due_componenti[indice]
+            )
+            for indice in (0, 1)
+        ]
+        recupero_due_componenti = centrale_due_componenti.find(
+            b"\x15\x01", legami_due_componenti[3]
+        )
+        posizioni = (
+            *legami_due_componenti, *alternative_due_componenti,
+            recupero_due_componenti,
+        )
+        if min(posizioni) < 0:
+            errori.append("due-componenti-unione: struttura T0Z1 incompleta")
+        else:
+            casi_due_componenti_t0z: list[bytes] = []
+            for indice, posizione in enumerate(legami_due_componenti):
+                mutato = bytearray(centrale_due_componenti)
+                mutato[posizione + 3] = (indice + 1) % 4
+                casi_due_componenti_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_componenti); mutato[alternative_due_componenti[0] + 1] = 2; casi_due_componenti_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_componenti); mutato[alternative_due_componenti[1] + 1] = 2; casi_due_componenti_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_componenti); mutato[alternative_due_componenti[0] + 6] = 1; casi_due_componenti_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_due_componenti); mutato[recupero_due_componenti + 1] = 2; casi_due_componenti_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_due_componenti_t0z):
+                if interprete.call(
+                    "TalecRIG1DueComponentiUnioneParametroRisultatoDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(
+                        f"due-componenti-unione-T0Z1-ostile-{indice}: accettata"
+                    )
+
+    sorgente_risultato_composto_unione = (
+        semantica.VETTORE_RISULTATO_COMPOSTO_ATTRAVERSO_UNIONE.read_bytes()
+    )
+    procedure_risultato_composto_unione = semantica.tale.analizza(
+        sorgente_risultato_composto_unione.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_risultato_composto_unione)
+    documento_risultato_composto_unione = semantica.tale0_centrale(
+        procedure_risultato_composto_unione
+    )
+    risultato_risultato_composto_unione = bytes(interprete.call(
+        "TalecRisultatoCompostoAttraversoUnioneDirettoFrontend",
+        [
+            list(sorgente_risultato_composto_unione),
+            len(sorgente_risultato_composto_unione),
+        ],
+    ))
+    if (
+        len(risultato_risultato_composto_unione) < 12
+        or u32(risultato_risultato_composto_unione, 4) != 0
+    ):
+        errori.append("risultato-composto-unione: parte anteriore diretta fallita")
+        centrale_risultato_composto_unione = b""
+    else:
+        centrale_risultato_composto_unione = (
+            risultato_risultato_composto_unione[12:]
+        )
+        attesa_risultato_composto_unione = codifica_risultato_interprocedurale(
+            documento_risultato_composto_unione
+        )
+        if (
+            len(centrale_risultato_composto_unione) != 160
+            or centrale_risultato_composto_unione
+            != attesa_risultato_composto_unione
+            or decodifica(centrale_risultato_composto_unione)
+            != documento_risultato_composto_unione
+        ):
+            errori.append("risultato-composto-unione: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/risultato-composto-attraverso-unione.tale"
+        ] = (
+            centrale_risultato_composto_unione,
+            centrale_risultato_composto_unione,
+        )
+
+    varianti_risultato_composto_unione = (
+        (
+            "successo-24",
+            sorgente_risultato_composto_unione.replace(
+                b"errore(7)", b"successo(24)", 1
+            ),
+            24,
+        ),
+        (
+            "ramo-vero-30",
+            sorgente_risultato_composto_unione.replace(
+                b"42 uguale 0", b"42 uguale 42", 1
+            ),
+            30,
+        ),
+        (
+            "ripiego-dominante-41",
+            sorgente_risultato_composto_unione.replace(b"42", b"41"),
+            41,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_risultato_composto_unione:
+        procedure_variante = semantica.tale.analizza(
+            sorgente_variante.decode("utf-8")
+        )
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRisultatoCompostoAttraversoUnioneDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ())
+            != atteso
+        ):
+            errori.append(
+                f"risultato-composto-unione-{etichetta}: variante non conservata"
+            )
+
+    sorgenti_risultato_composto_unione_ostili = (
+        sorgente_risultato_composto_unione.replace(
+            b"successo(30)", b"errore(30)", 1
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b"altrimenti inoltra()", b"altrimenti tenta()", 1
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b"funzione principale", b"funzione avvio", 1
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b"principale() restituisce Intero",
+            b"principale() restituisce RisultatoIntero", 1,
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b"recupera(se", b"successo(se", 1
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b" uguale ", b" diverso ", 1
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b"altrimenti inoltra()", b"altrimenti inoltra(1)", 1
+        ),
+        sorgente_risultato_composto_unione.replace(
+            b", 42).", b", 41).", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(
+        sorgenti_risultato_composto_unione_ostili
+    ):
+        esito_ostile = bytes(interprete.call(
+            "TalecRisultatoCompostoAttraversoUnioneDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(
+                f"risultato-composto-unione-sorgente-ostile-{indice}: accettata"
+            )
+
+    if centrale_risultato_composto_unione:
+        alternativa_risultato_composto = (
+            centrale_risultato_composto_unione.find(b"\x0f\x04")
+        )
+        uguaglianza_risultato_composto = (
+            centrale_risultato_composto_unione.find(
+                b"\x0e\x02\x02", alternativa_risultato_composto
+            )
+        )
+        costruzione_risultato_composto = (
+            centrale_risultato_composto_unione.find(
+                b"\x14\x04\x00", alternativa_risultato_composto
+            )
+        )
+        chiamata_risultato_composto = (
+            centrale_risultato_composto_unione.find(
+                b"\x0c\x04\x01\x00", alternativa_risultato_composto
+            )
+        )
+        recupero_risultato_composto = (
+            centrale_risultato_composto_unione.find(b"\x15\x01")
+        )
+        if min(
+            alternativa_risultato_composto,
+            uguaglianza_risultato_composto,
+            costruzione_risultato_composto,
+            chiamata_risultato_composto,
+            recupero_risultato_composto,
+        ) < 0:
+            errori.append("risultato-composto-unione: struttura T0Z1 incompleta")
+        else:
+            casi_risultato_composto_t0z: list[bytes] = []
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[32] = 2; casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[alternativa_risultato_composto + 1] = 1; casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[uguaglianza_risultato_composto + 1] = 1; casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[costruzione_risultato_composto + 2] = 1; casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[chiamata_risultato_composto + 2:chiamata_risultato_composto + 4] = (0).to_bytes(2, "little"); casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[recupero_risultato_composto + 2:recupero_risultato_composto + 6] = (52).to_bytes(4, "little"); casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[-3] = 2; casi_risultato_composto_t0z.append(bytes(mutato))
+            mutato = bytearray(centrale_risultato_composto_unione); mutato[6:10] = (159).to_bytes(4, "little"); casi_risultato_composto_t0z.append(bytes(mutato))
+            for indice, caso in enumerate(casi_risultato_composto_t0z):
+                if interprete.call(
+                    "TalecRIG1RisultatoCompostoAttraversoUnioneDaT0Z",
+                    [list(caso), len(caso)],
+                ) != []:
+                    errori.append(
+                        f"risultato-composto-unione-T0Z1-ostile-{indice}: accettata"
+                    )
+
+    sorgente_due_risultati_locali = (
+        semantica.VETTORE_DUE_RISULTATI_LOCALI_COMPOSTI.read_bytes()
+    )
+    procedure_due_risultati_locali = semantica.tale.analizza(
+        sorgente_due_risultati_locali.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_due_risultati_locali)
+    documento_due_risultati_locali = semantica.tale0_centrale(
+        procedure_due_risultati_locali
+    )
+    risultato_due_risultati_locali = bytes(interprete.call(
+        "TalecDueRisultatiLocaliCompostiDirettoFrontend",
+        [list(sorgente_due_risultati_locali), len(sorgente_due_risultati_locali)],
+    ))
+    if (
+        len(risultato_due_risultati_locali) < 12
+        or u32(risultato_due_risultati_locali, 4) != 0
+    ):
+        errori.append("due-risultati-locali: parte anteriore diretta fallita")
+        centrale_due_risultati_locali = b""
+    else:
+        centrale_due_risultati_locali = risultato_due_risultati_locali[12:]
+        attesa_due_risultati_locali = codifica_risultato_interprocedurale(
+            documento_due_risultati_locali
+        )
+        if (
+            len(centrale_due_risultati_locali) != 176
+            or centrale_due_risultati_locali != attesa_due_risultati_locali
+            or decodifica(centrale_due_risultati_locali)
+            != documento_due_risultati_locali
+        ):
+            errori.append("due-risultati-locali: T0Z1 diversa dall'oracolo")
+        forme["nucleo-semantico/due-risultati-locali-composti.tale"] = (
+            centrale_due_risultati_locali,
+            centrale_due_risultati_locali,
+        )
+
+    varianti_due_risultati_locali = (
+        (
+            "iniziale-successo-30",
+            sorgente_due_risultati_locali.replace(
+                b"errore(7)", b"successo(30)", 1
+            ),
+            30,
+        ),
+        (
+            "alternativo-errore-24",
+            sorgente_due_risultati_locali.replace(
+                b"successo(42)", b"errore(9)", 1
+            ),
+            24,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_due_risultati_locali:
+        procedure_variante = semantica.tale.analizza(
+            sorgente_variante.decode("utf-8")
+        )
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecDueRisultatiLocaliCompostiDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ())
+            != atteso
+        ):
+            errori.append(
+                f"due-risultati-locali-{etichetta}: variante non conservata"
+            )
+
+    sorgenti_due_risultati_locali_ostili = (
+        sorgente_due_risultati_locali.replace(
+            b"funzione alternativo", b"funzione altro", 1
+        ),
+        sorgente_due_risultati_locali.replace(
+            b"sia secondo: RisultatoIntero", b"sia secondo: Intero", 1
+        ),
+        sorgente_due_risultati_locali.replace(
+            b"= alternativo()", b"= iniziale()", 1
+        ),
+        sorgente_due_risultati_locali.replace(
+            b"recupera(primo, recupera(secondo",
+            b"recupera(secondo, recupera(primo", 1,
+        ),
+        sorgente_due_risultati_locali.replace(
+            b"recupera(secondo, 24)", b"recupera(secondo, iniziale())", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_due_risultati_locali_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecDueRisultatiLocaliCompostiDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(
+                f"due-risultati-locali-sorgente-ostile-{indice}: accettata"
+            )
+
+    if centrale_due_risultati_locali:
+        casi_due_risultati_locali_t0z: list[bytes] = []
+        mutato = bytearray(centrale_due_risultati_locali); mutato[35] = 2; casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[72] = 2; casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[109] = 1; casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[128] = 0; casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[135:137] = (0).to_bytes(2, "little"); casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[153] = 1; casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[173] = 2; casi_due_risultati_locali_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_due_risultati_locali); mutato[6:10] = (175).to_bytes(4, "little"); casi_due_risultati_locali_t0z.append(bytes(mutato))
+        for indice, caso in enumerate(casi_due_risultati_locali_t0z):
+            if interprete.call(
+                "TalecRIG1DueRisultatiLocaliCompostiDaT0Z",
+                [list(caso), len(caso)],
+            ) != []:
+                errori.append(
+                    f"due-risultati-locali-T0Z1-ostile-{indice}: accettata"
+                )
+
+    sorgente_inoltro_due_risultati = (
+        semantica.VETTORE_INOLTRO_DUE_RISULTATI_COMPOSTI.read_bytes()
+    )
+    procedure_inoltro_due_risultati = semantica.tale.analizza(
+        sorgente_inoltro_due_risultati.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_inoltro_due_risultati)
+    documento_inoltro_due_risultati = semantica.tale0_centrale(
+        procedure_inoltro_due_risultati
+    )
+    risultato_inoltro_due_risultati = bytes(interprete.call(
+        "TalecInoltroDueRisultatiCompostiDirettoFrontend",
+        [list(sorgente_inoltro_due_risultati), len(sorgente_inoltro_due_risultati)],
+    ))
+    if (
+        len(risultato_inoltro_due_risultati) < 12
+        or u32(risultato_inoltro_due_risultati, 4) != 0
+    ):
+        errori.append("inoltro-due-risultati: parte anteriore diretta fallita")
+        centrale_inoltro_due_risultati = b""
+    else:
+        centrale_inoltro_due_risultati = risultato_inoltro_due_risultati[12:]
+        attesa_inoltro_due_risultati = codifica_risultato_interprocedurale(
+            documento_inoltro_due_risultati
+        )
+        if (
+            len(centrale_inoltro_due_risultati) != 242
+            or centrale_inoltro_due_risultati != attesa_inoltro_due_risultati
+            or decodifica(centrale_inoltro_due_risultati)
+            != documento_inoltro_due_risultati
+        ):
+            errori.append("inoltro-due-risultati: T0Z1 diversa dall'oracolo")
+        forme["nucleo-semantico/inoltro-due-risultati-composti.tale"] = (
+            centrale_inoltro_due_risultati,
+            centrale_inoltro_due_risultati,
+        )
+
+    varianti_inoltro_due_risultati = (
+        (
+            "iniziale-successo-30",
+            sorgente_inoltro_due_risultati.replace(
+                b"errore(7)", b"successo(30)", 1
+            ),
+            30,
+        ),
+        (
+            "alternativo-errore-24",
+            sorgente_inoltro_due_risultati.replace(
+                b"successo(42)", b"errore(9)", 1
+            ),
+            24,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_inoltro_due_risultati:
+        procedure_variante = semantica.tale.analizza(
+            sorgente_variante.decode("utf-8")
+        )
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecInoltroDueRisultatiCompostiDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ())
+            != atteso
+        ):
+            errori.append(
+                f"inoltro-due-risultati-{etichetta}: variante non conservata"
+            )
+
+    sorgenti_inoltro_due_risultati_ostili = (
+        sorgente_inoltro_due_risultati.replace(
+            b"funzione gestisce", b"funzione consuma", 1
+        ),
+        sorgente_inoltro_due_risultati.replace(
+            b"secondo: RisultatoIntero", b"secondo: Intero", 1
+        ),
+        sorgente_inoltro_due_risultati.replace(
+            b"recupera(primo, recupera(secondo",
+            b"recupera(secondo, recupera(primo", 1,
+        ),
+        sorgente_inoltro_due_risultati.replace(
+            b"gestisce(primo, secondo)", b"gestisce(secondo, primo)", 1
+        ),
+        sorgente_inoltro_due_risultati.replace(
+            b"gestisce(primo, secondo)", b"gestisce(primo)", 1
+        ),
+        sorgente_inoltro_due_risultati.replace(
+            b"sia secondo: RisultatoIntero = alternativo()",
+            b"sia secondo: RisultatoIntero = iniziale()", 1,
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_inoltro_due_risultati_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecInoltroDueRisultatiCompostiDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(
+                f"inoltro-due-risultati-sorgente-ostile-{indice}: accettata"
+            )
+
+    if centrale_inoltro_due_risultati:
+        casi_inoltro_due_risultati_t0z: list[bytes] = []
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[35] = 2; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[72] = 2; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[97] = 1; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[104] = 1; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[114] = 1; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[129] = 1; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[223] = 1; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        mutato = bytearray(centrale_inoltro_due_risultati); mutato[240] = 1; casi_inoltro_due_risultati_t0z.append(bytes(mutato))
+        for indice, caso in enumerate(casi_inoltro_due_risultati_t0z):
+            if interprete.call(
+                "TalecRIG1InoltroDueRisultatiCompostiDaT0Z",
+                [list(caso), len(caso)],
+            ) != []:
+                errori.append(
+                    f"inoltro-due-risultati-T0Z1-ostile-{indice}: accettata"
+                )
+
+    sorgente_ripiego_inoltro = (
+        semantica.VETTORE_RIPIEGO_SCALARE_INOLTRO_DUE_RISULTATI_COMPOSTI
+        .read_bytes()
+    )
+    procedure_ripiego_inoltro = semantica.tale.analizza(
+        sorgente_ripiego_inoltro.decode("utf-8")
+    )
+    semantica.tale.verifica_tipi(procedure_ripiego_inoltro)
+    documento_ripiego_inoltro = semantica.tale0_centrale(
+        procedure_ripiego_inoltro
+    )
+    risultato_ripiego_inoltro = bytes(interprete.call(
+        "TalecRipiegoScalareInoltroDueRisultatiCompostiDirettoFrontend",
+        [list(sorgente_ripiego_inoltro), len(sorgente_ripiego_inoltro)],
+    ))
+    if len(risultato_ripiego_inoltro) < 12 or u32(
+        risultato_ripiego_inoltro, 4
+    ) != 0:
+        errori.append("ripiego-inoltro-due-risultati: parte anteriore fallita")
+        centrale_ripiego_inoltro = b""
+    else:
+        centrale_ripiego_inoltro = risultato_ripiego_inoltro[12:]
+        attesa_ripiego_inoltro = codifica_risultato_interprocedurale(
+            documento_ripiego_inoltro
+        )
+        if (
+            len(centrale_ripiego_inoltro) != 261
+            or centrale_ripiego_inoltro != attesa_ripiego_inoltro
+            or decodifica(centrale_ripiego_inoltro) != documento_ripiego_inoltro
+        ):
+            errori.append("ripiego-inoltro-due-risultati: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/ripiego-scalare-inoltro-due-risultati-composti.tale"
+        ] = (centrale_ripiego_inoltro, centrale_ripiego_inoltro)
+
+    varianti_ripiego_inoltro = (
+        ("primo-30", sorgente_ripiego_inoltro.replace(b"errore(7)", b"successo(30)", 1), 30),
+        ("ripiego-24", sorgente_ripiego_inoltro.replace(b"successo(42)", b"errore(9)", 1), 24),
+        (
+            "ripiego-37",
+            sorgente_ripiego_inoltro.replace(b"successo(42)", b"errore(9)", 1)
+            .replace(b"gestisce(primo, secondo, 24)", b"gestisce(primo, secondo, 37)", 1),
+            37,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_ripiego_inoltro:
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecRipiegoScalareInoltroDueRisultatiCompostiDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"ripiego-inoltro-due-risultati-{etichetta}: variante persa")
+
+    sorgenti_ripiego_inoltro_ostili = (
+        sorgente_ripiego_inoltro.replace(b"ripiego: Intero", b"ripiego: RisultatoIntero", 1),
+        sorgente_ripiego_inoltro.replace(b"recupera(secondo, ripiego)", b"recupera(secondo, 24)", 1),
+        sorgente_ripiego_inoltro.replace(b"gestisce(primo, secondo, 24)", b"gestisce(primo, secondo)", 1),
+        sorgente_ripiego_inoltro.replace(b"gestisce(primo, secondo, 24)", b"gestisce(secondo, primo, 24)", 1),
+        sorgente_ripiego_inoltro.replace(b"gestisce(primo, secondo, 24)", b"gestisce(primo, secondo, ripiego)", 1),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_ripiego_inoltro_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecRipiegoScalareInoltroDueRisultatiCompostiDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"ripiego-inoltro-sorgente-ostile-{indice}: accettata")
+
+    if centrale_ripiego_inoltro:
+        casi_ripiego_inoltro_t0z: list[bytes] = []
+        for posizione, valore in ((35, 2), (72, 2), (97, 2), (105, 1), (115, 1), (125, 4), (234, 4), (236, 2)):
+            mutato = bytearray(centrale_ripiego_inoltro)
+            mutato[posizione] = valore
+            casi_ripiego_inoltro_t0z.append(bytes(mutato))
+        for indice, caso in enumerate(casi_ripiego_inoltro_t0z):
+            if interprete.call(
+                "TalecRIG1RipiegoScalareInoltroDueRisultatiCompostiDaT0Z",
+                [list(caso), len(caso)],
+            ) != []:
+                errori.append(f"ripiego-inoltro-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_verifiche_parametriche = (
+        semantica.VETTORE_VERIFICHE_PARAMETRICHE_RISULTATI_INOLTRATI.read_bytes()
+    )
+    procedure_verifiche_parametriche = semantica.tale.analizza(
+        sorgente_verifiche_parametriche.decode("utf-8")
+    )
+    tabella_verifiche_parametriche = semantica.tale.verifica_tipi(
+        procedure_verifiche_parametriche
+    )
+    documento_verifiche_parametriche = semantica.tale0_centrale(
+        procedure_verifiche_parametriche
+    )
+    risultato_verifiche_parametriche = bytes(interprete.call(
+        "TalecVerificheParametricheRisultatiInoltratiDirettoFrontend",
+        [list(sorgente_verifiche_parametriche), len(sorgente_verifiche_parametriche)],
+    ))
+    if (
+        len(risultato_verifiche_parametriche) < 12
+        or u32(risultato_verifiche_parametriche, 4) != 0
+    ):
+        errori.append("verifiche-parametriche: parte anteriore fallita")
+        centrale_verifiche_parametriche = b""
+    else:
+        centrale_verifiche_parametriche = risultato_verifiche_parametriche[12:]
+        attesa_verifiche_parametriche = codifica_risultato_interprocedurale(
+            documento_verifiche_parametriche
+        )
+        if (
+            len(centrale_verifiche_parametriche) != 394
+            or centrale_verifiche_parametriche != attesa_verifiche_parametriche
+            or decodifica(centrale_verifiche_parametriche)
+            != documento_verifiche_parametriche
+            or semantica.tale.valuta(
+                tabella_verifiche_parametriche, "principale", ()
+            ) != 42
+        ):
+            errori.append("verifiche-parametriche: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/verifiche-parametriche-risultati-inoltrati.tale"
+        ] = (centrale_verifiche_parametriche, centrale_verifiche_parametriche)
+
+    varianti_verifiche_parametriche = (
+        (
+            "prima-successo-30",
+            sorgente_verifiche_parametriche.replace(
+                b"verificaSintassi(7)", b"verificaSintassi(0)", 1
+            ),
+            30,
+        ),
+        (
+            "entrambe-errore-24",
+            sorgente_verifiche_parametriche.replace(
+                b"verificaTipi(0)", b"verificaTipi(9)", 1
+            ),
+            24,
+        ),
+        (
+            "entrambe-errore-37",
+            sorgente_verifiche_parametriche.replace(
+                b"verificaTipi(0)", b"verificaTipi(9)", 1
+            ).replace(
+                b"gestisce(primo, secondo, 24)",
+                b"gestisce(primo, secondo, 37)",
+                1,
+            ),
+            37,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_verifiche_parametriche:
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecVerificheParametricheRisultatiInoltratiDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"verifiche-parametriche-{etichetta}: variante persa")
+
+    sorgenti_verifiche_parametriche_ostili = (
+        sorgente_verifiche_parametriche.replace(
+            b"codice uguale 0", b"codice uguale 1", 1
+        ),
+        sorgente_verifiche_parametriche.replace(b"successo(30)", b"successo(31)", 1),
+        sorgente_verifiche_parametriche.replace(b"errore(codice)", b"errore(0)", 1),
+        sorgente_verifiche_parametriche.replace(
+            b"verificaTipi(codice: Intero)", b"verificaTipi(codice: Logico)", 1
+        ),
+        sorgente_verifiche_parametriche.replace(
+            b"verificaSintassi(7)", b"verificaTipi(7)", 1
+        ),
+        sorgente_verifiche_parametriche.replace(
+            b"gestisce(primo, secondo, 24)", b"gestisce(secondo, primo, 24)", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_verifiche_parametriche_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecVerificheParametricheRisultatiInoltratiDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"verifiche-parametriche-sorgente-ostile-{indice}: accettata")
+
+    if centrale_verifiche_parametriche:
+        casi_verifiche_parametriche_t0z: list[bytes] = []
+        for posizione, valore in (
+            (29, 2), (36, 1), (71, 1), (88, 31),
+            (97, 2), (162, 1), (179, 43), (369, 2),
+        ):
+            mutato = bytearray(centrale_verifiche_parametriche)
+            mutato[posizione] = valore
+            casi_verifiche_parametriche_t0z.append(bytes(mutato))
+        for indice, caso in enumerate(casi_verifiche_parametriche_t0z):
+            if interprete.call(
+                "TalecRIG1VerificheParametricheRisultatiInoltratiDaT0Z",
+                [list(caso), len(caso)],
+            ) != []:
+                errori.append(f"verifiche-parametriche-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_verifiche_fase = (
+        semantica.VETTORE_VERIFICHE_FASE_ATTESO_OSSERVATO_RISULTATI_INOLTRATI.read_bytes()
+    )
+    procedure_verifiche_fase = semantica.tale.analizza(
+        sorgente_verifiche_fase.decode("utf-8")
+    )
+    tabella_verifiche_fase = semantica.tale.verifica_tipi(procedure_verifiche_fase)
+    documento_verifiche_fase = semantica.tale0_centrale(procedure_verifiche_fase)
+    risultato_verifiche_fase = bytes(interprete.call(
+        "TalecVerificheFaseAttesoOsservatoRisultatiInoltratiDirettoFrontend",
+        [list(sorgente_verifiche_fase), len(sorgente_verifiche_fase)],
+    ))
+    if (
+        len(risultato_verifiche_fase) < 12
+        or u32(risultato_verifiche_fase, 4) != 0
+    ):
+        errori.append("verifiche-fase: parte anteriore fallita")
+        centrale_verifiche_fase = b""
+    else:
+        centrale_verifiche_fase = risultato_verifiche_fase[12:]
+        attesa_verifiche_fase = codifica_risultato_interprocedurale(
+            documento_verifiche_fase
+        )
+        if (
+            len(centrale_verifiche_fase) != 436
+            or centrale_verifiche_fase != attesa_verifiche_fase
+            or decodifica(centrale_verifiche_fase) != documento_verifiche_fase
+            or semantica.tale.valuta(
+                tabella_verifiche_fase, "principale", ()
+            ) != 42
+        ):
+            errori.append("verifiche-fase: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/verifiche-fase-atteso-osservato-risultati-inoltrati.tale"
+        ] = (centrale_verifiche_fase, centrale_verifiche_fase)
+
+    varianti_verifiche_fase = (
+        (
+            "prima-successo-30",
+            sorgente_verifiche_fase.replace(
+                b"verificaSintassi(4, 7)", b"verificaSintassi(4, 4)", 1
+            ),
+            30,
+        ),
+        (
+            "entrambe-errore-24",
+            sorgente_verifiche_fase.replace(
+                b"verificaTipi(2, 2)", b"verificaTipi(2, 9)", 1
+            ),
+            24,
+        ),
+        (
+            "entrambe-errore-37",
+            sorgente_verifiche_fase.replace(
+                b"verificaTipi(2, 2)", b"verificaTipi(2, 9)", 1
+            ).replace(
+                b"gestisce(primo, secondo, 24)",
+                b"gestisce(primo, secondo, 37)", 1,
+            ),
+            37,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_verifiche_fase:
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecVerificheFaseAttesoOsservatoRisultatiInoltratiDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"verifiche-fase-{etichetta}: variante persa")
+
+    sorgenti_verifiche_fase_ostili = (
+        sorgente_verifiche_fase.replace(
+            b"osservato uguale atteso", b"atteso uguale osservato", 1
+        ),
+        sorgente_verifiche_fase.replace(
+            b"errore(osservato)", b"errore(atteso)", 1
+        ),
+        sorgente_verifiche_fase.replace(
+            b"atteso: Intero", b"previsto: Intero", 1
+        ),
+        sorgente_verifiche_fase.replace(
+            b"osservato: Intero", b"osservato: Logico", 1
+        ),
+        sorgente_verifiche_fase.replace(
+            b"verificaSintassi(4, 7)", b"verificaSintassi(4)", 1
+        ),
+        sorgente_verifiche_fase.replace(
+            b"verificaTipi(2, 2)", b"verificaTipi(2, 2, 2)", 1
+        ),
+        sorgente_verifiche_fase.replace(
+            b"gestisce(primo, secondo, 24)", b"gestisce(secondo, primo, 24)", 1
+        ),
+    )
+    for indice, sorgente_ostile in enumerate(sorgenti_verifiche_fase_ostili):
+        esito_ostile = bytes(interprete.call(
+            "TalecVerificheFaseAttesoOsservatoRisultatiInoltratiDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"verifiche-fase-sorgente-ostile-{indice}: accettata")
+
+    if centrale_verifiche_fase:
+        casi_verifiche_fase_t0z: list[bytes] = []
+        for posizione, valore in (
+            (34, 1), (43, 2), (55, 2), (58, 2), (89, 31),
+            (137, 1), (146, 2), (158, 2), (362, 3), (405, 2),
+        ):
+            mutato = bytearray(centrale_verifiche_fase)
+            mutato[posizione] = valore
+            casi_verifiche_fase_t0z.append(bytes(mutato))
+        for indice, caso in enumerate(casi_verifiche_fase_t0z):
+            if interprete.call(
+                "TalecRIG1VerificheFaseAttesoOsservatoRisultatiInoltratiDaT0Z",
+                [list(caso), len(caso)],
+            ) != []:
+                errori.append(f"verifiche-fase-T0Z1-ostile-{indice}: accettata")
+
+    sorgente_osservazioni_fase = (
+        semantica.VETTORE_OSSERVAZIONI_FASE_CALCOLATE_RISULTATI_INOLTRATI.read_bytes()
+    )
+    procedure_osservazioni_fase = semantica.tale.analizza(
+        sorgente_osservazioni_fase.decode("utf-8")
+    )
+    tabella_osservazioni_fase = semantica.tale.verifica_tipi(
+        procedure_osservazioni_fase
+    )
+    documento_osservazioni_fase = semantica.tale0_centrale(
+        procedure_osservazioni_fase
+    )
+    risultato_osservazioni_fase = bytes(interprete.call(
+        "TalecOsservazioniFaseCalcolateRisultatiInoltratiDirettoFrontend",
+        [list(sorgente_osservazioni_fase), len(sorgente_osservazioni_fase)],
+    ))
+    if (
+        len(risultato_osservazioni_fase) < 12
+        or u32(risultato_osservazioni_fase, 4) != 0
+    ):
+        errori.append("osservazioni-fase: parte anteriore fallita")
+        centrale_osservazioni_fase = b""
+    else:
+        centrale_osservazioni_fase = risultato_osservazioni_fase[12:]
+        attesa_osservazioni_fase = codifica_risultato_interprocedurale(
+            documento_osservazioni_fase
+        )
+        if (
+            len(centrale_osservazioni_fase) != 538
+            or centrale_osservazioni_fase != attesa_osservazioni_fase
+            or decodifica(centrale_osservazioni_fase) != documento_osservazioni_fase
+            or semantica.tale.valuta(
+                tabella_osservazioni_fase, "principale", ()
+            ) != 42
+        ):
+            errori.append("osservazioni-fase: T0Z1 diversa dall'oracolo")
+        forme[
+            "nucleo-semantico/osservazioni-fase-calcolate-risultati-inoltrati.tale"
+        ] = (centrale_osservazioni_fase, centrale_osservazioni_fase)
+
+    varianti_osservazioni_fase = (
+        (
+            "prima-successo-30",
+            sorgente_osservazioni_fase.replace(
+                b"restituisce 3 pi\xc3\xb9 4.", b"restituisce 2 pi\xc3\xb9 2.", 1
+            ),
+            30,
+        ),
+        (
+            "entrambe-errore-24",
+            sorgente_osservazioni_fase.replace(
+                b"restituisce 1 pi\xc3\xb9 1.", b"restituisce 2 pi\xc3\xb9 2.", 1
+            ),
+            24,
+        ),
+        (
+            "entrambe-errore-37",
+            sorgente_osservazioni_fase.replace(
+                b"restituisce 1 pi\xc3\xb9 1.", b"restituisce 2 pi\xc3\xb9 2.", 1
+            ).replace(
+                b"gestisce(primo, secondo, 24)",
+                b"gestisce(primo, secondo, 37)", 1,
+            ),
+            37,
+        ),
+    )
+    for etichetta, sorgente_variante, atteso in varianti_osservazioni_fase:
+        procedure_variante = semantica.tale.analizza(sorgente_variante.decode("utf-8"))
+        tabella_variante = semantica.tale.verifica_tipi(procedure_variante)
+        documento_variante = semantica.tale0_centrale(procedure_variante)
+        risultato_variante = bytes(interprete.call(
+            "TalecOsservazioniFaseCalcolateRisultatiInoltratiDirettoFrontend",
+            [list(sorgente_variante), len(sorgente_variante)],
+        ))
+        if (
+            len(risultato_variante) < 12
+            or u32(risultato_variante, 4) != 0
+            or risultato_variante[12:]
+            != codifica_risultato_interprocedurale(documento_variante)
+            or semantica.tale.valuta(tabella_variante, "principale", ()) != atteso
+        ):
+            errori.append(f"osservazioni-fase-{etichetta}: variante persa")
+
+    casi_sorgente_osservazioni_fase = (
+        (b"osservaSintassi()", b"osservaTipi()"),
+        (b"osservaTipi()", b"osservaSintassi()"),
+        (b"osservaSintassi()", b"osservaSintassi(1)"),
+        (b"restituisce 3 pi\xc3\xb9 4.", b"restituisce 7."),
+        (b"restituisce 1 pi\xc3\xb9 1.", b"restituisce 2 meno 1."),
+        (
+            b"verificaSintassi(4, osservaSintassi())",
+            b"verificaSintassi(osservaSintassi(), 4)",
+        ),
+        (
+            b"gestisce(primo, secondo, 24)",
+            b"gestisce(secondo, primo, 24)",
+        ),
+    )
+    for indice, (originale, sostituzione) in enumerate(
+        casi_sorgente_osservazioni_fase
+    ):
+        sorgente_ostile = sorgente_osservazioni_fase.replace(
+            originale, sostituzione, 1
+        )
+        esito_ostile = bytes(interprete.call(
+            "TalecOsservazioniFaseCalcolateRisultatiInoltratiDirettoFrontend",
+            [list(sorgente_ostile), len(sorgente_ostile)],
+        ))
+        if len(esito_ostile) >= 12 and u32(esito_ostile, 4) == 0:
+            errori.append(f"osservazioni-fase-sorgente-ostile-{indice}: accettata")
+
+    if centrale_osservazioni_fase:
+        casi_osservazioni_fase_t0z: list[bytes] = []
+        for posizione, valore in (
+            (4, 5), (15, 2), (33, 1), (34, 4), (40, 10), (65, 2),
+            (79, 1), (80, 4), (86, 10), (111, 2), (206, 2), (409, 1),
+        ):
+            mutato = bytearray(centrale_osservazioni_fase)
+            mutato[posizione] = valore
+            casi_osservazioni_fase_t0z.append(bytes(mutato))
+        for indice, caso in enumerate(casi_osservazioni_fase_t0z):
+            if interprete.call(
+                "TalecRIG1OsservazioniFaseCalcolateRisultatiInoltratiDaT0Z",
+                [list(caso), len(caso)],
+            ) != []:
+                errori.append(
+                    f"osservazioni-fase-T0Z1-ostile-{indice}: accettata"
+                )
+
     sorgenti_nominati_fuori_profilo = (
         b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(42). restituisce elemento(dati, 0, 9).",
         b"procedura principale() restituisce Intero. sia dati: Vettore = vettore(7, 8, 42). restituisce elemento(dati, 2, 9).",
@@ -589,6 +5226,14 @@ def main() -> int:
         if len(esito_diretto_fuori_profilo) >= 12 and u32(esito_diretto_fuori_profilo, 4) == 0:
             errori.append(
                 f"prodotto-riusato-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
+            )
+        esito_nominato_diretto_fuori_profilo = bytes(interprete.call(
+            "TalecProdottoNominatoDirettoFrontend",
+            [list(sorgente_fuori_profilo), len(sorgente_fuori_profilo)],
+        ))
+        if len(esito_nominato_diretto_fuori_profilo) >= 12 and u32(esito_nominato_diretto_fuori_profilo, 4) == 0:
+            errori.append(
+                f"prodotto-nominato-diretto-fuori-profilo-{indice}: T0Z1 prodotta"
             )
 
     sorgente_sottrazione = (
@@ -1036,6 +5681,739 @@ def main() -> int:
             mutato = bytearray(prodotto_riusato_centrale)
             mutato[legame + 48] = 1
             casi_centrali.append(bytes(mutato))
+        _, prodotto_con_legame_centrale = forme.get("aggregati/calcolo-con-legame-prodotto.tale", (b"", b""))
+        if prodotto_con_legame_centrale:
+            legame = corpo_prima_dichiarazione(prodotto_con_legame_centrale)
+            mutato = bytearray(prodotto_con_legame_centrale)
+            mutato[legame + 2] = 3
+            casi_centrali.append(bytes(mutato))
+            riferimento_locale = prodotto_con_legame_centrale.find(b"\x13\x01\x02\x00", legame)
+            if riferimento_locale >= 0:
+                mutato = bytearray(prodotto_con_legame_centrale)
+                mutato[riferimento_locale + 1] = 3
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(prodotto_con_legame_centrale)
+                mutato[riferimento_locale + 3] = 1
+                casi_centrali.append(bytes(mutato))
+        _, prodotto_con_due_legami_centrale = forme.get("aggregati/calcolo-con-due-legami-prodotto.tale", (b"", b""))
+        if prodotto_con_due_legami_centrale:
+            legame0 = corpo_prima_dichiarazione(prodotto_con_due_legami_centrale)
+            dim_iniziale0 = u32(prodotto_con_due_legami_centrale, legame0 + 4)
+            legame1 = legame0 + 12 + dim_iniziale0
+            mutato = bytearray(prodotto_con_due_legami_centrale)
+            mutato[legame0 + 3] = 1
+            casi_centrali.append(bytes(mutato))
+            mutato = bytearray(prodotto_con_due_legami_centrale)
+            mutato[legame1 + 3] = 0
+            casi_centrali.append(bytes(mutato))
+            riferimento_secondo = prodotto_con_due_legami_centrale.find(
+                b"\x13\x01\x02\x00", legame1 + 8
+            )
+            if riferimento_secondo >= 0:
+                mutato = bytearray(prodotto_con_due_legami_centrale)
+                mutato[riferimento_secondo + 3] = 1
+                casi_centrali.append(bytes(mutato))
+            riferimento_corpo = prodotto_con_due_legami_centrale.find(
+                b"\x13\x01\x02\x01", legame1 + 8
+            )
+            if riferimento_corpo >= 0:
+                mutato = bytearray(prodotto_con_due_legami_centrale)
+                mutato[riferimento_corpo + 3] = 2
+                casi_centrali.append(bytes(mutato))
+        _, prodotto_con_parametro_centrale = forme.get("aggregati/calcolo-con-parametro-prodotto.tale", (b"", b""))
+        if prodotto_con_parametro_centrale:
+            carico = 15
+            nome_n = u16(prodotto_con_parametro_centrale, carico + 1)
+            arita = carico + 3 + nome_n
+            mutato = bytearray(prodotto_con_parametro_centrale)
+            mutato[arita] = 0
+            casi_centrali.append(bytes(mutato))
+            riferimento_parametro = prodotto_con_parametro_centrale.find(b"\x0b\x01\x01\x00")
+            if riferimento_parametro >= 0:
+                mutato = bytearray(prodotto_con_parametro_centrale)
+                mutato[riferimento_parametro + 3] = 1
+                casi_centrali.append(bytes(mutato))
+            riferimento_locale = prodotto_con_parametro_centrale.find(b"\x13\x01\x02\x00")
+            if riferimento_locale >= 0:
+                mutato = bytearray(prodotto_con_parametro_centrale)
+                mutato[riferimento_locale + 3] = 1
+                casi_centrali.append(bytes(mutato))
+            chiamata = prodotto_con_parametro_centrale.find(b"\x0c\x01\x00\x00\x01\x01\x01\x01")
+            if chiamata >= 0:
+                mutato = bytearray(prodotto_con_parametro_centrale)
+                mutato[chiamata + 2:chiamata + 4] = (1).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+        _, prodotto_con_due_parametri_centrale = forme.get("aggregati/calcolo-con-due-parametri-prodotto.tale", (b"", b""))
+        if prodotto_con_due_parametri_centrale:
+            carico = 15
+            nome_n = u16(prodotto_con_due_parametri_centrale, carico + 1)
+            arita = carico + 3 + nome_n
+            mutato = bytearray(prodotto_con_due_parametri_centrale)
+            mutato[arita] = 1
+            casi_centrali.append(bytes(mutato))
+            parametro0 = arita + 1
+            parametro1 = parametro0 + 3 + u16(prodotto_con_due_parametri_centrale, parametro0)
+            tipo_parametro1 = parametro1 + 2 + u16(prodotto_con_due_parametri_centrale, parametro1)
+            mutato = bytearray(prodotto_con_due_parametri_centrale)
+            mutato[tipo_parametro1] = 2
+            casi_centrali.append(bytes(mutato))
+            riferimento_parametro1 = prodotto_con_due_parametri_centrale.find(b"\x0b\x01\x01\x01")
+            if riferimento_parametro1 >= 0:
+                mutato = bytearray(prodotto_con_due_parametri_centrale)
+                mutato[riferimento_parametro1 + 3] = 2
+                casi_centrali.append(bytes(mutato))
+            riferimento_locale = prodotto_con_due_parametri_centrale.find(b"\x13\x01\x02\x00")
+            if riferimento_locale >= 0:
+                mutato = bytearray(prodotto_con_due_parametri_centrale)
+                mutato[riferimento_locale + 3] = 1
+                casi_centrali.append(bytes(mutato))
+            chiamata = prodotto_con_due_parametri_centrale.find(b"\x0c\x01\x00\x00\x02\x01\x01\x01\x02")
+            if chiamata >= 0:
+                mutato = bytearray(prodotto_con_due_parametri_centrale)
+                mutato[chiamata + 8] = 1
+                casi_centrali.append(bytes(mutato))
+        _, prodotto_composto_centrale = forme.get("aggregati/calcolo-composto-prodotto.tale", (b"", b""))
+        if prodotto_composto_centrale:
+            chiamata_esterna = prodotto_composto_centrale.find(b"\x0c\x01\x01\x00\x01\x01\x01\x01")
+            chiamata_interna = prodotto_composto_centrale.find(b"\x0c\x01\x00\x00\x02\x01\x01\x01\x02")
+            if chiamata_esterna >= 0:
+                mutato = bytearray(prodotto_composto_centrale)
+                mutato[chiamata_esterna + 2:chiamata_esterna + 4] = (2).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(prodotto_composto_centrale)
+                mutato[chiamata_esterna + 4] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(prodotto_composto_centrale)
+                mutato[chiamata_esterna + 8:chiamata_esterna + 12] = (256).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if chiamata_interna >= 0:
+                mutato = bytearray(prodotto_composto_centrale)
+                mutato[chiamata_interna + 2:chiamata_interna + 4] = (1).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+        _, prodotto_composto_nominato_centrale = forme.get(
+            "aggregati/calcolo-composto-nominato-prodotto.tale", (b"", b"")
+        )
+        if prodotto_composto_nominato_centrale:
+            legame = prodotto_composto_nominato_centrale.rfind(b"\x12\x01\x01\x00")
+            riferimenti = [
+                i for i in range(len(prodotto_composto_nominato_centrale) - 3)
+                if i > legame
+                and prodotto_composto_nominato_centrale[i:i + 4] == b"\x13\x01\x02\x00"
+            ]
+            if legame >= 0:
+                mutato = bytearray(prodotto_composto_nominato_centrale)
+                mutato[legame + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(prodotto_composto_nominato_centrale)
+                mutato[legame + 4:legame + 8] = (38).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(prodotto_composto_nominato_centrale)
+                mutato[legame + 45:legame + 49] = (21).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if len(riferimenti) == 2:
+                mutato = bytearray(prodotto_composto_nominato_centrale)
+                mutato[riferimenti[0] + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(prodotto_composto_nominato_centrale)
+                mutato[riferimenti[1] + 3] = 1
+                casi_centrali.append(bytes(mutato))
+        _, due_risultati_calcolati_centrale = forme.get(
+            "aggregati/due-risultati-calcolati-prodotto.tale", (b"", b"")
+        )
+        if due_risultati_calcolati_centrale:
+            chiamata_esterna = due_risultati_calcolati_centrale.rfind(
+                b"\x0c\x01\x00\x00\x02\x01\x01\x01\x02"
+            )
+            chiamate_interne = [
+                i for i in range(len(due_risultati_calcolati_centrale) - 7)
+                if due_risultati_calcolati_centrale[i:i + 8]
+                == b"\x0c\x01\x01\x00\x01\x01\x01\x01"
+            ]
+            if chiamata_esterna >= 0:
+                mutato = bytearray(due_risultati_calcolati_centrale)
+                mutato[chiamata_esterna + 2:chiamata_esterna + 4] = (2).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_risultati_calcolati_centrale)
+                mutato[chiamata_esterna + 4] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_risultati_calcolati_centrale)
+                mutato[chiamata_esterna + 9:chiamata_esterna + 13] = (17).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if len(chiamate_interne) == 2:
+                mutato = bytearray(due_risultati_calcolati_centrale)
+                mutato[chiamate_interne[0] + 2:chiamate_interne[0] + 4] = (0).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_risultati_calcolati_centrale)
+                mutato[chiamate_interne[1] + 4] = 2
+                casi_centrali.append(bytes(mutato))
+        _, due_risultati_calcolati_nominati_centrale = forme.get(
+            "aggregati/due-risultati-calcolati-nominati-prodotto.tale", (b"", b"")
+        )
+        if due_risultati_calcolati_nominati_centrale:
+            legame0 = due_risultati_calcolati_nominati_centrale.rfind(
+                b"\x12\x01\x01\x00"
+            )
+            legame1 = due_risultati_calcolati_nominati_centrale.rfind(
+                b"\x12\x01\x01\x01"
+            )
+            riferimenti = [
+                i
+                for i in range(len(due_risultati_calcolati_nominati_centrale) - 3)
+                if i > legame1
+                and due_risultati_calcolati_nominati_centrale[i:i + 3]
+                == b"\x13\x01\x02"
+            ]
+            if legame0 >= 0:
+                mutato = bytearray(due_risultati_calcolati_nominati_centrale)
+                mutato[legame0 + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_risultati_calcolati_nominati_centrale)
+                mutato[legame0 + 4:legame0 + 8] = (17).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if legame1 >= 0:
+                mutato = bytearray(due_risultati_calcolati_nominati_centrale)
+                mutato[legame1 + 3] = 0
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_risultati_calcolati_nominati_centrale)
+                mutato[legame1 + 24:legame1 + 28] = (26).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if len(riferimenti) == 2:
+                mutato = bytearray(due_risultati_calcolati_nominati_centrale)
+                mutato[riferimenti[0] + 3] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_risultati_calcolati_nominati_centrale)
+                mutato[riferimenti[1] + 2] = 1
+                casi_centrali.append(bytes(mutato))
+            else:
+                errori.append(
+                    "due-risultati-calcolati-nominati: riferimenti locali non individuati"
+                )
+        _, due_produttori_distinti_centrale = forme.get(
+            "aggregati/due-produttori-distinti-nominati-prodotto.tale", (b"", b"")
+        )
+        if due_produttori_distinti_centrale:
+            legame0 = due_produttori_distinti_centrale.rfind(b"\x12\x01\x01\x00")
+            legame1 = due_produttori_distinti_centrale.rfind(b"\x12\x01\x01\x01")
+            chiamata_produttore1 = due_produttori_distinti_centrale.rfind(
+                b"\x0c\x01\x02\x00\x01\x01\x01\x01"
+            )
+            riferimenti = [
+                i for i in range(len(due_produttori_distinti_centrale) - 3)
+                if i > legame1
+                and due_produttori_distinti_centrale[i:i + 3] == b"\x13\x01\x02"
+            ]
+            if legame0 >= 0:
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[legame0 + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[legame0 + 4:legame0 + 8] = (17).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if legame1 >= 0:
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[legame1 + 3] = 0
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[legame1 + 24:legame1 + 28] = (26).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if chiamata_produttore1 >= 0:
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[chiamata_produttore1 + 2:chiamata_produttore1 + 4] = (4).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+            else:
+                errori.append("due-produttori-distinti: seconda chiamata non individuata")
+            if len(riferimenti) == 2:
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[riferimenti[0] + 3] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_produttori_distinti_centrale)
+                mutato[riferimenti[1] + 2] = 1
+                casi_centrali.append(bytes(mutato))
+            else:
+                errori.append("due-produttori-distinti: riferimenti locali non individuati")
+        _, riuso_risultato_centrale = forme.get(
+            "aggregati/riuso-risultato-fra-procedure-prodotto.tale", (b"", b"")
+        )
+        if riuso_risultato_centrale:
+            legame0 = riuso_risultato_centrale.rfind(b"\x12\x01\x01\x00")
+            legame1 = riuso_risultato_centrale.rfind(b"\x12\x01\x01\x01")
+            chiamata_produttore1 = riuso_risultato_centrale.rfind(
+                b"\x0c\x01\x02\x00\x01\x01\x01\x01"
+            )
+            riferimenti = [
+                i for i in range(len(riuso_risultato_centrale) - 3)
+                if i > legame1
+                and riuso_risultato_centrale[i:i + 3] == b"\x13\x01\x02"
+            ]
+            if legame0 >= 0:
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[legame0 + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[legame0 + 4:legame0 + 8] = (17).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if legame1 >= 0:
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[legame1 + 3] = 0
+                casi_centrali.append(bytes(mutato))
+            if chiamata_produttore1 >= 0:
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[chiamata_produttore1 + 2:chiamata_produttore1 + 4] = (
+                    4
+                ).to_bytes(2, "little")
+                casi_centrali.append(bytes(mutato))
+            else:
+                errori.append("riuso-risultato: seconda chiamata non individuata")
+            if len(riferimenti) == 3:
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[riferimenti[0] + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[riferimenti[1] + 3] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(riuso_risultato_centrale)
+                mutato[riferimenti[2] + 2] = 1
+                casi_centrali.append(bytes(mutato))
+            else:
+                errori.append("riuso-risultato: riferimenti locali non individuati")
+        _, ricomposizione_centrale = forme.get(
+            "aggregati/ricomposizione-due-consumatori-prodotto.tale", (b"", b"")
+        )
+        if ricomposizione_centrale:
+            legame0 = ricomposizione_centrale.rfind(b"\x12\x01\x01\x00")
+            legame1 = ricomposizione_centrale.rfind(b"\x12\x01\x01\x01")
+            legame2 = ricomposizione_centrale.rfind(b"\x12\x01\x01\x02")
+            chiamata_consumatore0 = ricomposizione_centrale.rfind(
+                b"\x0c\x01\x02\x00\x01\x01\x01\x01"
+            )
+            chiamata_consumatore1 = ricomposizione_centrale.rfind(
+                b"\x0c\x01\x03\x00\x01\x01\x01\x01"
+            )
+            riferimenti = [
+                i for i in range(len(ricomposizione_centrale) - 3)
+                if i > legame0
+                and ricomposizione_centrale[i:i + 3] == b"\x13\x01\x02"
+            ]
+            if legame0 >= 0:
+                mutato = bytearray(ricomposizione_centrale)
+                mutato[legame0 + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ricomposizione_centrale)
+                mutato[legame0 + 4:legame0 + 8] = (17).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+            if legame1 >= 0:
+                mutato = bytearray(ricomposizione_centrale)
+                mutato[legame1 + 3] = 0
+                casi_centrali.append(bytes(mutato))
+            if legame2 >= 0:
+                mutato = bytearray(ricomposizione_centrale)
+                mutato[legame2 + 3] = 1
+                casi_centrali.append(bytes(mutato))
+            for chiamata in (chiamata_consumatore0, chiamata_consumatore1):
+                if chiamata >= 0:
+                    mutato = bytearray(ricomposizione_centrale)
+                    mutato[chiamata + 2:chiamata + 4] = (5).to_bytes(2, "little")
+                    casi_centrali.append(bytes(mutato))
+                else:
+                    errori.append("ricomposizione-consumatori: chiamata non individuata")
+            if len(riferimenti) == 4:
+                mutato = bytearray(ricomposizione_centrale)
+                mutato[riferimenti[0] + 3] = 3
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ricomposizione_centrale)
+                mutato[riferimenti[3] + 2] = 1
+                casi_centrali.append(bytes(mutato))
+            else:
+                errori.append("ricomposizione-consumatori: riferimenti locali non individuati")
+        _, ventaglio_condizionale_centrale = forme.get(
+            "nucleo-semantico/ventaglio-condizionale-due-consumatori.tale",
+            (b"", b""),
+        )
+        if ventaglio_condizionale_centrale:
+            alternativa = ventaglio_condizionale_centrale.find(b"\x0f\x01")
+            if alternativa >= 0:
+                dim_condizione = u32(ventaglio_condizionale_centrale, alternativa + 2)
+                posizione_vero_n = alternativa + 6 + dim_condizione
+                dim_vero = u32(ventaglio_condizionale_centrale, posizione_vero_n)
+                inizio_vero = posizione_vero_n + 4
+                posizione_falso_n = inizio_vero + dim_vero
+                dim_falso = u32(ventaglio_condizionale_centrale, posizione_falso_n)
+                inizio_falso = posizione_falso_n + 4
+                chiamata_vera = ventaglio_condizionale_centrale.find(
+                    b"\x0c\x01", inizio_vero, posizione_falso_n
+                )
+                chiamata_falsa = ventaglio_condizionale_centrale.find(
+                    b"\x0c\x01", inizio_falso, inizio_falso + dim_falso
+                )
+                mutato = bytearray(ventaglio_condizionale_centrale)
+                mutato[alternativa + 1] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ventaglio_condizionale_centrale)
+                mutato[alternativa + 2:alternativa + 6] = (dim_condizione + 1).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ventaglio_condizionale_centrale)
+                mutato[posizione_vero_n:posizione_vero_n + 4] = (dim_vero - 1).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ventaglio_condizionale_centrale)
+                mutato[posizione_falso_n:posizione_falso_n + 4] = (dim_falso + 1).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                if chiamata_vera >= 0 and chiamata_falsa >= 0:
+                    mutato = bytearray(ventaglio_condizionale_centrale)
+                    mutato[chiamata_vera + 2:chiamata_vera + 4] = (5).to_bytes(2, "little")
+                    casi_centrali.append(bytes(mutato))
+                    mutato = bytearray(ventaglio_condizionale_centrale)
+                    mutato[chiamata_falsa + 2:chiamata_falsa + 4] = (5).to_bytes(2, "little")
+                    casi_centrali.append(bytes(mutato))
+                    riferimento_vero = ventaglio_condizionale_centrale.find(
+                        b"\x0b\x01\x01\x00", chiamata_vera, posizione_falso_n
+                    )
+                    if riferimento_vero >= 0:
+                        mutato = bytearray(ventaglio_condizionale_centrale)
+                        mutato[riferimento_vero + 3] = 2
+                        casi_centrali.append(bytes(mutato))
+                    else:
+                        errori.append("ventaglio-condizionale: riferimento vero non individuato")
+                    mutato = bytearray(ventaglio_condizionale_centrale)
+                    mutato[chiamata_falsa + 4] = 3
+                    casi_centrali.append(bytes(mutato))
+                else:
+                    errori.append("ventaglio-condizionale: chiamate non individuate")
+            else:
+                errori.append("ventaglio-condizionale: alternativa non individuata")
+        _, risultato_centrale = forme.get(
+            "nucleo-semantico/risultato-errore-interprocedurale.tale",
+            (b"", b""),
+        )
+        if risultato_centrale:
+            costruzione = risultato_centrale.find(b"\x14\x04")
+            recupero = risultato_centrale.find(b"\x15\x01")
+            chiamate_risultato = [
+                posizione
+                for posizione in range(len(risultato_centrale) - 1)
+                if risultato_centrale[posizione:posizione + 2] == b"\x0c\x04"
+            ]
+            if costruzione < 0 or recupero < 0 or len(chiamate_risultato) != 2:
+                errori.append("risultato-interprocedurale: struttura T0Z1 incompleta")
+            else:
+                mutato = bytearray(risultato_centrale)
+                mutato[costruzione + 1] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                mutato[costruzione + 2] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                mutato[costruzione + 3:costruzione + 7] = (5).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                mutato[costruzione + 8] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                mutato[24] = 1
+                casi_centrali.append(bytes(mutato))
+                for chiamata_risultato in chiamate_risultato:
+                    mutato = bytearray(risultato_centrale)
+                    mutato[chiamata_risultato + 1] = 1
+                    casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                mutato[recupero + 1] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                dimensione_risultato = u32(risultato_centrale, recupero + 2)
+                mutato[recupero + 2:recupero + 6] = (
+                    dimensione_risultato + 1
+                ).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_centrale)
+                mutato[-3] = 2
+                casi_centrali.append(bytes(mutato))
+        _, risultato_locale_centrale = forme.get(
+            "nucleo-semantico/risultato-locale-interprocedurale.tale",
+            (b"", b""),
+        )
+        if risultato_locale_centrale:
+            legame_risultato = risultato_locale_centrale.find(b"\x12\x01\x04\x00")
+            riferimento_risultato = risultato_locale_centrale.find(
+                b"\x13\x04\x02\x00", legame_risultato
+            )
+            if legame_risultato < 0 or riferimento_risultato < 0:
+                errori.append("risultato-locale: legame o riferimento non individuato")
+            else:
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[legame_risultato + 1] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[legame_risultato + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[legame_risultato + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[legame_risultato + 4:legame_risultato + 8] = (8).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[legame_risultato + 15:legame_risultato + 19] = (19).to_bytes(4, "little")
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[riferimento_risultato + 1] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[riferimento_risultato + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(risultato_locale_centrale)
+                mutato[riferimento_risultato + 3] = 1
+                casi_centrali.append(bytes(mutato))
+        _, parametro_risultato_centrale = forme.get(
+            "nucleo-semantico/parametro-risultato-interprocedurale.tale",
+            (b"", b""),
+        )
+        if parametro_risultato_centrale:
+            riferimento_parametro = parametro_risultato_centrale.find(
+                b"\x0b\x04\x01\x00"
+            )
+            chiamata_parametro = parametro_risultato_centrale.find(
+                b"\x0c\x01\x02\x00\x01\x04\x01\x01"
+            )
+            riferimento_locale_parametro = parametro_risultato_centrale.find(
+                b"\x13\x04\x02\x00", chiamata_parametro
+            )
+            if (
+                riferimento_parametro < 0
+                or chiamata_parametro < 0
+                or riferimento_locale_parametro < 0
+            ):
+                errori.append("parametro-risultato: riferimenti T0Z1 non individuati")
+            else:
+                mutato = bytearray(parametro_risultato_centrale)
+                mutato[94] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(parametro_risultato_centrale)
+                mutato[riferimento_parametro + 1] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(parametro_risultato_centrale)
+                mutato[riferimento_parametro + 2] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(parametro_risultato_centrale)
+                mutato[chiamata_parametro + 5] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(parametro_risultato_centrale)
+                mutato[riferimento_locale_parametro + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(parametro_risultato_centrale)
+                mutato[riferimento_locale_parametro + 3] = 1
+                casi_centrali.append(bytes(mutato))
+        _, ripiego_parametro_centrale = forme.get(
+            "nucleo-semantico/ripiego-parametro-risultato-interprocedurale.tale",
+            (b"", b""),
+        )
+        if ripiego_parametro_centrale:
+            riferimento_esito = ripiego_parametro_centrale.find(b"\x0b\x04\x01\x00")
+            riferimento_ripiego = ripiego_parametro_centrale.find(b"\x0b\x01\x01\x01")
+            chiamata_mista = ripiego_parametro_centrale.find(
+                b"\x0c\x01\x02\x00\x02\x04\x01\x01\x02"
+            )
+            riferimento_locale = ripiego_parametro_centrale.find(
+                b"\x13\x04\x02\x00", chiamata_mista
+            )
+            if min(
+                riferimento_esito, riferimento_ripiego, chiamata_mista,
+                riferimento_locale,
+            ) < 0:
+                errori.append("ripiego-parametro: riferimenti T0Z1 non individuati")
+            else:
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[104] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[riferimento_esito + 1] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[riferimento_ripiego + 3] = 0
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[chiamata_mista + 4] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[chiamata_mista + 6] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[riferimento_locale + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_parametro_centrale)
+                mutato[-3] = 4
+                casi_centrali.append(bytes(mutato))
+        _, ripiego_calcolato_centrale = forme.get(
+            "nucleo-semantico/ripiego-calcolato-parametro-risultato-interprocedurale.tale",
+            (b"", b""),
+        )
+        if ripiego_calcolato_centrale:
+            parametro_incremento = ripiego_calcolato_centrale.find(
+                b"\x0a\x00incremento\x01"
+            )
+            riferimento_esito = ripiego_calcolato_centrale.find(b"\x0b\x04\x01\x00")
+            riferimento_base = ripiego_calcolato_centrale.find(b"\x0b\x01\x01\x01")
+            riferimento_incremento = ripiego_calcolato_centrale.find(b"\x0b\x01\x01\x02")
+            somma_ripiego = ripiego_calcolato_centrale.find(b"\x0d\x01\x01\x02")
+            chiamata_calcolata = ripiego_calcolato_centrale.find(
+                b"\x0c\x01\x02\x00\x03\x04\x01\x01\x01\x03"
+            )
+            riferimento_locale = ripiego_calcolato_centrale.find(
+                b"\x13\x04\x02\x00", chiamata_calcolata
+            )
+            if min(
+                parametro_incremento, riferimento_esito, riferimento_base,
+                riferimento_incremento,
+                somma_ripiego, chiamata_calcolata, riferimento_locale,
+            ) < 0:
+                errori.append("ripiego-calcolato: riferimenti T0Z1 non individuati")
+            else:
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[parametro_incremento + 12] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[riferimento_base + 3] = 0
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[riferimento_incremento + 3] = 3
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[somma_ripiego + 2] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[chiamata_calcolata + 4] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[chiamata_calcolata + 7] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[riferimento_locale + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_calcolato_centrale)
+                mutato[-3] = 4
+                casi_centrali.append(bytes(mutato))
+        _, ripiego_locale_calcolato_centrale = forme.get(
+            "nucleo-semantico/ripiego-locale-calcolato-parametro-risultato-interprocedurale.tale",
+            (b"", b""),
+        )
+        if ripiego_locale_calcolato_centrale:
+            parametro_incremento = ripiego_locale_calcolato_centrale.find(
+                b"\x0a\x00incremento\x01"
+            )
+            legame_ripiego = ripiego_locale_calcolato_centrale.find(
+                b"\x12\x01\x01\x00"
+            )
+            riferimento_base = ripiego_locale_calcolato_centrale.find(
+                b"\x0b\x01\x01\x01", legame_ripiego
+            )
+            riferimento_incremento = ripiego_locale_calcolato_centrale.find(
+                b"\x0b\x01\x01\x02", legame_ripiego
+            )
+            somma_ripiego = ripiego_locale_calcolato_centrale.find(
+                b"\x0d\x01\x01\x02", legame_ripiego
+            )
+            riferimento_ripiego = ripiego_locale_calcolato_centrale.find(
+                b"\x13\x01\x02\x00", legame_ripiego
+            )
+            chiamata_calcolata = ripiego_locale_calcolato_centrale.find(
+                b"\x0c\x01\x02\x00\x03\x04\x01\x01\x01\x03"
+            )
+            if min(
+                parametro_incremento,
+                legame_ripiego,
+                riferimento_base,
+                riferimento_incremento,
+                somma_ripiego,
+                riferimento_ripiego,
+                chiamata_calcolata,
+            ) < 0:
+                errori.append(
+                    "ripiego-locale-calcolato: riferimenti T0Z1 non individuati"
+                )
+            else:
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[parametro_incremento + 12] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[legame_ripiego + 1] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[legame_ripiego + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[somma_ripiego + 2] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[riferimento_base + 3] = 0
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[riferimento_incremento + 3] = 3
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[riferimento_ripiego + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(ripiego_locale_calcolato_centrale)
+                mutato[chiamata_calcolata + 4] = 2
+                casi_centrali.append(bytes(mutato))
+        _, due_legami_ripiego_centrale = forme.get(
+            "nucleo-semantico/due-legami-ripiego-calcolato-parametro-risultato-interprocedurale.tale",
+            (b"", b""),
+        )
+        if due_legami_ripiego_centrale:
+            parametro_incremento = due_legami_ripiego_centrale.find(
+                b"\x0a\x00incremento\x01"
+            )
+            legame_parziale = due_legami_ripiego_centrale.find(
+                b"\x12\x01\x01\x00"
+            )
+            legame_ripiego = due_legami_ripiego_centrale.find(
+                b"\x12\x01\x01\x01", legame_parziale + 1
+            )
+            riferimento_parziale = due_legami_ripiego_centrale.find(
+                b"\x13\x01\x02\x00", legame_ripiego
+            )
+            riferimento_ripiego = due_legami_ripiego_centrale.find(
+                b"\x13\x01\x02\x01", riferimento_parziale + 1
+            )
+            somma_parziale = due_legami_ripiego_centrale.find(
+                b"\x0d\x01\x01\x02", legame_parziale
+            )
+            chiamata_calcolata = due_legami_ripiego_centrale.find(
+                b"\x0c\x01\x02\x00\x03\x04\x01\x01\x01\x03"
+            )
+            if min(
+                parametro_incremento,
+                legame_parziale,
+                legame_ripiego,
+                riferimento_parziale,
+                riferimento_ripiego,
+                somma_parziale,
+                chiamata_calcolata,
+            ) < 0:
+                errori.append("due-legami-ripiego: riferimenti T0Z1 non individuati")
+            else:
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[parametro_incremento + 12] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[legame_parziale + 1] = 4
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[legame_parziale + 3] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[legame_ripiego + 3] = 0
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[riferimento_parziale + 2] = 1
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[riferimento_ripiego + 3] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[somma_parziale + 2] = 2
+                casi_centrali.append(bytes(mutato))
+                mutato = bytearray(due_legami_ripiego_centrale)
+                mutato[chiamata_calcolata + 4] = 2
+                casi_centrali.append(bytes(mutato))
         for indice, caso in enumerate(casi_centrali):
             try:
                 decodifica(caso)
@@ -1094,9 +6472,9 @@ def main() -> int:
         encoding="utf-8",
     )
     print(f"OK  prodotto Seed: {len(forme)} T0Z1 equivalenti alla TALE-0 centrale")
-    print("OK  percorso diretto TALE → T0Z1: canone equivalente, due varianti accettate e cinque forme fuori profilo rifiutate")
-    print("OK  32 ingressi sorgente/T0F1/T0S1/T0D1/T0A1/T0K1 ostili e 12 T0Z1 ostili rifiutati")
-    print(f"OK  canone T0Z1 deterministico: {len(canone)} byte, sorgente escluso")
+    print("OK  percorsi TALE → T0Z1: trentasei prodotti diretti e cinquantasette varianti dirette; T0K1 resta solo oracolo storico del ventaglio condizionale")
+    print("OK  357 controlli sorgente/T0F1/T0S1/T0D1/T0A1/T0K1 ostili e 243 T0Z1 ostili rifiutati")
+    print(f"OK  riferimento T0Z1 deterministico: {len(canone)} byte, sorgente escluso")
     return 0
 
 

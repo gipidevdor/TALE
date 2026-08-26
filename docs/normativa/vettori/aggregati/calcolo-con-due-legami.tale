@@ -1,0 +1,5 @@
+procedura principale() restituisce Intero.
+  sia base: Intero = 20.
+  sia scarto: Intero = base più 2.
+  sia dati: Vettore = vettore(base più scarto, scarto per 1).
+  restituisce elemento(dati, 0, 0).

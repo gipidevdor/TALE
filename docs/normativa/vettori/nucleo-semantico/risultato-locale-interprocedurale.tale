@@ -1,0 +1,7 @@
+funzione tenta() restituisce RisultatoIntero.
+  restituisce errore(7).
+funzione inoltra() restituisce RisultatoIntero.
+  restituisce tenta().
+funzione principale() restituisce Intero.
+  sia esito: RisultatoIntero = inoltra().
+  restituisce recupera(esito, 42).
