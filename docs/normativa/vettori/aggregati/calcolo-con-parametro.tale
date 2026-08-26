@@ -1,0 +1,7 @@
+procedura calcola(base: Intero) restituisce Intero.
+  sia scarto: Intero = base più 2.
+  sia dati: Vettore = vettore(base più scarto, scarto).
+  restituisce elemento(dati, 0, 0).
+
+procedura principale() restituisce Intero.
+  restituisce calcola(20).

@@ -4,7 +4,7 @@ titolo: "Riuso del prodotto locale nei confini centrali"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-17
-aggiornata: 2026-08-17
+aggiornata: 2026-08-25
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -32,7 +32,7 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-17 |
+| Creata / aggiornata | 2026-08-17 / 2026-08-25 |
 | Discussione | — |
 | Richiede | PNT-0001, PNT-0319, PNT-0324, PNT-0365, PNT-0366, PNT-0369, PNT-0373 |
 | Grado | G2 |
@@ -119,7 +119,8 @@ T0Z1, RIG1, TALO e Mach-O coincidono byte per byte con gli oracoli. Il corpus
 centrale sale a trentadue forme. Il decodificatore rifiuta legami con indice
 non canonico e riferimenti fuori ambito; il migratore rifiuta proiezioni
 ripetute. Gli artefatti seedbc restano entro 65.536 byte: il prodotto
-transitorio più ampio del percorso misura 61.892 byte.
+transitorio più ampio del percorso misura 64.304 byte dopo le estensioni
+condivise del frontend e dell'abbassatore fino a PNT-0385.
 
 ## 8. Rischi e interazioni
 

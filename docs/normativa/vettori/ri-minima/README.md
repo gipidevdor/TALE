@@ -14,7 +14,7 @@ di fondazione e l'oracolo devono produrre gli stessi 421 byte; la parte
 posteriore consuma il formato direttamente, senza ricostruire TALE-0.
 
 Lo stesso riferimento costituisce il confine riproducibile fra
-`talec-ri-minima.seedbc` (49.792 byte) e
+`talec-ri-minima.seedbc` (50.559 byte) e
 `talec-ri-minima-backend-e2e.seedbc` (30.495 byte). La prova sulla macchina di
 fondazione usa l'uscita del primo stadio come file esterno dell'involucro
 seedbc del secondo e verifica che il Mach-O coincida con il prodotto

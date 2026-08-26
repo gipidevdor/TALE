@@ -4,7 +4,7 @@ titolo: "Codifica binaria della TALE-0 semantica v1"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-17
+aggiornata: 2026-08-26
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -29,12 +29,12 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 / 2026-08-17 |
+| Creata / aggiornata | 2026-08-16 / 2026-08-26 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0006, PNT-0318, PNT-0363 |
 | Grado | G2 |
-| Stato attuativo | Produttore Seed per procedure, funzioni pure, applicazioni, alternative, sottrazione provata, prodotto e ricorsione diretta o mutua disciplinata |
+| Stato attuativo | Produttore Seed per procedure, funzioni pure, applicazioni, alternative, sottrazione provata, prodotti con ambienti locali e parametrici distinti, ricorsione disciplinata e risultato d'errore chiuso |
 
 ## 2. Abstract
 
@@ -112,8 +112,8 @@ l'ordine semantico del modulo e ne determina gli indici.
 | 15 | alternativa: tipo, condizione e due rami dimensionati |
 | 16 | prodotto PNT-0372: tipo `3`, arità `2`, componenti dimensionate |
 | 17 | accesso totalizzato PNT-0372: tipo `1`, prodotto, indice e ripiego dimensionati |
-| 18 | legame composto PNT-0374: tipo risultato `1`, tipo legato `3`, indice, inizializzatore e corpo dimensionati |
-| 19 | riferimento locale PNT-0374: tipo `3`, categoria `2`, indice `u8` |
+| 18 | legame locale PNT-0374/0379…0389: tipo risultato `1`, tipo legato `1` o `3`, indice, inizializzatore e corpo dimensionati |
+| 19 | riferimento locale PNT-0374/0379…0389: tipo `1` o `3`, categoria `2`, indice `u8` |
 
 L'operatore `1` è la somma; l'operatore `2` è la sottrazione controllata, ammessa
 nel profilo iniziale soltanto fra due letterali quando il sinistro non è minore
@@ -121,7 +121,21 @@ del destro; l'operatore `3` è il prodotto nel profilo compatibile PNT-0367.
 Ogni applicazione ripete tipi dei parametri e del
 risultato, quindi la firma può essere verificata senza consultare il sorgente.
 I riferimenti locali generali per nome non sono ammessi nel profilo iniziale;
-PNT-0374 assegna un indice risolto al solo legame composto ristretto.
+PNT-0374 assegna un indice risolto al solo legame composto ristretto;
+PNT-0379 riusa i medesimi tag per un solo legame `Intero` precedente al
+prodotto; PNT-0380 annida due legami contigui di indice zero e uno; PNT-0381
+combina il primo profilo con riferimento a parametro e applicazione già
+codificati; PNT-0382 usa le stesse forme con due parametri e due argomenti;
+PNT-0383 annida l'applicazione binaria esistente in un'applicazione unaria;
+PNT-0384 usa il risultato come inizializzatore del legame 18 e due riferimenti
+19 come operandi dell'operazione 13; PNT-0385 compone tre applicazioni 12 e
+mantiene distinti i due risultati interni come argomenti della terza; PNT-0386
+annida due legami 18 e usa due riferimenti 19 distinti negli stessi argomenti;
+PNT-0387 distingue le procedure produttrici e PNT-0388 usa il riferimento zero
+anche come argomento della seconda procedura; PNT-0389 annida tre legami e usa
+il riferimento zero presso due consumatori, poi i riferimenti uno e due presso
+il ricompositore.
+Nessuna di queste proposte cambia la codifica.
 
 ### 5.4 Conversione iniziale
 
@@ -140,6 +154,21 @@ stesse forme 16 e 17 senza nuovi codici.
 PNT-0374 ammette due accessi complementari allo stesso vettore: conserva una
 sola forma 16 mediante il legame 18 e due riferimenti locali 19, poi abbassa
 entrambi gli accessi senza duplicare la costruzione RIG1.
+PNT-0378 conserva due espressioni aritmetiche pure nelle componenti del
+prodotto; PNT-0379 aggiunge un legame `Intero` di indice zero e riferimenti
+locali tipati nelle stesse componenti. PNT-0380 aggiunge un secondo legame di
+indice uno, il cui inizializzatore può leggere il primo. PNT-0381 aggiunge una
+procedura unaria chiamata da `principale` e mantiene distinti gli indici di
+parametro e locale. PNT-0382 porta l'arità a due e mantiene ordinati entrambi
+i riferimenti e gli argomenti; PNT-0383 aggiunge una seconda procedura e annida
+le due applicazioni; PNT-0384 conserva quel nodo nel legame scalare esistente e
+lo riusa con due riferimenti locali; PNT-0385 combina tre applicazioni esistenti
+e conserva due valori calcolati come argomenti ordinati; PNT-0386 conserva
+prima quei valori in due legami scalari distinti; PNT-0387 distingue anche le
+due procedure produttrici; PNT-0388 riusa il primo riferimento presso il
+secondo produttore e la chiamata finale; PNT-0389 riusa lo stesso riferimento
+presso due consumatori e ricompone i risultati nei due riferimenti successivi,
+senza nuovi tag.
 
 ## 6. Proprietà
 
@@ -154,19 +183,29 @@ codifica non è una RI e non descrive ordine dei blocchi, registri o indirizzi.
    una sottrazione letterale provata, una ricorsione diretta disciplinata, una
    componente mutuamente ricorsiva di tre funzioni, una riduzione ricorsiva
    ramificata, un corpo con due destinazioni ricorsive, una chiamata aciclica in
-   avanti, due riduzioni ricorsive composte e il fattoriale moltiplicativo
-   e i prodotti centrale diretto, nominato e riusato producono trentadue `T0Z1`
-   equivalenti all'oracolo.
+   avanti, due riduzioni ricorsive composte, il fattoriale moltiplicativo e i
+   prodotti centrale diretto, nominato, riusato, con componenti calcolate,
+   dipendenti da uno o due legami interi oppure da uno o due parametri e legame,
+   incluso il risultato binario composto in una chiamata unaria direttamente o
+   conservato in un legame e riusato due volte, oppure due risultati unari
+   passati come argomenti distinti direttamente o tramite due legami, anche se
+   provenienti da procedure diverse, incluso il primo risultato riusato da due
+   chiamate successive e il diamante con due risultati derivati ricomposti,
+   più il ventaglio condizionale con due chiamate in rami esclusivi e il
+   risultato d'errore interprocedurale con recupero esplicito,
+   producono quarantasei `T0Z1` equivalenti
+   all'oracolo.
 2. Due produzioni Seed dello stesso ingresso coincidono byte per byte.
 3. Il canone costruito in seedbc sulla macchina Seed coincide con l'interprete.
 4. Firma, profilo, troncamento, etichetta, tipo, indice parametro, chiamata,
-   prodotto statico oltre `u16`, tre accessi T0D1, cinque T0A1 e dodici T0Z1 fuori profilo
+   prodotto statico oltre `u16`, tre accessi T0D1, cinque T0A1 e ottantotto T0Z1 fuori profilo
    sono rifiutati.
 5. Il documento decodificato non contiene il testo sorgente né scostamenti in esso.
 
 ## 8. Rischi e interazioni
 
-Il profilo non copre ancora legami locali generali o corpi ricorsivi diversi dalla forma
+Il profilo non copre ancora legami locali generali oltre il caso scalare
+ristretto di PNT-0379…0389 o corpi ricorsivi diversi dalla forma
 protetta con al massimo due destinazioni e dalle sue
 catene di somme o prodotti scalari. Non va
 presentato come attuazione completa di PNT-0363. La
@@ -192,7 +231,7 @@ o come decremento unitario dell'arco ricorsivo,
 applicazioni, uguaglianza, alternativa pura e ricorsione unaria protetta diretta
 o mutua in una componente ciclica funzionale, con una o più chiamate verso non
 più di due destinazioni, anche composte con catene di somme o prodotti scalari;
-sono esclusi i legami locali.
+sono esclusi i legami locali salvo i profili scalari ristretti di PNT-0379…0389.
 
 ## 11. Domande aperte
 
@@ -202,5 +241,6 @@ sono esclusi i legami locali.
 
 ## 12. Riferimenti
 
-PNT-0001 §50.5; PNT-0006; PNT-0318 e PNT-0363 (Bozze);
+PNT-0001 §50.5; PNT-0006; PNT-0318, PNT-0363, PNT-0367 e
+PNT-0372…0392 (Bozze);
 `docs/agentic/policy-evidenze.md`.

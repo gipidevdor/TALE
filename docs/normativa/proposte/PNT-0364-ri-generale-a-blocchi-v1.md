@@ -4,7 +4,7 @@ titolo: "RI generale a blocchi v1"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-17
+aggiornata: 2026-08-26
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -30,12 +30,12 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 / 2026-08-17 |
+| Creata / aggiornata | 2026-08-16 / 2026-08-26 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0003, PNT-0350, PNT-0361, PNT-0363 |
 | Grado | G2 |
-| Stato attuativo | Oracolo e prodotto Seed separato completi fino a diagnostica TRG1, Mach-O pre-firma ed esecuzione Fibonacci 55 / fattoriale 120 |
+| Stato attuativo | Oracolo e prodotto Seed separato completi fino a diagnostica TRG1, Mach-O pre-firma ed esecuzione Fibonacci 55 / fattoriale 120 / risultati 42 e 24 |
 
 ## 2. Abstract
 
@@ -165,7 +165,24 @@ Mach-O pre-firma.
 Le diagnostiche dei confini RIG1 e TALO sono strutturate da PNT-0366. PNT-0368
 propone valori fra blocchi e parametri di blocco; PNT-0371 collega il prodotto
 locale al sottoinsieme sorgente statico; PNT-0372 conserva inoltre la categoria
-di procedura senza effetti. La provenienza autenticata resta un'estensione
+di procedura senza effetti. PNT-0378 conserva componenti calcolate nel prodotto,
+PNT-0379 ne condivide un valore scalare già risolto, PNT-0380 compone due
+valori scalari dipendenti, PNT-0381 mantiene distinti parametro e legame locale
+e PNT-0382 distingue due posizioni parametriche attraverso una chiamata
+binaria. PNT-0383 inoltra il risultato della chiamata binaria a una seconda
+chiamata unaria; PNT-0384 conserva il risultato composto in un legame locale e
+lo riusa due volte senza duplicare le chiamate; PNT-0385 conserva due risultati
+unari distinti come argomenti ordinati della chiamata binaria esterna;
+PNT-0386 elimina due legami distinti soltanto dopo aver associato a ciascuno il
+relativo valore virtuale; PNT-0387 conserva produttori distinti e PNT-0388 usa
+il valore virtuale del primo risultato in due chiamate successive; PNT-0389 lo
+inoltra a due consumatori distinti e ricompone i valori virtuali derivati;
+PNT-0390 usa invece due blocchi esclusivi che leggono lo stesso parametro
+formale e confluiscono in un parametro di unione; PNT-0391 ne conserva la RI
+invariata rimuovendo T0K1 dal solo confine anteriore osservabile; PNT-0392 usa
+la somma binaria come risultato di funzione, la conserva fra chiamate e la
+analizza totalmente in due blocchi con parametro. La
+provenienza autenticata resta un'estensione
 successiva.
 
 ## 10. Profili
@@ -182,5 +199,6 @@ procedure soltanto con effetti vuoti.
 
 ## 12. Riferimenti
 
-PNT-0001 §§40, 50.5; PNT-0003; PNT-0350, PNT-0360, PNT-0361, PNT-0363, PNT-0366, PNT-0367, PNT-0368, PNT-0369, PNT-0370, PNT-0371, PNT-0372, PNT-0373 e PNT-0374
+PNT-0001 §§40, 50.5; PNT-0003; PNT-0350, PNT-0360, PNT-0361, PNT-0363,
+PNT-0366…0392
 (Bozze); `docs/agentic/policy-evidenze.md`.

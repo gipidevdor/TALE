@@ -64,6 +64,9 @@ jobs:
       - name: Verifica TALE-0 semantica prodotta in Seed
         run: make verifica-tale0-semantica-seed
 
+      - name: Verifica RI generale prodotta, validata e abbassata in Seed
+        run: make verifica-rig1-seed
+
       - name: Verifica abbassa host (E3; ≠ seed-vm)
         run: make verifica-abbassa-host
 
@@ -124,6 +127,9 @@ jobs:
       - name: Verifica TALE-0 semantica prodotta in Seed su macOS
         run: make verifica-tale0-semantica-seed
 
+      - name: Verifica RI generale prodotta, validata e abbassata in Seed su macOS
+        run: make verifica-rig1-seed
+
       - name: Verifica abbassa host su macOS
         run: make verifica-abbassa-host
 
@@ -149,6 +155,10 @@ jobs:
       - name: Prova produttore T0Z1 sulla macchina Seed
         if: runner.os == 'macOS' && runner.arch == 'ARM64'
         run: make prova-talec-tale0-semantica-vm
+
+      - name: Prova catena RIG1 completa sulla macchina Seed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-talec-rig1-vm
 
       # C3e: smoke VM seedbc (target da C3c/C3d). Falliscono onesti finché assenti.
       # TOOLCHAIN_READY creato dall'orchestratore C3 solo dopo smoke verdi (non in questo job).

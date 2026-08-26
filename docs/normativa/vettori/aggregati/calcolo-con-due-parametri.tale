@@ -1,0 +1,7 @@
+procedura calcola(base: Intero, incremento: Intero) restituisce Intero.
+  sia totale: Intero = base più incremento.
+  sia dati: Vettore = vettore(totale più base, incremento).
+  restituisce elemento(dati, 0, 0).
+
+procedura principale() restituisce Intero.
+  restituisce calcola(17, 8).

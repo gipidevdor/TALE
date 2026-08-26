@@ -4,7 +4,7 @@ titolo: "TALE-0 semantica v1"
 stato: Bozza
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-26
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -29,12 +29,12 @@ grado: G2
 | Stato | Bozza |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
+| Creata / aggiornata | 2026-08-16 / 2026-08-26 |
 | Discussione | — |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0013, PNT-0361, PNT-0362 |
 | Grado | G2 |
-| Stato attuativo | Forma testuale completa nell'oracolo; `T0Z1` PNT-0365/0367/0372…0374 nel prodotto Seed, inclusi prodotto diretto, nominato e riusato |
+| Stato attuativo | Forma testuale completa nell'oracolo; `T0Z1` PNT-0365/0367/0372…0392 nel prodotto Seed, inclusi prodotti diretti, parametri, legami locali, composizione fra chiamate, riuso, ricomposizione, ventaglio condizionale e risultato d'errore interprocedurali; T0K1 resta oracolo storico |
 
 ## 2. Abstract
 
@@ -105,8 +105,12 @@ il testo naturale come fonte del significato dopo la risoluzione.
 
 Forma deterministica, tipata, risolta, indipendente dalla piattaforma e
 abbassabile in più RI. La codifica binaria candidata `T0Z1` di PNT-0365,
-estesa dai profili PNT-0367 e PNT-0372…0374, copre il primo sottoinsieme di prodotto e legame composto;
-somma e memoria restano assenti.
+estesa dai profili PNT-0367 e PNT-0372…0392, copre il primo sottoinsieme di
+prodotto, il legame composto, fino a tre legami interi risolti usati nelle
+componenti e risultati di chiamate composte o di procedure distinte, conservati,
+condivisi, ricomposti, instradati in rami esclusivi o usati direttamente; il
+profilo chiuso PNT-0392 aggiunge `Risultato[Intero,Intero]`, costruzione e
+recupero espliciti. Memoria e somme generali restano assenti.
 
 ## 7. Verifica
 
@@ -141,4 +145,4 @@ ammessi senza reinterpretarli.
 ## 12. Riferimenti
 
 PNT-0001 §50.5; PNT-0318…0328, PNT-0350, PNT-0361, PNT-0362,
-PNT-0365, PNT-0367 e PNT-0372…0374 (Bozze).
+PNT-0365, PNT-0367 e PNT-0372…0392 (Bozze).

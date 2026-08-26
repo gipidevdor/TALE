@@ -138,6 +138,10 @@ parametri e risultati composti richiedono incrementi separati. Una forma
 centrale generale di legame diventa giustificata quando il nome non è più
 eliminabile senza duplicare calcolo o identità.
 
+PNT-0376 propone di produrre direttamente la stessa T0Z1 dal sorgente per il
+percorso candidato, lasciando la migrazione T0A1 qui definita come radice
+storica e oracolo byte-identico.
+
 ## 10. Profili
 
 Un solo vettore locale binario di letterali `Intero`, un solo accesso statico,
@@ -153,4 +157,5 @@ limiti di valori virtuali e frame composto di PNT-0369.
 ## 12. Riferimenti
 
 PNT-0001 (Accettata); PNT-0319, PNT-0324, PNT-0365, PNT-0366, PNT-0369,
-PNT-0372 e questa proposta (Bozze); `docs/agentic/policy-evidenze.md`.
+PNT-0372, PNT-0376 e questa proposta (Bozze);
+`docs/agentic/policy-evidenze.md`.

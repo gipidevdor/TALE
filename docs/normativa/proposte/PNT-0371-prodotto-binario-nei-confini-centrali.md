@@ -111,7 +111,8 @@ produzione nella parte anteriore Seed passando dalla forma storica `T0D1`.
 ## 9. Evoluzione e compatibilità
 
 PNT-0372 propone codici T0Z1 compatibili e la categoria di procedura RIG1,
-senza cambiare le forme qui definite. Un indice dinamico richiederà una
+senza cambiare le forme qui definite; PNT-0377 produce direttamente la stessa
+T0Z1 dal sorgente. Un indice dinamico richiederà una
 operazione RI totalizzata o un abbassamento a controllo di flusso. Legami e
 firme composte richiederanno un contratto separato per ambiti, copie e ABI.
 
@@ -129,5 +130,5 @@ composto di PNT-0369. Escluso dai profili stabili.
 
 ## 12. Riferimenti
 
-PNT-0001 (Accettata); PNT-0323, PNT-0363, PNT-0364, PNT-0369 e questa proposta
-(Bozze); `docs/agentic/policy-evidenze.md`.
+PNT-0001 (Accettata); PNT-0323, PNT-0363, PNT-0364, PNT-0369, PNT-0377 e
+questa proposta (Bozze); `docs/agentic/policy-evidenze.md`.

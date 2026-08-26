@@ -417,7 +417,20 @@ def main() -> int:
     positivi += [(p, "TalecControlloFrontend") for p in sorted(VETTORI_CONTROLLO.glob("*.tale"))]
     positivi += [(p, "TalecIterazioneFrontend") for p in sorted(VETTORI_ITERAZIONE.glob("*.tale"))]
     positivi += [(p, "TalecDatiFrontend") for p in sorted(VETTORI_DATI.glob("*.tale"))]
-    positivi += [(p, "TalecAggregatiFrontend") for p in sorted(VETTORI_AGGREGATI.glob("*.tale"))]
+    positivi += [
+        (p, "TalecAggregatiFrontend")
+        for p in sorted(VETTORI_AGGREGATI.glob("*.tale"))
+        if p.name not in {
+            "calcolo-binario.tale", "calcolo-con-legame.tale",
+            "calcolo-con-due-legami.tale", "calcolo-con-parametro.tale",
+            "calcolo-con-due-parametri.tale", "calcolo-composto.tale",
+            "calcolo-composto-nominato.tale", "due-risultati-calcolati.tale",
+            "due-risultati-calcolati-nominati.tale",
+            "due-produttori-distinti-nominati.tale",
+            "riuso-risultato-fra-procedure.tale",
+            "ricomposizione-due-consumatori.tale",
+        }
+    ]
     positivi += [(p, "TalecPassaggioAggregatiFrontend") for p in sorted(VETTORI_PASSAGGIO.glob("*.tale"))]
     positivi += [(p, "TalecMemoriaFrontend") for p in sorted(VETTORI_MEMORIA.glob("*.tale"))]
     positivi += [(p, "TalecPrestitiFrontend") for p in sorted(VETTORI_PRESTITI.glob("*.tale"))]

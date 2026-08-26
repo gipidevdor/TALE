@@ -105,6 +105,20 @@ class Chiamata:
 
 
 @dataclass(frozen=True)
+class Risultato:
+    variante: str
+    contenuto: "Espressione"
+    token: Token
+
+
+@dataclass(frozen=True)
+class Recupero:
+    risultato: "Espressione"
+    ripiego: "Espressione"
+    token: Token
+
+
+@dataclass(frozen=True)
 class Selezione:
     confronto_sinistro: "Espressione"
     confronto_destro: "Espressione"
@@ -122,7 +136,7 @@ class Coppia:
 
 @dataclass(frozen=True)
 class Vettore:
-    elementi: tuple[Letterale, ...]
+    elementi: tuple["Espressione", ...]
     token: Token
 
 
@@ -146,7 +160,35 @@ class Elemento:
     token: Token
 
 
-Espressione = Letterale | Nome | Somma | Sottrazione | Prodotto | Chiamata | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
+Espressione = Letterale | Nome | Somma | Sottrazione | Prodotto | Chiamata | Risultato | Recupero | Selezione | Coppia | Vettore | Presta | Lunghezza | Elemento
+
+
+def componente_vettore_calcolata(expr: Espressione) -> bool:
+    if isinstance(expr, (Letterale, Nome)):
+        return True
+    if isinstance(expr, (Somma, Sottrazione, Prodotto)):
+        return componente_vettore_calcolata(expr.sinistro) and componente_vettore_calcolata(expr.destro)
+    return False
+
+
+def componente_vettore_costante(expr: Espressione) -> bool:
+    if isinstance(expr, Letterale):
+        return True
+    if isinstance(expr, (Somma, Sottrazione, Prodotto)):
+        return componente_vettore_costante(expr.sinistro) and componente_vettore_costante(expr.destro)
+    return False
+
+
+def valore_componente_costante(expr: Espressione) -> int:
+    if isinstance(expr, Letterale):
+        return expr.valore
+    if isinstance(expr, Somma):
+        return valore_componente_costante(expr.sinistro) + valore_componente_costante(expr.destro)
+    if isinstance(expr, Sottrazione):
+        return valore_componente_costante(expr.sinistro) - valore_componente_costante(expr.destro)
+    if isinstance(expr, Prodotto):
+        return valore_componente_costante(expr.sinistro) * valore_componente_costante(expr.destro)
+    raise AssertionError("componente del vettore non costante")
 
 
 @dataclass(frozen=True)
@@ -435,8 +477,10 @@ class Parser:
                 raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "coppia richiede due letterali Intero")
             return Coppia(args[0], args[1], tok)
         if tok.testo == "vettore":
-            if not 1 <= len(args) <= 4 or not all(isinstance(a, Letterale) for a in args):
-                raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "vettore richiede da uno a quattro letterali Intero")
+            tutte_letterali = all(isinstance(a, Letterale) for a in args)
+            calcolato_binario = len(args) == 2 and all(componente_vettore_calcolata(a) for a in args)
+            if not 1 <= len(args) <= 4 or not (tutte_letterali or calcolato_binario):
+                raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "vettore richiede letterali Intero o due componenti aritmetiche pure con nomi")
             return Vettore(tuple(args), tok)
         if tok.testo == "presta":
             if len(args) != 1 or not isinstance(args[0], Nome):
@@ -450,11 +494,172 @@ class Parser:
             if len(args) != 3 or not isinstance(args[0], (Coppia, Nome)):
                 raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", tok, "elemento richiede struttura, indice e ripiego")
             return Elemento(args[0], args[1], args[2], tok)
+        if tok.testo in ("successo", "errore"):
+            if len(args) != 1:
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-001", tok, f"{tok.testo} richiede un contenuto")
+            return Risultato(tok.testo, args[0], tok)
+        if tok.testo == "recupera":
+            if len(args) != 2:
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-001", tok, "recupera richiede risultato e ripiego")
+            return Recupero(args[0], args[1], tok)
         return Chiamata(tok.testo, tuple(args), tok)
 
 
 def analizza(testo: str) -> tuple[Procedura, ...]:
     return Parser(lessico(testo)).programma()
+
+
+def produttore_risultato_parametrico(proc: Procedura) -> bool:
+    """Riconosce una verifica unaria PNT-0409 con esito dipendente dall'ingresso."""
+    if (
+        proc.categoria != "funzione"
+        or len(proc.parametri) != 1
+        or proc.parametri[0].tipo != "Intero"
+        or proc.tipo_risultato != "RisultatoIntero"
+        or proc.locali
+        or not isinstance(proc.corpo, Selezione)
+    ):
+        return False
+    parametro = proc.parametri[0]
+    corpo = proc.corpo
+    return (
+        isinstance(corpo.confronto_sinistro, Nome)
+        and corpo.confronto_sinistro.nome == parametro.nome
+        and isinstance(corpo.confronto_destro, Letterale)
+        and corpo.confronto_destro.valore == 0
+        and isinstance(corpo.valore_vero, Risultato)
+        and corpo.valore_vero.variante == "successo"
+        and isinstance(corpo.valore_vero.contenuto, Letterale)
+        and isinstance(corpo.valore_falso, Risultato)
+        and corpo.valore_falso.variante == "errore"
+        and isinstance(corpo.valore_falso.contenuto, Nome)
+        and corpo.valore_falso.contenuto.nome == parametro.nome
+    )
+
+
+def produttore_risultato_confronto_fase(proc: Procedura) -> bool:
+    """Riconosce una verifica binaria PNT-0410 su atteso e osservato."""
+    if (
+        proc.categoria != "funzione"
+        or len(proc.parametri) != 2
+        or any(parametro.tipo != "Intero" for parametro in proc.parametri)
+        or proc.tipo_risultato != "RisultatoIntero"
+        or proc.locali
+        or not isinstance(proc.corpo, Selezione)
+    ):
+        return False
+    atteso, osservato = proc.parametri
+    corpo = proc.corpo
+    return (
+        atteso.nome == "atteso"
+        and osservato.nome == "osservato"
+        and isinstance(corpo.confronto_sinistro, Nome)
+        and corpo.confronto_sinistro.nome == osservato.nome
+        and isinstance(corpo.confronto_destro, Nome)
+        and corpo.confronto_destro.nome == atteso.nome
+        and isinstance(corpo.valore_vero, Risultato)
+        and corpo.valore_vero.variante == "successo"
+        and isinstance(corpo.valore_vero.contenuto, Letterale)
+        and isinstance(corpo.valore_falso, Risultato)
+        and corpo.valore_falso.variante == "errore"
+        and isinstance(corpo.valore_falso.contenuto, Nome)
+        and corpo.valore_falso.contenuto.nome == osservato.nome
+    )
+
+
+def verifiche_con_osservazioni_calcolate(proc: Procedura) -> bool:
+    """Riconosce il solo inoltro PNT-0411 con osservazioni da chiamate."""
+    if (
+        proc.nome != "principale"
+        or proc.parametri
+        or len(proc.locali) != 2
+        or any(locale.tipo != "RisultatoIntero" for locale in proc.locali)
+    ):
+        return False
+    primo, secondo = proc.locali
+    corpo = proc.corpo
+    inizializzatori = (primo.inizializzatore, secondo.inizializzatore)
+    if not all(
+        isinstance(inizializzatore, Chiamata)
+        and len(inizializzatore.argomenti) == 2
+        and isinstance(inizializzatore.argomenti[0], Letterale)
+        and isinstance(inizializzatore.argomenti[1], Chiamata)
+        and not inizializzatore.argomenti[1].argomenti
+        for inizializzatore in inizializzatori
+    ):
+        return False
+    return (
+        inizializzatori[0].nome != inizializzatori[1].nome
+        and inizializzatori[0].argomenti[1].nome
+        != inizializzatori[1].argomenti[1].nome
+        and isinstance(corpo, Chiamata)
+        and corpo.nome == "gestisce"
+        and len(corpo.argomenti) == 3
+        and all(isinstance(argomento, Nome) for argomento in corpo.argomenti[:2])
+        and corpo.argomenti[0].nome == primo.nome
+        and corpo.argomenti[1].nome == secondo.nome
+        and isinstance(corpo.argomenti[2], Letterale)
+    )
+
+
+def osservazione_fase_calcolata(proc: Procedura) -> bool:
+    """Riconosce una fase PNT-0411 nullaria con osservazione somma."""
+    return (
+        proc.categoria == "funzione"
+        and not proc.parametri
+        and proc.tipo_risultato == "Intero"
+        and not proc.locali
+        and isinstance(proc.corpo, Somma)
+        and isinstance(proc.corpo.sinistro, Letterale)
+        and isinstance(proc.corpo.destro, Letterale)
+    )
+
+
+def due_componenti_unione_parametro_risultato(proc: Procedura) -> bool:
+    """Riconosce il profilo chiuso PNT-0404 senza ampliare i locali generali."""
+    if (
+        len(proc.parametri) != 3
+        or [parametro.tipo for parametro in proc.parametri]
+        != ["RisultatoIntero", "Intero", "Intero"]
+        or len(proc.locali) != 4
+        or any(locale.tipo != "Intero" for locale in proc.locali)
+    ):
+        return False
+    risultato, base, incremento = proc.parametri
+    scelto, passo, ripiego, totale = proc.locali
+    selezione_scelto = scelto.inizializzatore
+    selezione_passo = passo.inizializzatore
+
+    def riferimento(espressione: Espressione, nome: str) -> bool:
+        return isinstance(espressione, Nome) and espressione.nome == nome
+
+    def somma(espressione: Espressione, sinistro: str, destro: str) -> bool:
+        return (
+            isinstance(espressione, Somma)
+            and riferimento(espressione.sinistro, sinistro)
+            and riferimento(espressione.destro, destro)
+        )
+
+    def stessa_condizione(selezione: Espressione) -> bool:
+        return (
+            isinstance(selezione, Selezione)
+            and riferimento(selezione.confronto_sinistro, incremento.nome)
+            and riferimento(selezione.confronto_destro, base.nome)
+        )
+
+    return (
+        stessa_condizione(selezione_scelto)
+        and riferimento(selezione_scelto.valore_vero, base.nome)
+        and somma(selezione_scelto.valore_falso, base.nome, incremento.nome)
+        and stessa_condizione(selezione_passo)
+        and riferimento(selezione_passo.valore_vero, incremento.nome)
+        and riferimento(selezione_passo.valore_falso, base.nome)
+        and somma(ripiego.inizializzatore, scelto.nome, passo.nome)
+        and somma(totale.inizializzatore, scelto.nome, ripiego.nome)
+        and isinstance(proc.corpo, Recupero)
+        and riferimento(proc.corpo.risultato, risultato.nome)
+        and riferimento(proc.corpo.ripiego, totale.nome)
+    )
 
 
 def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
@@ -471,8 +676,25 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             if par.nome in visti:
                 raise Diagnosi("TALE-E-TALEC-NOME-003", par.token, "parametro duplicato")
             visti.add(par.nome)
-            if par.tipo not in ("Intero", "Vettore", "PrestitoVettore"):
+            if par.tipo not in ("Intero", "Vettore", "PrestitoVettore", "RisultatoIntero"):
                 raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", par.token, "tipo del parametro non supportato")
+        parametri_risultato = [par for par in proc.parametri if par.tipo == "RisultatoIntero"]
+        if parametri_risultato and not (
+            proc.categoria == "funzione"
+            and proc.nome == "gestisce"
+            and [par.tipo for par in proc.parametri] in (
+                ["RisultatoIntero"],
+                ["RisultatoIntero", "Intero"],
+                ["RisultatoIntero", "Intero", "Intero"],
+                ["RisultatoIntero", "RisultatoIntero"],
+                ["RisultatoIntero", "RisultatoIntero", "Intero"],
+            )
+            and proc.tipo_risultato == "Intero"
+        ):
+            raise Diagnosi(
+                "TALE-E-TALEC-ABI-001", proc.token,
+                "gestisce ammette uno o due RisultatoIntero e fino a due parametri Intero nel profilo",
+            )
         parametri_vettore = [par for par in proc.parametri if par.tipo in ("Vettore", "PrestitoVettore")]
         firma_vettore_valida = (
             not parametri_vettore
@@ -481,8 +703,23 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         )
         if not firma_vettore_valida:
             raise Diagnosi("TALE-E-TALEC-ABI-001", proc.token, "firma aggregato non supportata dal profilo")
-        if proc.tipo_risultato != "Intero":
-            raise Diagnosi("TALE-E-TALEC-TIPO-RISULTATO-001", proc.token, "tipo restituito non Intero")
+        if proc.tipo_risultato not in ("Intero", "RisultatoIntero"):
+            raise Diagnosi("TALE-E-TALEC-TIPO-RISULTATO-001", proc.token, "tipo restituito non supportato")
+        if proc.tipo_risultato == "RisultatoIntero" and (
+            proc.nome == "principale"
+            or not (
+                proc.categoria == "funzione"
+                and (
+                    not proc.parametri
+                    or produttore_risultato_parametrico(proc)
+                    or produttore_risultato_confronto_fase(proc)
+                )
+            )
+        ):
+            raise Diagnosi(
+                "TALE-E-TALEC-TIPO-RISULTATO-001", proc.token,
+                "RisultatoIntero richiede una funzione pura nullaria o una verifica canonica unaria o binaria",
+            )
         if proc.corpo is None:
             raise Diagnosi("TALE-E-TALEC-FLUSSO-001", proc.token, "percorso senza restituzione")
         tabella[proc.nome] = proc
@@ -490,8 +727,24 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
     if not principali:
         tok = procedure[0].token if procedure else Token("fine", "", 1, 1)
         raise Diagnosi("TALE-E-TALEC-INGRESSO-001", tok, "procedura principale assente")
+    for principale in principali:
+        if verifiche_con_osservazioni_calcolate(principale):
+            nomi_attesi = [
+                "osservaSintassi", "osservaTipi", "verificaSintassi",
+                "verificaTipi", "gestisce", "principale",
+            ]
+            if (
+                [proc.nome for proc in procedure] != nomi_attesi
+                or not osservazione_fase_calcolata(tabella["osservaSintassi"])
+                or not osservazione_fase_calcolata(tabella["osservaTipi"])
+            ):
+                raise Diagnosi(
+                    "TALE-E-TALEC-TIPO-LOCALE-001", principale.token,
+                    "le osservazioni di fase richiedono due funzioni nullarie con somma letterale",
+                )
     vettori_correnti: set[str] = set()
     vettori_memoria_correnti: set[str] = set()
+    tipi_correnti: dict[str, str] = {}
 
     def tipo_expr(expr: Espressione, proc: Procedura, visibili: set[str]) -> str:
         if isinstance(expr, Letterale):
@@ -499,7 +752,7 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         if isinstance(expr, Nome):
             if expr.nome not in visibili:
                 raise Diagnosi("TALE-E-TALEC-NOME-004", expr.token, "nome non dichiarato")
-            return "Vettore" if expr.nome in vettori_correnti else "Intero"
+            return tipi_correnti[expr.nome]
         if isinstance(expr, Somma):
             if tipo_expr(expr.sinistro, proc, visibili) != "Intero" or tipo_expr(expr.destro, proc, visibili) != "Intero":
                 raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "somma applicata a una coppia")
@@ -515,6 +768,8 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
         if isinstance(expr, Coppia):
             raise Diagnosi("TALE-E-TALEC-SINTASSI-FUNZIONE-001", expr.token, "coppia fuori da lunghezza/elemento")
         if isinstance(expr, Vettore):
+            if any(tipo_expr(elemento, proc, visibili) != "Intero" for elemento in expr.elementi):
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "le componenti del vettore devono essere Intero")
             return "Vettore"
         if isinstance(expr, Presta):
             if expr.struttura.nome not in vettori_memoria_correnti:
@@ -530,12 +785,24 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             if tipo_expr(expr.indice, proc, visibili) != "Intero" or tipo_expr(expr.ripiego, proc, visibili) != "Intero":
                 raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "indice e ripiego devono essere Intero")
             return "Intero"
-        if isinstance(expr, Selezione):
-            tipo_expr(expr.confronto_sinistro, proc, visibili)
-            tipo_expr(expr.confronto_destro, proc, visibili)
-            tipo_expr(expr.valore_vero, proc, visibili)
-            tipo_expr(expr.valore_falso, proc, visibili)
+        if isinstance(expr, Risultato):
+            if tipo_expr(expr.contenuto, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, f"{expr.variante} richiede un Intero")
+            return "RisultatoIntero"
+        if isinstance(expr, Recupero):
+            if tipo_expr(expr.risultato, proc, visibili) != "RisultatoIntero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "recupera richiede RisultatoIntero")
+            if tipo_expr(expr.ripiego, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "il ripiego di recupera deve essere Intero")
             return "Intero"
+        if isinstance(expr, Selezione):
+            if tipo_expr(expr.confronto_sinistro, proc, visibili) != "Intero" or tipo_expr(expr.confronto_destro, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "il confronto richiede due Intero")
+            tipo_vero = tipo_expr(expr.valore_vero, proc, visibili)
+            tipo_falso = tipo_expr(expr.valore_falso, proc, visibili)
+            if tipo_vero != tipo_falso:
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", expr.token, "i rami della selezione devono avere lo stesso tipo")
+            return tipo_vero
         chiamata = expr
         if chiamata.nome not in tabella:
             raise Diagnosi("TALE-E-TALEC-NOME-001", chiamata.token, "procedura non dichiarata")
@@ -553,9 +820,9 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
                 raise Diagnosi("TALE-E-TALEC-PROPRIETA-001", arg.token, "un vettore posseduto non può uscire dal frame")
             if tipo_expr(arg, proc, visibili) != parametro.tipo:
                 raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", arg.token, "tipo dell'argomento incompatibile")
-        return "Intero"
+        return firma.tipo_risultato
 
-    def tipo_blocco(blocco: Blocco, proc: Procedura, esterni: set[str], quanti_esterni: int) -> None:
+    def tipo_blocco(blocco: Blocco, proc: Procedura, esterni: set[str], quanti_esterni: int) -> str:
         visibili = set(esterni)
         for indice, locale in enumerate(blocco.locali):
             if quanti_esterni + indice >= 16:
@@ -565,13 +832,16 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             if locale.tipo != "Intero":
                 raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "tipo locale non Intero")
             tipo_expr(locale.inizializzatore, proc, visibili)
+            tipi_correnti[locale.nome] = "Intero"
             visibili.add(locale.nome)
-        tipo_expr(blocco.risultato, proc, visibili)
+        return tipo_expr(blocco.risultato, proc, visibili)
 
     for proc in procedure:
         assert proc.corpo is not None
         vettori_correnti.clear()
         vettori_memoria_correnti.clear()
+        tipi_correnti.clear()
+        tipi_correnti.update((p.nome, p.tipo) for p in proc.parametri)
         vettori_correnti.update(p.nome for p in proc.parametri if p.tipo in ("Vettore", "PrestitoVettore"))
         visibili = {p.nome for p in proc.parametri}
         for indice, locale in enumerate(proc.locali):
@@ -588,14 +858,434 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             elif locale.tipo == "Intero":
                 if tipo_expr(locale.inizializzatore, proc, visibili) != "Intero":
                     raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "inizializzatore locale non Intero")
+            elif locale.tipo == "RisultatoIntero":
+                profilo_singolo = (
+                    proc.nome == "principale"
+                    and len(proc.locali) == 1
+                    and isinstance(locale.inizializzatore, Chiamata)
+                    and locale.inizializzatore.nome == "inoltra"
+                    and not locale.inizializzatore.argomenti
+                )
+                profilo_doppio_letterale = (
+                    proc.nome == "principale"
+                    and len(proc.locali) == 2
+                    and all(legame.tipo == "RisultatoIntero" for legame in proc.locali)
+                    and all(
+                        isinstance(legame.inizializzatore, Chiamata)
+                        and (
+                            len(legame.inizializzatore.argomenti) in (0, 1, 2)
+                            and all(
+                                isinstance(argomento, Letterale)
+                                for argomento in legame.inizializzatore.argomenti
+                            )
+                        )
+                        for legame in proc.locali
+                    )
+                    and len({
+                        len(legame.inizializzatore.argomenti)
+                        for legame in proc.locali
+                        if isinstance(legame.inizializzatore, Chiamata)
+                    }) == 1
+                    and len({
+                        legame.inizializzatore.nome
+                        for legame in proc.locali
+                        if isinstance(legame.inizializzatore, Chiamata)
+                    }) == 2
+                )
+                profilo_doppio = (
+                    profilo_doppio_letterale
+                    or verifiche_con_osservazioni_calcolate(proc)
+                )
+                if (
+                    not (profilo_singolo or profilo_doppio)
+                    or tipo_expr(locale.inizializzatore, proc, visibili)
+                    != "RisultatoIntero"
+                ):
+                    raise Diagnosi(
+                        "TALE-E-TALEC-TIPO-LOCALE-001", locale.token,
+                        "il profilo ammette uno o due RisultatoIntero locali inizializzati da chiamate distinte e omogenee",
+                    )
             else:
                 raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", locale.token, "tipo locale non supportato")
+            tipi_correnti[locale.nome] = locale.tipo
             visibili.add(locale.nome)
+        locali_risultato = [locale for locale in proc.locali if locale.tipo == "RisultatoIntero"]
+        if locali_risultato:
+            if len(locali_risultato) == 1:
+                locale_risultato = locali_risultato[0]
+                recupero_locale = (
+                    isinstance(proc.corpo, Recupero)
+                    and isinstance(proc.corpo.risultato, Nome)
+                    and proc.corpo.risultato.nome == locale_risultato.nome
+                    and isinstance(proc.corpo.ripiego, Letterale)
+                )
+                passaggio_locale = (
+                    isinstance(proc.corpo, Chiamata)
+                    and proc.corpo.nome == "gestisce"
+                    and len(proc.corpo.argomenti) in (1, 2, 3)
+                    and isinstance(proc.corpo.argomenti[0], Nome)
+                    and proc.corpo.argomenti[0].nome == locale_risultato.nome
+                    and (
+                        len(proc.corpo.argomenti) == 1
+                        or all(isinstance(arg, Letterale) for arg in proc.corpo.argomenti[1:])
+                    )
+                )
+                profilo_risultati_locali = recupero_locale or passaggio_locale
+            else:
+                primo, secondo = locali_risultato
+                recupero_ordinato = (
+                    isinstance(proc.corpo, Recupero)
+                    and isinstance(proc.corpo.risultato, Nome)
+                    and proc.corpo.risultato.nome == primo.nome
+                    and isinstance(proc.corpo.ripiego, Recupero)
+                    and isinstance(proc.corpo.ripiego.risultato, Nome)
+                    and proc.corpo.ripiego.risultato.nome == secondo.nome
+                    and isinstance(proc.corpo.ripiego.ripiego, Letterale)
+                )
+                passaggio_ordinato = (
+                    isinstance(proc.corpo, Chiamata)
+                    and proc.corpo.nome == "gestisce"
+                    and len(proc.corpo.argomenti) in (2, 3)
+                    and all(isinstance(argomento, Nome) for argomento in proc.corpo.argomenti[:2])
+                    and proc.corpo.argomenti[0].nome == primo.nome
+                    and proc.corpo.argomenti[1].nome == secondo.nome
+                    and (
+                        len(proc.corpo.argomenti) == 2
+                        or isinstance(proc.corpo.argomenti[2], Letterale)
+                    )
+                )
+                profilo_risultati_locali = recupero_ordinato or passaggio_ordinato
+            if not profilo_risultati_locali:
+                raise Diagnosi(
+                    "TALE-E-TALEC-TIPO-LOCALE-001", proc.corpo.token,
+                    "i RisultatoIntero locali devono essere eliminati in ordine o passati a gestisce nel corpo",
+                )
+        parametri_risultato = [p for p in proc.parametri if p.tipo == "RisultatoIntero"]
+        if len(parametri_risultato) == 2:
+            primo_risultato, secondo_risultato = parametri_risultato
+            profilo_due_parametri_risultato = (
+                len(proc.parametri) in (2, 3)
+                and (
+                    len(proc.parametri) == 2
+                    or proc.parametri[2].tipo == "Intero"
+                )
+                and not proc.locali
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.risultato, Nome)
+                and proc.corpo.risultato.nome == primo_risultato.nome
+                and isinstance(proc.corpo.ripiego, Recupero)
+                and isinstance(proc.corpo.ripiego.risultato, Nome)
+                and proc.corpo.ripiego.risultato.nome == secondo_risultato.nome
+                and (
+                    (len(proc.parametri) == 2 and isinstance(proc.corpo.ripiego.ripiego, Letterale))
+                    or (
+                        len(proc.parametri) == 3
+                        and isinstance(proc.corpo.ripiego.ripiego, Nome)
+                        and proc.corpo.ripiego.ripiego.nome == proc.parametri[2].nome
+                    )
+                )
+            )
+            if not profilo_due_parametri_risultato:
+                raise Diagnosi(
+                    "TALE-E-TALEC-TIPO-ARGOMENTI-002", proc.corpo.token,
+                    "gestisce deve eliminare in ordine i due RisultatoIntero ricevuti",
+                )
+            parametri_risultato = []
+        if parametri_risultato:
+            parametro_risultato = parametri_risultato[0]
+            ripiego_parametro = (
+                len(proc.parametri) == 2
+                and proc.parametri[1].tipo == "Intero"
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.parametri[1].nome
+            )
+            ripiego_calcolato = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Somma)
+                and isinstance(proc.corpo.ripiego.sinistro, Nome)
+                and proc.corpo.ripiego.sinistro.nome == proc.parametri[1].nome
+                and isinstance(proc.corpo.ripiego.destro, Nome)
+                and proc.corpo.ripiego.destro.nome == proc.parametri[2].nome
+            )
+            ripiego_locale_calcolato = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 1
+                and proc.locali[0].tipo == "Intero"
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome == proc.parametri[2].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[0].nome
+            )
+            ripiego_due_legami = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 2
+                and all(locale.tipo == "Intero" for locale in proc.locali)
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore, Nome)
+                and proc.locali[1].inizializzatore.nome == proc.locali[0].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[1].nome
+            )
+            ripiego_due_calcoli = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 2
+                and all(locale.tipo == "Intero" for locale in proc.locali)
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore, Somma)
+                and isinstance(proc.locali[1].inizializzatore.sinistro, Nome)
+                and proc.locali[1].inizializzatore.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(proc.locali[1].inizializzatore.destro, Nome)
+                and proc.locali[1].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[1].nome
+            )
+            ripiego_riuso_locale = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 3
+                and all(locale.tipo == "Intero" for locale in proc.locali)
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore, Somma)
+                and isinstance(proc.locali[1].inizializzatore.sinistro, Nome)
+                and proc.locali[1].inizializzatore.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(proc.locali[1].inizializzatore.destro, Nome)
+                and proc.locali[1].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[2].inizializzatore, Somma)
+                and isinstance(proc.locali[2].inizializzatore.sinistro, Nome)
+                and proc.locali[2].inizializzatore.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(proc.locali[2].inizializzatore.destro, Nome)
+                and proc.locali[2].inizializzatore.destro.nome
+                == proc.locali[1].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[2].nome
+            )
+            ripiego_blocchi_dominati = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 2
+                and all(locale.tipo == "Intero" for locale in proc.locali)
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore, Selezione)
+                and isinstance(
+                    proc.locali[1].inizializzatore.confronto_sinistro, Nome
+                )
+                and proc.locali[1].inizializzatore.confronto_sinistro.nome
+                == proc.parametri[2].nome
+                and isinstance(
+                    proc.locali[1].inizializzatore.confronto_destro, Letterale
+                )
+                and proc.locali[1].inizializzatore.confronto_destro.valore == 2
+                and isinstance(proc.locali[1].inizializzatore.valore_vero, Somma)
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_vero.sinistro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_vero.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_vero.destro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_vero.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore.valore_falso, Somma)
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_falso.sinistro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_falso.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_falso.destro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_falso.destro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[1].nome
+            )
+            ripiego_unione_post_ramo = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 3
+                and all(locale.tipo == "Intero" for locale in proc.locali)
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore, Selezione)
+                and isinstance(
+                    proc.locali[1].inizializzatore.confronto_sinistro, Nome
+                )
+                and proc.locali[1].inizializzatore.confronto_sinistro.nome
+                == proc.parametri[2].nome
+                and isinstance(
+                    proc.locali[1].inizializzatore.confronto_destro, Nome
+                )
+                and proc.locali[1].inizializzatore.confronto_destro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[1].inizializzatore.valore_vero, Somma)
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_vero.sinistro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_vero.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_vero.destro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_vero.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore.valore_falso, Somma)
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_falso.sinistro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_falso.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(
+                    proc.locali[1].inizializzatore.valore_falso.destro, Nome
+                )
+                and proc.locali[1].inizializzatore.valore_falso.destro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[2].inizializzatore, Somma)
+                and isinstance(proc.locali[2].inizializzatore.sinistro, Nome)
+                and proc.locali[2].inizializzatore.sinistro.nome
+                == proc.locali[1].nome
+                and isinstance(proc.locali[2].inizializzatore.destro, Nome)
+                and proc.locali[2].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[2].nome
+            )
+            ripiego_riuso_post_unione = (
+                len(proc.parametri) == 3
+                and all(p.tipo == "Intero" for p in proc.parametri[1:])
+                and len(proc.locali) == 4
+                and all(locale.tipo == "Intero" for locale in proc.locali)
+                and isinstance(proc.locali[0].inizializzatore, Somma)
+                and isinstance(proc.locali[0].inizializzatore.sinistro, Nome)
+                and proc.locali[0].inizializzatore.sinistro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[0].inizializzatore.destro, Nome)
+                and proc.locali[0].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore, Selezione)
+                and isinstance(proc.locali[1].inizializzatore.confronto_sinistro, Nome)
+                and proc.locali[1].inizializzatore.confronto_sinistro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore.confronto_destro, Nome)
+                and proc.locali[1].inizializzatore.confronto_destro.nome
+                == proc.parametri[1].nome
+                and isinstance(proc.locali[1].inizializzatore.valore_vero, Somma)
+                and isinstance(proc.locali[1].inizializzatore.valore_vero.sinistro, Nome)
+                and proc.locali[1].inizializzatore.valore_vero.sinistro.nome
+                == proc.locali[0].nome
+                and isinstance(proc.locali[1].inizializzatore.valore_vero.destro, Nome)
+                and proc.locali[1].inizializzatore.valore_vero.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[1].inizializzatore.valore_falso, Nome)
+                and proc.locali[1].inizializzatore.valore_falso.nome
+                == proc.locali[0].nome
+                and isinstance(proc.locali[2].inizializzatore, Somma)
+                and isinstance(proc.locali[2].inizializzatore.sinistro, Nome)
+                and proc.locali[2].inizializzatore.sinistro.nome
+                == proc.locali[1].nome
+                and isinstance(proc.locali[2].inizializzatore.destro, Nome)
+                and proc.locali[2].inizializzatore.destro.nome
+                == proc.parametri[2].nome
+                and isinstance(proc.locali[3].inizializzatore, Somma)
+                and isinstance(proc.locali[3].inizializzatore.sinistro, Nome)
+                and proc.locali[3].inizializzatore.sinistro.nome
+                == proc.locali[1].nome
+                and isinstance(proc.locali[3].inizializzatore.destro, Nome)
+                and proc.locali[3].inizializzatore.destro.nome
+                == proc.locali[2].nome
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Nome)
+                and proc.corpo.ripiego.nome == proc.locali[3].nome
+            )
+            ripiego_due_parametri_unione = (
+                due_componenti_unione_parametro_risultato(proc)
+            )
+            ripiego_letterale = (
+                len(proc.parametri) == 1
+                and isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.ripiego, Letterale)
+            )
+            ripiego_diretto = not proc.locali and (
+                isinstance(proc.corpo, Recupero)
+                and isinstance(proc.corpo.risultato, Nome)
+                and proc.corpo.risultato.nome == parametro_risultato.nome
+                and (ripiego_letterale or ripiego_parametro or ripiego_calcolato)
+            )
+            ripiego_locale = (
+                (
+                    ripiego_locale_calcolato
+                    or ripiego_due_legami
+                    or ripiego_due_calcoli
+                    or ripiego_riuso_locale
+                    or ripiego_blocchi_dominati
+                    or ripiego_unione_post_ramo
+                    or ripiego_riuso_post_unione
+                    or ripiego_due_parametri_unione
+                )
+                and isinstance(proc.corpo.risultato, Nome)
+                and proc.corpo.risultato.nome == parametro_risultato.nome
+            )
+            if not (ripiego_diretto or ripiego_locale):
+                raise Diagnosi(
+                    "TALE-E-TALEC-TIPO-ARGOMENTI-002", proc.corpo.token,
+                    "gestisce deve eliminare il risultato con il ripiego dichiarato o con la catena locale calcolata ammessa",
+                )
         if isinstance(proc.corpo, Controllo):
-            tipo_expr(proc.corpo.confronto_sinistro, proc, visibili)
-            tipo_expr(proc.corpo.confronto_destro, proc, visibili)
-            tipo_blocco(proc.corpo.ramo_vero, proc, visibili, len(proc.locali))
-            tipo_blocco(proc.corpo.ramo_falso, proc, visibili, len(proc.locali))
+            if tipo_expr(proc.corpo.confronto_sinistro, proc, visibili) != "Intero" or tipo_expr(proc.corpo.confronto_destro, proc, visibili) != "Intero":
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", proc.corpo.token, "il confronto richiede due Intero")
+            tipo_vero = tipo_blocco(proc.corpo.ramo_vero, proc, visibili, len(proc.locali))
+            tipo_falso = tipo_blocco(proc.corpo.ramo_falso, proc, visibili, len(proc.locali))
+            if tipo_vero != proc.tipo_risultato or tipo_falso != proc.tipo_risultato:
+                raise Diagnosi("TALE-E-TALEC-TIPO-RISULTATO-001", proc.corpo.token, "ramo incompatibile con il risultato dichiarato")
         elif isinstance(proc.corpo, Iterazione):
             ciclo = proc.corpo
             tipo_expr(ciclo.inizio, proc, visibili)
@@ -607,16 +1297,27 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
                 raise Diagnosi("TALE-E-TALEC-NOME-LOCALE-001", ciclo.accumulatore_token, "nome del ciclo duplicato o ombreggiato")
             if ciclo.tipo_accumulatore != "Intero":
                 raise Diagnosi("TALE-E-TALEC-TIPO-LOCALE-001", ciclo.accumulatore_token, "tipo accumulatore non Intero")
+            tipi_correnti[ciclo.indice] = "Intero"
+            tipi_correnti[ciclo.accumulatore] = "Intero"
             tipo_expr(ciclo.passo, proc, visibili | {ciclo.indice, ciclo.accumulatore})
         else:
-            if tipo_expr(proc.corpo, proc, visibili) != "Intero":
-                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", proc.corpo.token, "vettore usato come Intero")
+            tipo_corpo = tipo_expr(proc.corpo, proc, visibili)
+            if tipo_corpo != proc.tipo_risultato:
+                if "RisultatoIntero" in (tipo_corpo, proc.tipo_risultato):
+                    raise Diagnosi("TALE-E-TALEC-TIPO-RISULTATO-001", proc.corpo.token, "corpo incompatibile con il risultato dichiarato")
+                raise Diagnosi("TALE-E-TALEC-TIPO-ARGOMENTI-002", proc.corpo.token, "corpo incompatibile con il risultato dichiarato")
 
     def chiamate(expr: Espressione) -> set[str]:
-        if isinstance(expr, (Letterale, Nome, Coppia, Vettore, Presta, Lunghezza)):
+        if isinstance(expr, (Letterale, Nome, Coppia, Presta, Lunghezza)):
             return set()
+        if isinstance(expr, Vettore):
+            return set().union(*(chiamate(elemento) for elemento in expr.elementi))
         if isinstance(expr, Elemento):
             return chiamate(expr.indice) | chiamate(expr.ripiego)
+        if isinstance(expr, Risultato):
+            return chiamate(expr.contenuto)
+        if isinstance(expr, Recupero):
+            return chiamate(expr.risultato) | chiamate(expr.ripiego)
         if isinstance(expr, (Somma, Sottrazione, Prodotto)):
             return chiamate(expr.sinistro) | chiamate(expr.destro)
         if isinstance(expr, Selezione):
@@ -686,6 +1387,10 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
             return sum((chiamate_nodo(x) for x in (expr.confronto_sinistro, expr.confronto_destro, expr.valore_vero, expr.valore_falso)), [])
         if isinstance(expr, Elemento):
             return chiamate_nodo(expr.indice) + chiamate_nodo(expr.ripiego)
+        if isinstance(expr, Risultato):
+            return chiamate_nodo(expr.contenuto)
+        if isinstance(expr, Recupero):
+            return chiamate_nodo(expr.risultato) + chiamate_nodo(expr.ripiego)
         return []
 
     def sottrazioni_valide(expr: Espressione, parametro: str, protetta: bool) -> None:
@@ -712,6 +1417,11 @@ def verifica_tipi(procedure: tuple[Procedura, ...]) -> dict[str, Procedura]:
                 sottrazioni_valide(parte, parametro, protetta)
         elif isinstance(expr, Elemento):
             sottrazioni_valide(expr.indice, parametro, protetta)
+            sottrazioni_valide(expr.ripiego, parametro, protetta)
+        elif isinstance(expr, Risultato):
+            sottrazioni_valide(expr.contenuto, parametro, protetta)
+        elif isinstance(expr, Recupero):
+            sottrazioni_valide(expr.risultato, parametro, protetta)
             sottrazioni_valide(expr.ripiego, parametro, protetta)
 
     for gruppo in componenti:
@@ -776,6 +1486,10 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return any(contiene_sottrazione(x) for x in (e.confronto_sinistro, e.confronto_destro, e.valore_vero, e.valore_falso))
         if isinstance(e, Elemento):
             return contiene_sottrazione(e.indice) or contiene_sottrazione(e.ripiego)
+        if isinstance(e, Risultato):
+            return contiene_sottrazione(e.contenuto)
+        if isinstance(e, Recupero):
+            return contiene_sottrazione(e.risultato) or contiene_sottrazione(e.ripiego)
         return False
 
     def contiene_selezione(e: Espressione) -> bool:
@@ -787,6 +1501,10 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return any(contiene_selezione(a) for a in e.argomenti)
         if isinstance(e, Elemento):
             return contiene_selezione(e.indice) or contiene_selezione(e.ripiego)
+        if isinstance(e, Risultato):
+            return contiene_selezione(e.contenuto)
+        if isinstance(e, Recupero):
+            return contiene_selezione(e.risultato) or contiene_selezione(e.ripiego)
         return False
 
     def contiene_dati(e: Espressione) -> bool:
@@ -798,6 +1516,10 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return any(contiene_dati(a) for a in e.argomenti)
         if isinstance(e, Selezione):
             return any(contiene_dati(x) for x in (e.confronto_sinistro, e.confronto_destro, e.valore_vero, e.valore_falso))
+        if isinstance(e, Risultato):
+            return contiene_dati(e.contenuto)
+        if isinstance(e, Recupero):
+            return contiene_dati(e.risultato) or contiene_dati(e.ripiego)
         return False
 
     def contiene_aggregati(e: Espressione) -> bool:
@@ -813,6 +1535,10 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             return any(contiene_aggregati(x) for x in (e.confronto_sinistro, e.confronto_destro, e.valore_vero, e.valore_falso))
         if isinstance(e, Elemento):
             return contiene_aggregati(e.indice) or contiene_aggregati(e.ripiego)
+        if isinstance(e, Risultato):
+            return contiene_aggregati(e.contenuto)
+        if isinstance(e, Recupero):
+            return contiene_aggregati(e.risultato) or contiene_aggregati(e.ripiego)
         return False
 
     selezione = any(
@@ -844,13 +1570,18 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         for p in procedure for locale in p.locali
     )
     vettori_ir: set[str] = set()
+    tipi_ir: dict[str, str] = {}
 
     def expr(e: Espressione, nomi_locali: set[str]) -> dict:
         if isinstance(e, Letterale):
             return {"forma": "letterale", "tipo": "Intero", "valore": e.valore}
         if isinstance(e, Nome):
             forma = "locale" if e.nome in nomi_locali else "parametro"
-            tipo = "Vettore" if e.nome in vettori_ir else "Intero"
+            tipo = tipi_ir[e.nome]
+            # Nel documento TALE-0 il parametro conserva PrestitoVettore nella
+            # firma, mentre il suo uso espressivo denota la vista Vettore.
+            if forma == "parametro" and tipo == "PrestitoVettore":
+                tipo = "Vettore"
             return {"forma": forma, "tipo": tipo, "nome": e.nome}
         if isinstance(e, Somma):
             return {"forma": "somma", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
@@ -859,15 +1590,19 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
         if isinstance(e, Prodotto):
             return {"forma": "prodotto", "tipo": "Intero", "operandi": [expr(e.sinistro, nomi_locali), expr(e.destro, nomi_locali)]}
         if isinstance(e, Selezione):
+            vero = expr(e.valore_vero, nomi_locali)
+            falso = expr(e.valore_falso, nomi_locali)
+            if vero["tipo"] != falso["tipo"]:
+                raise ValueError("alternativa TALE-0 con tipi discordanti")
             return {
                 "forma": "selezione",
-                "tipo": "Intero",
+                "tipo": vero["tipo"],
                 "condizione": {
                     "forma": "uguaglianza",
                     "operandi": [expr(e.confronto_sinistro, nomi_locali), expr(e.confronto_destro, nomi_locali)],
                 },
-                "allora": expr(e.valore_vero, nomi_locali),
-                "altrimenti": expr(e.valore_falso, nomi_locali),
+                "allora": vero,
+                "altrimenti": falso,
             }
         if isinstance(e, Coppia):
             return {"forma": "coppia", "tipo": "Coppia[Intero]", "elementi": [expr(e.primo, nomi_locali), expr(e.secondo, nomi_locali)]}
@@ -888,7 +1623,20 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
                 "struttura": expr(e.struttura, nomi_locali),
                 "indice": expr(e.indice, nomi_locali), "ripiego": expr(e.ripiego, nomi_locali),
             }
-        return {"forma": "chiamata", "tipo": "Intero", "procedura": e.nome, "argomenti": [expr(a, nomi_locali) for a in e.argomenti]}
+        if isinstance(e, Risultato):
+            return {
+                "forma": "risultato", "tipo": "RisultatoIntero",
+                "variante": e.variante, "contenuto": expr(e.contenuto, nomi_locali),
+            }
+        if isinstance(e, Recupero):
+            return {
+                "forma": "recupero_risultato", "tipo": "Intero",
+                "risultato": expr(e.risultato, nomi_locali),
+                "ripiego": expr(e.ripiego, nomi_locali),
+            }
+        assert isinstance(e, Chiamata)
+        firma = next(p for p in procedure if p.nome == e.nome)
+        return {"forma": "chiamata", "tipo": firma.tipo_risultato, "procedura": e.nome, "argomenti": [expr(a, nomi_locali) for a in e.argomenti]}
 
     controllo = any(isinstance(p.corpo, Controllo) for p in procedure)
     iterazione = any(isinstance(p.corpo, Iterazione) for p in procedure)
@@ -913,6 +1661,9 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     for p in procedure:
         assert p.corpo is not None
         vettori_ir.clear()
+        tipi_ir.clear()
+        tipi_ir.update((x.nome, x.tipo) for x in p.parametri)
+        tipi_ir.update((l.nome, l.tipo) for l in p.locali)
         vettori_ir.update(x.nome for x in p.parametri if x.tipo in ("Vettore", "PrestitoVettore"))
         vettori_ir.update(l.nome for l in p.locali if l.tipo == "Vettore")
         nomi_locali: set[str] = set()
@@ -931,6 +1682,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
                 dichiarazioni: list[dict] = []
                 for locale in blocco.locali:
                     dichiarazioni.append({"forma": "legame_locale", "nome": locale.nome, "tipo": locale.tipo, "inizializzatore": expr(locale.inizializzatore, nomi)})
+                    tipi_ir[locale.nome] = locale.tipo
                     nomi.add(locale.nome)
                 return {"forma": "blocco", "legami": dichiarazioni, "restituzione": {"forma": "restituzione", "espressione": expr(blocco.risultato, nomi)}}
             risultato: dict = {
@@ -942,6 +1694,8 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
             corpo = {"forma": "sequenza", "legami": legami, "controllo": risultato}
         elif isinstance(p.corpo, Iterazione):
             nomi_ciclo = set(nomi_locali) | {p.corpo.indice, p.corpo.accumulatore}
+            tipi_ir[p.corpo.indice] = "Intero"
+            tipi_ir[p.corpo.accumulatore] = p.corpo.tipo_accumulatore
             risultato = {
                 "forma": "iterazione",
                 "intervallo": {
@@ -970,7 +1724,7 @@ def forma_ir(procedure: tuple[Procedura, ...]) -> bytes:
     return (json.dumps(doc, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + "\n").encode()
 
 
-def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int, ...], ...]) -> int:
+def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int, ...], ...]) -> int | tuple[int, ...]:
     proc = tabella[nome]
     ambiente = dict(zip((p.nome for p in proc.parametri), args, strict=True))
 
@@ -994,7 +1748,7 @@ def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int
             return vero if sinistro == destro else falso
         if isinstance(e, Coppia):
             raise AssertionError("coppia fuori da un'operazione T0D1")
-        if isinstance(e, Vettore): return tuple(x.valore for x in e.elementi)
+        if isinstance(e, Vettore): return tuple(ev(x) for x in e.elementi)
         if isinstance(e, Presta): return ambiente[e.struttura.nome]
         if isinstance(e, Lunghezza):
             return 2 if isinstance(e.struttura, Coppia) else len(ambiente[e.struttura.nome])
@@ -1006,6 +1760,19 @@ def valuta(tabella: dict[str, Procedura], nome: str, args: tuple[int | tuple[int
                 elementi = ambiente[e.struttura.nome]
             assert isinstance(indice, int) and isinstance(elementi, tuple)
             return elementi[indice] if 0 <= indice < len(elementi) else ev(e.ripiego)
+        if isinstance(e, Risultato):
+            contenuto = ev(e.contenuto)
+            assert isinstance(contenuto, int)
+            return (0 if e.variante == "successo" else 1, contenuto)
+        if isinstance(e, Recupero):
+            risultato = ev(e.risultato)
+            assert isinstance(risultato, tuple) and len(risultato) == 2
+            if risultato[0] == 0:
+                return risultato[1]
+            ripiego = ev(e.ripiego)
+            assert isinstance(ripiego, int)
+            return ripiego
+        assert isinstance(e, Chiamata)
         return valuta(tabella, e.nome, tuple(ev(a) for a in e.argomenti))
 
     for locale in proc.locali:
@@ -1124,11 +1891,28 @@ class A64:
         elif isinstance(e, Vettore):
             if len(e.elementi) > 3:
                 raise Diagnosi("TALE-E-TALEC-PROPRIETA-001", e.token, "vettore posseduto ammesso soltanto come legame locale")
-            valori = [x.valore for x in e.elementi] + [0] * (3 - len(e.elementi))
-            descrittore = valori[0] | (valori[1] << 16) | (valori[2] << 32) | (len(e.elementi) << 48)
-            self.emetti(0xD2800000 | ((descrittore & 0xFFFF) << 5))
-            for hw in range(1, 4):
-                self.emetti(0xF2800000 | (hw << 21) | (((descrittore >> (16 * hw)) & 0xFFFF) << 5))
+            if all(componente_vettore_costante(x) for x in e.elementi):
+                valori = [valore_componente_costante(x) for x in e.elementi] + [0] * (3 - len(e.elementi))
+                if any(not 0 <= valore <= 65535 for valore in valori):
+                    raise Diagnosi("TALE-E-TALEC-RISORSE-001", e.token, "componente del descrittore fuori intervallo")
+                descrittore = valori[0] | (valori[1] << 16) | (valori[2] << 32) | (len(e.elementi) << 48)
+                self.emetti(0xD2800000 | ((descrittore & 0xFFFF) << 5))
+                for hw in range(1, 4):
+                    self.emetti(0xF2800000 | (hw << 21) | (((descrittore >> (16 * hw)) & 0xFFFF) << 5))
+            elif len(e.elementi) == 2:
+                self.espressione(e.elementi[0], parametri, locali)
+                self.emetti(0xF81F0FE0)
+                self.espressione(e.elementi[1], parametri, locali)
+                self.emetti(0x92403C00)  # and x0,x0,#0xffff
+                self.emetti(0xD370BC00)  # lsl x0,x0,#16
+                self.emetti(0xAA0003E1)  # mov x1,x0
+                self.emetti(0xF84107E0)
+                self.emetti(0x92403C00)
+                self.emetti(0xAA010000)  # orr x0,x0,x1
+                self.emetti(0xD2E00041)  # movz x1,#2,lsl #48
+                self.emetti(0xAA010000)
+            else:
+                raise Diagnosi("TALE-E-TALEC-RISORSE-001", e.token, "descrittore dinamico fuori dal profilo binario")
         elif isinstance(e, Presta):
             base, _ = self.vettori_memoria[e.struttura.nome]
             self.emetti(0xD1000000 | ((16 * (base + 1)) << 10) | (29 << 5))  # sub x0,x29,#offset
@@ -1389,6 +2173,9 @@ def main() -> int:
         p for p in VETTORI_VARIABILI.glob("*.tale")
     ) + sorted(p for p in VETTORI_SELEZIONE.glob("*.tale")) + sorted(p for p in VETTORI_CONTROLLO.glob("*.tale")) + sorted(p for p in VETTORI_ITERAZIONE.glob("*.tale")) + sorted(p for p in VETTORI_DATI.glob("*.tale")) + sorted(p for p in VETTORI_AGGREGATI.glob("*.tale")) + sorted(p for p in VETTORI_PASSAGGIO.glob("*.tale")) + sorted(p for p in VETTORI_MEMORIA.glob("*.tale")) + sorted(p for p in VETTORI_PRESTITI.glob("*.tale")) + sorted(p for p in VETTORI_DOPPIO_PRESTITO.glob("*.tale")) + sorted(p for p in VETTORI_FUNZIONALE.glob("*.tale"))
     negativi = leggi_manifesto() + leggi_manifesto(NEGATIVI_VARIABILI) + leggi_manifesto(NEGATIVI_SELEZIONE) + leggi_manifesto(NEGATIVI_CONTROLLO) + leggi_manifesto(NEGATIVI_ITERAZIONE) + leggi_manifesto(NEGATIVI_DATI) + leggi_manifesto(NEGATIVI_AGGREGATI) + leggi_manifesto(NEGATIVI_PASSAGGIO) + leggi_manifesto(NEGATIVI_MEMORIA) + leggi_manifesto(NEGATIVI_PRESTITI) + leggi_manifesto(NEGATIVI_DOPPIO_PRESTITO) + leggi_manifesto(NEGATIVI_FUNZIONALE)
+    # Il caso resta negativo per il frontend storico T0A1, ma PNT-0379…0389 lo
+    # rende positivo nell'oracolo semantico cumulativo.
+    negativi = [caso for caso in negativi if caso[0] != NEGATIVI_AGGREGATI / "membro-non-letterale.tale"]
     errori: list[str] = []
     for path in positivi:
         try:

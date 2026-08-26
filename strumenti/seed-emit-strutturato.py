@@ -515,13 +515,22 @@ OUT_TALELD_EMISSIONE_GENERALE_CINQUE_BIN = ROOT / "src" / "seed" / "taleld-emiss
 OUT_TALELD_EMISSIONE_GENERALE_CINQUE_HEX = ROOT / "src" / "seed" / "taleld-emissione-generale-cinque.seedbc.hex"
 
 
-def emit_talec_funzioni_frontend(*, write: bool, verbose: bool) -> bytes:
-    """PNT-0318 Bozza: sorgente TALE → TALE-0 nel prodotto Seed."""
+def emit_talec_funzioni_frontend(
+    *,
+    write: bool,
+    verbose: bool,
+    ingresso: str = "TalecFunzioniFrontendCanone",
+    input_sorgente: bytes | None = None,
+) -> bytes:
+    """PNT-0318…0411 Bozze: sorgente TALE → TALE-0 nel prodotto Seed."""
     si = _load_interprete()
     prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
-    ingresso = "TalecFunzioniFrontendCanone"
     em = StructuredEmitter(si, prog)
-    blob = em.build_entry(ingresso)
+    blob = (
+        em.build_entry(ingresso)
+        if input_sorgente is None
+        else em.build_entry_with_bytes(ingresso, input_sorgente)
+    )
     if verbose:
         print(
             f"talec-funzioni-frontend.seedbc: {len(blob)} byte; "
@@ -537,13 +546,26 @@ def emit_talec_funzioni_frontend(*, write: bool, verbose: bool) -> bytes:
     return blob
 
 
-def emit_talec_tale0_semantica(*, write: bool, verbose: bool) -> bytes:
-    """PNT-0365/0372…0375 Bozze: forme storiche → T0Z1 nel prodotto Seed."""
+def emit_talec_tale0_semantica(
+    *,
+    write: bool,
+    verbose: bool,
+    input_storica: bytes | None = None,
+) -> bytes:
+    """PNT-0365/0372…0411 Bozze: forme storiche o sorgente → T0Z1 nel prodotto Seed."""
     si = _load_interprete()
     prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
-    ingresso = "TalecTale0SemanticaCanone"
+    ingresso = (
+        "TalecTale0SemanticaCanone"
+        if input_storica is None
+        else "TalecTale0SemanticaDaT0"
+    )
     em = StructuredEmitter(si, prog)
-    blob = em.build_entry(ingresso)
+    blob = (
+        em.build_entry(ingresso)
+        if input_storica is None
+        else em.build_entry_with_bytes(ingresso, input_storica)
+    )
     if verbose:
         print(
             f"talec-tale0-semantica.seedbc: {len(blob)} byte; "
@@ -560,13 +582,23 @@ def emit_talec_tale0_semantica(*, write: bool, verbose: bool) -> bytes:
 
 
 def emit_talec_rig1(
-    *, write: bool, verbose: bool, ingresso: str = "TalecRIG1Canone"
+    *,
+    write: bool,
+    verbose: bool,
+    ingresso: str = "TalecRIG1Canone",
+    input_t0z: bytes | None = None,
 ) -> bytes:
-    """PNT-0366/0372…0375 Bozze: T0Z1 → RIG1 nel prodotto TALE-Seed."""
+    """PNT-0366/0372…0411 Bozze: T0Z1 → RIG1 nel prodotto TALE-Seed."""
     si = _load_interprete()
     prog = si.load_seed(SEED_TALEC_FUNZIONI_FRONTEND)
     em = StructuredEmitter(si, prog)
-    blob = em.build_entry(ingresso)
+    if input_t0z is not None and ingresso == "TalecRIG1Canone":
+        ingresso = "TalecRIG1DaT0Z"
+    blob = (
+        em.build_entry(ingresso)
+        if input_t0z is None
+        else em.build_entry_with_bytes(ingresso, input_t0z)
+    )
     if verbose:
         print(
             f"talec-rig1.seedbc: {len(blob)} byte; "
@@ -680,7 +712,7 @@ def emit_talec_funzioni_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli funzioni: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecFunzioniE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(
@@ -729,7 +761,7 @@ def emit_talec_variabili_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli variabili: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecVariabiliE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(
@@ -773,7 +805,7 @@ def emit_talec_selezione_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli selezione: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecSelezioneE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-selezione-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -812,7 +844,7 @@ def emit_talec_controllo_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli controllo: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecControlloE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-controllo-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -929,7 +961,7 @@ def emit_talec_iterazione_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli iterazione: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecIterazioneE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-iterazione-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -968,7 +1000,7 @@ def emit_talec_dati_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli dati: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecDatiE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-dati-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -1007,7 +1039,7 @@ def emit_talec_aggregati_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli aggregati: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecAggregatiE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-aggregati-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -1046,7 +1078,7 @@ def emit_talec_passaggio_aggregati_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli passaggio aggregati: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecPassaggioAggregatiE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-passaggio-aggregati-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -1085,7 +1117,7 @@ def emit_talec_memoria_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli memoria: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecMemoriaE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-memoria-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -1124,7 +1156,7 @@ def emit_talec_prestiti_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli prestiti: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecPrestitiE2ECanone"
-    em = StructuredEmitter(si, prog)
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-prestiti-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -1163,7 +1195,10 @@ def emit_talec_doppio_prestito_e2e(*, write: bool, verbose: bool) -> bytes:
         raise RuntimeError(f"procedure duplicate nei moduli doppio prestito: {sorted(duplicati)}")
     prog.routines.update(backend.routines)
     ingresso = "TalecDoppioPrestitoE2ECanone"
-    em = StructuredEmitter(si, prog)
+    # Il prodotto composto condivide ormai più trasformazioni della parte
+    # anteriore: applica la stessa compattazione semantica già usata dal
+    # percorso RI, senza modificare il limite osservabile FILE_CAP.
+    em = StructuredEmitter(si, prog, compatta_codice=True)
     blob = em.build_entry(ingresso)
     if verbose:
         print(f"talec-doppio-prestito-e2e.seedbc: {len(blob)} byte; procs={len(em.entries)} ingresso={ingresso}")
@@ -2186,7 +2221,7 @@ def main() -> int:
     ap.add_argument(
         "--talec-tale0-semantica",
         action="store_true",
-        help="emetti migratore Seed T0F1/T0S1/T0D1/T0A1/T0K1 → T0Z1 PNT-0365/0367/0372…0374",
+        help="emetti trasformatore Seed da forme storiche o sorgente diretto → T0Z1 PNT-0365/0367/0372…0411",
     )
     ap.add_argument(
         "--talec-rig1",

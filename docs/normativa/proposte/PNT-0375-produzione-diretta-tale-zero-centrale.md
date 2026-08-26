@@ -124,6 +124,9 @@ estendere la produzione diretta a inizializzatori composti calcolati oppure a
 un'altra classe semantica già rappresentabile in `T0Z1`, mantenendo le forme
 storiche soltanto come radice verificabile del bootstrap.
 
+PNT-0376 propone il primo riuso della struttura sintattica diretta per il
+prodotto nominato monouso di PNT-0373, senza introdurre un secondo parser.
+
 ## 10. Profili
 
 Una procedura nullaria senza effetti, un prodotto locale binario di letterali,
@@ -138,5 +141,5 @@ due accessi complementari e risultato `Intero`.
 
 ## 12. Riferimenti
 
-PNT-0001 (Accettata); PNT-0324, PNT-0365, PNT-0366, PNT-0374 e questa proposta
-(Bozze); `docs/agentic/policy-evidenze.md`.
+PNT-0001 (Accettata); PNT-0324, PNT-0365, PNT-0366, PNT-0374, PNT-0376 e
+questa proposta (Bozze); `docs/agentic/policy-evidenze.md`.

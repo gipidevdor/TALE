@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: BSD-3-Clause
-"""Esegue il produttore T0Z1 sulla macchina Seed (PNT-0365 Bozza)."""
+"""Esegue il produttore T0Z1 sulla macchina Seed (PNT-0365…0411 Bozze)."""
 from __future__ import annotations
 
 import importlib.util
