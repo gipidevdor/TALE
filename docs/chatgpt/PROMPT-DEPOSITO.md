@@ -56,14 +56,19 @@ Terminologia: **piattaforma** (non «bersaglio»).
 
 ## Stato attuativo (sintesi)
 
+Fonte di verità (non copiare stati obsoleti da prompt esterni):
+[`progetto-tale.md`](../agentic/progetto-tale.md) (mappa onde),
+[`STATO.md`](../progetto/STATO.md),
+[`coordinamento-onde.md`](../agentic/coordinamento-onde.md).
+
 | Onda | Stato | Nota |
 | --- | --- | --- |
-| C | Chiusa (runtime prodotto + oracolo) | Marker toolchain giustificato da smoke VM; oracolo host ≠ prodotto |
-| D | Chiusa | Norma 0008/0009; oracolo lower; gate D5 |
-| E | **WIP** | Lower prodotto (`abbassa`); vedi `coordinamento-onde.md` e `src/bootstrap/onda-e/` |
-| F | Aperta (F2b) | PNT-0013+0016 Accettate; attuazione `talec` (#39); oracolo ≠ prodotto |
+| C | Chiusa | Runtime prodotto + oracolo; marker toolchain da smoke VM; oracolo host ≠ prodotto |
+| D | **Chiusa** (#10) | Norma 0008/0009 Accettate; oracolo lower; gate D5 |
+| E | **Chiusa** (#21) | Lower prodotto (`abbassa` su seed-vm per taleas/taleld); PNT-0012 Accettata; hex E2 deprecato |
+| F | **In corso** (F3km attuato) | PNT-0013 e PNT-0016…0315 Accettate; `talec` sul profilo aritmetico fino a 74 operandi; estensioni oltre F3km → nuova PNT; candidati successivi restano Bozza |
 
-Dettaglio aggiornato: [`progetto-tale.md`](../agentic/progetto-tale.md) § «Prima di modificare» e mappa onde.
+Freeze attivo = path caldi **post-E**. Guida F: [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md).
 
 ---
 
@@ -77,6 +82,7 @@ Comandi di verifica già documentati (esempi; eseguire quelli pertinenti all’i
 - `make verifica-onda-c`, `make verifica-seed-lower`, `make verifica-seedbc`
 - `make seed-run-taleas` / `make seed-run-taleld` (VM macchina)
 - `make prova-taleas-exit42`, `make prova-taleld-exit42`, `make prova-exit42-run` (firma+run pre-firma dove previsto)
+- Onda F (quando pertinente): `make verifica-profili-f3-tale`, `make verifica-onda-f-vm`
 
 Oracoli ospite (`strumenti/*.py`) restano **diagnostica**, non sostituto di `taleas`/`taleld` in TALE (PNT-0005).
 

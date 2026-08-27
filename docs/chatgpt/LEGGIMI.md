@@ -19,8 +19,11 @@ PNT-0005 e PNT-0006 (Accettate), PNT-0007 (Seed VM, Accettata). Opzionale:
 [README normativa](../normativa/README.md), [template PNT](../normativa/template.md),
 [vettori](../normativa/vettori/LEGGIMI.md).
 
-Ipotesi di evoluzione del processo (Bozza ≠ canone):
-[PNT-0015](../normativa/proposte/PNT-0015-evoluzione-governo-pnt.md).
+Evoluzione di governo già adottata:
+[PNT-0015](../normativa/proposte/PNT-0015-evoluzione-governo-pnt.md)
+(**Accettata**; grado opzionale, tracciabilità leggera). Ipotesi **non**
+adottate restano in [PROMPT-GOVERNO-PNT.md](PROMPT-GOVERNO-PNT.md)
+(§ «Fuori canone») e non vincolano.
 
 Metodo permanente degli agenti nel repository: [`AGENTS.md`](../../AGENTS.md)
 (§19–§23 autorità normativa, proposte, sicurezza binaria, resoconto).
@@ -35,7 +38,7 @@ Dettaglio di prodotto corrispondente: [`progetto-tale.md`](../agentic/progetto-t
 4. Per lavoro sul codice/bootstrap, carica **PROMPT-DEPOSITO.md**.
 5. Carica **PNT-0001** nei file/knowledge del progetto (documento completo).
 6. Carica **PNT-0000** e **INDICE.md** affinché il modello rispetti il processo normativo.
-7. Chiedi al modello di: (a) non contraddire PNT-0001; (b) trattare le questioni aperte come aperte; (c) proporre nuove decisioni solo come bozze PNT; (d) non trattare ipotesi «fuori canone» come vincolanti (sede bozza: [PNT-0015](../normativa/proposte/PNT-0015-evoluzione-governo-pnt.md)).
+7. Chiedi al modello di: (a) non contraddire PNT-0001; (b) trattare le questioni aperte come aperte; (c) proporre nuove decisioni solo come bozze PNT; (d) non trattare ipotesi «fuori canone» come vincolanti (elenco in [PROMPT-GOVERNO-PNT.md](PROMPT-GOVERNO-PNT.md); PNT-0015 è Accettata solo per quanto adotta).
 
 ## Regola di prevalenza
 

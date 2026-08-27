@@ -72,20 +72,24 @@ Vietato: dichiarare «Accettata» senza INDICE; inventare output di comandi non 
 
 ---
 
-## Fuori canone (resto non adottato)
+## Fuori canone (dal prompt ricostruito)
 
-Le voci seguenti restano **non adottate** salvo nuova PNT (PNT-0015 §5.8):
+Ipotesi presenti in materiali ricostruiti **non** sono vincolanti finché non
+esiste PNT di processo Accettata che le adotti. Elenco esplicito:
 
-- stati PNT aggiuntivi rispetto a Bozza / In discussione / Accettata / Respinta /
-  Sostituita / Ritirata;
-- classi PNT estese oltre Standard / Informativa / Processo;
-- albero fisico `normativa/accettate/…`, `respinte/…` (canone: `proposte/` + INDICE);
-- `talenorma` come **gate obbligatorio distinto** da `docs-check` (controllo sì,
-  già in `make docs-check` / `make talenorma`; obbligo di gate separato no);
-- rinumerazione o «prime PNT» diverse da 0000 = processo e 0001 = fondativo;
-- sistema RQ completo a ID formali.
+| Ipotesi (non canone operativo da sola) | Nota |
+| --- | --- |
+| Gradi 0–4 come stati o gate obbligatori | Confondere grado e `stato` INDICE è vietato |
+| Stati PNT oltre Bozza / In discussione / Accettata / Respinta / Sostituita / Ritirata | Solo i sei di PNT-0000 |
+| Classi PNT oltre Standard / Informativa / Processo | Solo i tre di PNT-0000 |
+| Albero fisico `normativa/accettate/…`, `respinte/…` | Canone: `proposte/` + INDICE |
+| `talenorma` come gate obbligatorio distinto da `docs-check` | Controllo sì (`make docs-check` / `make talenorma`); gate separato no |
+| Rinumerazione o «prime PNT» diverse da 0000 = processo e 0001 = fondativo | Numerazione reale resta 0000/0001 |
+| Sistema RQ completo a ID formali | Non inventare ID RQ assenti dal deposito |
 
 **Adottato** da [PNT-0015](../normativa/proposte/PNT-0015-evoluzione-governo-pnt.md)
-(**Accettata**): grado opzionale, annotazione attuativa fuori INDICE,
-tracciabilità leggera, `talenorma` ospite come controllo (non autorità).
-PNT-0000 resta canone di ciclo di vita.
+(**Accettata**): `grado` **opzionale** informativo G0–G4 (non sostituisce lo
+stato), annotazione attuativa fuori INDICE, tracciabilità leggera, `talenorma`
+ospite come controllo (non autorità). PNT-0000 resta canone di ciclo di vita.
+Vietato trattare G0–G4 o altre voci della tabella come obblighi di processo
+ulteriori rispetto a PNT-0000 + PNT-0015.

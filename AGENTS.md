@@ -353,6 +353,7 @@ la norma:
 - adeguamenti editoriali non sostanziali a documenti già accettati.
 
 In dubbio: aprire una Bozza piuttosto che riscrivere la norma nel codice.
+Processo formale: [`PNT-0000`](docs/normativa/proposte/PNT-0000-processo.md).
 Dettaglio di prodotto: `progetto-tale.md`.
 
 ## 21. Normazione incrementale
@@ -454,7 +455,7 @@ su codifica, risorse o interfacce osservabili.
 | --- | --- |
 | Prodotto e vincoli TALE | [`docs/agentic/progetto-tale.md`](docs/agentic/progetto-tale.md) |
 | Mandato di sviluppo (cultura) | [`docs/agentic/mandato-sviluppo.md`](docs/agentic/mandato-sviluppo.md) |
-| Freeze onde / path caldi | [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md) (post-D · [#10](https://github.com/gpicchiarelli/TALE/issues/10) chiusa) |
+| Freeze onde / path caldi | [`docs/agentic/coordinamento-onde.md`](docs/agentic/coordinamento-onde.md) (post-E · D [#10](https://github.com/gpicchiarelli/TALE/issues/10) ed E [#21](https://github.com/gpicchiarelli/TALE/issues/21) chiuse; F in corso) |
 | Routing / playbook | [`docs/agentic/mappa-ingresso.md`](docs/agentic/mappa-ingresso.md) |
 | Indice agentic | [`docs/agentic/README.md`](docs/agentic/README.md) |
 | Materiali ChatGPT / Codex | [`docs/chatgpt/LEGGIMI.md`](docs/chatgpt/LEGGIMI.md) |

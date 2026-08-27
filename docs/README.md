@@ -52,8 +52,10 @@ ufficiale, tutte le proposte e i vettori di conformità.
   sorgenti TALE-Seed.
 - [`../prove/`](../prove/README.md) contiene la politica delle prove.
 - [`agentic/`](agentic/README.md) contiene procedure operative per agenti.
-- [`chatgpt/`](chatgpt/LEGGIMI.md) contiene materiali di contesto per ambienti
-  ChatGPT e Codex; non è canone.
+- [`chatgpt/`](chatgpt/LEGGIMI.md) — materiali ChatGPT/Codex (non canone):
+  [ISTRUZIONI-PROGETTO](chatgpt/ISTRUZIONI-PROGETTO.md),
+  [PROMPT-GOVERNO-PNT](chatgpt/PROMPT-GOVERNO-PNT.md),
+  [PROMPT-DEPOSITO](chatgpt/PROMPT-DEPOSITO.md).
 - [`RELEASE.md`](RELEASE.md) descrive la politica di rilascio.
 
 ## Alberi storici e ausiliari
