@@ -163,8 +163,10 @@ diagnostica strutturata `TRD1`; i dieci
 profili sono consumati direttamente senza ricostruire TALE-0. Il monolite
 storico da 64.780 byte è affiancato da due prodotti Seed separati da 49.792 e
 30.495 byte, con confine intermedio byte-identico e quattro ingressi ostili
-diagnosticati con codice e posizione. Il prossimo varco prioritario è la
-capacità dinamica per la parte anteriore del compilatore.
+diagnosticati con codice e posizione. Sul fronte normativo F, il prossimo
+varco prioritario è l’accettazione di PNT-0316 ([#346](https://github.com/gpicchiarelli/TALE/issues/346)),
+poi PNT-0317; non F3kn. Sul fronte attuativo oltre il consolidamento, resta
+la capacità dinamica per la parte anteriore del compilatore.
 Collezioni, più
 definizioni e sezioni dati avanzano soltanto quando questi dimostratori ne
 fissano il requisito; la restituzione di aggregati resta coordinata con la

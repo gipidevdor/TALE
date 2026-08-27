@@ -37,7 +37,7 @@ progetto è più utile raggruppare le PNT per responsabilità:
 | Catena di avvio | 0005–0010, 0012 | strumenti in TALE, TALE-Seed, seedbc, grammatica e abbassamento |
 | Evoluzione futura | 0011, 0014 | concorrenza e ottimizzazione; verificare lo stato prima dell’uso |
 | Primo compilatore | 0013, 0016–0315 | perimetro `talec` e crescita storica del profilo F |
-| Consolidamento proposto | 0316–0317 | razionalizzazione del processo e del profilo F; **Bozze** |
+| Consolidamento proposto | 0316–0317 | 0316 In discussione (#346); 0317 Bozza; razionalizzazione processo e profilo F |
 
 La [panoramica](PANORAMICA.md) spiega queste famiglie senza ripetere il corpo
 delle proposte.
@@ -55,8 +55,11 @@ delle proposte.
 La proposta deve contenere una decisione concettuale riconoscibile. I singoli
 casi di una matrice parametrica appartengono di regola ai vettori e alle prove,
 non a una successione illimitata di documenti quasi identici. Questa regola di
-granularità è oggetto della PNT-0316 e, finché la proposta resta Bozza, vale
+granularità è oggetto della PNT-0316 e, finché la proposta non è Accettata, vale
 come criterio editoriale prudenziale, non come nuova norma di processo.
+PNT-0316 è **In discussione**
+([#346](https://github.com/gpicchiarelli/TALE/issues/346)); la serie F3 storica
+resta il canone.
 
 ## Modificare una PNT esistente
 

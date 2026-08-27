@@ -1,13 +1,13 @@
 ---
 pnt: 0316
 titolo: "Granularità, consolidamento e leggibilità delle PNT"
-stato: Bozza
+stato: In discussione
 tipo: Processo
 creata: 2026-08-01
-aggiornata: 2026-08-16
+aggiornata: 2026-08-27
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/346"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -24,12 +24,12 @@ grado: G1
 | --- | --- |
 | Numero | PNT-0316 |
 | Titolo | Granularità, consolidamento e leggibilità delle PNT |
-| Stato | Bozza |
+| Stato | In discussione |
 | Tipo | Processo |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-01 |
-| Aggiornata | 2026-08-16 |
-| Discussione | — |
+| Aggiornata | 2026-08-27 |
+| Discussione | [#346](https://github.com/gpicchiarelli/TALE/issues/346) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0000, PNT-0015 |

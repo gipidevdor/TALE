@@ -132,8 +132,14 @@ indicata nell’indice ufficiale.
 
 ## Prossimo incremento utile
 
-Il passo più utile non è aggiungere un settantacinquesimo caso o una nuova
-cardinalità quasi identica. Le PNT-0318…0358 devono attraversare il processo
+Priorità di processo (prima di nuove slice F3 numeriche): portare
+[PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+all’accettazione ([#346](https://github.com/gpicchiarelli/TALE/issues/346),
+già **In discussione**), quindi [PNT-0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+(Bozza; dipende da 0316). Il passo più utile **non** è aggiungere un
+settantacinquesimo caso (F3kn) o una nuova cardinalità quasi identica.
+
+Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata
 direttamente e provata per una vista immutabile su memoria posseduta, con
 puntatore in `X0`, lunghezza in `X1` e durata confinata alla chiamata. Il

@@ -6,9 +6,12 @@ Non rappresentano trecento linguaggi diversi e non sono opzioni da passare a
 per piccoli passi fino ai limiti attuali.
 
 Questa pagina è una spiegazione informativa. Il canone vigente resta formato
-dalle PNT Accettate elencate nell’[INDICE](../normativa/INDICE.md). Le bozze di
-consolidamento PNT-0316 e PNT-0317, finché non saranno Accettate, non cambiano
-quel canone.
+dalle PNT Accettate elencate nell’[INDICE](../normativa/INDICE.md). Le proposte di
+consolidamento [PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+(In discussione, [#346](https://github.com/gpicchiarelli/TALE/issues/346)) e
+[PNT-0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+(Bozza), finché non saranno Accettate, non cambiano
+quel canone. F3kn non è un passo previsto.
 
 ## Intuizione
 

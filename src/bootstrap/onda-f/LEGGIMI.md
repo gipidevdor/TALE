@@ -10,8 +10,13 @@ Onda F porta la catena oltre TALE-Seed. Lo stato attuato è **F3km**:
 PNT-0016…0315 Accettate. Il limite normativo corrente è una catena di 74
 operandi, con al massimo tre binding `sia`.
 
-Un profilo successivo non è implicito: sintassi, semantica o limiti nuovi
-richiedono una PNT secondo PNT-0000 e PNT-0015.
+**Non** è previsto un F3kn (settantacinquesimo letterale): le soglie adiacenti
+non aggiungono capacità semantica. Il prossimo passo di prodotto sul fronte
+normativo F è il consolidamento: [PNT-0316](../../../docs/normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+(**In discussione**, [#346](https://github.com/gpicchiarelli/TALE/issues/346))
+e, dopo di essa, [PNT-0317](../../../docs/normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+(Bozza). Un profilo linguistico successivo oltre il consolidato richiede una
+PNT secondo PNT-0000 e PNT-0015.
 
 PNT-0318…0350 sono **Bozze** qualitative: aggiungono procedure, legami locali,
 selezione pura, ambiti di ramo, controllo condizionale, iterazione limitata e

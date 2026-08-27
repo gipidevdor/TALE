@@ -75,11 +75,12 @@ le aree aperte figurano:
   piattaforma;
 - consolidamento del processo PNT e del profilo aritmetico F.
 
-Le nuove [PNT-0316](proposte/PNT-0316-granularita-consolidamento-pnt.md) e
-[PNT-0317](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) sono
-**Bozze**. La prima propone unità normative più significative e dipendenze
-minime; la seconda riscrive in forma parametrica, destinata alla discussione,
-la famiglia F2–F3km. Nessuna delle due modifica oggi il canone.
+Le nuove [PNT-0316](proposte/PNT-0316-granularita-consolidamento-pnt.md)
+(**In discussione**, [#346](https://github.com/gpicchiarelli/TALE/issues/346)) e
+[PNT-0317](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+(**Bozza**, dipende da 0316) non modificano oggi il canone. La prima propone
+unità normative più significative e dipendenze minime; la seconda riscrive in
+forma parametrica, destinata alla discussione, la famiglia F2–F3km.
 
 ## Come usare questa mappa
 
