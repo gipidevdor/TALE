@@ -1,13 +1,13 @@
 ---
 pnt: 0325
 titolo: "Passaggio per valore del vettore compatto"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/348"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,11 +28,16 @@ grado: G2
 | Campo | Valore |
 | --- | --- |
 | Numero | PNT-0325 |
-| Stato | Bozza |
+| Titolo | Passaggio per valore del vettore compatto |
+| Stato | Accettata |
 | Tipo | Standard |
+| Autori | Giacomo Picchiarelli |
+| Creata | 2026-08-09 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#348](https://github.com/gpicchiarelli/TALE/issues/348) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0319, PNT-0324 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato `T0P1`; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0P1`, descrittore compatto in `X0`) |
 
 ## 2. Abstract
 
@@ -119,7 +124,7 @@ eseguono il Mach-O prodotto dalla Seed VM con uscita 42.
 | Confondere la parola con un indirizzo | ABI dichiara esplicitamente un valore `u64` |
 | Chiamare una firma con tipo errato | Tag distinto e firma tipata validate prima dell'emissione |
 | Anticipare una ABI generale | Un solo parametro vettore e risultato intero |
-| Bozza trattata come canone | Firma `T0P1` isolata e stato registrato nell'indice |
+| Confondere profilo e canone aritmetico | Firma `T0P1` e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -129,8 +134,8 @@ vettori maggiori, con una nuova proposta che espliciti proprietà e durata.
 
 ## 10. Profili
 
-Profilo candidato `T0P1` del primo `talec` AArch64/Mach-O; escluso dai profili
-stabili e privo di effetto sulle PNT Accettate.
+Profilo prodotto del primo `talec` AArch64/Mach-O per il passaggio del vettore
+nel profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 

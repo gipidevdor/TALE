@@ -90,6 +90,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0324](proposte/PNT-0324-vettore-immutabile-nominabile.md) è **Accettata**
 ([#348](https://github.com/gpicchiarelli/TALE/issues/348)): vettore nominabile
 `T0A1`.
+[PNT-0325](proposte/PNT-0325-passaggio-vettore-per-valore.md) è **Accettata**
+([#348](https://github.com/gpicchiarelli/TALE/issues/348)): passaggio per valore
+`T0P1`.
 
 ## Come usare questa mappa
 
