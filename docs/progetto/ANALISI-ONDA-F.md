@@ -17,7 +17,7 @@ host. Non sono stati rilevati fallimenti preesistenti.
 | PNT-0016 | Qualitativa | primo periodo TALE compilabile |
 | PNT-0017–0231 circa | Mista | binding, nomi, tre operatori e crescita iniziale delle espressioni |
 | Famiglia successiva fino a PNT-0315 | Quantitativa | combinazioni di 1…3 binding e soglie adiacenti fino a 74 operandi |
-| PNT-0316/0317 | Consolidamento proposto | 0316 In discussione (#346); 0317 Bozza; non sono canone e non sostituiscono la famiglia |
+| PNT-0316/0317 | Consolidamento | 0316 e 0317 Accettate (#346); 0317 testa vigente; 0315 Sostituita |
 | PNT-0318 | Qualitativa proposta | procedure, parametri, chiamata e ritorno tipati |
 | PNT-0319 | Qualitativa proposta | legami locali immutabili, risoluzione ordinata e frame AArch64 |
 | PNT-0320 | Qualitativa proposta | uguaglianza e selezione intera pura senza salti |
@@ -64,17 +64,19 @@ La parte quantitativa non è inutile: ha esercitato il ciclo consolidato, il
 limite seedbc e il corpus diagnostico. Dopo la generalizzazione interna del
 parser, però, le soglie adiacenti non rappresentano più decisioni linguistiche
 distinte. I limiti artificiali correnti sono tre binding e 74 operandi; restano
-normativi finché le Bozze di consolidamento non completano il processo.
+normativi nel profilo consolidato di PNT-0317.
 
 ## Duplicazioni e consolidamento
 
 Le PNT della matrice lunghezza × numero di binding × posizione del nome sono
 casi applicativi di invarianti comuni: ambiente ordinato, risoluzione locale,
 valutazione sinistra-associativa e intervallo 0…255. Non vanno riscritte
-retroattivamente. PNT-0316 (In discussione, [#346](https://github.com/gpicchiarelli/TALE/issues/346))
-propone la regola di granularità e PNT-0317 (Bozza) il contratto parametrico;
-finché 0316 non è Accettata e 0317 resta Bozza, PNT-0016–0315 conservano autorità.
-F3kn non è un incremento previsto.
+retroattivamente. [PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+è **Accettata** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)) e
+fissa la regola di granularità; [PNT-0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+è **Accettata** e fornisce il contratto parametrico vigente. PNT-0315 è
+**Sostituita**; la serie 0016–0314 resta storia. F3kn non è un incremento
+previsto.
 
 ## Nuova direzione
 

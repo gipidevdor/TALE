@@ -1,10 +1,10 @@
 ---
 pnt: 0317
 titolo: "Profilo aritmetico consolidato di talec"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-01
-aggiornata: 2026-08-01
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
 discussione: null
@@ -27,17 +27,17 @@ grado: G1
 | --- | --- |
 | Numero | PNT-0317 |
 | Titolo | Profilo aritmetico consolidato di talec |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-01 |
-| Aggiornata | 2026-08-01 |
+| Aggiornata | 2026-08-30 |
 | Discussione | — |
-| Sostituisce | PNT-0315, soltanto dopo eventuale Accettazione |
+| Sostituisce | PNT-0315 |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0013, PNT-0016, PNT-0315, PNT-0316 |
 | Grado | G1 |
-| Stato attuativo | Parser Seed consolidato e prove parametriche presenti; proposta non Accettata |
+| Stato attuativo | Accettata; parser Seed consolidato e prove parametriche presenti |
 
 ## 2. Abstract
 
@@ -46,8 +46,8 @@ aritmetico cresciuto storicamente da F2 a F3km. Il profilo accetta un modulo con
 al massimo tre binding immutabili e una restituzione composta da uno a
 settantaquattro operandi, letterali o nomi, collegati da `più`, `meno` e `per`.
 La valutazione è sinistra-associativa e ogni valore intermedio resta in
-`0…255`. Se Accettata, la proposta sostituirà la testa cumulativa PNT-0315;
-fino ad allora è soltanto una Bozza e non modifica il canone vigente.
+`0…255`. La proposta è **Accettata** e sostituisce la testa cumulativa
+PNT-0315 come ingresso ordinario al profilo consolidato.
 
 ## 3. Motivazione
 
@@ -250,7 +250,7 @@ una nuova etichetta di profilo.
 
 ### 6.1 Proprietà garantite
 
-Se Accettata, la proposta fornisce un contratto autosufficiente e parametrico,
+La proposta fornisce un contratto autosufficiente e parametrico,
 mantiene il comportamento ammesso dalla famiglia F2–F3km, rende espliciti i
 limiti 3 × 74 e conserva valutazione deterministica, intervallo numerico e
 diagnostiche.
@@ -300,15 +300,14 @@ Tracciabilità:
 | La sostituzione fa perdere la provenienza di un caso | Etichette F3 e vettori storici conservati |
 | Il limite 74 viene interpretato come proprietà di TALE completo | Ambito ristretto dichiarato in §5.1 e §6.2 |
 | L’oracolo ospite viene scambiato per prodotto | PNT-0005 e diciture esplicite negli strumenti |
-| La Bozza viene trattata come canone | Stato ripetuto in indice, metadati e panoramica |
+| Una PNT storica F3 viene scambiata per la testa vigente | INDICE e `sostituita_da` puntano a PNT-0317 |
 
 ## 9. Evoluzione e compatibilità
 
-Fino all’Accettazione, nessuna PNT cambia stato e la serie 0016–0315 resta il
-canone. In caso di Accettazione:
+Con l’Accettazione:
 
-1. PNT-0315 passa a `Sostituita` e indica PNT-0317 in `sostituita_da`;
-2. PNT-0317 diventa l’ingresso ordinario al profilo consolidato;
+1. PNT-0315 è `Sostituita` e indica PNT-0317 in `sostituita_da`;
+2. PNT-0317 è l’ingresso ordinario al profilo consolidato;
 3. PNT 0016–0314, vettori e discussioni restano disponibili come storia e
    tracciabilità;
 4. documentazione e commenti del codice citano il profilo consolidato, con
@@ -320,9 +319,9 @@ profilo corrente.
 
 ## 10. Profili
 
-Obbligatoria, se Accettata, per il primo profilo aritmetico di `talec` su Apple
-Silicon / Mach-O. Non applicabile ai costrutti TALE fuori dal sottoinsieme, a
-TALE-Seed come linguaggio di avvio o a piattaforme non ancora normate.
+Obbligatoria per il primo profilo aritmetico di `talec` su Apple Silicon /
+Mach-O. Non applicabile ai costrutti TALE fuori dal sottoinsieme, a TALE-Seed
+come linguaggio di avvio o a piattaforme non ancora normate.
 
 ## 11. Domande aperte
 

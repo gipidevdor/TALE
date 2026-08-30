@@ -1,15 +1,15 @@
 ---
 pnt: 0315
 titolo: "Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding"
-stato: Accettata
+stato: Sostituita
 tipo: Standard
 creata: 2026-07-31
-aggiornata: 2026-07-31
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
 discussione: https://github.com/gpicchiarelli/TALE/issues/338
 sostituisce: null
-sostituita_da: null
+sostituita_da: 0317
 richiede:
   - 0001
   - 0002
@@ -335,9 +335,10 @@ richiede:
 | --- | --- |
 | Numero | PNT-0315 |
 | Titolo | Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding |
-| Stato | Accettata |
+| Stato | Sostituita |
 | Discussione | https://github.com/gpicchiarelli/TALE/issues/338 |
-| Stato attuativo | F3km-norma/codice |
+| Sostituita da | PNT-0317 |
+| Stato attuativo | F3km-norma/codice; superata da PNT-0317 |
 
 ## 2. Abstract
 

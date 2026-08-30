@@ -124,20 +124,19 @@ La riorganizzazione corrente affronta il problema su tre livelli:
 
 1. una guida umana descrive il profilo come un solo modello parametrico;
 2. un oracolo consolidato conserva la compatibilità dei comandi e dei casi;
-3. nuove PNT in Bozza propongono il meccanismo formale con cui consolidare la
-   famiglia senza riscrivere PNT Accettate.
+3. [PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+   e [PNT-0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+   sono **Accettate**: processo di consolidamento e testa vigente del profilo
+   aritmetico (PNT-0315 **Sostituita**).
 
-Fino all’eventuale accettazione delle nuove proposte, il canone resta la serie
-indicata nell’indice ufficiale.
+Il canone del profilo aritmetico è PNT-0317; la serie storica 0016–0315 resta
+agli atti (0315 Sostituita).
 
 ## Prossimo incremento utile
 
-Priorità di processo (prima di nuove slice F3 numeriche): portare
-[PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
-all’accettazione ([#346](https://github.com/gpicchiarelli/TALE/issues/346),
-già **In discussione**), quindi [PNT-0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
-(Bozza; dipende da 0316). Il passo più utile **non** è aggiungere un
-settantacinquesimo caso (F3kn) o una nuova cardinalità quasi identica.
+PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
+Prossimo passo normativo: lotto **PNT-0318+** (procedure intere e capacità
+successive), senza F3kn né nuove slice numeriche quasi identiche.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

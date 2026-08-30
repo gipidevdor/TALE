@@ -411,8 +411,8 @@ autocompilazione riproducibile.
 Non aprire normalmente una PNT per aumentare una soglia interna già descritta
 da una regola parametrica. Serve una PNT quando cambia una proprietà osservabile
 o un confine normativo secondo §20; codifica, contratti di risorse e limiti
-architetturali restano casi osservabili. PNT-0316 propone l'adozione formale di
-questo criterio e resta Bozza: non trattarla come canone Accettato.
+architetturali restano casi osservabili. [PNT-0316](docs/normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+adotta formalmente questo criterio (**Accettata**).
 
 Per gli stadi del compilatore, indicare quali ingressi e uscite sono
 osservabili, deterministici e verificabili e quali restano incorporati. Mappa e

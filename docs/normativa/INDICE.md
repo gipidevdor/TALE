@@ -1,6 +1,6 @@
 # Indice delle Proposte Normative TALE (PNT)
 
-Ultimo aggiornamento: 2026-08-27.
+Ultimo aggiornamento: 2026-08-30.
 
 | Numero | Titolo | Stato | File |
 | ---: | --- | --- | --- |
@@ -319,9 +319,9 @@ Ultimo aggiornamento: 2026-08-27.
 | 0312 | Sottoinsieme TALE F3kj — catena a settantaquattro operandi letterali | Accettata | [PNT-0312-sottoinsieme-talec-f3kj-catena74.md](proposte/PNT-0312-sottoinsieme-talec-f3kj-catena74.md) |
 | 0313 | Sottoinsieme TALE F3kk — settantaquattresimo operando nome su un binding | Accettata | [PNT-0313-sottoinsieme-talec-f3kk-settantaquattresimo-nome.md](proposte/PNT-0313-sottoinsieme-talec-f3kk-settantaquattresimo-nome.md) |
 | 0314 | Sottoinsieme TALE F3kl — settantaquattresimo operando nome su due binding | Accettata | [PNT-0314-sottoinsieme-talec-f3kl-due-sia-settantaquattresimo-nome.md](proposte/PNT-0314-sottoinsieme-talec-f3kl-due-sia-settantaquattresimo-nome.md) |
-| 0315 | Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding | Accettata | [PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md](proposte/PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md) |
-| 0316 | Granularità, consolidamento e leggibilità delle PNT | In discussione | [PNT-0316-granularita-consolidamento-pnt.md](proposte/PNT-0316-granularita-consolidamento-pnt.md) |
-| 0317 | Profilo aritmetico consolidato di talec | Bozza | [PNT-0317-profilo-aritmetico-talec-consolidato.md](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) |
+| 0315 | Sottoinsieme TALE F3km — settantaquattresimo operando nome su tre binding | Sostituita | [PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md](proposte/PNT-0315-sottoinsieme-talec-f3km-tre-sia-settantaquattresimo-nome.md) |
+| 0316 | Granularità, consolidamento e leggibilità delle PNT | Accettata | [PNT-0316-granularita-consolidamento-pnt.md](proposte/PNT-0316-granularita-consolidamento-pnt.md) |
+| 0317 | Profilo aritmetico consolidato di talec | Accettata | [PNT-0317-profilo-aritmetico-talec-consolidato.md](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) |
 | 0318 | Funzioni intere minime nel primo compilatore TALE | Bozza | [PNT-0318-funzioni-intere-minime.md](proposte/PNT-0318-funzioni-intere-minime.md) |
 | 0319 | Legami locali immutabili nelle procedure intere | Bozza | [PNT-0319-legami-locali-immutabili.md](proposte/PNT-0319-legami-locali-immutabili.md) |
 | 0320 | Selezione intera pura | Bozza | [PNT-0320-selezione-intera-pura.md](proposte/PNT-0320-selezione-intera-pura.md) |
@@ -417,10 +417,12 @@ Ultimo aggiornamento: 2026-08-27.
 | 0410 | Verifiche di fase con valore atteso e osservato | Bozza | [PNT-0410-verifiche-fase-atteso-osservato.md](proposte/PNT-0410-verifiche-fase-atteso-osservato.md) |
 | 0411 | Osservazioni di fase calcolate con risultati inoltrati | Bozza | [PNT-0411-osservazioni-fase-calcolate-risultati-inoltrati.md](proposte/PNT-0411-osservazioni-fase-calcolate-risultati-inoltrati.md) |
 
-La serie F3 accettata termina a PNT-0315/F3km. PNT-0316 è **In discussione**
-([#346](https://github.com/gpicchiarelli/TALE/issues/346)); PNT-0317 resta
-**Bozza** e dipende da 0316. Entrambe razionalizzano senza estendere F3kn;
-PNT-0316 propone anche il criterio semantico di selezione delle nuove fasi. PNT-0318…0350 sono **Bozze** per procedure intere,
+La serie F3 storica termina a PNT-0315/F3km (**Sostituita** da PNT-0317).
+PNT-0316 e PNT-0317 sono **Accettate**
+([#346](https://github.com/gpicchiarelli/TALE/issues/346)): processo di
+granularità/consolidamento e profilo aritmetico parametrico senza F3kn.
+PNT-0316 adotta anche il criterio semantico di selezione delle nuove fasi.
+PNT-0318…0350 sono **Bozze** per procedure intere,
 legami locali immutabili, selezione pura, controllo condizionale con ambiti e
 iterazione limitata, dati indicizzabili, vettore nominabile e relativo
 passaggio per valore, fino al possesso locale e al prestito call-scoped. PNT-0326 è attuata nel prodotto

@@ -106,7 +106,7 @@ e migrazione espliciti. **Fondazione** è il termine concettuale preferito;
    | --- | --- | --- |
    | **D** | Chiusa (#10) | Norma 0008/0009; specifica dell’abbassamento; oracolo `verifica-seed-lower`; integrazione continua e prove minime C3 |
    | **E** | **Chiusa** (#21) | `abbassa` sulla macchina per taleas e taleld; ambiente ospite ≡ riferimento; esadecimale E2 deprecato; PNT-0012 Accettata |
-   | **F** | **F3km attuato** | PNT-0013 e PNT-0016…0315 Accettate; analizzatore consolidato fino a 74 operandi; **non** F3kn. Prossimo passo normativo: accettazione [PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md) ([#346](https://github.com/gpicchiarelli/TALE/issues/346), In discussione), poi [PNT-0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) (Bozza, dipende da 0316); [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md) |
+   | **F** | **F3km attuato** | PNT-0013 e PNT-0016…0314 Accettate; PNT-0315 **Sostituita**; [PNT-0316](../normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)/[0317](../normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) Accettate ([#346](https://github.com/gpicchiarelli/TALE/issues/346)); analizzatore consolidato fino a 74 operandi; **non** F3kn. Prossimo passo normativo: lotto PNT-0318+; [`onda-f/LEGGIMI.md`](../../src/bootstrap/onda-f/LEGGIMI.md) |
 
    Catena e2e dimostrata (D5):
    `.seed --(verifica-seed-lower)--> ≡ .seedbc.bin --(seed-run-*)--> riferimento / uscita 42`.
