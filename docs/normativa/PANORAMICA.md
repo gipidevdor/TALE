@@ -126,6 +126,9 @@ firme nullarie TALI.
 [PNT-0336](proposte/PNT-0336-firma-binaria-omogenea-tali.md) è
 **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 firma binaria omogenea TALI.
+[PNT-0337](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) è
+**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+tre moduli / due TALI.
 
 ## Come usare questa mappa
 

@@ -341,7 +341,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0334 | Importi parametrici guidati da TALI | Accettata | [PNT-0334-importi-parametrici-guidati-tali.md](proposte/PNT-0334-importi-parametrici-guidati-tali.md) |
 | 0335 | Firme nullarie nell'interfaccia TALI | Accettata | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
 | 0336 | Firma binaria omogenea nell'interfaccia TALI | Accettata | [PNT-0336-firma-binaria-omogenea-tali.md](proposte/PNT-0336-firma-binaria-omogenea-tali.md) |
-| 0337 | Collegamento di tre moduli guidato da due interfacce | Bozza | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
+| 0337 | Collegamento di tre moduli guidato da due interfacce | Accettata | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
 | 0338 | Dipendenza transitiva fra moduli separati | Bozza | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
 | 0339 | Grafo a diamante di moduli separati | Bozza | [PNT-0339-grafo-diamante-moduli.md](proposte/PNT-0339-grafo-diamante-moduli.md) |
 | 0340 | Ordine indipendente degli oggetti nel collegamento | Bozza | [PNT-0340-ordine-oggetti-indipendente.md](proposte/PNT-0340-ordine-oggetti-indipendente.md) |
@@ -457,9 +457,10 @@ PNT-0335 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/3
 firme nullarie nell'interfaccia TALI.
 PNT-0336 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 firma binaria omogenea `somma(Intero, Intero)` con argomenti in `X0`/`X1`.
-PNT-0337…0350 sono **Bozze** per
-grafi di collegamento e oltre. PNT-0337 separa `algebra` e
-`matematica` in due librerie con TALI autonome e collega tre TALO; PNT-0338
+PNT-0337 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+collegamento di tre moduli guidato da due interfacce.
+PNT-0338…0350 sono **Bozze** per
+dipendenza transitiva e oltre. PNT-0338
 rende `matematica` una libreria non foglia che importa `algebra.incrementa` e
 conserva due `CALL26` esterne fino al link; PNT-0339 aggiunge un diamante di
 quattro moduli nel quale due librerie condividono `algebra`; PNT-0340 rende

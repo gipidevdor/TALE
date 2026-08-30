@@ -1,13 +1,13 @@
 ---
 pnt: 0337
 titolo: "Collegamento di tre moduli guidato da due interfacce"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/352"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -35,15 +35,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0337 |
 | Titolo | Collegamento di tre moduli guidato da due interfacce |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#352](https://github.com/gpicchiarelli/TALE/issues/352) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329…0336 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: due librerie, due TALI, tre TALO, Seed VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: due TALI, tre TALO, `somma(incrementa(19),22)`, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -151,7 +151,7 @@ oracolo ↔ `strumenti/verifica-tre-moduli-tale.py`; VM ↔
 | Risoluzione per solo indice locale | Oggetti e TALI separati; confronto dei nomi e destinazioni distinte |
 | Interfacce attribuite al modulo errato | Nome modulo validato prima della firma |
 | Argomento `22` perso dopo la prima chiamata | Caricamento in `X1` dopo il ritorno di `_incrementa` |
-| Bozze precedenti trattate come canone | Target isolato e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -161,8 +161,7 @@ Nessun profilo Accettato viene modificato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0337. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto del collegamento a tre moduli; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

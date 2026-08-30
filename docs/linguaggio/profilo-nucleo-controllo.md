@@ -54,8 +54,10 @@ del nucleo Accettato, invocato con i target Makefile dedicati.
 Le capacità oltre 0328 restano nei target dedicati; PNT-0329…0332 sono
 **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350))
 (nucleo moduli fino a TALI v1) e PNT-0333…0336 sono **Accettate**
-([#351](https://github.com/gpicchiarelli/TALE/issues/351)) (interfaccia e firme TALI),
-fuori dal profilo `T0F1`…`T0B1`. La coda 0337+ resta candidata.
+([#351](https://github.com/gpicchiarelli/TALE/issues/351)) (interfaccia e firme TALI)
+e PNT-0337 è **Accettata**
+([#352](https://github.com/gpicchiarelli/TALE/issues/352)) (tre moduli),
+fuori dal profilo `T0F1`…`T0B1`. La coda 0338+ resta candidata.
 
 ## Comandi
 
