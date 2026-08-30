@@ -108,6 +108,9 @@ separato minimo di due TALO.
 [PNT-0330](proposte/PNT-0330-moduli-sorgente-minimi.md) è **Accettata**
 ([#350](https://github.com/gpicchiarelli/TALE/issues/350)): moduli sorgente
 minimi.
+[PNT-0331](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) è **Accettata**
+([#350](https://github.com/gpicchiarelli/TALE/issues/350)): interfaccia a due
+simboli.
 
 ## Come usare questa mappa
 

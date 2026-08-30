@@ -1,13 +1,13 @@
 ---
 pnt: 0331
 titolo: "Interfaccia di modulo ordinata con due simboli"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/350"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -31,17 +31,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0331 |
 | Titolo | Interfaccia di modulo ordinata con due simboli |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#350](https://github.com/gpicchiarelli/TALE/issues/350) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005, PNT-0013, PNT-0318, PNT-0329, PNT-0330 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: due esportazioni, due usi, due rilocazioni e Mach-O eseguito; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: due esportazioni/usi, due `CALL26`, Mach-O uscita 42 |
 
 ## 2. Abstract
 
@@ -189,7 +189,7 @@ Collegamenti: PNT ↔ `src/seed/taleld-moduli-multipli.seed` e
 | --- | --- |
 | Due simboli scambiati senza errore | Confronto integrale di nomi, indici, offset e rilocazioni |
 | Ordine dipendente dall'implementazione | Ordine dichiarativo normato nel profilo |
-| Bozze PNT-0329/0330 trattate come canone | Target e artefatti isolati; stato invariato |
+| Confondere profilo moduli e canone aritmetico | Target e artefatti dedicati; stato Accettata nell'indice |
 | Profilo numerico scambiato per generalità | Limiti espliciti in §6.2 |
 
 ## 9. Evoluzione e compatibilità
@@ -200,8 +200,7 @@ associazione per nome. Nessun profilo Accettato viene reinterpretato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0331. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto dell'interfaccia di modulo a due simboli; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 
