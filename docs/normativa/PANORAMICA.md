@@ -142,6 +142,10 @@ grafo a diamante.
 **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
 ordine oggetti indipendente.
 
+[PNT-0341](proposte/PNT-0341-pacchetto-oggetti-talo.md) è
+**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+TALP v1.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

@@ -1,13 +1,13 @@
 ---
 pnt: 0341
 titolo: "Pacchetto auto-delimitante di oggetti TALO"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/353"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,15 +28,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0341 |
 | Titolo | Pacchetto auto-delimitante di oggetti TALO |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#353](https://github.com/gpicchiarelli/TALE/issues/353) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0339, PNT-0340 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: TALP v1 → quattro TALO → Mach-O → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: TALP v1 → quattro TALO → Mach-O → uscita 42 |
 
 ## 2. Abstract
 
@@ -128,7 +128,7 @@ Collegamenti: prodotto ↔ `src/seed/taleld-pacchetto-oggetti.seed`; oracolo ↔
 | Lunghezze usate prima della validazione | Intestazione minima, campi non nulli e fine esatta sono verificati prima della copia |
 | Payload ambiguo | Delimitazione esclusivamente tramite quattro `u32` |
 | Nuovo contenitore scambiato per estensione TALO | Magia distinta `TALP`; ogni payload resta un TALO v1 completo |
-| Bozze precedenti trattate come canone | Profilo isolato e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -138,8 +138,7 @@ identità, senza reinterpretare questa variante chiusa.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0341. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto del pacchetto TALP v1; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 
