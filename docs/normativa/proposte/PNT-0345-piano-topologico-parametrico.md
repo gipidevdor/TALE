@@ -1,13 +1,13 @@
 ---
 pnt: 0345
 titolo: "Piano topologico parametrico per due–quattro TALO"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/354"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,15 +28,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0345 |
 | Titolo | Piano topologico parametrico per due–quattro TALO |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#354](https://github.com/gpicchiarelli/TALE/issues/354) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0342, PNT-0344 |
 | Grado | G2 |
-| Stato attuativo | Un solo pianificatore Seed copre N=2, N=3 e N=4 e instrada tre linker verificati; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: pianificatore unico N=2…4, tre linker verificati, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -131,7 +131,7 @@ Collegamenti: prodotto ↔ `src/seed/taleld-piano-parametrico.seed`; oracolo ↔
 | Divergenza fra conteggi | Stesse procedure di validazione, risoluzione e selezione |
 | Emettitore scelto per conteggio errato | Validazione integrale specifica dopo il piano |
 | Ciclo mascherato da simbolo assente | Risoluzione totale prima dell'ordinamento |
-| Bozze trattate come canone | Target isolati e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -141,8 +141,7 @@ dinamica, mantenendo il contratto deterministico qui definito.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0345. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto del piano topologico parametrico; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

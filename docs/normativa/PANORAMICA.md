@@ -158,6 +158,10 @@ grafo da metadati TALO.
 **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
 ordinamento topologico.
 
+[PNT-0345](proposte/PNT-0345-piano-topologico-parametrico.md) è
+**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
+piano topologico N=2…4.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

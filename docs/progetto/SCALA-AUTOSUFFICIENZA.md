@@ -50,7 +50,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo minimo Accettato PNT-0330 (`modulo`/`esporta`/`usa`); coda fino a PNT-0339 ancora Bozza | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | Nucleo moduli Accettato PNT-0329…0344; coda 0345…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Compilazione separata | Nucleo moduli Accettato PNT-0329…0345; coda 0346…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -918,7 +918,8 @@ pronti sono ordinati per nome della definizione e uno stallo residuo rifiuta il
 ciclo. Rinomine coerenti possono cambiare deterministicamente lo spareggio;
 l'emissione resta limitata al diamante chiuso.
 
-Il varco di **piano topologico parametrico** è proposto da PNT-0345 e
+Il varco di **piano topologico parametrico** è **Accettato**
+(PNT-0345, [#354](https://github.com/gpicchiarelli/TALE/issues/354)) e
 attuato nel prodotto Seed: gli stessi cicli validano e ordinano due, tre o
 quattro TALO; `N` instrada poi uno dei tre emettitori già verificati. Tre
 SeedBC sulla VM producono Mach-O da 20.480 byte con uscita 42.
