@@ -170,6 +170,10 @@ pacchetto topologico N=2…4.
 **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
 emissione generale N=2…4.
 
+[PNT-0348](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) è
+**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
+emissione N=5.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

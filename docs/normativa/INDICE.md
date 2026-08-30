@@ -352,7 +352,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0345 | Piano topologico parametrico per due–quattro TALO | Accettata | [PNT-0345-piano-topologico-parametrico.md](proposte/PNT-0345-piano-topologico-parametrico.md) |
 | 0346 | Pacchetto TALO con pianificazione topologica integrata | Accettata | [PNT-0346-pacchetto-talo-topologico.md](proposte/PNT-0346-pacchetto-talo-topologico.md) |
 | 0347 | Emissione generale di layout e rilocazioni dal grafo TALO | Accettata | [PNT-0347-emissione-generale-grafo-talo.md](proposte/PNT-0347-emissione-generale-grafo-talo.md) |
-| 0348 | Emissione generale di un grafo TALO a cinque oggetti | Bozza | [PNT-0348-grafo-talo-cinque-oggetti.md](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) |
+| 0348 | Emissione generale di un grafo TALO a cinque oggetti | Accettata | [PNT-0348-grafo-talo-cinque-oggetti.md](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) |
 | 0349 | Pacchetto TALO topologico a cinque oggetti | Bozza | [PNT-0349-pacchetto-topologico-cinque-oggetti.md](proposte/PNT-0349-pacchetto-topologico-cinque-oggetti.md) |
 | 0350 | Rappresentazione intermedia minima tipizzata | Bozza | [PNT-0350-rappresentazione-intermedia-minima.md](proposte/PNT-0350-rappresentazione-intermedia-minima.md) |
 | 0351 | Sequenza immutabile di byte incorporata e testo UTF-8 | Bozza | [PNT-0351-sequenza-byte-testo-utf8.md](proposte/PNT-0351-sequenza-byte-testo-utf8.md) |
@@ -479,9 +479,10 @@ PNT-0346 è **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/3
 pacchetto TALO topologico (evidenza N=2…4; N=5 in 0349).
 PNT-0347 è **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
 emissione generale layout/`CALL26` (N=2…4; N=5 in 0348).
-PNT-0348…0350 sono **Bozze** per
-grafo a cinque e oltre. PNT-0348 estende lo stesso
-algoritmo a cinque TALO con un quinto fornitore realmente chiamato; PNT-0349
+PNT-0348 è **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
+emissione generale a cinque TALO (evidenza N=5 distinta da 0347).
+PNT-0349…0350 sono **Bozze** per
+pacchetto topologico N=5 e RIM1. PNT-0349
 porta lo stesso grafo nel percorso TALP v2 auto-delimitante; PNT-0350 separa
 una RIM1 tipizzata per procedure, locali, selezione, controllo, iterazione e
 dati minimi, validata e consumata direttamente dalla parte posteriore;

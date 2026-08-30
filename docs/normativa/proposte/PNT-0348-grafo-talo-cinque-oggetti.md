@@ -1,13 +1,13 @@
 ---
 pnt: 0348
 titolo: "Emissione generale di un grafo TALO a cinque oggetti"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-16
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/354"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,15 +29,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0348 |
 | Titolo | Emissione generale di un grafo TALO a cinque oggetti |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 / 2026-08-16 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#354](https://github.com/gpicchiarelli/TALE/issues/354) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005, PNT-0013, PNT-0347 |
 | Grado | G2 |
-| Stato attuativo | Il prodotto Seed pianifica ed emette N=2…5; il quinto TALO è realmente referenziato; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: emissione generale N=5 con quinto fornitore chiamato; VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -145,7 +145,7 @@ Collegamenti: oggetti ↔ `src/seed/talec-grafo-cinque.seed`; pianificatore ↔
 | Regressione N=2…4 | Confronto byte per byte e rigenerazione dei golden transitivi |
 | Sentinella scambiata per indice | Sentinella cinque e rifiuto prima dell'accesso |
 | Estensione implicita di TALP | Perimetro diretto dichiarato; il trasporto N=5 è separato in PNT-0349 |
-| Bozza trattata come canone | Target e stato attuativo espliciti; nessuna elevazione di stato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -156,9 +156,7 @@ e più definizioni per oggetto.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0348. Estende il profilo candidato
-PNT-0347; non si applica ai profili Accettati F2–F3km né modifica la forma dei
-moduli Seed di PNT-0009.
+Profilo prodotto del grafo TALO a cinque oggetti; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 
