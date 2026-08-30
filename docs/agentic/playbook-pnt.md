@@ -23,3 +23,8 @@ Aprire o aggiornare una Proposta Normativa TALE in modo conforme al processo.
   `stato` e **non** vanno in INDICE come colonna attuativa.
 - Ciclo di vita (`stato`, tipi, numerazione): canone **PNT-0000**.
 - `talenorma` controlla, **non** accetta PNT (`make talenorma` o via docs-check).
+- Candidato attuato ≠ canone: dopo PNT-0316/0317, il lotto semantico più
+  vicino da revisionare per accettazione è **PNT-0318…0322** (procedure →
+  iterazione); restano Bozze finché non passano il processo
+  ([#347](https://github.com/gpicchiarelli/TALE/issues/347)). Stato e comandi:
+  [`STATO.md`](../progetto/STATO.md) § Prossimo incremento utile.

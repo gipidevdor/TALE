@@ -140,8 +140,9 @@ legami locali, selezione pura, ambiti/controllo, iterazione limitata). Tutte
 restano **Bozze**; la catena prodotto candidata (`talec-funzioni*`, forme
 `T0F1`…`T0I1`) è già dimostrata. Evidenza: `make verifica-funzioni-tale`
 (alias `verifica-{variabili,selezione,controllo,iterazione}-tale`) e
-`make prova-talec-funzioni-vm`. Non elevare senza revisione PNT-0000; niente
-F3kn né nuove slice numeriche quasi identiche.
+`make prova-talec-funzioni-vm`. Checklist di accettazione:
+[#347](https://github.com/gpicchiarelli/TALE/issues/347). Non elevare senza
+revisione PNT-0000; niente F3kn né nuove slice numeriche quasi identiche.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata
