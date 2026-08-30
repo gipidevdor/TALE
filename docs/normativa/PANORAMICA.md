@@ -130,6 +130,10 @@ firma binaria omogenea TALI.
 **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
 tre moduli / due TALI.
 
+[PNT-0338](proposte/PNT-0338-dipendenza-transitiva-moduli.md) è
+**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+dipendenza transitiva.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

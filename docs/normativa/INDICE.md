@@ -342,7 +342,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0335 | Firme nullarie nell'interfaccia TALI | Accettata | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
 | 0336 | Firma binaria omogenea nell'interfaccia TALI | Accettata | [PNT-0336-firma-binaria-omogenea-tali.md](proposte/PNT-0336-firma-binaria-omogenea-tali.md) |
 | 0337 | Collegamento di tre moduli guidato da due interfacce | Accettata | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
-| 0338 | Dipendenza transitiva fra moduli separati | Bozza | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
+| 0338 | Dipendenza transitiva fra moduli separati | Accettata | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
 | 0339 | Grafo a diamante di moduli separati | Bozza | [PNT-0339-grafo-diamante-moduli.md](proposte/PNT-0339-grafo-diamante-moduli.md) |
 | 0340 | Ordine indipendente degli oggetti nel collegamento | Bozza | [PNT-0340-ordine-oggetti-indipendente.md](proposte/PNT-0340-ordine-oggetti-indipendente.md) |
 | 0341 | Pacchetto auto-delimitante di oggetti TALO | Bozza | [PNT-0341-pacchetto-oggetti-talo.md](proposte/PNT-0341-pacchetto-oggetti-talo.md) |
@@ -459,10 +459,10 @@ PNT-0336 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/3
 firma binaria omogenea `somma(Intero, Intero)` con argomenti in `X0`/`X1`.
 PNT-0337 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
 collegamento di tre moduli guidato da due interfacce.
-PNT-0338…0350 sono **Bozze** per
-dipendenza transitiva e oltre. PNT-0338
-rende `matematica` una libreria non foglia che importa `algebra.incrementa` e
-conserva due `CALL26` esterne fino al link; PNT-0339 aggiunge un diamante di
+PNT-0338 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+dipendenza transitiva fra moduli separati.
+PNT-0339…0350 sono **Bozze** per
+grafo a diamante e oltre. PNT-0339 aggiunge un diamante di
 quattro moduli nel quale due librerie condividono `algebra`; PNT-0340 rende
 l'ordine dei quattro oggetti irrilevante; PNT-0341 li incapsula nel contenitore
 auto-delimitante TALP v1; PNT-0342 introduce TALP v2 e seleziona per conteggio
