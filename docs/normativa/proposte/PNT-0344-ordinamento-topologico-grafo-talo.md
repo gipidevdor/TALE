@@ -1,13 +1,13 @@
 ---
 pnt: 0344
 titolo: "Ordinamento topologico deterministico del grafo TALO"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/353"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -27,15 +27,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0344 |
 | Titolo | Ordinamento topologico deterministico del grafo TALO |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#353](https://github.com/gpicchiarelli/TALE/issues/353) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0343 |
 | Grado | G2 |
-| Stato attuativo | Pianificatore completo nel prodotto Seed per quattro TALO; il collegamento finale resta il profilo chiuso del diamante e la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: piano topologico stabile, cicli rifiutati, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -137,7 +137,7 @@ oracolo ↔ `strumenti/verifica-ordinamento-topologico-tale.py`; VM ↔
 | Definizione multipla | Conteggio esatto per oggetto e unicità globale |
 | Stallo confuso con input incompleto | Risoluzione totale degli importi prima dell'ordinamento; lo stallo residuo è ciclico |
 | Pianificatore più generale dell'emettitore | Confine dichiarato e validazione integrale del diamante prima dell'emissione |
-| Bozze trattate come canone | Target isolati e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -148,8 +148,7 @@ spareggio qui proposta o versionandola esplicitamente.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0344. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto dell'ordinamento topologico del grafo TALO; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

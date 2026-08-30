@@ -154,6 +154,10 @@ TALP v2 parametrico.
 **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
 grafo da metadati TALO.
 
+[PNT-0344](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) è
+**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+ordinamento topologico.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

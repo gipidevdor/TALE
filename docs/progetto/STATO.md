@@ -49,7 +49,7 @@ essere ancora canone.
 | Pacchetto di oggetti | Canone Accettato; prodotto Seed dedicato | PNT-0341 Accettata, TALP v1, quattro lunghezze validate, VM → 42 |
 | Pacchetto parametrico | Canone Accettato; prodotto Seed dedicato | PNT-0342 Accettata, TALP v2 con 2–4 TALO, tre esecuzioni VM → 42 |
 | Grafo derivato dai metadati | Canone Accettato; prodotto Seed dedicato | PNT-0343 Accettata, `SIMBOLI`/`STRINGHE` → ruoli, validazione integrale separata, VM → 42 |
-| Ordinamento topologico | Pianificatore candidato indipendente dai nomi storici; non ancora canone | PNT-0344 Bozza, risoluzione univoca, spareggio lessicografico, cicli rifiutati, VM → 42 |
+| Ordinamento topologico | Canone Accettato; prodotto Seed dedicato | PNT-0344 Accettata, risoluzione univoca, spareggio lessicografico, cicli rifiutati, VM → 42 |
 | Piano topologico parametrico | Pianificatore candidato unico fino a cinque oggetti; non ancora canone | PNT-0345/0348 Bozza, N=2…5; il caso cinque è attraversato dall'emettitore generale |
 | Pacchetto topologico | TALP v2 candidato integrato col piano fino a cinque oggetti; non ancora canone | PNT-0346/0349 Bozza, intervalli validati prima dell'estrazione, piano dai simboli, quattro VM → 42 |
 | Emissione generale TALO | Linker candidato senza profili chiusi fino a cinque oggetti; non ancora canone | PNT-0347/0348 Bozza, layout e `CALL26` dal grafo, rinomina verificata, quattro VM → 42 |
@@ -115,7 +115,7 @@ Il deposito non dimostra ancora:
   compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0329…0343 Accettate chiudono fino a questo varco; PNT-0344…0349 restano Bozze per la coda successiva;
+- un sistema di moduli generale: PNT-0329…0344 Accettate chiudono fino a questo varco; PNT-0345…0349 restano Bozze per la coda successiva;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -155,11 +155,13 @@ nucleo moduli (collegamento separato, sorgente minimi, due simboli, TALI v1).
 PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
 PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
 PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
-PNT-0341…0343 sono **Accettate** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)).
-Prossimo varco tipico: PNT-0344 (ordinamento topologico). Evidenza:
-`make verifica-grafo-metadati-tale`, `make prova-taleld-grafo-metadati-vm`,
+PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
+PNT-0341…0344 sono **Accettate** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+contenitore e piano da metadati (TALP v1/v2, grafo, topologia).
+**Checkpoint Onda C1:** prossimo = 0345+ (piano parametrico / emissione).
+Evidenza: `make verifica-ordinamento-topologico-tale`, `make prova-taleld-ordinamento-topologico-vm`,
 `make verifica-onda-f-host`.
-Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0344+ qui.
+Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

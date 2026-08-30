@@ -348,7 +348,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0341 | Pacchetto auto-delimitante di oggetti TALO | Accettata | [PNT-0341-pacchetto-oggetti-talo.md](proposte/PNT-0341-pacchetto-oggetti-talo.md) |
 | 0342 | Pacchetto TALO parametrico per più profili di collegamento | Accettata | [PNT-0342-pacchetto-talo-parametrico.md](proposte/PNT-0342-pacchetto-talo-parametrico.md) |
 | 0343 | Grafo di collegamento derivato dai metadati TALO | Accettata | [PNT-0343-grafo-derivato-metadati-talo.md](proposte/PNT-0343-grafo-derivato-metadati-talo.md) |
-| 0344 | Ordinamento topologico deterministico del grafo TALO | Bozza | [PNT-0344-ordinamento-topologico-grafo-talo.md](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) |
+| 0344 | Ordinamento topologico deterministico del grafo TALO | Accettata | [PNT-0344-ordinamento-topologico-grafo-talo.md](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) |
 | 0345 | Piano topologico parametrico per due–quattro TALO | Bozza | [PNT-0345-piano-topologico-parametrico.md](proposte/PNT-0345-piano-topologico-parametrico.md) |
 | 0346 | Pacchetto TALO con pianificazione topologica integrata | Bozza | [PNT-0346-pacchetto-talo-topologico.md](proposte/PNT-0346-pacchetto-talo-topologico.md) |
 | 0347 | Emissione generale di layout e rilocazioni dal grafo TALO | Bozza | [PNT-0347-emissione-generale-grafo-talo.md](proposte/PNT-0347-emissione-generale-grafo-talo.md) |
@@ -471,9 +471,10 @@ PNT-0342 è **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/3
 pacchetto TALO parametrico (TALP v2, 2–4).
 PNT-0343 è **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
 grafo di collegamento derivato dai metadati TALO.
-PNT-0344…0350 sono **Bozze** per
-ordinamento topologico e oltre. PNT-0344 costruisce
-un piano topologico stabile e rifiuta i cicli; PNT-0345 applica lo stesso piano
+PNT-0344 è **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+ordinamento topologico deterministico del grafo TALO.
+PNT-0345…0350 sono **Bozze** per
+piano parametrico, emissione e oltre. PNT-0345 applica lo stesso piano
 ai conteggi da due a quattro e instrada i tre emettitori verificati; PNT-0346
 integra il piano nel parser TALP v2 senza classificazione completa prima
 dell'ordinamento; PNT-0347 deriva layout e rilocazioni `CALL26` dal grafo e
