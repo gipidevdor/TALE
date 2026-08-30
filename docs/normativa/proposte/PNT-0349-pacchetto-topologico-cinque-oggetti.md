@@ -1,13 +1,13 @@
 ---
 pnt: 0349
 titolo: "Pacchetto TALO topologico a cinque oggetti"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/354"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,15 +28,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0349 |
 | Titolo | Pacchetto TALO topologico a cinque oggetti |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#354](https://github.com/gpicchiarelli/TALE/issues/354) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0004, PNT-0005, PNT-0346, PNT-0348 |
 | Grado | G2 |
-| Stato attuativo | Il prodotto Seed valida, estrae, pianifica e collega TALP v2 con N=2…5; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: TALP v2 topologico N=5; VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -127,7 +127,7 @@ Collegamenti: parser e prodotto ↔
 | Overflow o intervallo eccedente | Avanzamento validato rispetto alla dimensione residua |
 | Regressione dei pacchetti esistenti | Confronti byte per byte N=2…4 |
 | Soglia confusa con collezione generale | Limite N=5 e capacità escluse dichiarati esplicitamente |
-| Bozza trattata come canone | Stato e grado attuativo restano distinti |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -138,8 +138,7 @@ contratto di risorse esplicito.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0349. Non modifica i profili
-Accettati F2–F3km né il canone TALO v1.
+Profilo prodotto del pacchetto topologico a cinque oggetti; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

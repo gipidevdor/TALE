@@ -51,7 +51,7 @@ essere ancora canone.
 | Grafo derivato dai metadati | Canone Accettato; prodotto Seed dedicato | PNT-0343 Accettata, `SIMBOLI`/`STRINGHE` → ruoli, validazione integrale separata, VM → 42 |
 | Ordinamento topologico | Canone Accettato; prodotto Seed dedicato | PNT-0344 Accettata, risoluzione univoca, spareggio lessicografico, cicli rifiutati, VM → 42 |
 | Piano topologico parametrico | Canone Accettato fino a N=5 (0345+0348) | PNT-0345 Accettata N=2…4; PNT-0348 Accettata N=5 |
-| Pacchetto topologico | Canone Accettato per N=2…4; N=5 in PNT-0349 | PNT-0346 Accettata (N=2…4); PNT-0349 chiude N=5 |
+| Pacchetto topologico | Canone Accettato fino a N=5 | PNT-0346 Accettata N=2…4; PNT-0349 Accettata N=5 |
 | Emissione generale TALO | Canone Accettato fino a N=5 | PNT-0347 Accettata N=2…4; PNT-0348 Accettata N=5 |
 | Rappresentazione intermedia minima | Confine candidato serializzato, fornito come file esterno e consumato direttamente fino alla vista byte con lunghezza nominale verificata; non ancora canone | PNT-0350…0358 Bozze, RIM1 profili 0…9, riferimento 421 byte, diagnostica TRD1 sugli ingressi ostili, VM → Mach-O → 42 |
 | Sequenza byte e testo UTF-8 compatti | Valore immutabile incorporato di 1…3 byte, accesso totale e UTF-8 canonico; non ancora sequenza generale | PNT-0351 Bozza, `T0Q1`, RIM1 profilo 6, casi positivi/negativi e uscita 42 |
@@ -115,7 +115,7 @@ Il deposito non dimostra ancora:
   compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0329…0348 Accettate chiudono fino a emissione N=5; PNT-0349 resta Bozza per pacchetto topologico N=5; PNT-0350+ Bozze (RIM1);
+- un sistema di moduli generale: PNT-0329…0349 Accettate chiudono fino a cinque unità acicliche (TALP/topologia/emissione); PNT-0350+ restano Bozze (RIM1);
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -153,11 +153,12 @@ nucleo di controllo, aggregati, possesso e prestiti call-scoped
 PNT-0329…0332 sono **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
 nucleo moduli (collegamento separato, sorgente minimi, due simboli, TALI v1).
 PNT-0333…0344 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352)/[#353](https://github.com/gpicchiarelli/TALE/issues/353));
-PNT-0345…0348 sono **Accettate** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)).
-Prossimo varco tipico: PNT-0349 (pacchetto topologico N=5).
-Evidenza N=5 distinta: `make verifica-emissione-generale-tale`, `make prova-taleld-emissione-generale-vm`
-(quinto fornitore; non collassa 0347 N=2…4).
-Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0349+ qui.
+PNT-0345…0349 sono **Accettate** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
+piano parametrico ed emissione fino a cinque TALO.
+**Checkpoint:** Canone moduli fino a 0349; **prossimo lotto distinto = 0350 RIM1** (non avviare qui).
+Evidenze N distinte: 0346 N=2…4; 0348 N=5 emissione; 0349 N=5 pacchetto
+(`verifica-pacchetto-topologico-tale`, `prova-taleld-pacchetto-topologico-vm`).
+Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0350+.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata
