@@ -51,11 +51,10 @@ del nucleo Accettato, invocato con i target Makefile dedicati.
 11. **Doppio prestito** (`T0B1`): due proprietari distinti, puntatori di sola
     lettura in `X0`/`X1`.
 
-Le capacità oltre 0328 (moduli sorgente e coda parametrica) restano nei
-target dedicati come **candidati** finché le relative PNT non sono Accettate;
-PNT-0329 (collegamento separato minimo) è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350))
-fuori dal profilo `T0F1`…`T0B1`, con `make verifica-moduli-tale` /
-`make prova-taleld-moduli-vm`.
+Le capacità oltre 0328 restano nei target dedicati; PNT-0329…0330 sono
+**Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350))
+(collegamento separato e moduli sorgente minimi), fuori dal profilo
+`T0F1`…`T0B1`. La coda 0331+ resta candidata finché non Accettata.
 
 ## Comandi
 

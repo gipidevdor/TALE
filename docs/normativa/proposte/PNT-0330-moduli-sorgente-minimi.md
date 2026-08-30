@@ -1,13 +1,13 @@
 ---
 pnt: 0330
 titolo: "Moduli sorgente minimi con esportazione e uso qualificato"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/350"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -30,17 +30,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0330 |
 | Titolo | Moduli sorgente minimi con esportazione e uso qualificato |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#350](https://github.com/gpicchiarelli/TALE/issues/350) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005, PNT-0013, PNT-0318, PNT-0329 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: due sorgenti TALE, due TALO, collegamento e Mach-O eseguito; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: `modulo`/`esporta`/`usa`, due sorgenti → due TALO → Mach-O uscita 42 |
 
 ## 2. Abstract
 
@@ -184,7 +184,7 @@ vettori ↔ `docs/normativa/vettori/moduli/`; prodotto e oracolo ↔
 | --- | --- |
 | Profilo chiuso scambiato per sistema generale | Limiti espliciti in §§5.3 e 6.2 |
 | Collisione futura della codifica `_incrementa` | Mapping dichiarato locale alla PNT-0330 |
-| PNT-0329 non accettata | Artefatti e target isolati; entrambe restano Bozze |
+| Confondere profilo moduli e canone aritmetico | Artefatti e target dedicati; stato Accettata nell'indice |
 | Confusione con moduli Seed PNT-0009 | PNT-0009 esclusa esplicitamente dall'ambito |
 | Dipendenza nascosta dal percorso file | Il nome è nel testo e i vettori sono passati come byte |
 
@@ -197,8 +197,7 @@ una PNT successiva; nessun profilo Accettato viene reinterpretato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato isolato PNT-0330. Non applicabile ai
-profili Accettati F2–F3km né ai moduli TALE-Seed v1 di PNT-0009.
+Profilo prodotto dei moduli sorgente minimi; distinto dal profilo aritmetico F2–F3km, dal nucleo `talec-funzioni*` e dai moduli Seed PNT-0009.
 
 ## 11. Domande aperte
 

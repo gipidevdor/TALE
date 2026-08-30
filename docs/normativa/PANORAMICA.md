@@ -105,6 +105,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0329](proposte/PNT-0329-collegamento-due-oggetti-talo.md) è **Accettata**
 ([#350](https://github.com/gpicchiarelli/TALE/issues/350)): collegamento
 separato minimo di due TALO.
+[PNT-0330](proposte/PNT-0330-moduli-sorgente-minimi.md) è **Accettata**
+([#350](https://github.com/gpicchiarelli/TALE/issues/350)): moduli sorgente
+minimi.
 
 ## Come usare questa mappa
 

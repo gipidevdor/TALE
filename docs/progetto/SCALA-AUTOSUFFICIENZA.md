@@ -49,8 +49,8 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Strutture dati | Coppia/vettore/passaggio Accettati PNT-0323…0325 (`T0D1`/`T0A1`/`T0P1`); possesso da quattro membri Accettato PNT-0326 (`T0M1`) | Sottoporre prestiti 0327+ al processo senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
-| Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | Collegamento minimo Accettato PNT-0329; TALP v2 e coda 0330…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Moduli | Profilo minimo Accettato PNT-0330 (`modulo`/`esporta`/`usa`); coda fino a PNT-0339 ancora Bozza | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
+| Compilazione separata | Collegamento minimo Accettato PNT-0329 e moduli sorgente Accettati PNT-0330; coda 0331…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -818,11 +818,12 @@ fino al linker e una `AARCH64_CALL26` viene risolta deterministicamente fino al
 Mach-O. La sintassi sorgente resta deliberatamente fuori dal perimetro della
 sola PNT-0329 ed è affrontata separatamente da PNT-0330.
 
-Il varco di **moduli sorgente minimi** è proposto da PNT-0330 e attuato nel
-prodotto Seed: `modulo matematica` esporta `incrementa(Intero)`, `modulo
-applicazione` dichiara `usa matematica.incrementa`, e i due file attraversano
-compilazioni distinte, due TALO, collegamento e VM fino all'uscita `42`. La
-codifica generale dei nomi e le interfacce con più simboli restano fuori.
+Il varco di **moduli sorgente minimi** è **Accettato**
+(PNT-0330, [#350](https://github.com/gpicchiarelli/TALE/issues/350)): `modulo
+matematica` esporta `incrementa(Intero)`, `modulo applicazione` dichiara `usa
+matematica.incrementa`, e i due file attraversano compilazioni distinte, due
+TALO, collegamento e VM fino all'uscita `42`. La codifica generale dei nomi e
+le interfacce con più simboli restano fuori.
 
 Il varco di **interfaccia ordinata a due simboli** è proposto da PNT-0331 e
 attuato nel prodotto Seed: `incrementa` e `raddoppia` conservano ordine e

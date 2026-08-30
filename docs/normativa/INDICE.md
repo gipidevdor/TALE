@@ -334,7 +334,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0327 | Prestito immutabile limitato alla chiamata | Accettata | [PNT-0327-prestito-immutabile-call-scoped.md](proposte/PNT-0327-prestito-immutabile-call-scoped.md) |
 | 0328 | Due prestiti immutabili nella stessa chiamata | Accettata | [PNT-0328-doppio-prestito-immutabile.md](proposte/PNT-0328-doppio-prestito-immutabile.md) |
 | 0329 | Collegamento separato minimo di due oggetti TALO | Accettata | [PNT-0329-collegamento-due-oggetti-talo.md](proposte/PNT-0329-collegamento-due-oggetti-talo.md) |
-| 0330 | Moduli sorgente minimi con esportazione e uso qualificato | Bozza | [PNT-0330-moduli-sorgente-minimi.md](proposte/PNT-0330-moduli-sorgente-minimi.md) |
+| 0330 | Moduli sorgente minimi con esportazione e uso qualificato | Accettata | [PNT-0330-moduli-sorgente-minimi.md](proposte/PNT-0330-moduli-sorgente-minimi.md) |
 | 0331 | Interfaccia di modulo ordinata con due simboli | Bozza | [PNT-0331-interfaccia-modulo-due-simboli.md](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) |
 | 0332 | Interfaccia binaria parametrica dei moduli | Bozza | [PNT-0332-interfaccia-binaria-parametrica-moduli.md](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) |
 | 0333 | Codegen e collegamento guidati dall'interfaccia | Bozza | [PNT-0333-codegen-collegamento-guidati-interfaccia.md](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) |
@@ -443,9 +443,10 @@ due prestiti immutabili `T0B1` con proprietari distinti e puntatori in
 `X0`/`X1`.
 PNT-0329 è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
 collegamento separato minimo di due oggetti TALO con `CALL26`.
-PNT-0330…0350 sono **Bozze** per
-i moduli sorgente e oltre. PNT-0330 vi sovrappone due unità sorgente candidate con esportazione e
-uso qualificato; PNT-0331 estende il profilo a due simboli ordinati e due
+PNT-0330 è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
+moduli sorgente minimi con `modulo`/`esporta`/`usa`.
+PNT-0331…0350 sono **Bozze** per
+l'interfaccia multi-simbolo e oltre. PNT-0331 estende il profilo a due simboli ordinati e due
 rilocazioni distinte; PNT-0332 separa una TALI v1 con tabella parametrica,
 prodotta dalla libreria e consumata dal principale; PNT-0333 rende codegen e
 linker indipendenti dall'ordine tramite risoluzione per nome; PNT-0334 deriva
