@@ -25,6 +25,7 @@ Aprire o aggiornare una Proposta Normativa TALE in modo conforme al processo.
 - `talenorma` controlla, **non** accetta PNT (`make talenorma` o via docs-check).
 - Candidato attuato ≠ canone: dopo PNT-0316/0317, il lotto semantico
   **PNT-0318…0322** è **Accettato** ([#347](https://github.com/gpicchiarelli/TALE/issues/347))
+  e **PNT-0323** è **Accettata** ([#348](https://github.com/gpicchiarelli/TALE/issues/348))
   nel profilo prodotto nominato `talec-funzioni*`; le Bozze successive
-  (0323+) restano fuori canone finché non passano il processo. Stato e comandi:
+  (0324+) restano fuori canone finché non passano il processo. Stato e comandi:
   [`STATO.md`](../progetto/STATO.md) § Prossimo incremento utile.

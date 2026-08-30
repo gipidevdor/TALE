@@ -84,6 +84,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0322](proposte/PNT-0322-iterazione-limitata-riduzione.md) sono **Accettate**
 ([#347](https://github.com/gpicchiarelli/TALE/issues/347)): nucleo di controllo
 (`T0F1`…`T0I1`) nel profilo prodotto nominato `talec-funzioni*`.
+[PNT-0323](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) è **Accettata**
+([#348](https://github.com/gpicchiarelli/TALE/issues/348)): coppia indicizzabile
+`T0D1` nello stesso profilo.
 
 ## Come usare questa mappa
 

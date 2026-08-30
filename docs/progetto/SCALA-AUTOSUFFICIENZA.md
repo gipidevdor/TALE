@@ -40,13 +40,13 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | --- | --- | --- |
 | Espressioni | Attuato nel profilo Accettato F2–F3km | Espressioni tipate compilate fino a Mach-O |
 | Nucleo e dialetti | Architettura PNT-0359 e calcolo PNT-0361 proposti; dialetti distinti dai profili di garanzia | Attraversare il processo e ampliare il calcolo senza confonderlo con Seed o RI |
-| Procedure | Candidato attuato, PNT-0318 Bozza | Parametri, chiamate e ritorni sottoposti al processo |
-| Variabili locali | Candidato attuato, PNT-0319 Bozza | Legami locali tipati e frame verificabile |
-| Ambiti | Candidato attuato, PNT-0321 Bozza | Ambiti lessicali di ramo sottoposti al processo |
-| Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 candidati attuati | Valutazione del solo ramo scelto e flusso verificabile sottoposti al processo |
+| Procedure | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0318 Accettata | Parametri, chiamate e ritorni fino a Mach-O |
+| Variabili locali | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0319 Accettata | Legami locali tipati e frame verificabile |
+| Ambiti | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0321 Accettata | Ambiti lessicali di ramo fino a Mach-O |
+| Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 Accettate | Valutazione del solo ramo scelto e flusso verificabile |
 | Ricorsione funzionale | PNT-0360…0411 candidate: `funzione`, TALE-0 centrale e RI a blocchi; Seed produce direttamente in T0Z1 trentasei prodotti fino a due osservazioni `() → Intero` che alimentano verifiche binarie `(Intero, Intero) → RisultatoIntero`, valida, diagnostica e abbassa `RIG1`, conserva valori scalari e somme attraverso ritorno, unione e chiamata, collega il TALO ed esegue Fibonacci 55, fattoriale 120 e i dimostratori 42/30/24/37 nel Mach-O nativo | Prossimo nodo semantico: diagnostici strutturati, osservazioni prodotte da una fase reale del compilatore o contratto di frame per osservatori parametrici; provenienza autenticata ed eliminazione delle rappresentazioni temporanee storiche restano rafforzamenti separati |
-| Cicli | Candidato attuato, PNT-0322 Bozza | Iterazione limitata e riduzione immutabile sottoposte al processo |
-| Strutture dati | Vettori candidati da 1…3 membri per valore e da quattro membri posseduto nel prodotto, PNT-0324…0326 Bozze | Sottoporre i profili al processo e definire composizione senza alias impliciti |
+| Cicli | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0322 Accettata | Iterazione limitata e riduzione immutabile fino a Mach-O |
+| Strutture dati | Coppia Accettata PNT-0323 (`T0D1`); vettori candidati da 1…3 membri per valore e da quattro membri posseduto, PNT-0324…0326 Bozze | Sottoporre i profili 0324+ al processo e definire composizione senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326, prestiti PNT-0327/0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, tutte Bozze | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
@@ -751,9 +751,10 @@ candidato isolato PNT-0322. Rende esprimibili visite e riduzioni finite,
 rappresenta intestazioni e archi all'indietro e conserva terminazione
 strutturale, senza introdurre mutazione generale.
 
-Il varco di **struttura dati minima indicizzabile** è ora attuato come candidato
-isolato PNT-0323: una coppia letterale, lunghezza normalizzata e accesso totale
-con ripiego attraversano `T0D1`, AArch64, TALO e Mach-O.
+Il varco di **struttura dati minima indicizzabile** è **Accettato**
+(PNT-0323, [#348](https://github.com/gpicchiarelli/TALE/issues/348)): una
+coppia letterale, lunghezza normalizzata e accesso totale con ripiego
+attraversano `T0D1`, AArch64, TALO e Mach-O nel profilo `talec-funzioni*`.
 
 Il varco di **vettore immutabile nominabile** è attuato come candidato isolato
 PNT-0324: da uno a tre membri `u16`, lunghezza e accesso totale attraversano

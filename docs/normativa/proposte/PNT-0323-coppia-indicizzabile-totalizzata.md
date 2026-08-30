@@ -1,13 +1,13 @@
 ---
 pnt: 0323
 titolo: "Coppia intera indicizzabile con accesso totalizzato"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/348"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,13 +29,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0323 |
 | Titolo | Coppia intera indicizzabile con accesso totalizzato |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-09 |
+| Creata | 2026-08-09 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#348](https://github.com/gpicchiarelli/TALE/issues/348) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0320, PNT-0322 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato nel profilo `talec-funzioni*`; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0D1`, accesso totalizzato con ripiego e `CSEL`) |
 
 ## 2. Abstract
 
@@ -138,7 +140,7 @@ TALO ed eseguono il Mach-O prodotto tramite Seed VM con uscita 42.
 | Scambiare la coppia per un vettore generale | Limite e non-autonomia dichiarati |
 | Accesso fuori limite | Ripiego esplicito e selezione senza lettura indicizzata |
 | Perdita dei membri nella RI | Tag `21` conserva entrambi i letterali |
-| Bozza trattata come canone | Firma distinta e stato ripetuto nell'indice |
+| Confondere profilo e canone aritmetico | Firma e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -151,7 +153,8 @@ senza introdurre alias impliciti.
 
 ## 10. Profili
 
-Profilo candidato del primo `talec` AArch64/Mach-O; escluso dai profili stabili.
+Profilo prodotto del primo `talec` AArch64/Mach-O per la coppia indicizzabile
+nel profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 

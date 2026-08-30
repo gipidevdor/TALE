@@ -327,7 +327,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0320 | Selezione intera pura | Accettata | [PNT-0320-selezione-intera-pura.md](proposte/PNT-0320-selezione-intera-pura.md) |
 | 0321 | Ambiti lessicali e controllo condizionale | Accettata | [PNT-0321-ambiti-controllo-condizionale.md](proposte/PNT-0321-ambiti-controllo-condizionale.md) |
 | 0322 | Iterazione limitata e riduzione immutabile | Accettata | [PNT-0322-iterazione-limitata-riduzione.md](proposte/PNT-0322-iterazione-limitata-riduzione.md) |
-| 0323 | Coppia intera indicizzabile con accesso totalizzato | Bozza | [PNT-0323-coppia-indicizzabile-totalizzata.md](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) |
+| 0323 | Coppia intera indicizzabile con accesso totalizzato | Accettata | [PNT-0323-coppia-indicizzabile-totalizzata.md](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) |
 | 0324 | Vettore immutabile nominabile con descrittore compatto | Bozza | [PNT-0324-vettore-immutabile-nominabile.md](proposte/PNT-0324-vettore-immutabile-nominabile.md) |
 | 0325 | Passaggio per valore del vettore compatto | Bozza | [PNT-0325-passaggio-vettore-per-valore.md](proposte/PNT-0325-passaggio-vettore-per-valore.md) |
 | 0326 | Vettore immutabile posseduto nel frame | Bozza | [PNT-0326-vettore-posseduto-nel-frame.md](proposte/PNT-0326-vettore-posseduto-nel-frame.md) |
@@ -426,8 +426,10 @@ PNT-0318…0322 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE
 nucleo di controllo (procedure `T0F1`, locali `T0V1`, selezione `T0S1`,
 ambiti/controllo `T0C1`, iterazione `T0I1`) nel profilo prodotto
 `talec-funzioni*`, distinto da `talec.seed` (F2–F3km / PNT-0317).
-PNT-0323…0350 sono **Bozze** per
-dati indicizzabili, vettore nominabile e relativo
+PNT-0323 è **Accettata** ([#348](https://github.com/gpicchiarelli/TALE/issues/348)):
+coppia indicizzabile `T0D1` con accesso totalizzato e ripiego nello stesso
+profilo. PNT-0324…0350 sono **Bozze** per
+vettore nominabile e relativo
 passaggio per valore, fino al possesso locale e al prestito call-scoped. PNT-0326 è attuata nel prodotto
 Seed con forma `T0M1` e vettore da quattro membri posseduto esclusivamente dal
 frame, senza alias né cessione. PNT-0327 è una **Bozza** attuata nel prodotto
