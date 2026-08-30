@@ -7,7 +7,7 @@ creata: 2026-08-01
 aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/346"
 sostituisce: 0315
 sostituita_da: null
 richiede:
@@ -32,7 +32,7 @@ grado: G1
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-01 |
 | Aggiornata | 2026-08-30 |
-| Discussione | — |
+| Discussione | [#346](https://github.com/gpicchiarelli/TALE/issues/346) |
 | Sostituisce | PNT-0315 |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0013, PNT-0016, PNT-0315, PNT-0316 |
@@ -325,11 +325,15 @@ come linguaggio di avvio o a piattaforme non ancora normate.
 
 ## 11. Domande aperte
 
-1. Se il limite di 65.536 byte debba restare parte del profilo normativo o
-   diventare un limite attuativo separato prima dell’Accettazione.
-2. Se la forma con binding inutilizzati e soli letterali debba essere citata
-   esplicitamente tra i casi ammessi, sulla base dell’equivalenza completa dei
-   vettori e dell’implementazione.
+Nessuna domanda bloccante residua dopo l’Accettazione. Decisioni registrate in
+discussione ([#346](https://github.com/gpicchiarelli/TALE/issues/346)):
+
+1. il limite di 65.536 byte resta parte del profilo normativo (§5.1), allineato
+   all’attuazione Seed;
+2. binding inutilizzati restano ammessi senza diagnostica (storico PNT-0018);
+   l’espressione a soli letterali con binding segue i vincoli già in §5.3
+   (unaria con binding = nome; F3h per un binding e due operandi). Un’eventuale
+   citazione più discorsiva in guida informativa non richiede nuova PNT.
 
 ## 12. Riferimenti
 
