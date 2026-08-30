@@ -25,7 +25,7 @@ essere ancora canone.
 | Calcolo funzionale ricorsivo | Oracolo e catena Seed candidati completi; non ancora canone | PNT-0360…0368 Bozze: ricorsione disciplinata, unioni esplicite, confini binari separati e macchina Seed → Mach-O nativo → uscite 55, 120 e 42 |
 | Procedure intere | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0318 Accettata, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 | Legami locali immutabili | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0319 Accettata, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
-| Selezione intera pura | Catena prodotto candidata completa; non ancora canone | PNT-0320 Bozza, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
+| Selezione intera pura | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0320 Accettata, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
 | Ambiti e controllo condizionale | Catena prodotto candidata completa; non ancora canone | PNT-0321 Bozza, forma `T0C1`, salti e ambiti fratelli, VM sorgente → Mach-O → uscita 42 |
 | Iterazione limitata | Catena prodotto candidata completa; non ancora canone | PNT-0322 Bozza, forma `T0I1`, riduzione immutabile, `B.HS` e arco all'indietro, VM sorgente → Mach-O → uscita 42 |
 | Coppia indicizzabile | Catena prodotto candidata completa; non ancora canone | PNT-0323 Bozza, forma `T0D1`, accesso totalizzato con ripiego e `CSEL`, VM sorgente → Mach-O → uscita 42 |
@@ -135,10 +135,10 @@ agli atti (0315 Sostituita).
 ## Prossimo incremento utile
 
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
-PNT-0318 e PNT-0319 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
-procedure e legami locali nel profilo `talec-funzioni*`. Prossimo passo
-normativo: **PNT-0320…0322** (selezione pura, ambiti/controllo, iterazione
-limitata); restano **Bozze** con catena prodotto già dimostrata. Evidenza:
+PNT-0318…0320 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
+procedure, locali e selezione pura nel profilo `talec-funzioni*`. Prossimo
+passo normativo: **PNT-0321…0322** (ambiti/controllo, iterazione limitata);
+restano **Bozze** con catena prodotto già dimostrata. Evidenza:
 `make verifica-funzioni-tale` (alias
 `verifica-{variabili,selezione,controllo,iterazione}-tale`) e
 `make prova-talec-funzioni-vm`. Checklist:

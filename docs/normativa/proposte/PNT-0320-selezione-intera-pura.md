@@ -1,13 +1,13 @@
 ---
 pnt: 0320
 titolo: "Selezione intera pura"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/347"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,13 +28,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0320 |
 | Titolo | Selezione intera pura |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-09 |
+| Creata | 2026-08-09 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#347](https://github.com/gpicchiarelli/TALE/issues/347) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0319 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato nel profilo `talec-funzioni*`; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0S1`, `CSET`/`CSEL`) |
 
 ## 2. Abstract
 
@@ -45,7 +47,7 @@ determinismo e assenza di ambiente di esecuzione.
 
 ## 3. Motivazione
 
-I profili candidati PNT-0318/0319 possono nominare e comporre valori, ma non
+I profili Accettati PNT-0318/0319 possono nominare e comporre valori, ma non
 sceglierne uno in base a una condizione. L'obiettivo è introdurre la minima
 selezione verificabile. Non sono obiettivi: controllo di flusso generale,
 effetti, cortocircuito, logici generali, iterazione o mutazione.
@@ -125,13 +127,14 @@ la valutazione di entrambi i candidati è quindi normativa ed esplicita.
 
 ## 9. Evoluzione e compatibilità
 
-La proposta è additiva e isolata: `T0F1` e `T0V1` restano invariati. PNT-0318,
-PNT-0319 e questa PNT restano Bozze. PNT-0321 propone separatamente il controllo
-con blocchi, senza reinterpretare la valutazione eager definita qui.
+La proposta è additiva: `T0F1` e `T0V1` restano invariati. PNT-0318, PNT-0319 e
+questa PNT sono Accettate. PNT-0321 propone separatamente il controllo con
+blocchi, senza reinterpretare la valutazione eager definita qui.
 
 ## 10. Profili
 
-Profilo candidato del primo `talec` AArch64/Mach-O; escluso dai profili stabili.
+Profilo prodotto del primo `talec` AArch64/Mach-O per selezione pura nel
+profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 
@@ -140,4 +143,4 @@ forma a blocchi proposta da PNT-0321.
 
 ## 12. Riferimenti
 
-PNT-0001 §§16, 19, 40–42, PNT-0013, PNT-0318, PNT-0319 e PNT-0321 (Bozza).
+PNT-0001 §§16, 19, 40–42, PNT-0013, PNT-0318, PNT-0319 e PNT-0321.

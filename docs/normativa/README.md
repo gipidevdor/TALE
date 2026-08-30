@@ -38,7 +38,7 @@ progetto è più utile raggruppare le PNT per responsabilità:
 | Evoluzione futura | 0011, 0014 | concorrenza e ottimizzazione; verificare lo stato prima dell’uso |
 | Primo compilatore | 0013, 0016–0315 | perimetro `talec` e crescita storica del profilo F |
 | Consolidamento | 0316–0317 | 0316 e 0317 Accettate (#346); profilo consolidato F |
-| Nucleo di controllo | 0318–0322 | 0318–0319 Accettate (#347); 0320…0322 in accettazione |
+| Nucleo di controllo | 0318–0322 | 0318–0320 Accettate (#347); 0321…0322 in accettazione |
 
 La [panoramica](PANORAMICA.md) spiega queste famiglie senza ripetere il corpo
 delle proposte.
