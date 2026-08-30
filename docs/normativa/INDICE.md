@@ -328,7 +328,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0321 | Ambiti lessicali e controllo condizionale | Accettata | [PNT-0321-ambiti-controllo-condizionale.md](proposte/PNT-0321-ambiti-controllo-condizionale.md) |
 | 0322 | Iterazione limitata e riduzione immutabile | Accettata | [PNT-0322-iterazione-limitata-riduzione.md](proposte/PNT-0322-iterazione-limitata-riduzione.md) |
 | 0323 | Coppia intera indicizzabile con accesso totalizzato | Accettata | [PNT-0323-coppia-indicizzabile-totalizzata.md](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) |
-| 0324 | Vettore immutabile nominabile con descrittore compatto | Bozza | [PNT-0324-vettore-immutabile-nominabile.md](proposte/PNT-0324-vettore-immutabile-nominabile.md) |
+| 0324 | Vettore immutabile nominabile con descrittore compatto | Accettata | [PNT-0324-vettore-immutabile-nominabile.md](proposte/PNT-0324-vettore-immutabile-nominabile.md) |
 | 0325 | Passaggio per valore del vettore compatto | Bozza | [PNT-0325-passaggio-vettore-per-valore.md](proposte/PNT-0325-passaggio-vettore-per-valore.md) |
 | 0326 | Vettore immutabile posseduto nel frame | Bozza | [PNT-0326-vettore-posseduto-nel-frame.md](proposte/PNT-0326-vettore-posseduto-nel-frame.md) |
 | 0327 | Prestito immutabile limitato alla chiamata | Bozza | [PNT-0327-prestito-immutabile-call-scoped.md](proposte/PNT-0327-prestito-immutabile-call-scoped.md) |
@@ -428,8 +428,10 @@ ambiti/controllo `T0C1`, iterazione `T0I1`) nel profilo prodotto
 `talec-funzioni*`, distinto da `talec.seed` (F2–F3km / PNT-0317).
 PNT-0323 è **Accettata** ([#348](https://github.com/gpicchiarelli/TALE/issues/348)):
 coppia indicizzabile `T0D1` con accesso totalizzato e ripiego nello stesso
-profilo. PNT-0324…0350 sono **Bozze** per
-vettore nominabile e relativo
+profilo. PNT-0324 è **Accettata** ([#348](https://github.com/gpicchiarelli/TALE/issues/348)):
+vettore immutabile nominabile `T0A1` con descrittore `u64` da 1…3 elementi.
+PNT-0325…0350 sono **Bozze** per
+il relativo
 passaggio per valore, fino al possesso locale e al prestito call-scoped. PNT-0326 è attuata nel prodotto
 Seed con forma `T0M1` e vettore da quattro membri posseduto esclusivamente dal
 frame, senza alias né cessione. PNT-0327 è una **Bozza** attuata nel prodotto

@@ -87,6 +87,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0323](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) è **Accettata**
 ([#348](https://github.com/gpicchiarelli/TALE/issues/348)): coppia indicizzabile
 `T0D1` nello stesso profilo.
+[PNT-0324](proposte/PNT-0324-vettore-immutabile-nominabile.md) è **Accettata**
+([#348](https://github.com/gpicchiarelli/TALE/issues/348)): vettore nominabile
+`T0A1`.
 
 ## Come usare questa mappa
 

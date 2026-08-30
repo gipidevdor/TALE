@@ -46,7 +46,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 Accettate | Valutazione del solo ramo scelto e flusso verificabile |
 | Ricorsione funzionale | PNT-0360…0411 candidate: `funzione`, TALE-0 centrale e RI a blocchi; Seed produce direttamente in T0Z1 trentasei prodotti fino a due osservazioni `() → Intero` che alimentano verifiche binarie `(Intero, Intero) → RisultatoIntero`, valida, diagnostica e abbassa `RIG1`, conserva valori scalari e somme attraverso ritorno, unione e chiamata, collega il TALO ed esegue Fibonacci 55, fattoriale 120 e i dimostratori 42/30/24/37 nel Mach-O nativo | Prossimo nodo semantico: diagnostici strutturati, osservazioni prodotte da una fase reale del compilatore o contratto di frame per osservatori parametrici; provenienza autenticata ed eliminazione delle rappresentazioni temporanee storiche restano rafforzamenti separati |
 | Cicli | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0322 Accettata | Iterazione limitata e riduzione immutabile fino a Mach-O |
-| Strutture dati | Coppia Accettata PNT-0323 (`T0D1`); vettori candidati da 1…3 membri per valore e da quattro membri posseduto, PNT-0324…0326 Bozze | Sottoporre i profili 0324+ al processo e definire composizione senza alias impliciti |
+| Strutture dati | Coppia Accettata PNT-0323 (`T0D1`) e vettore nominabile Accettato PNT-0324 (`T0A1`); possesso da quattro membri candidato PNT-0326 Bozza | Sottoporre passaggio 0325 e possesso 0326+ al processo senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326, prestiti PNT-0327/0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, tutte Bozze | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
@@ -756,9 +756,11 @@ Il varco di **struttura dati minima indicizzabile** è **Accettato**
 coppia letterale, lunghezza normalizzata e accesso totale con ripiego
 attraversano `T0D1`, AArch64, TALO e Mach-O nel profilo `talec-funzioni*`.
 
-Il varco di **vettore immutabile nominabile** è attuato come candidato isolato
-PNT-0324: da uno a tre membri `u16`, lunghezza e accesso totale attraversano
-`T0A1`, un descrittore `u64` nel frame, AArch64, TALO e Mach-O.
+Il varco di **vettore immutabile nominabile** è **Accettato**
+(PNT-0324, [#348](https://github.com/gpicchiarelli/TALE/issues/348)): da uno a
+tre membri `u16`, lunghezza e accesso totale attraversano `T0A1`, un
+descrittore `u64` nel frame, AArch64, TALO e Mach-O nel profilo
+`talec-funzioni*`.
 
 Il varco di **passaggio esplicito del vettore per valore** è attuato come
 candidato isolato PNT-0325: il descrittore compatto attraversa `T0P1`, entra in

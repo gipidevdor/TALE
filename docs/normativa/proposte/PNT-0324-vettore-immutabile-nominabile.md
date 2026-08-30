@@ -1,13 +1,13 @@
 ---
 pnt: 0324
 titolo: "Vettore immutabile nominabile con descrittore compatto"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/348"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,11 +28,16 @@ grado: G2
 | Campo | Valore |
 | --- | --- |
 | Numero | PNT-0324 |
-| Stato | Bozza |
+| Titolo | Vettore immutabile nominabile con descrittore compatto |
+| Stato | Accettata |
 | Tipo | Standard |
+| Autori | Giacomo Picchiarelli |
+| Creata | 2026-08-09 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#348](https://github.com/gpicchiarelli/TALE/issues/348) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0319, PNT-0322, PNT-0323 |
 | Grado | G2 |
-| Stato attuativo | Candidato `T0A1`; il sottoinsieme binario monouso attraversa i confini centrali PNT-0373; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0A1`, descrittore `u64` da 1…3 elementi nel frame) |
 
 ## 2. Abstract
 
@@ -93,7 +98,7 @@ Il descrittore `u64` usa:
 
 Il descrittore occupa una posizione da otto byte nel frame, allineata come gli
 interi del profilo. Non è ammesso in `X0`/`X1`, nei parametri o nel risultato:
-il passaggio fra procedure richiederà una proposta successiva.
+il passaggio fra procedure richiede PNT-0325.
 
 ### 5.4 TALE-0 `T0A1`
 
@@ -135,7 +140,7 @@ eseguono il Mach-O prodotto dalla Seed VM con uscita 42.
 | --- | --- |
 | Scambiare il descrittore per un vettore generale | Limiti 1…3 e assenza di passaggio dichiarati nella specifica |
 | Lettura fuori limite | Accesso totalizzato con ripiego e nessun indirizzo derivato dall'indice |
-| Interpretare la Bozza come canone | Firma `T0A1` isolata e stato ripetuto nell'indice e nelle guide |
+| Confondere profilo e canone aritmetico | Firma `T0A1` e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 | Estendere implicitamente l'ABI | Il valore resta confinato a una posizione locale nel frame |
 
 ## 9. Evoluzione e compatibilità
@@ -150,8 +155,8 @@ Le firme candidate precedenti e tutti i profili Accettati restano invariati.
 
 ## 10. Profili
 
-Profilo candidato `T0A1` del primo `talec` AArch64/Mach-O; escluso dai profili
-stabili e senza effetto sulle PNT Accettate.
+Profilo prodotto del primo `talec` AArch64/Mach-O per il vettore nominabile
+nel profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 
