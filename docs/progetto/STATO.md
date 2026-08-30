@@ -31,7 +31,7 @@ essere ancora canone.
 | Coppia indicizzabile | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0323 Accettata, forma `T0D1`, accesso totalizzato con ripiego e `CSEL`, VM sorgente → Mach-O → uscita 42 |
 | Vettore immutabile nominabile | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0324 Accettata, forma `T0A1`, descrittore `u64` da 1…3 elementi, frame e accesso totalizzato, VM sorgente → Mach-O → uscita 42 |
 | Passaggio del vettore per valore | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0325 Accettata, forma `T0P1`, descrittore compatto in `X0`, inoltro e accesso totalizzato, VM sorgente → Mach-O → uscita 42 |
-| Memoria posseduta nel frame | Catena prodotto candidata completa; non ancora canone | PNT-0326 Bozza, forma `T0M1`, quattro membri impacchettati in una cella del frame, nessun alias, VM sorgente → Mach-O → uscita 42 |
+| Memoria posseduta nel frame | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0326 Accettata, forma `T0M1`, quattro membri impacchettati in una cella del frame, nessun alias, VM sorgente → Mach-O → uscita 42 |
 | Prestito immutabile | Catena prodotto candidata completa; non ancora canone | PNT-0327 Bozza, forma `T0R1`, `presta(dati)`, durata call-scoped, puntatore di sola lettura in `X0`, VM sorgente → Mach-O → uscita 42 |
 | Due prestiti immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0328 Bozza, forma `T0B1`, proprietari distinti, puntatori di sola lettura in `X0`/`X1`, VM sorgente → Mach-O → uscita 42 |
 | Collegamento separato | Catena oggetto candidata completa; non ancora canone | PNT-0329 Bozza, due TALO indipendenti, simbolo esterno `_incrementa`, rilocazione `CALL26`, VM → Mach-O → uscita 42 |
@@ -69,14 +69,16 @@ di interi nell’intervallo `0…255`, restituzione aritmetica con `più`, `meno
 può emettere AArch64 di terminazione o TALO minimo. Dettagli:
 [`profilo-aritmetico.md`](../linguaggio/profilo-aritmetico.md).
 
-**Profilo nucleo di controllo** (`talec-funzioni*`, PNT-0318…0325 Accettate):
+**Profilo nucleo di controllo** (`talec-funzioni*`, PNT-0318…0326 Accettate):
 procedure intere, legami locali immutabili, selezione pura, ambiti/controllo
-terminale, iterazione limitata, coppia, vettore nominabile e passaggio per
-valore (`T0F1`…`T0P1`), fino a Mach-O eseguito sulla Seed VM. Dettagli:
+terminale, iterazione limitata, coppia, vettore nominabile, passaggio per
+valore e possesso nel frame (`T0F1`…`T0M1`), fino a Mach-O eseguito sulla Seed
+VM. Dettagli:
 [`profilo-nucleo-controllo.md`](../linguaggio/profilo-nucleo-controllo.md).
 I moduli `*-funzioni*` / `*-dati*` / `*-aggregati*` / `*-passaggio-aggregati*`
-sono il prodotto ufficiale di questo nucleo (profilo canone nominato); non
-sono un tool «ombra» e non sostituiscono `talec.seed` per F2–F3km.
+/ `*-memoria*` sono il prodotto ufficiale di questo nucleo (profilo canone
+nominato); non sono un tool «ombra» e non sostituiscono `talec.seed` per
+F2–F3km.
 
 ## Che cosa non va ancora promesso
 
@@ -94,6 +96,8 @@ Il deposito non dimostra ancora:
 - procedure oltre i profili Accettati `Intero` (PNT-0318) e i profili candidati
   aggregati omogenei e la firma isolata `(VistaByte, Intero)`;
   PNT-0325 Accettata chiude il passaggio per valore del descrittore compatto;
+  PNT-0326 Accettata chiude il possesso di un vettore da quattro membri nel
+  frame, senza alias né cessione;
 - variabili mutabili, assegnazione o ombreggiamento; PNT-0319 Accettata copre
   soltanto legami locali immutabili;
 - controllo generale annidato o non terminale; PNT-0321 Accettata copre soltanto
@@ -101,7 +105,7 @@ Il deposito non dimostra ancora:
 - cicli generali, annidati o con uscita anticipata; PNT-0322 Accettata copre
   soltanto una riduzione crescente e finita su intervallo semiaperto;
 - vettori vuoti, dinamici, mutabili, annidati, oltre quattro membri o
-  restituibili; PNT-0326 propone nel prodotto un solo vettore da quattro membri
+  restituibili; PNT-0326 Accettata copre un solo vettore da quattro membri
   posseduto dal frame, distinto dal descrittore compatto da uno a tre membri
   di PNT-0324/0325;
 - sequenze di ingresso di lunghezza arbitraria, testo modificabile,
@@ -141,12 +145,14 @@ agli atti (0315 Sostituita).
 
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
 PNT-0318…0322 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347));
-PNT-0323…0325 sono **Accettate** ([#348](https://github.com/gpicchiarelli/TALE/issues/348)):
-nucleo di controllo e aggregati compatti (`T0F1`…`T0P1`) nel **profilo canone
-nominato** `talec-funzioni*` (distinto da `talec.seed` / F2–F3km).
-Prossimo varco semantico tipico: PNT-0326 (possesso nel frame) **oppure** un
+PNT-0323…0325 sono **Accettate** ([#348](https://github.com/gpicchiarelli/TALE/issues/348));
+PNT-0326 è **Accettata** ([#349](https://github.com/gpicchiarelli/TALE/issues/349)):
+nucleo di controllo, aggregati compatti e possesso nel frame (`T0F1`…`T0M1`)
+nel **profilo canone nominato** `talec-funzioni*` (distinto da `talec.seed` /
+F2–F3km).
+Prossimo varco semantico tipico: PNT-0327 (prestito call-scoped) **oppure** un
 pezzo verso autocompilazione, una sola PNT in discussione. Evidenza:
-`make verifica-passaggio-aggregati-tale`, `make prova-talec-passaggio-aggregati-vm`,
+`make verifica-memoria-tale`, `make prova-talec-funzioni-vm`,
 `make verifica-onda-f-host`. Niente F3kn.
 
 Le PNT-0318…0358 devono attraversare il processo

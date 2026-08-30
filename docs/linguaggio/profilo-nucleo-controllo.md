@@ -1,22 +1,24 @@
 # Profilo nucleo di controllo (`talec-funzioni*`)
 
 Questa pagina descrive il **profilo canone nominato** del primo `talec` per il
-nucleo di controllo e gli aggregati compatti Accettati. Non sostituisce le PNT
-Accettate né il profilo aritmetico F2–F3km.
+nucleo di controllo, gli aggregati compatti e il possesso nel frame Accettati.
+Non sostituisce le PNT Accettate né il profilo aritmetico F2–F3km.
 
 Il canone vigente è [PNT-0318](../normativa/proposte/PNT-0318-funzioni-intere-minime.md)…
 [PNT-0322](../normativa/proposte/PNT-0322-iterazione-limitata-riduzione.md)
-(**Accettate**, [#347](https://github.com/gpicchiarelli/TALE/issues/347)) e
+(**Accettate**, [#347](https://github.com/gpicchiarelli/TALE/issues/347)),
 [PNT-0323](../normativa/proposte/PNT-0323-coppia-indicizzabile-totalizzata.md)…
 [PNT-0325](../normativa/proposte/PNT-0325-passaggio-vettore-per-valore.md)
-(**Accettate**, [#348](https://github.com/gpicchiarelli/TALE/issues/348)).
+(**Accettate**, [#348](https://github.com/gpicchiarelli/TALE/issues/348)) e
+[PNT-0326](../normativa/proposte/PNT-0326-vettore-posseduto-nel-frame.md)
+(**Accettata**, [#349](https://github.com/gpicchiarelli/TALE/issues/349)).
 
 ## Due profili ufficiali, un prodotto
 
 | Profilo | Moduli Seed | Norma | Uscita tipica |
 | --- | --- | --- | --- |
 | Aritmetico F2–F3km | `talec.seed` / `talec.seedbc` | PNT-0317 | testo A64 → TALO → Mach-O; uscita `0…255` |
-| Nucleo di controllo | `talec-funzioni*.seed` / `*.seedbc` (+ `talec-dati*`, `talec-aggregati*`, `talec-passaggio-aggregati*`) | PNT-0318…0325 | TALE-0 `T0F1`…`T0P1` → TALO → Mach-O; uscita 42 nei vettori |
+| Nucleo di controllo | `talec-funzioni*.seed` / `*.seedbc` (+ `talec-dati*`, `talec-aggregati*`, `talec-passaggio-aggregati*`, `talec-memoria*`) | PNT-0318…0326 | TALE-0 `T0F1`…`T0M1` → TALO → Mach-O; uscita 42 nei vettori |
 
 La separazione è deliberata: le catene di abbassamento e i limiti `FILE_CAP`
 di `abbassa-talec` non ammettono oggi la fusione fisica in un solo
@@ -41,17 +43,19 @@ del nucleo Accettato, invocato con i target Makefile dedicati.
    descrittore `u64` da 1…3 elementi nel frame, accesso totalizzato.
 8. **Passaggio per valore** (`T0P1`): un parametro `Vettore` in `X0`,
    inoltro e accesso totalizzato; risultato `Intero`.
+9. **Possesso nel frame** (`T0M1`): vettore da quattro membri posseduto
+   esclusivamente dal frame, senza alias né cessione.
 
-Le capacità oltre 0325 (possesso nel frame, prestiti, moduli, …) restano nei
-medesimi moduli Seed come **candidati** finché le relative PNT non sono
-Accettate; non fanno canone.
+Le capacità oltre 0326 (prestiti, moduli, …) restano nei medesimi moduli Seed
+come **candidati** finché le relative PNT non sono Accettate; non fanno
+canone.
 
 ## Comandi
 
 ```bash
 make verifica-funzioni-tale
 make prova-talec-funzioni-vm
-# alias: verifica-{variabili,selezione,controllo,iterazione,dati,aggregati,passaggio-aggregati}-tale
+# alias: verifica-{variabili,selezione,controllo,iterazione,dati,aggregati,passaggio-aggregati,memoria}-tale
 # alias VM: prova-talec-{dati,aggregati,passaggio-aggregati}-vm
 ```
 

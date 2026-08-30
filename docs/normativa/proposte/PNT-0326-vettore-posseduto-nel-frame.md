@@ -1,13 +1,13 @@
 ---
 pnt: 0326
 titolo: "Vettore immutabile posseduto nel frame"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/349"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,11 +28,16 @@ grado: G2
 | Campo | Valore |
 | --- | --- |
 | Numero | PNT-0326 |
-| Stato | Bozza |
+| Titolo | Vettore immutabile posseduto nel frame |
+| Stato | Accettata |
 | Tipo | Standard |
+| Autori | Giacomo Picchiarelli |
+| Creata | 2026-08-11 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#349](https://github.com/gpicchiarelli/TALE/issues/349) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0319, PNT-0324, PNT-0325 |
 | Grado | G2 |
-| Stato attuativo | Candidato prodotto `T0M1` attuato nel frontend/backend Seed e verificato sulla VM |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0M1`, quattro membri nel frame, nessun alias) |
 
 ## 2. Abstract
 
@@ -127,7 +132,7 @@ confronta gli artefatti byte per byte ed esegue il risultato con uscita 42.
 | Rischio | Mitigazione |
 | --- | --- |
 | Scambiare possesso per prestito | Nessun indirizzo è esprimibile o cedibile |
-| Confondere attuazione e canone | PNT-0326 resta Bozza nonostante la catena prodotto completa |
+| Confondere profilo e canone aritmetico | Forma `T0M1` e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 | Rendere osservabile l'imbottitura | Solo i sedici bit del membro appartengono al valore |
 | Anticipare una ABI generale | Passaggio e restituzione sono vietati |
 
@@ -139,8 +144,8 @@ richiederanno una PNT distinta.
 
 ## 10. Profili
 
-Profilo candidato `T0M1`/AArch64/TALO/Mach-O del prodotto Seed; escluso dai
-profili stabili e privo di effetto sulle PNT Accettate.
+Profilo prodotto del primo `talec` AArch64/Mach-O per il possesso nel frame
+nel profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 

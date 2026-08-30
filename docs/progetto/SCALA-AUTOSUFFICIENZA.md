@@ -46,9 +46,9 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Condizioni | Selezione pura PNT-0320 e controllo PNT-0321 Accettate | Valutazione del solo ramo scelto e flusso verificabile |
 | Ricorsione funzionale | PNT-0360…0411 candidate: `funzione`, TALE-0 centrale e RI a blocchi; Seed produce direttamente in T0Z1 trentasei prodotti fino a due osservazioni `() → Intero` che alimentano verifiche binarie `(Intero, Intero) → RisultatoIntero`, valida, diagnostica e abbassa `RIG1`, conserva valori scalari e somme attraverso ritorno, unione e chiamata, collega il TALO ed esegue Fibonacci 55, fattoriale 120 e i dimostratori 42/30/24/37 nel Mach-O nativo | Prossimo nodo semantico: diagnostici strutturati, osservazioni prodotte da una fase reale del compilatore o contratto di frame per osservatori parametrici; provenienza autenticata ed eliminazione delle rappresentazioni temporanee storiche restano rafforzamenti separati |
 | Cicli | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0322 Accettata | Iterazione limitata e riduzione immutabile fino a Mach-O |
-| Strutture dati | Coppia/vettore/passaggio Accettati PNT-0323…0325 (`T0D1`/`T0A1`/`T0P1`); possesso da quattro membri candidato PNT-0326 Bozza | Sottoporre possesso 0326+ al processo senza alias impliciti |
+| Strutture dati | Coppia/vettore/passaggio Accettati PNT-0323…0325 (`T0D1`/`T0A1`/`T0P1`); possesso da quattro membri Accettato PNT-0326 (`T0M1`) | Sottoporre prestiti 0327+ al processo senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
-| Riferimenti e memoria | Possesso PNT-0326, prestiti PNT-0327/0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, tutte Bozze | Estendere la composizione senza alias impliciti né fuga |
+| Riferimenti e memoria | Possesso PNT-0326 Accettata; prestiti PNT-0327/0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozze | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
 | Compilazione separata | TALP v2 con 2–5 TALO → piano → layout e `CALL26` generali → Mach-O, PNT-0329…0349 Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
@@ -768,10 +768,12 @@ descrittore compatto attraversa `T0P1`, entra in
 `X0` per valore e resta osservabile nel chiamato senza alias, fino al Mach-O
 nel profilo `talec-funzioni*`.
 
-Il varco di **memoria posseduta nel frame** è attuato come candidato isolato
-PNT-0326: un quarto membro oltrepassa il descrittore compatto; la parola
-posseduta attraversa `T0M1`, frontend, backend e VM Seed, con durata locale e
-nessun alias. Il ritorno di aggregati resta fuori perimetro.
+Il varco di **memoria posseduta nel frame** è **Accettato**
+(PNT-0326, [#349](https://github.com/gpicchiarelli/TALE/issues/349)): un quarto
+membro oltrepassa il descrittore compatto; la parola posseduta attraversa
+`T0M1`, frontend, backend e VM Seed, con durata locale e nessun alias, fino al
+Mach-O nel profilo `talec-funzioni*`. Il ritorno di aggregati resta fuori
+perimetro.
 
 Il varco di **prestito immutabile limitato alla chiamata** è proposto da
 PNT-0327 e attuato nel prodotto Seed: `presta(dati)` attraversa `T0R1`, conserva

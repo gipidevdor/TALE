@@ -93,6 +93,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0325](proposte/PNT-0325-passaggio-vettore-per-valore.md) è **Accettata**
 ([#348](https://github.com/gpicchiarelli/TALE/issues/348)): passaggio per valore
 `T0P1`.
+[PNT-0326](proposte/PNT-0326-vettore-posseduto-nel-frame.md) è **Accettata**
+([#349](https://github.com/gpicchiarelli/TALE/issues/349)): possesso nel frame
+`T0M1`.
 
 ## Come usare questa mappa
 

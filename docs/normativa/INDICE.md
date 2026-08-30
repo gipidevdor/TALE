@@ -330,7 +330,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0323 | Coppia intera indicizzabile con accesso totalizzato | Accettata | [PNT-0323-coppia-indicizzabile-totalizzata.md](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) |
 | 0324 | Vettore immutabile nominabile con descrittore compatto | Accettata | [PNT-0324-vettore-immutabile-nominabile.md](proposte/PNT-0324-vettore-immutabile-nominabile.md) |
 | 0325 | Passaggio per valore del vettore compatto | Accettata | [PNT-0325-passaggio-vettore-per-valore.md](proposte/PNT-0325-passaggio-vettore-per-valore.md) |
-| 0326 | Vettore immutabile posseduto nel frame | Bozza | [PNT-0326-vettore-posseduto-nel-frame.md](proposte/PNT-0326-vettore-posseduto-nel-frame.md) |
+| 0326 | Vettore immutabile posseduto nel frame | Accettata | [PNT-0326-vettore-posseduto-nel-frame.md](proposte/PNT-0326-vettore-posseduto-nel-frame.md) |
 | 0327 | Prestito immutabile limitato alla chiamata | Bozza | [PNT-0327-prestito-immutabile-call-scoped.md](proposte/PNT-0327-prestito-immutabile-call-scoped.md) |
 | 0328 | Due prestiti immutabili nella stessa chiamata | Bozza | [PNT-0328-doppio-prestito-immutabile.md](proposte/PNT-0328-doppio-prestito-immutabile.md) |
 | 0329 | Collegamento separato minimo di due oggetti TALO | Bozza | [PNT-0329-collegamento-due-oggetti-talo.md](proposte/PNT-0329-collegamento-due-oggetti-talo.md) |
@@ -432,10 +432,11 @@ profilo. PNT-0324 è **Accettata** ([#348](https://github.com/gpicchiarelli/TALE
 vettore immutabile nominabile `T0A1` con descrittore `u64` da 1…3 elementi.
 PNT-0325 è **Accettata** ([#348](https://github.com/gpicchiarelli/TALE/issues/348)):
 passaggio per valore del descrittore compatto `T0P1` in `X0`.
-PNT-0326…0350 sono **Bozze** per
-il possesso locale e il prestito call-scoped. PNT-0326 è attuata nel prodotto
-Seed con forma `T0M1` e vettore da quattro membri posseduto esclusivamente dal
-frame, senza alias né cessione. PNT-0327 è una **Bozza** attuata nel prodotto
+PNT-0326 è **Accettata** ([#349](https://github.com/gpicchiarelli/TALE/issues/349)):
+possesso nel frame `T0M1` con vettore da quattro membri, senza alias né
+cessione, nel profilo `talec-funzioni*`.
+PNT-0327…0350 sono **Bozze** per
+il prestito call-scoped e oltre. PNT-0327 è una **Bozza** attuata nel prodotto
 Seed con forma isolata `T0R1`, prestito immutabile limitato alla chiamata e
 validazione di durata/provenienza. PNT-0328 è una **Bozza** attuata nel prodotto
 Seed con forma isolata `T0B1`, due proprietari distinti e puntatori separati in
