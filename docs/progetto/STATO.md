@@ -26,7 +26,7 @@ essere ancora canone.
 | Procedure intere | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0318 Accettata, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 | Legami locali immutabili | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0319 Accettata, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
 | Selezione intera pura | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0320 Accettata, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
-| Ambiti e controllo condizionale | Catena prodotto candidata completa; non ancora canone | PNT-0321 Bozza, forma `T0C1`, salti e ambiti fratelli, VM sorgente → Mach-O → uscita 42 |
+| Ambiti e controllo condizionale | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0321 Accettata, forma `T0C1`, salti e ambiti fratelli, VM sorgente → Mach-O → uscita 42 |
 | Iterazione limitata | Catena prodotto candidata completa; non ancora canone | PNT-0322 Bozza, forma `T0I1`, riduzione immutabile, `B.HS` e arco all'indietro, VM sorgente → Mach-O → uscita 42 |
 | Coppia indicizzabile | Catena prodotto candidata completa; non ancora canone | PNT-0323 Bozza, forma `T0D1`, accesso totalizzato con ripiego e `CSEL`, VM sorgente → Mach-O → uscita 42 |
 | Vettore immutabile nominabile | Catena prodotto candidata completa; non ancora canone | PNT-0324 Bozza, forma `T0A1`, descrittore `u64` da 1…3 elementi, frame e accesso totalizzato, VM sorgente → Mach-O → uscita 42 |
@@ -91,8 +91,8 @@ Il deposito non dimostra ancora:
   PNT-0325 resta Bozza e non estende il canone;
 - variabili mutabili, assegnazione o ombreggiamento; PNT-0319 Accettata copre
   soltanto legami locali immutabili;
-- controllo generale annidato o non terminale; PNT-0321 propone soltanto due
-  blocchi terminali, pur valutando realmente il solo ramo scelto;
+- controllo generale annidato o non terminale; PNT-0321 Accettata copre soltanto
+  due blocchi terminali, pur valutando realmente il solo ramo scelto;
 - cicli generali, annidati o con uscita anticipata; PNT-0322 propone soltanto
   una riduzione crescente e finita su intervallo semiaperto;
 - vettori vuoti, dinamici, mutabili, annidati, oltre quattro membri o
@@ -135,10 +135,10 @@ agli atti (0315 Sostituita).
 ## Prossimo incremento utile
 
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
-PNT-0318…0320 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
-procedure, locali e selezione pura nel profilo `talec-funzioni*`. Prossimo
-passo normativo: **PNT-0321…0322** (ambiti/controllo, iterazione limitata);
-restano **Bozze** con catena prodotto già dimostrata. Evidenza:
+PNT-0318…0321 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
+procedure, locali, selezione e controllo nel profilo `talec-funzioni*`.
+Prossimo passo normativo: **PNT-0322** (iterazione limitata); resta **Bozza**
+con catena prodotto già dimostrata. Evidenza:
 `make verifica-funzioni-tale` (alias
 `verifica-{variabili,selezione,controllo,iterazione}-tale`) e
 `make prova-talec-funzioni-vm`. Checklist:

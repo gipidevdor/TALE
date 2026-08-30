@@ -1,13 +1,13 @@
 ---
 pnt: 0321
 titolo: "Ambiti lessicali e controllo condizionale"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/347"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,13 +29,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0321 |
 | Titolo | Ambiti lessicali e controllo condizionale |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-09 |
+| Creata | 2026-08-09 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#347](https://github.com/gpicchiarelli/TALE/issues/347) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0319, PNT-0320 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato nel profilo `talec-funzioni*`; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0C1`, salti e ambiti fratelli) |
 
 ## 2. Abstract
 
@@ -166,7 +168,7 @@ Mach-O prodotto tramite Seed VM.
 | Un nome di ramo sfugge dall'ambito | Ambienti copiati e indici riusabili soltanto tra rami esclusivi |
 | Salto dentro dati o record | Dimensioni validate e destinazioni derivate da confini verificati |
 | Pila divergente all'unione | Pulizia di tutti i legami di ramo e risultato unico in `X0` |
-| Bozza trattata come canone | Profilo isolato e stato ripetuto in indice e documentazione |
+| Confondere profilo e canone aritmetico | Profilo `talec-funzioni*` e stato ripetuto in indice e documentazione |
 
 ## 9. Evoluzione e compatibilità
 
@@ -175,7 +177,8 @@ e sugli archi espliciti introdotti qui è proposta separatamente da PNT-0322.
 
 ## 10. Profili
 
-Profilo candidato del primo `talec` AArch64/Mach-O; escluso dai profili stabili.
+Profilo prodotto del primo `talec` AArch64/Mach-O per ambiti e controllo nel
+profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 

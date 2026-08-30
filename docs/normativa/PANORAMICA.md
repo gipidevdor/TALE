@@ -81,9 +81,10 @@ le aree aperte figurano:
 unità normative più significative, criterio di fase, e profilo aritmetico
 parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0318](proposte/PNT-0318-funzioni-intere-minime.md)…
-[PNT-0320](proposte/PNT-0320-selezione-intera-pura.md) sono **Accettate**
+[PNT-0321](proposte/PNT-0321-ambiti-controllo-condizionale.md) sono **Accettate**
 ([#347](https://github.com/gpicchiarelli/TALE/issues/347)): procedure, legami
-locali e selezione pura nel profilo prodotto `talec-funzioni*`.
+locali, selezione pura e controllo con ambiti nel profilo prodotto
+`talec-funzioni*`.
 
 ## Come usare questa mappa
 
