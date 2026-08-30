@@ -99,6 +99,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0327](proposte/PNT-0327-prestito-immutabile-call-scoped.md) è **Accettata**
 ([#349](https://github.com/gpicchiarelli/TALE/issues/349)): prestito call-scoped
 `T0R1`.
+[PNT-0328](proposte/PNT-0328-doppio-prestito-immutabile.md) è **Accettata**
+([#349](https://github.com/gpicchiarelli/TALE/issues/349)): doppio prestito
+`T0B1`.
 
 ## Come usare questa mappa
 

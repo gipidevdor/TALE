@@ -332,7 +332,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0325 | Passaggio per valore del vettore compatto | Accettata | [PNT-0325-passaggio-vettore-per-valore.md](proposte/PNT-0325-passaggio-vettore-per-valore.md) |
 | 0326 | Vettore immutabile posseduto nel frame | Accettata | [PNT-0326-vettore-posseduto-nel-frame.md](proposte/PNT-0326-vettore-posseduto-nel-frame.md) |
 | 0327 | Prestito immutabile limitato alla chiamata | Accettata | [PNT-0327-prestito-immutabile-call-scoped.md](proposte/PNT-0327-prestito-immutabile-call-scoped.md) |
-| 0328 | Due prestiti immutabili nella stessa chiamata | Bozza | [PNT-0328-doppio-prestito-immutabile.md](proposte/PNT-0328-doppio-prestito-immutabile.md) |
+| 0328 | Due prestiti immutabili nella stessa chiamata | Accettata | [PNT-0328-doppio-prestito-immutabile.md](proposte/PNT-0328-doppio-prestito-immutabile.md) |
 | 0329 | Collegamento separato minimo di due oggetti TALO | Bozza | [PNT-0329-collegamento-due-oggetti-talo.md](proposte/PNT-0329-collegamento-due-oggetti-talo.md) |
 | 0330 | Moduli sorgente minimi con esportazione e uso qualificato | Bozza | [PNT-0330-moduli-sorgente-minimi.md](proposte/PNT-0330-moduli-sorgente-minimi.md) |
 | 0331 | Interfaccia di modulo ordinata con due simboli | Bozza | [PNT-0331-interfaccia-modulo-due-simboli.md](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) |
@@ -438,10 +438,11 @@ cessione, nel profilo `talec-funzioni*`.
 PNT-0327 è **Accettata** ([#349](https://github.com/gpicchiarelli/TALE/issues/349)):
 prestito immutabile call-scoped `T0R1` con `presta(dati)` e puntatore di sola
 lettura in `X0`.
-PNT-0328…0350 sono **Bozze** per
-il doppio prestito e oltre. PNT-0328 è una **Bozza** attuata nel prodotto
-Seed con forma isolata `T0B1`, due proprietari distinti e puntatori separati in
-`X0`/`X1`. PNT-0329 propone il primo collegamento separato fra due oggetti
+PNT-0328 è **Accettata** ([#349](https://github.com/gpicchiarelli/TALE/issues/349)):
+due prestiti immutabili `T0B1` con proprietari distinti e puntatori in
+`X0`/`X1`.
+PNT-0329…0350 sono **Bozze** per
+il collegamento separato, i moduli e oltre. PNT-0329 propone il primo collegamento separato fra due oggetti
 TALO; PNT-0330 vi sovrappone due unità sorgente candidate con esportazione e
 uso qualificato; PNT-0331 estende il profilo a due simboli ordinati e due
 rilocazioni distinte; PNT-0332 separa una TALI v1 con tabella parametrica,

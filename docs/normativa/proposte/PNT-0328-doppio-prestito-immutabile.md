@@ -1,13 +1,13 @@
 ---
 pnt: 0328
 titolo: "Due prestiti immutabili nella stessa chiamata"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/349"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -30,17 +30,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0328 |
 | Titolo | Due prestiti immutabili nella stessa chiamata |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#349](https://github.com/gpicchiarelli/TALE/issues/349) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0319, PNT-0326, PNT-0327 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo in oracolo e prodotto Seed; frontend, backend, VM e Mach-O verificati |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0B1`, due proprietari, puntatori in `X0`/`X1`) |
 
 ## 2. Abstract
 
@@ -143,7 +143,7 @@ Collegamenti: questa PNT; `talec-funzioni-frontend.seed` e
 | Confusione fra valore e indirizzo | Tipo e operatore restano espliciti |
 | Scambio di `X0` e `X1` | Vettori con valori asimmetrici e controllo dell'ordine |
 | Alias duplicato involontario | Proprietari distinti verificati staticamente |
-| Bozza trattata come canone | Profilo isolato e stato Bozza nell'indice |
+| Confondere profilo e canone aritmetico | Forma `T0B1` e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -152,8 +152,8 @@ prestiti annidati o mutabili richiedono una proposta distinta.
 
 ## 10. Profili
 
-Profilo candidato AArch64/Mach-O isolato, escluso dai profili stabili e privo
-di effetto sulle PNT Accettate.
+Profilo prodotto del primo `talec` AArch64/Mach-O per il doppio prestito
+nel profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 

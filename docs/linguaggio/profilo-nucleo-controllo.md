@@ -1,7 +1,7 @@
 # Profilo nucleo di controllo (`talec-funzioni*`)
 
 Questa pagina descrive il **profilo canone nominato** del primo `talec` per il
-nucleo di controllo, aggregati, possesso e prestito call-scoped Accettati.
+nucleo di controllo, aggregati, possesso e prestiti call-scoped Accettati.
 Non sostituisce le PNT Accettate né il profilo aritmetico F2–F3km.
 
 Il canone vigente è [PNT-0318](../normativa/proposte/PNT-0318-funzioni-intere-minime.md)…
@@ -11,7 +11,7 @@ Il canone vigente è [PNT-0318](../normativa/proposte/PNT-0318-funzioni-intere-m
 [PNT-0325](../normativa/proposte/PNT-0325-passaggio-vettore-per-valore.md)
 (**Accettate**, [#348](https://github.com/gpicchiarelli/TALE/issues/348)) e
 [PNT-0326](../normativa/proposte/PNT-0326-vettore-posseduto-nel-frame.md)…
-[PNT-0327](../normativa/proposte/PNT-0327-prestito-immutabile-call-scoped.md)
+[PNT-0328](../normativa/proposte/PNT-0328-doppio-prestito-immutabile.md)
 (**Accettate**, [#349](https://github.com/gpicchiarelli/TALE/issues/349)).
 
 ## Due profili ufficiali, un prodotto
@@ -19,7 +19,7 @@ Il canone vigente è [PNT-0318](../normativa/proposte/PNT-0318-funzioni-intere-m
 | Profilo | Moduli Seed | Norma | Uscita tipica |
 | --- | --- | --- | --- |
 | Aritmetico F2–F3km | `talec.seed` / `talec.seedbc` | PNT-0317 | testo A64 → TALO → Mach-O; uscita `0…255` |
-| Nucleo di controllo | `talec-funzioni*.seed` / `*.seedbc` (+ `talec-dati*`, `talec-aggregati*`, `talec-passaggio-aggregati*`, `talec-memoria*`, `talec-prestiti*`) | PNT-0318…0327 | TALE-0 `T0F1`…`T0R1` → TALO → Mach-O; uscita 42 nei vettori |
+| Nucleo di controllo | `talec-funzioni*.seed` / `*.seedbc` (+ `talec-dati*`, `talec-aggregati*`, `talec-passaggio-aggregati*`, `talec-memoria*`, `talec-prestiti*`, `talec-doppio-prestito*`) | PNT-0318…0328 | TALE-0 `T0F1`…`T0B1` → TALO → Mach-O; uscita 42 nei vettori |
 
 La separazione è deliberata: le catene di abbassamento e i limiti `FILE_CAP`
 di `abbassa-talec` non ammettono oggi la fusione fisica in un solo
@@ -48,17 +48,18 @@ del nucleo Accettato, invocato con i target Makefile dedicati.
    esclusivamente dal frame, senza alias né cessione.
 10. **Prestito call-scoped** (`T0R1`): `presta(dati)`, durata limitata alla
     chiamata, puntatore di sola lettura in `X0`.
+11. **Doppio prestito** (`T0B1`): due proprietari distinti, puntatori di sola
+    lettura in `X0`/`X1`.
 
-Le capacità oltre 0327 (doppio prestito, moduli, …) restano nei medesimi
-moduli Seed come **candidati** finché le relative PNT non sono Accettate; non
-fanno canone.
+Le capacità oltre 0328 (moduli, …) restano nei medesimi moduli Seed come
+**candidati** finché le relative PNT non sono Accettate; non fanno canone.
 
 ## Comandi
 
 ```bash
 make verifica-funzioni-tale
 make prova-talec-funzioni-vm
-# alias: verifica-{variabili,selezione,controllo,iterazione,dati,aggregati,passaggio-aggregati,memoria,prestiti}-tale
+# alias: verifica-{variabili,selezione,controllo,iterazione,dati,aggregati,passaggio-aggregati,memoria,prestiti,doppio-prestito}-tale
 # alias VM: prova-talec-{dati,aggregati,passaggio-aggregati}-vm
 ```
 

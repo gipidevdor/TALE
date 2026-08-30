@@ -33,7 +33,7 @@ essere ancora canone.
 | Passaggio del vettore per valore | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0325 Accettata, forma `T0P1`, descrittore compatto in `X0`, inoltro e accesso totalizzato, VM sorgente → Mach-O → uscita 42 |
 | Memoria posseduta nel frame | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0326 Accettata, forma `T0M1`, quattro membri impacchettati in una cella del frame, nessun alias, VM sorgente → Mach-O → uscita 42 |
 | Prestito immutabile | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0327 Accettata, forma `T0R1`, `presta(dati)`, durata call-scoped, puntatore di sola lettura in `X0`, VM sorgente → Mach-O → uscita 42 |
-| Due prestiti immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0328 Bozza, forma `T0B1`, proprietari distinti, puntatori di sola lettura in `X0`/`X1`, VM sorgente → Mach-O → uscita 42 |
+| Due prestiti immutabili | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0328 Accettata, forma `T0B1`, proprietari distinti, puntatori di sola lettura in `X0`/`X1`, VM sorgente → Mach-O → uscita 42 |
 | Collegamento separato | Catena oggetto candidata completa; non ancora canone | PNT-0329 Bozza, due TALO indipendenti, simbolo esterno `_incrementa`, rilocazione `CALL26`, VM → Mach-O → uscita 42 |
 | Moduli sorgente | Catena candidata completa nel profilo minimo; non ancora canone | PNT-0330 Bozza, `modulo`/`esporta`/`usa`, due sorgenti → due TALO → VM → Mach-O → uscita 42 |
 | Interfaccia multi-simbolo | Catena candidata completa per due simboli; non ancora canone | PNT-0331 Bozza, due esportazioni/usi, due `CALL26` verso offset distinti, VM → uscita 42 |
@@ -69,16 +69,16 @@ di interi nell’intervallo `0…255`, restituzione aritmetica con `più`, `meno
 può emettere AArch64 di terminazione o TALO minimo. Dettagli:
 [`profilo-aritmetico.md`](../linguaggio/profilo-aritmetico.md).
 
-**Profilo nucleo di controllo** (`talec-funzioni*`, PNT-0318…0327 Accettate):
+**Profilo nucleo di controllo** (`talec-funzioni*`, PNT-0318…0328 Accettate):
 procedure intere, legami locali immutabili, selezione pura, ambiti/controllo
 terminale, iterazione limitata, coppia, vettore nominabile, passaggio per
-valore, possesso nel frame e prestito call-scoped (`T0F1`…`T0R1`), fino a
-Mach-O eseguito sulla Seed VM. Dettagli:
+valore, possesso nel frame e prestiti call-scoped (singolo e doppio)
+(`T0F1`…`T0B1`), fino a Mach-O eseguito sulla Seed VM. Dettagli:
 [`profilo-nucleo-controllo.md`](../linguaggio/profilo-nucleo-controllo.md).
 I moduli `*-funzioni*` / `*-dati*` / `*-aggregati*` / `*-passaggio-aggregati*`
-/ `*-memoria*` / `*-prestiti*` sono il prodotto ufficiale di questo nucleo
-(profilo canone nominato); non sono un tool «ombra» e non sostituiscono
-`talec.seed` per F2–F3km.
+/ `*-memoria*` / `*-prestiti*` / `*-doppio-prestito*` sono il prodotto ufficiale
+di questo nucleo (profilo canone nominato); non sono un tool «ombra» e non
+sostituiscono `talec.seed` per F2–F3km.
 
 ## Che cosa non va ancora promesso
 
@@ -99,6 +99,7 @@ Il deposito non dimostra ancora:
   PNT-0326 Accettata chiude il possesso di un vettore da quattro membri nel
   frame, senza alias né cessione;
   PNT-0327 Accettata chiude il prestito immutabile call-scoped;
+  PNT-0328 Accettata chiude due prestiti immutabili nella stessa chiamata;
 - variabili mutabili, assegnazione o ombreggiamento; PNT-0319 Accettata copre
   soltanto legami locali immutabili;
 - controllo generale annidato o non terminale; PNT-0321 Accettata copre soltanto
@@ -147,13 +148,13 @@ agli atti (0315 Sostituita).
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
 PNT-0318…0322 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347));
 PNT-0323…0325 sono **Accettate** ([#348](https://github.com/gpicchiarelli/TALE/issues/348));
-PNT-0326…0327 sono **Accettate** ([#349](https://github.com/gpicchiarelli/TALE/issues/349)):
-nucleo di controllo, aggregati, possesso e prestito call-scoped
-(`T0F1`…`T0R1`) nel **profilo canone nominato** `talec-funzioni*` (distinto da
+PNT-0326…0328 sono **Accettate** ([#349](https://github.com/gpicchiarelli/TALE/issues/349)):
+nucleo di controllo, aggregati, possesso e prestiti call-scoped
+(`T0F1`…`T0B1`) nel **profilo canone nominato** `talec-funzioni*` (distinto da
 `talec.seed` / F2–F3km).
-Prossimo varco semantico tipico: PNT-0328 (doppio prestito) **oppure** un
+Prossimo varco semantico tipico: PNT-0329 (collegamento separato) **oppure** un
 pezzo verso autocompilazione, una sola PNT in discussione. Evidenza:
-`make verifica-prestiti-tale`, `make prova-talec-funzioni-vm`,
+`make verifica-doppio-prestito-tale`, `make prova-talec-funzioni-vm`,
 `make verifica-onda-f-host`. Niente F3kn.
 
 Le PNT-0318…0358 devono attraversare il processo
