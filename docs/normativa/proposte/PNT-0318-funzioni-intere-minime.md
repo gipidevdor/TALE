@@ -1,13 +1,13 @@
 ---
 pnt: 0318
 titolo: "Funzioni intere minime nel primo compilatore TALE"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-01
-aggiornata: 2026-08-01
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/347"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,17 +28,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0318 |
 | Titolo | Funzioni intere minime nel primo compilatore TALE |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-01 |
-| Aggiornata | 2026-08-01 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#347](https://github.com/gpicchiarelli/TALE/issues/347) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005, PNT-0013 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo in Seed: frontend, TALE-0, semantica, AArch64, TALO e Mach-O eseguiti sulla Seed VM; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (frontend, TALE-0, semantica, AArch64, TALO, Mach-O sulla Seed VM) |
 
 ## 2. Abstract
 
@@ -246,8 +246,7 @@ prodotto `src/seed/talec-funzioni-frontend.seed` ↔ backend/linker prodotto
 `src/seed/talec-funzioni.seed`. `strumenti/verifica-funzioni-tale.py` resta un
 oracolo distinto. `talec-funzioni-e2e.seedbc.bin` attraversa sulla VM macchina
 sorgente → TALE-0 → AArch64/TALO → Mach-O; il corpus host confronta tutti i
-sette alberi con l'oracolo ed esegue i sette Mach-O. L'attuazione non modifica
-lo stato normativo di Bozza.
+sette alberi con l'oracolo ed esegue i sette Mach-O.
 
 Comandi riproducibili:
 
@@ -268,22 +267,20 @@ prova l'assenza di regressioni F2–F3km.
 
 | Rischio | Mitigazione |
 | --- | --- |
-| Confondere Bozza e canone | Stato ripetuto in indice, metadati e documentazione |
+| Confondere profilo e canone aritmetico | Stato ripetuto in indice, metadati e documentazione |
 | Costante 42 mascherata | Vettori diversi, ispezione `BL`/`RET`, valori ricavati dal sorgente |
 | Perdita del link register | Prologo/epilogo e chiamate annidate obbligatorie |
 | ABI temporanea interpretata come generale | Limite e codice diagnostico espliciti |
 | Oracolo Python scambiato per prodotto | Dicitura e prova Seed/VM distinte |
 
-### 8.1 Gate PNT-0013 e autorità dell'incarico
+### 8.1 Gate PNT-0013 e profilo prodotto
 
-PNT-0013 §5.6.3 normalmente subordina il codice di un nuovo sottoinsieme a
-una PNT figlia Accettata. L'incarico corrente, di autorità superiore secondo
-`AGENTS.md` §2, richiede esplicitamente sia l'attuazione completa sia il
-mantenimento della proposta in Bozza. La decisione conservativa è isolare il
-candidato nei moduli e target `*-funzioni*`, senza modificare `talec.seed`, i
-target F2–F3km o il canone Accettato. Integrazione nel compilatore vigente e
-promozione normativa restano soggette al processo PNT; le prove del candidato
-non costituiscono accettazione di fatto.
+PNT-0013 §5.6.3 è soddisfatto: questa PNT è **Accettata** e vincola il
+sottoinsieme delle procedure intere minime. Il prodotto ufficiale per questo
+sottoinsieme resta nel profilo nominato `talec-funzioni*` (moduli e target
+`*-funzioni*`), distinto da `talec.seed` del profilo aritmetico F2–F3km
+(PNT-0317). L'unificazione fisica in un solo file Seed, se richiesta, è una
+decisione di prodotto successiva e non altera il canone qui adottato.
 
 ## 9. Evoluzione e compatibilità
 

@@ -23,7 +23,7 @@ essere ancora canone.
 | TALE-0 semantica | Confine centrale testuale completo nell'oracolo; primo sottoinsieme binario nel prodotto Seed | PNT-0363/0365/0367/0368/0371…0411 Bozze, sessantacinque `T0Z1` tipizzate e risolte; trentasei prodotti diretti fino a due osservazioni scalari calcolate che alimentano verifiche binarie con risultati composti e ripiego scalare, con T0K1 relegato a oracolo storico; vettore funzionale di riferimento da 108 byte sulla macchina Seed |
 | RI generale | Catena candidata separata nel prodotto Seed fino al Mach-O pre-firma, con diagnostica TRG1; non ancora canone | PNT-0364/0366…0411 Bozze; il nuovo profilo calcola due osservazioni in funzioni nulle, le inoltra a verifiche binarie che producono `Somma[Intero,Intero]` e usa un ripiego `Intero`; T0Z1/RIG1/TALO misurano 538/793/1.255 byte, il Mach-O da 20.480 byte è byte-identico all'oracolo; ritorno scalare `X0`, ABI composta `X0`/`X1` e consumo `X0`…`X4` verificati per le uscite 42, 30, 24 e 37 |
 | Calcolo funzionale ricorsivo | Oracolo e catena Seed candidati completi; non ancora canone | PNT-0360…0368 Bozze: ricorsione disciplinata, unioni esplicite, confini binari separati e macchina Seed → Mach-O nativo → uscite 55, 120 e 42 |
-| Procedure intere | Catena prodotto candidata completa; non ancora canone | PNT-0318 Bozza, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
+| Procedure intere | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0318 Accettata, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
 | Legami locali immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0319 Bozza, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
 | Selezione intera pura | Catena prodotto candidata completa; non ancora canone | PNT-0320 Bozza, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
 | Ambiti e controllo condizionale | Catena prodotto candidata completa; non ancora canone | PNT-0321 Bozza, forma `T0C1`, salti e ambiti fratelli, VM sorgente → Mach-O → uscita 42 |
@@ -86,9 +86,9 @@ Il deposito non dimostra ancora:
   controllo terminale, iterazione limitata, la coppia incorporata di T0D1 e la
   sequenza/testo compatta di T0Q1, il parametro `SequenzaByte` di T0L1, il suo
   inoltro in T0N1 e la vista call-scoped di T0W1, pur essendo consumati direttamente;
-- procedure oltre i profili candidati `Intero`, parametri aggregati omogenei e
-  la firma isolata `(VistaByte, Intero)`;
-  PNT-0318 e PNT-0325 restano Bozze e non estendono il canone;
+- procedure oltre i profili Accettati `Intero` (PNT-0318) e i profili candidati
+  aggregati omogenei e la firma isolata `(VistaByte, Intero)`;
+  PNT-0325 resta Bozza e non estende il canone;
 - variabili mutabili, assegnazione o ombreggiamento; PNT-0319 propone soltanto
   legami locali immutabili e resta una Bozza senza autorità normativa;
 - controllo generale annidato o non terminale; PNT-0321 propone soltanto due
@@ -135,14 +135,14 @@ agli atti (0315 Sostituita).
 ## Prossimo incremento utile
 
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
-Prossimo passo normativo più vicino: lotto **PNT-0318…0322** (procedure intere,
-legami locali, selezione pura, ambiti/controllo, iterazione limitata). Tutte
-restano **Bozze**; la catena prodotto candidata (`talec-funzioni*`, forme
-`T0F1`…`T0I1`) è già dimostrata. Evidenza: `make verifica-funzioni-tale`
-(alias `verifica-{variabili,selezione,controllo,iterazione}-tale`) e
-`make prova-talec-funzioni-vm`. Checklist di accettazione:
-[#347](https://github.com/gpicchiarelli/TALE/issues/347). Non elevare senza
-revisione PNT-0000; niente F3kn né nuove slice numeriche quasi identiche.
+PNT-0318 è **Accettata** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
+procedure intere minime nel profilo `talec-funzioni*`. Prossimo passo normativo:
+**PNT-0319…0322** (legami locali, selezione pura, ambiti/controllo, iterazione
+limitata); restano **Bozze** con catena prodotto già dimostrata. Evidenza:
+`make verifica-funzioni-tale` (alias
+`verifica-{variabili,selezione,controllo,iterazione}-tale`) e
+`make prova-talec-funzioni-vm`. Checklist:
+[#347](https://github.com/gpicchiarelli/TALE/issues/347). Niente F3kn.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata
