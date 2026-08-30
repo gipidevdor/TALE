@@ -19,8 +19,9 @@ sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
 [PNT-0322](../../../docs/normativa/proposte/PNT-0322-iterazione-limitata-riduzione.md)
 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)).
 
-PNT-0323…0350 sono **Bozze** qualitative: aggiungono
-aggregati indicizzabili totalizzati, fino al vettore nominabile compatto passato
+PNT-0323…0328 / 0329…0349 sono **Accettate** (aggregati, prestiti, moduli fino a
+cinque TALO); PNT-0350+ restano **Bozze** (RIM1 e oltre). La coda Accettata
+aggiunge aggregati indicizzabili totalizzati, fino al vettore nominabile compatto passato
 per valore tra procedure, al vettore da quattro membri posseduto dal frame e
 fino a due prestiti immutabili limitati alla chiamata e un profilo minimo di
 moduli sorgente con esportazione e uso qualificato, fino a due simboli
