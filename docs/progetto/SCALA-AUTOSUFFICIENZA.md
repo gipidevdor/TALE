@@ -50,7 +50,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo minimo Accettato PNT-0330 (`modulo`/`esporta`/`usa`); coda fino a PNT-0339 ancora Bozza | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | Nucleo moduli Accettato PNT-0329…0333 (TALI v1 + codegen per nome); coda 0334…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Compilazione separata | Nucleo moduli Accettato PNT-0329…0334 (TALI v1 + codegen + importi 1–2); coda 0335…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -844,11 +844,12 @@ nome lo stesso payload `BL +4`, `BL +5`, fino al Mach-O. Restano fuori il
 ciclo di parsing e codegen e le firme generali parametrizzati su quantità
 arbitrarie.
 
-Il varco di **importi parametrici guidati da TALI** è proposto da PNT-0334 e
-attuato nel prodotto Seed: un ciclo raccoglie una o due dipendenze e governa
-simboli, stringhe, rilocazioni e offset TALO. Una TALI a un record basta al
-modulo che usa soltanto `incrementa` o soltanto `raddoppia`; i TALO risultano
-di 261 o 260 byte, contro 320 per due importi. Restano chiusi il catalogo dei
+Il varco di **importi parametrici guidati da TALI** è **Accettato**
+(PNT-0334, [#351](https://github.com/gpicchiarelli/TALE/issues/351)): un ciclo
+raccoglie una o due dipendenze e governa simboli, stringhe, rilocazioni e
+offset TALO, fino al Mach-O. Una TALI a un record basta al modulo che usa
+soltanto `incrementa` o soltanto `raddoppia`; i TALO risultano di 261 o 260
+byte, contro 320 per due importi. Restano chiusi il catalogo dei
 nomi e la firma unaria intera.
 
 Il varco di **firme nullarie nell'interfaccia TALI** è proposto da PNT-0335 e

@@ -1,13 +1,13 @@
 ---
 pnt: 0334
 titolo: "Importi parametrici guidati da TALI"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/351"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -32,17 +32,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0334 |
 | Titolo | Importi parametrici guidati da TALI |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#351](https://github.com/gpicchiarelli/TALE/issues/351) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329…0333 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: uno o due importi analizzati e disposti mediante cicli, TALI minima, VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: uno o due importi, TALI minima, layout TALO 261/260/320, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -154,7 +154,7 @@ Collegamenti: prodotto ↔ `src/seed/talec-importi-parametrici.seed`; vettore �
 | Parametrico dichiarato ma layout ancora fisso | Confronto indipendente di quattro dimensioni e byte |
 | Nome TALI trovato ma non usato | TALI minime e permutazioni incrociate |
 | Oggetto ostile forza accessi fuori layout | Accettazione byte-a-byte dei soli piani prodotti prima del collegamento |
-| Bozze PNT-0329…0333 trattate come canone | Target isolati e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -164,8 +164,7 @@ Accettato viene reinterpretato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0334. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto degli importi parametrici guidati da TALI; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

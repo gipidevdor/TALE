@@ -117,6 +117,9 @@ v1 parametrica.
 [PNT-0333](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) è
 **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 codegen e collegamento guidati dall'interfaccia.
+[PNT-0334](proposte/PNT-0334-importi-parametrici-guidati-tali.md) è
+**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+importi parametrici guidati da TALI.
 
 ## Come usare questa mappa
 
