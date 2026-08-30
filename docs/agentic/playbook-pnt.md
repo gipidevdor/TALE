@@ -28,8 +28,8 @@ Aprire o aggiornare una Proposta Normativa TALE in modo conforme al processo.
   e **PNT-0323…0325** sono **Accettate** ([#348](https://github.com/gpicchiarelli/TALE/issues/348));
   **PNT-0326…0328** sono **Accettate** ([#349](https://github.com/gpicchiarelli/TALE/issues/349));
   **PNT-0329…0332** sono **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350))
-  (nucleo moduli: collegamento, sorgente, due simboli, TALI);   **PNT-0333…0335** sono
+  (nucleo moduli: collegamento, sorgente, due simboli, TALI);   **PNT-0333…0336** sono
   **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351))
-  (codegen, importi, firme nullarie); le Bozze successive (0336+) restano fuori
+  (interfaccia e firme TALI 0/1/2); le Bozze successive (0337+) restano fuori
   canone finché non passano il processo. Stato e comandi:
   [`STATO.md`](../progetto/STATO.md) § Prossimo incremento utile.

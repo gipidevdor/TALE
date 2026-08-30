@@ -340,7 +340,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0333 | Codegen e collegamento guidati dall'interfaccia | Accettata | [PNT-0333-codegen-collegamento-guidati-interfaccia.md](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) |
 | 0334 | Importi parametrici guidati da TALI | Accettata | [PNT-0334-importi-parametrici-guidati-tali.md](proposte/PNT-0334-importi-parametrici-guidati-tali.md) |
 | 0335 | Firme nullarie nell'interfaccia TALI | Accettata | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
-| 0336 | Firma binaria omogenea nell'interfaccia TALI | Bozza | [PNT-0336-firma-binaria-omogenea-tali.md](proposte/PNT-0336-firma-binaria-omogenea-tali.md) |
+| 0336 | Firma binaria omogenea nell'interfaccia TALI | Accettata | [PNT-0336-firma-binaria-omogenea-tali.md](proposte/PNT-0336-firma-binaria-omogenea-tali.md) |
 | 0337 | Collegamento di tre moduli guidato da due interfacce | Bozza | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
 | 0338 | Dipendenza transitiva fra moduli separati | Bozza | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
 | 0339 | Grafo a diamante di moduli separati | Bozza | [PNT-0339-grafo-diamante-moduli.md](proposte/PNT-0339-grafo-diamante-moduli.md) |
@@ -455,10 +455,10 @@ PNT-0334 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/3
 importi parametrici guidati da TALI (uno o due).
 PNT-0335 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 firme nullarie nell'interfaccia TALI.
-PNT-0336…0350 sono **Bozze** per
-firma binaria e oltre. PNT-0336 aggiunge una
-firma binaria omogenea `somma(Intero, Intero)` e rende osservabile la
-disposizione degli argomenti in `X0`/`X1`; PNT-0337 separa `algebra` e
+PNT-0336 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+firma binaria omogenea `somma(Intero, Intero)` con argomenti in `X0`/`X1`.
+PNT-0337…0350 sono **Bozze** per
+grafi di collegamento e oltre. PNT-0337 separa `algebra` e
 `matematica` in due librerie con TALI autonome e collega tre TALO; PNT-0338
 rende `matematica` una libreria non foglia che importa `algebra.incrementa` e
 conserva due `CALL26` esterne fino al link; PNT-0339 aggiunge un diamante di

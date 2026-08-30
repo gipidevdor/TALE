@@ -1,13 +1,13 @@
 ---
 pnt: 0336
 titolo: "Firma binaria omogenea nell'interfaccia TALI"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
 aggiornata: 2026-08-13
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/351"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -34,15 +34,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0336 |
 | Titolo | Firma binaria omogenea nell'interfaccia TALI |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Discussione | [#351](https://github.com/gpicchiarelli/TALE/issues/351) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329…0335 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: TALI con arità 2, `somma(20, 22)`, Seed VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: firme `[1,1,0,2]`, `somma(20, 22)` in `X0`/`X1`, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -142,7 +142,7 @@ oracolo ↔ `strumenti/verifica-firme-binarie-tale.py`; VM ↔
 | Tipo singolo scambiato per tipo del solo primo parametro | Regola esplicita di omogeneità e prova su `X1` |
 | Argomenti invertiti | Letterali distinti e confronto byte per byte del codice |
 | Regressione delle arità 0/1 | Suite PNT-0332…0335 rieseguite |
-| Bozze trattate come canone | Target isolato e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -152,8 +152,7 @@ omogeneo qui definito. Nessun profilo Accettato viene modificato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0336. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto della firma binaria omogenea TALI; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

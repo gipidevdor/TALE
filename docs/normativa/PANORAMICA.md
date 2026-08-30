@@ -123,6 +123,9 @@ importi parametrici guidati da TALI.
 [PNT-0335](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) è
 **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 firme nullarie TALI.
+[PNT-0336](proposte/PNT-0336-firma-binaria-omogenea-tali.md) è
+**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+firma binaria omogenea TALI.
 
 ## Come usare questa mappa
 
