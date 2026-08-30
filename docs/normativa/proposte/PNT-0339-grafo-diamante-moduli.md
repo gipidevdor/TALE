@@ -1,13 +1,13 @@
 ---
 pnt: 0339
 titolo: "Grafo a diamante di moduli separati"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/352"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -36,15 +36,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0339 |
 | Titolo | Grafo a diamante di moduli separati |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#352](https://github.com/gpicchiarelli/TALE/issues/352) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329, PNT-0330, PNT-0332…0338 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: dipendenza condivisa, quattro TALO, Seed VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: quattro TALO, sette `CALL26`, diamante, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -150,7 +150,7 @@ oracolo ↔ `strumenti/verifica-grafo-diamante-tale.py`; VM ↔
 | Duplicazione della dipendenza comune | Un solo oggetto `algebra` e destinazione condivisa verificata |
 | Sezioni disallineate dopo codice non multiplo di otto | Padding nullo esplicito e validatore TALO indipendente |
 | TALI dei rami scambiate | Identità di modulo e simbolo validate separatamente |
-| Bozze precedenti trattate come canone | Target isolato e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -160,8 +160,7 @@ di questo profilo. Nessun profilo Accettato viene modificato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0339. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto del grafo a diamante; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

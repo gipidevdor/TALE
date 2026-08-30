@@ -134,6 +134,10 @@ tre moduli / due TALI.
 **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
 dipendenza transitiva.
 
+[PNT-0339](proposte/PNT-0339-grafo-diamante-moduli.md) è
+**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+grafo a diamante.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte
