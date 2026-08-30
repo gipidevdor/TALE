@@ -150,6 +150,10 @@ TALP v1.
 **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
 TALP v2 parametrico.
 
+[PNT-0343](proposte/PNT-0343-grafo-derivato-metadati-talo.md) è
+**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+grafo da metadati TALO.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte
