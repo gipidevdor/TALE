@@ -52,7 +52,7 @@ essere ancora canone.
 | Ordinamento topologico | Canone Accettato; prodotto Seed dedicato | PNT-0344 Accettata, risoluzione univoca, spareggio lessicografico, cicli rifiutati, VM → 42 |
 | Piano topologico parametrico | Canone Accettato per N=2…4; N=5 in PNT-0348 | PNT-0345 Accettata, N=2…4; il caso cinque resta in PNT-0348 |
 | Pacchetto topologico | Canone Accettato per N=2…4; N=5 in PNT-0349 | PNT-0346 Accettata (N=2…4); PNT-0349 chiude N=5 |
-| Emissione generale TALO | Linker candidato senza profili chiusi fino a cinque oggetti; non ancora canone | PNT-0347/0348 Bozza, layout e `CALL26` dal grafo, rinomina verificata, quattro VM → 42 |
+| Emissione generale TALO | Canone Accettato per N=2…4; N=5 in PNT-0348 | PNT-0347 Accettata (N=2…4); PNT-0348 chiude N=5 |
 | Rappresentazione intermedia minima | Confine candidato serializzato, fornito come file esterno e consumato direttamente fino alla vista byte con lunghezza nominale verificata; non ancora canone | PNT-0350…0358 Bozze, RIM1 profili 0…9, riferimento 421 byte, diagnostica TRD1 sugli ingressi ostili, VM → Mach-O → 42 |
 | Sequenza byte e testo UTF-8 compatti | Valore immutabile incorporato di 1…3 byte, accesso totale e UTF-8 canonico; non ancora sequenza generale | PNT-0351 Bozza, `T0Q1`, RIM1 profilo 6, casi positivi/negativi e uscita 42 |
 | Sequenza byte parametrica | Descrittore compatto passato per valore; la stessa procedura osserva lunghezze diverse in esecuzione | PNT-0352 Bozza, `T0L1`, RIM1 profilo 7, casi positivi/negativi e uscita 42 |
@@ -115,7 +115,7 @@ Il deposito non dimostra ancora:
   compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0329…0346 Accettate chiudono fino a questo varco; PNT-0347…0349 restano Bozze per la coda successiva;
+- un sistema di moduli generale: PNT-0329…0347 Accettate chiudono fino a questo varco; PNT-0348…0349 restano Bozze per la coda successiva;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -157,10 +157,10 @@ PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE
 PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
 PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
 PNT-0333…0344 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352)/[#353](https://github.com/gpicchiarelli/TALE/issues/353));
-PNT-0345…0346 sono **Accettate** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)).
-Prossimo varco tipico: PNT-0347 (emissione generale). Evidenza (N=2, N=3, N=4 via verifica-pacchetto-topologico-tale + prova-taleld-pacchetto-topologico-vm (forma pacchetto; N=5 non collassa 0349)):
-`make verifica-pacchetto-topologico-tale`, `make prova-taleld-pacchetto-topologico-vm`.
-Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0347+ qui.
+PNT-0345…0347 sono **Accettate** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)).
+Prossimo varco tipico: PNT-0348 (cinque oggetti). Evidenza (N=2…4 via verifica-emissione-generale-tale + prova-taleld-emissione-generale-vm):
+`make verifica-emissione-generale-tale`, `make prova-taleld-emissione-generale-vm`.
+Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0348+ qui.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

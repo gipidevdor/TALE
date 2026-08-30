@@ -1,13 +1,13 @@
 ---
 pnt: 0347
 titolo: "Emissione generale di layout e rilocazioni dal grafo TALO"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/354"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -30,15 +30,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0347 |
 | Titolo | Emissione generale di layout e rilocazioni dal grafo TALO |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#354](https://github.com/gpicchiarelli/TALE/issues/354) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005, PNT-0013, PNT-0345, PNT-0346 |
 | Grado | G2 |
-| Stato attuativo | Un emettitore Seed calcola layout e `AARCH64_CALL26` per N=2…4; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: layout e CALL26 dal grafo N=2…4; N=5 in 0348; VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -153,7 +153,7 @@ Collegamenti: prodotto ↔ `src/seed/taleld-emissione-generale.seed`; oracolo �
 | Rilocazione ambigua | Definizioni uniche e risoluzione totale di PNT-0345 |
 | Layout non deterministico | Selezione per dipendenze con spareggio lessicografico |
 | Regressione dei profili esistenti | Confronto byte per byte e tre esecuzioni VM |
-| Bozze trattate come canone | Artefatti e target isolati; stato Bozza esplicito |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -163,9 +163,7 @@ mantenendo separati validazione, piano di layout e applicazione delle fixup.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0347 e per l'emissione candidata di
-PNT-0346. Non applicabile ai profili Accettati F2–F3km né ai moduli Seed
-PNT-0009.
+Profilo prodotto dell'emissione generale dal grafo TALO; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 
