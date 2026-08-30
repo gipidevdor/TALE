@@ -1,13 +1,13 @@
 ---
 pnt: 0350
 titolo: "Rappresentazione intermedia minima tipizzata"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/355"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -31,15 +31,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0350 |
 | Titolo | Rappresentazione intermedia minima tipizzata |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-16 / 2026-08-30 |
+| Discussione | [#355](https://github.com/gpicchiarelli/TALE/issues/355) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0005, PNT-0013, PNT-0318…0323 |
 | Grado | G2 |
-| Stato attuativo | Formato RIM1, traduttore, validatore e parte posteriore diretta candidati completi per dieci profili; due prodotti Seed separati al confine RIM1 riproducono il monolite storico; la proposta resta Bozza |
+| Stato attuativo | Accettata; RIM1 tipizzata (profili fino a vista byte); `make verifica-ri-minima-tale` / `prova-talec-ri-minima-vm` |
 
 ## 2. Abstract
 

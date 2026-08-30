@@ -53,11 +53,13 @@ essere ancora canone.
 | Piano topologico parametrico | Canone Accettato fino a N=5 (0345+0348) | PNT-0345 Accettata N=2…4; PNT-0348 Accettata N=5 |
 | Pacchetto topologico | Canone Accettato fino a N=5 | PNT-0346 Accettata N=2…4; PNT-0349 Accettata N=5 |
 | Emissione generale TALO | Canone Accettato fino a N=5 | PNT-0347 Accettata N=2…4; PNT-0348 Accettata N=5 |
-| Rappresentazione intermedia minima | Confine candidato serializzato, fornito come file esterno e consumato direttamente fino alla vista byte con lunghezza nominale verificata; non ancora canone | PNT-0350…0358 Bozze, RIM1 profili 0…9, riferimento 421 byte, diagnostica TRD1 sugli ingressi ostili, VM → Mach-O → 42 |
-| Sequenza byte e testo UTF-8 compatti | Valore immutabile incorporato di 1…3 byte, accesso totale e UTF-8 canonico; non ancora sequenza generale | PNT-0351 Bozza, `T0Q1`, RIM1 profilo 6, casi positivi/negativi e uscita 42 |
-| Sequenza byte parametrica | Descrittore compatto passato per valore; la stessa procedura osserva lunghezze diverse in esecuzione | PNT-0352 Bozza, `T0L1`, RIM1 profilo 7, casi positivi/negativi e uscita 42 |
-| Inoltro sequenza byte | Descrittore e lunghezza conservati lungo una pipeline di procedure | PNT-0353 Bozza, `T0N1`, RIM1 profilo 8, firma aggregata a ogni chiamata e uscita 42 |
-| Vista byte immutabile | Prefisso variabile di un vettore posseduto, senza copia né fuga del prestito | PNT-0354…0356 Bozze, `T0W1`, RIM1 profilo 9, ABI `X0` puntatore/`X1` lunghezza, somma e legame staticamente provati `1…4`, accesso totalizzato e uscita 42 |
+| Rappresentazione intermedia minima | Canone Accettato; confine serializzato e consumato fino alla vista byte | PNT-0350…0358 Accettate, RIM1 profili 0…9, riferimento 421 byte, diagnostica TRD1, VM → Mach-O → 42 |
+| Sequenza byte e testo UTF-8 compatti | Canone Accettato; valore immutabile incorporato di 1…3 byte, UTF-8 canonico | PNT-0351 Accettata, `T0Q1`, RIM1 profilo 6, casi positivi/negativi e uscita 42 |
+| Sequenza byte parametrica | Canone Accettato; descrittore compatto passato per valore | PNT-0352 Accettata, `T0L1`, RIM1 profilo 7, casi positivi/negativi e uscita 42 |
+| Inoltro sequenza byte | Canone Accettato; descrittore e lunghezza lungo una pipeline di procedure | PNT-0353 Accettata, `T0N1`, RIM1 profilo 8, firma aggregata a ogni chiamata e uscita 42 |
+| Vista byte immutabile | Canone Accettato; prefisso variabile senza copia né fuga del prestito | PNT-0354…0356 Accettate, `T0W1`, RIM1 profilo 9, ABI `X0`/`X1`, legame lunghezza `1…4`, uscita 42 |
+| Ingresso RIM1 esterno | Canone Accettato; parte posteriore Seed consuma confine esterno | PNT-0357 Accettata; byte-identico al monolite |
+| Diagnostica RIM1 | Canone Accettato; rifiuto strutturato TRD1 | PNT-0358 Accettata; prove ostili posizionate |
 
 ## Che cosa sa fare oggi `talec`
 
@@ -111,11 +113,11 @@ Il deposito non dimostra ancora:
   posseduto dal frame, distinto dal descrittore compatto da uno a tre membri
   di PNT-0324/0325;
 - sequenze di ingresso di lunghezza arbitraria, testo modificabile,
-  concatenazione o normalizzazione Unicode; PNT-0351…0358 propongono valori
-  compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
+  concatenazione o normalizzazione Unicode; PNT-0351…0358 Accettate coprono
+  valori compatti e una vista immutabile locale limitata a quattro byte;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0329…0349 Accettate chiudono fino a cinque unità acicliche (TALP/topologia/emissione); PNT-0350+ restano Bozze (RIM1);
+- un sistema di moduli generale: PNT-0329…0349 Accettate chiudono fino a cinque unità acicliche (TALP/topologia/emissione); PNT-0350…0358 Accettate chiudono RIM1 minima; PNT-0360+ restano Bozze;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -155,21 +157,14 @@ nucleo moduli (collegamento separato, sorgente minimi, due simboli, TALI v1).
 PNT-0333…0344 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352)/[#353](https://github.com/gpicchiarelli/TALE/issues/353));
 PNT-0345…0349 sono **Accettate** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
 piano parametrico ed emissione fino a cinque TALO.
-**Checkpoint:** Canone moduli fino a 0349; **prossimo lotto distinto = 0350 RIM1** (non avviare qui).
-Evidenze N distinte: 0346 N=2…4; 0348 N=5 emissione; 0349 N=5 pacchetto
-(`verifica-pacchetto-topologico-tale`, `prova-taleld-pacchetto-topologico-vm`).
-Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0350+.
+PNT-0350…0358 sono **Accettate** ([#355](https://github.com/gpicchiarelli/TALE/issues/355)):
+RIM1 tipizzata, sequenze/viste byte, ingresso esterno e diagnostica TRD1.
+Evidenza: `make verifica-ri-minima-tale`, `make prova-talec-ri-minima-vm`.
+**Checkpoint:** canone RIM1 fino a 0358; **prossimo lotto distinto = 0360+**
+(ricorsione / T0Z1 / RIG1; non avviare qui). Niente F3kn; niente merge
+`talec-funzioni*` → `talec.seed`.
 
-Le PNT-0318…0358 devono attraversare il processo
-senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata
-direttamente e provata per una vista immutabile su memoria posseduta, con
-puntatore in `X0`, lunghezza in `X1` e durata confinata alla chiamata. Il
-PNT-0356 collega ora la prova di capacità a un legame immutabile, conservando
-definizione e lettura locale in RIM1. PNT-0357 propone ora il file RIM1 esterno:
-la parte anteriore con traduttore occupa 49.792 byte e la parte posteriore
-RIM1→Mach-O o TRD1 30.495, con confine da 421 byte e risultato valido
-byte-identico al monolite storico da 64.780. PNT-0358 propone il risultato
-d'errore strutturato con codice e posizione. PNT-0359 e PNT-0360 aprono ora il
+PNT-0359 e PNT-0360 aprono ora il
 percorso funzionale: oracolo e prodotto Seed dimostrano ricorsione disciplinata
 fino al Mach-O nativo con uscite 55 e 120. PNT-0364…0411 trasferiscono il
 confine in `RI-generale-v1`/`RIG1`, lasciando RIM1 invariata, selezionano

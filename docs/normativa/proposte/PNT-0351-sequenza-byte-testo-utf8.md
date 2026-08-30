@@ -1,13 +1,13 @@
 ---
 pnt: 0351
 titolo: "Sequenza immutabile di byte incorporata e testo UTF-8"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/355"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,15 +29,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0351 |
 | Titolo | Sequenza immutabile di byte incorporata e testo UTF-8 |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-16 / 2026-08-30 |
+| Discussione | [#355](https://github.com/gpicchiarelli/TALE/issues/355) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0005, PNT-0013, PNT-0318, PNT-0322, PNT-0323, PNT-0350 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato `T0Q1` e RIM1 profilo 6 attraversati fino al Mach-O; la proposta resta Bozza |
+| Stato attuativo | Accettata; `T0Q1` e RIM1 profilo 6; UTF-8 canonico; VM → uscita 42 |
 
 ## 2. Abstract
 

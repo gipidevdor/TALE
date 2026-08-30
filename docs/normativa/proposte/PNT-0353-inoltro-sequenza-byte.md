@@ -1,13 +1,13 @@
 ---
 pnt: 0353
 titolo: "Inoltro composabile di una sequenza byte compatta"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/355"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,15 +29,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0353 |
 | Titolo | Inoltro composabile di una sequenza byte compatta |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-16 / 2026-08-30 |
+| Discussione | [#355](https://github.com/gpicchiarelli/TALE/issues/355) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0005, PNT-0013, PNT-0318, PNT-0350, PNT-0351, PNT-0352 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato `T0N1` e RIM1 profilo 8 |
+| Stato attuativo | Accettata; `T0N1` e RIM1 profilo 8; inoltro composabile; VM → uscita 42 |
 
 ## 2. Abstract
 

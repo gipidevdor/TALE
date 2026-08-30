@@ -1,13 +1,13 @@
 ---
 pnt: 0352
 titolo: "Sequenza byte compatta come parametro di procedura"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-16
-aggiornata: 2026-08-16
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/355"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -30,15 +30,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0352 |
 | Titolo | Sequenza byte compatta come parametro di procedura |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-16 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-16 / 2026-08-30 |
+| Discussione | [#355](https://github.com/gpicchiarelli/TALE/issues/355) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0005, PNT-0013, PNT-0318, PNT-0322, PNT-0324, PNT-0350, PNT-0351 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato `T0L1` e RIM1 profilo 7 |
+| Stato attuativo | Accettata; `T0L1` e RIM1 profilo 7; sequenza parametrica; VM → uscita 42 |
 
 ## 2. Abstract
 

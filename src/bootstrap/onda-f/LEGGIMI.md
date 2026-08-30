@@ -20,7 +20,8 @@ sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)).
 
 PNT-0323…0328 / 0329…0349 sono **Accettate** (aggregati, prestiti, moduli fino a
-cinque TALO); PNT-0350+ restano **Bozze** (RIM1 e oltre). La coda Accettata
+cinque TALO); PNT-0350…0358 sono **Accettate** (RIM1; [#355](https://github.com/gpicchiarelli/TALE/issues/355));
+PNT-0360+ restano **Bozze**. La coda Accettata
 aggiunge aggregati indicizzabili totalizzati, fino al vettore nominabile compatto passato
 per valore tra procedure, al vettore da quattro membri posseduto dal frame e
 fino a due prestiti immutabili limitati alla chiamata e un profilo minimo di

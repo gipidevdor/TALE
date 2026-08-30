@@ -354,15 +354,15 @@ Ultimo aggiornamento: 2026-08-30.
 | 0347 | Emissione generale di layout e rilocazioni dal grafo TALO | Accettata | [PNT-0347-emissione-generale-grafo-talo.md](proposte/PNT-0347-emissione-generale-grafo-talo.md) |
 | 0348 | Emissione generale di un grafo TALO a cinque oggetti | Accettata | [PNT-0348-grafo-talo-cinque-oggetti.md](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) |
 | 0349 | Pacchetto TALO topologico a cinque oggetti | Accettata | [PNT-0349-pacchetto-topologico-cinque-oggetti.md](proposte/PNT-0349-pacchetto-topologico-cinque-oggetti.md) |
-| 0350 | Rappresentazione intermedia minima tipizzata | Bozza | [PNT-0350-rappresentazione-intermedia-minima.md](proposte/PNT-0350-rappresentazione-intermedia-minima.md) |
-| 0351 | Sequenza immutabile di byte incorporata e testo UTF-8 | Bozza | [PNT-0351-sequenza-byte-testo-utf8.md](proposte/PNT-0351-sequenza-byte-testo-utf8.md) |
-| 0352 | Sequenza byte compatta come parametro di procedura | Bozza | [PNT-0352-sequenza-byte-parametrica.md](proposte/PNT-0352-sequenza-byte-parametrica.md) |
-| 0353 | Inoltro composabile di una sequenza byte compatta | Bozza | [PNT-0353-inoltro-sequenza-byte.md](proposte/PNT-0353-inoltro-sequenza-byte.md) |
-| 0354 | Vista byte immutabile con lunghezza esplicita | Bozza | [PNT-0354-vista-byte-immutabile.md](proposte/PNT-0354-vista-byte-immutabile.md) |
-| 0355 | Lunghezza byte composta verificata | Bozza | [PNT-0355-lunghezza-byte-composta-verificata.md](proposte/PNT-0355-lunghezza-byte-composta-verificata.md) |
-| 0356 | Legame immutabile di lunghezza verificato | Bozza | [PNT-0356-legame-lunghezza-verificato.md](proposte/PNT-0356-legame-lunghezza-verificato.md) |
-| 0357 | Ingresso RIM1 esterno per la parte posteriore Seed | Bozza | [PNT-0357-ingresso-rim1-esterno.md](proposte/PNT-0357-ingresso-rim1-esterno.md) |
-| 0358 | Diagnostica strutturata della parte posteriore RIM1 | Bozza | [PNT-0358-diagnostica-rim1-strutturata.md](proposte/PNT-0358-diagnostica-rim1-strutturata.md) |
+| 0350 | Rappresentazione intermedia minima tipizzata | Accettata | [PNT-0350-rappresentazione-intermedia-minima.md](proposte/PNT-0350-rappresentazione-intermedia-minima.md) |
+| 0351 | Sequenza immutabile di byte incorporata e testo UTF-8 | Accettata | [PNT-0351-sequenza-byte-testo-utf8.md](proposte/PNT-0351-sequenza-byte-testo-utf8.md) |
+| 0352 | Sequenza byte compatta come parametro di procedura | Accettata | [PNT-0352-sequenza-byte-parametrica.md](proposte/PNT-0352-sequenza-byte-parametrica.md) |
+| 0353 | Inoltro composabile di una sequenza byte compatta | Accettata | [PNT-0353-inoltro-sequenza-byte.md](proposte/PNT-0353-inoltro-sequenza-byte.md) |
+| 0354 | Vista byte immutabile con lunghezza esplicita | Accettata | [PNT-0354-vista-byte-immutabile.md](proposte/PNT-0354-vista-byte-immutabile.md) |
+| 0355 | Lunghezza byte composta verificata | Accettata | [PNT-0355-lunghezza-byte-composta-verificata.md](proposte/PNT-0355-lunghezza-byte-composta-verificata.md) |
+| 0356 | Legame immutabile di lunghezza verificato | Accettata | [PNT-0356-legame-lunghezza-verificato.md](proposte/PNT-0356-legame-lunghezza-verificato.md) |
+| 0357 | Ingresso RIM1 esterno per la parte posteriore Seed | Accettata | [PNT-0357-ingresso-rim1-esterno.md](proposte/PNT-0357-ingresso-rim1-esterno.md) |
+| 0358 | Diagnostica strutturata della parte posteriore RIM1 | Accettata | [PNT-0358-diagnostica-rim1-strutturata.md](proposte/PNT-0358-diagnostica-rim1-strutturata.md) |
 | 0359 | Nucleo semantico comune e dialetti interoperabili | Bozza | [PNT-0359-nucleo-semantico-dialetti-interoperabili.md](proposte/PNT-0359-nucleo-semantico-dialetti-interoperabili.md) |
 | 0360 | Calcolo funzionale intero con ricorsione disciplinata | Bozza | [PNT-0360-calcolo-funzionale-ricorsivo-disciplinato.md](proposte/PNT-0360-calcolo-funzionale-ricorsivo-disciplinato.md) |
 | 0361 | Calcolo fondamentale di TALE | Bozza | [PNT-0361-calcolo-fondamentale-tale.md](proposte/PNT-0361-calcolo-fondamentale-tale.md) |
@@ -483,21 +483,22 @@ PNT-0348 è **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/3
 emissione generale a cinque TALO (evidenza N=5 distinta da 0347).
 PNT-0349 è **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
 pacchetto TALO topologico a cinque oggetti (evidenza N=5 distinta da 0346).
-PNT-0350…0358 sono **Bozze** per
-RIM1 e oltre. PNT-0350 separa
-una RIM1 tipizzata per procedure, locali, selezione, controllo, iterazione e
-dati minimi, validata e consumata direttamente dalla parte posteriore;
-PNT-0351 vi aggiunge una sequenza byte/testo UTF-8 incorporata di uno…tre byte;
-PNT-0352 ne trasporta descrittore e lunghezza in esecuzione come parametro per
-valore di una procedura; PNT-0353 conserva lo stesso valore lungo una catena di
-chiamate tipizzate; PNT-0354 introduce una vista immutabile call-scoped su un
-vettore locale con puntatore e lunghezza separati; PNT-0355 ammette una somma
-chiusa di due letterali soltanto quando il compilatore ne prova il risultato
-`1…4`; PNT-0356 conserva la prova attraverso un legame immutabile e ne valida
-nuovamente la definizione nella RIM1; PNT-0357 consegna la RIM1 alla parte
-posteriore come file esterno materializzato in un involucro seedbc v1, entro
-4096 byte e senza validazione ospitante; PNT-0358 rende il rifiuto della parte
-posteriore una diagnostica binaria `TRD1` classificata e posizionata; PNT-0359
+PNT-0350…0358 sono **Accettate** ([#355](https://github.com/gpicchiarelli/TALE/issues/355))
+per RIM1 (profili, sequenze/viste byte, ingresso esterno, TRD1). PNT-0350
+separa una RIM1 tipizzata per procedure, locali, selezione, controllo,
+iterazione e dati minimi, validata e consumata direttamente dalla parte
+posteriore; PNT-0351 vi aggiunge una sequenza byte/testo UTF-8 incorporata di
+uno…tre byte; PNT-0352 ne trasporta descrittore e lunghezza in esecuzione come
+parametro per valore di una procedura; PNT-0353 conserva lo stesso valore lungo
+una catena di chiamate tipizzate; PNT-0354 introduce una vista immutabile
+call-scoped su un vettore locale con puntatore e lunghezza separati; PNT-0355
+ammette una somma chiusa di due letterali soltanto quando il compilatore ne
+prova il risultato `1…4`; PNT-0356 conserva la prova attraverso un legame
+immutabile e ne valida nuovamente la definizione nella RIM1; PNT-0357 consegna
+la RIM1 alla parte posteriore come file esterno materializzato in un involucro
+seedbc v1, entro 4096 byte e senza validazione ospitante; PNT-0358 rende il
+rifiuto della parte posteriore una diagnostica binaria `TRD1` classificata e
+posizionata. PNT-0359
 propone un nucleo semantico comune, tre dialetti interoperabili e profili di
 garanzia ortogonali senza introdurne ancora la sintassi; PNT-0360 propone il
 primo calcolo funzionale ricorsivo disciplinato e il dimostratore Fibonacci;
