@@ -96,6 +96,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0326](proposte/PNT-0326-vettore-posseduto-nel-frame.md) è **Accettata**
 ([#349](https://github.com/gpicchiarelli/TALE/issues/349)): possesso nel frame
 `T0M1`.
+[PNT-0327](proposte/PNT-0327-prestito-immutabile-call-scoped.md) è **Accettata**
+([#349](https://github.com/gpicchiarelli/TALE/issues/349)): prestito call-scoped
+`T0R1`.
 
 ## Come usare questa mappa
 

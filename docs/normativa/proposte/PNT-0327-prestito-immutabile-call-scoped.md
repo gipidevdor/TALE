@@ -1,13 +1,13 @@
 ---
 pnt: 0327
 titolo: "Prestito immutabile limitato alla chiamata"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/349"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,11 +28,16 @@ grado: G2
 | Campo | Valore |
 | --- | --- |
 | Numero | PNT-0327 |
-| Stato | Bozza |
+| Titolo | Prestito immutabile limitato alla chiamata |
+| Stato | Accettata |
 | Tipo | Standard |
+| Autori | Giacomo Picchiarelli |
+| Creata | 2026-08-11 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#349](https://github.com/gpicchiarelli/TALE/issues/349) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0319, PNT-0326 |
 | Grado | G2 |
-| Stato attuativo | Catena candidata completa nel prodotto Seed: forma binaria `T0R1`, backend, VM e Mach-O; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0R1`, `presta(dati)`, durata call-scoped, puntatore di sola lettura in `X0`) |
 
 ## 2. Abstract
 
@@ -126,7 +131,7 @@ confrontato byte per byte, firmato ad hoc ed eseguito con uscita 42.
 | Fuga oltre il ritorno | Il tipo non è restituibile né conservabile |
 | Confusione con passaggio per valore | Tipo e operatore `presta` sono espliciti |
 | Prestito di memoria non posseduta | Ammesso soltanto per il layout PNT-0326 |
-| Bozza trattata come canone | Profilo isolato e stato registrato nell'indice |
+| Confondere profilo e canone aritmetico | Forma `T0R1` e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -137,8 +142,8 @@ allentare la durata call-scoped.
 
 ## 10. Profili
 
-Profilo candidato `T0R1` AArch64/Mach-O del prodotto Seed; escluso dai profili
-stabili e privo di effetto sulle PNT Accettate.
+Profilo prodotto del primo `talec` AArch64/Mach-O per il prestito call-scoped
+nel profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 

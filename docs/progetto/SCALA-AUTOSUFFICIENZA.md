@@ -48,7 +48,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Cicli | Attuato nel profilo Accettato `talec-funzioni*`, PNT-0322 Accettata | Iterazione limitata e riduzione immutabile fino a Mach-O |
 | Strutture dati | Coppia/vettore/passaggio Accettati PNT-0323…0325 (`T0D1`/`T0A1`/`T0P1`); possesso da quattro membri Accettato PNT-0326 (`T0M1`) | Sottoporre prestiti 0327+ al processo senza alias impliciti |
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
-| Riferimenti e memoria | Possesso PNT-0326 Accettata; prestiti PNT-0327/0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozze | Estendere la composizione senza alias impliciti né fuga |
+| Riferimenti e memoria | Possesso PNT-0326 e prestito PNT-0327 Accettati; doppio prestito PNT-0328 e vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozze | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
 | Compilazione separata | TALP v2 con 2–5 TALO → piano → layout e `CALL26` generali → Mach-O, PNT-0329…0349 Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
@@ -775,10 +775,11 @@ membro oltrepassa il descrittore compatto; la parola posseduta attraversa
 Mach-O nel profilo `talec-funzioni*`. Il ritorno di aggregati resta fuori
 perimetro.
 
-Il varco di **prestito immutabile limitato alla chiamata** è proposto da
-PNT-0327 e attuato nel prodotto Seed: `presta(dati)` attraversa `T0R1`, conserva
-il proprietario, passa in `X0` una vista di sola lettura e ne termina la durata
-al ritorno. Frontend, backend, VM e Mach-O verificano la catena completa.
+Il varco di **prestito immutabile limitato alla chiamata** è **Accettato**
+(PNT-0327, [#349](https://github.com/gpicchiarelli/TALE/issues/349)):
+`presta(dati)` attraversa `T0R1`, conserva il proprietario, passa in `X0` una
+vista di sola lettura e ne termina la durata al ritorno, fino al Mach-O nel
+profilo `talec-funzioni*`.
 
 Il varco di **due prestiti immutabili simultanei** è proposto da PNT-0328 e
 attuato nel prodotto Seed: due proprietari distinti attraversano `T0B1`, gli
