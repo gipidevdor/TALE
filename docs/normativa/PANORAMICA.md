@@ -162,6 +162,10 @@ ordinamento topologico.
 **Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
 piano topologico N=2…4.
 
+[PNT-0346](proposte/PNT-0346-pacchetto-talo-topologico.md) è
+**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
+pacchetto topologico N=2…4.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

@@ -1,13 +1,13 @@
 ---
 pnt: 0346
 titolo: "Pacchetto TALO con pianificazione topologica integrata"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/354"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -28,15 +28,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0346 |
 | Titolo | Pacchetto TALO con pianificazione topologica integrata |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#354](https://github.com/gpicchiarelli/TALE/issues/354) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0342, PNT-0345 |
 | Grado | G2 |
-| Stato attuativo | Parser TALP v2 e pianificatore sono composti nel prodotto Seed per N=2…4; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: TALP v2 + piano N=2…4 (N=5 in 0349); VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -145,8 +145,7 @@ definita.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0346. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto del pacchetto TALO topologico; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 
