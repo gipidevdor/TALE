@@ -1,13 +1,13 @@
 ---
 pnt: 0333
 titolo: "Codegen e collegamento guidati dall'interfaccia"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/351"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -31,17 +31,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0333 |
 | Titolo | Codegen e collegamento guidati dall'interfaccia |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#351](https://github.com/gpicchiarelli/TALE/issues/351) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329, PNT-0330, PNT-0331, PNT-0332 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: ordine importi indipendente da TALI, rilocazioni e linker risolti per nome, VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: ordine importi indipendente, rilocazioni e linker per nome, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -178,7 +178,7 @@ oracolo ↔ `strumenti/verifica-codegen-interfaccia-tale.py`; VM ↔
 | Indice TALO confuso con indice TALI | Mapping separato per nome e permutazioni incrociate nelle prove |
 | Oggetto ostile induce accesso errato | Accettazione limitata ai layout costruiti e validati prima della risoluzione |
 | Ordine sorgente perso nel backend | Confronto byte per byte della tabella stringhe |
-| Bozze PNT-0329…0332 trattate come canone | Target isolati e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -188,8 +188,7 @@ per nome qui verificato. Nessun profilo Accettato viene reinterpretato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0333. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto del codegen guidato dall'interfaccia; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

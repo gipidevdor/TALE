@@ -114,6 +114,9 @@ simboli.
 [PNT-0332](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) è
 **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)): TALI
 v1 parametrica.
+[PNT-0333](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) è
+**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+codegen e collegamento guidati dall'interfaccia.
 
 ## Come usare questa mappa
 

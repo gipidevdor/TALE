@@ -50,7 +50,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo minimo Accettato PNT-0330 (`modulo`/`esporta`/`usa`); coda fino a PNT-0339 ancora Bozza | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | Nucleo moduli Accettato PNT-0329…0332 (TALI v1); coda 0333…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Compilazione separata | Nucleo moduli Accettato PNT-0329…0333 (TALI v1 + codegen per nome); coda 0334…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -836,11 +836,13 @@ libreria produce TALI v1, il principale la valida e risolve per nome le due
 dipendenze; un terzo record compatibile è accettato senza cambiare l'oggetto,
 fino al Mach-O.
 
-Il varco di **codegen guidato dall'interfaccia** è proposto da PNT-0333 e
-attuato nel prodotto Seed: invertendo gli importi, la tabella simboli passa a
+Il varco di **codegen guidato dall'interfaccia** è **Accettato**
+(PNT-0333, [#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+invertendo gli importi, la tabella simboli passa a
 `[_raddoppia,_incrementa]` e le rilocazioni a `[1,0]`; il linker risolve per
-nome lo stesso payload `BL +4`, `BL +5`. Restano fuori il ciclo di parsing e
-codegen e le firme generali parametrizzati su quantità arbitrarie.
+nome lo stesso payload `BL +4`, `BL +5`, fino al Mach-O. Restano fuori il
+ciclo di parsing e codegen e le firme generali parametrizzati su quantità
+arbitrarie.
 
 Il varco di **importi parametrici guidati da TALI** è proposto da PNT-0334 e
 attuato nel prodotto Seed: un ciclo raccoglie una o due dipendenze e governa
