@@ -1,0 +1,51 @@
+# Profilo nucleo di controllo (`talec-funzioni*`)
+
+Questa pagina descrive il **profilo canone nominato** del primo `talec` per il
+nucleo di controllo. Non sostituisce le PNT Accettate né il profilo aritmetico
+F2–F3km.
+
+Il canone vigente è [PNT-0318](../normativa/proposte/PNT-0318-funzioni-intere-minime.md)…
+[PNT-0322](../normativa/proposte/PNT-0322-iterazione-limitata-riduzione.md)
+(**Accettate**, [#347](https://github.com/gpicchiarelli/TALE/issues/347)).
+
+## Due profili ufficiali, un prodotto
+
+| Profilo | Moduli Seed | Norma | Uscita tipica |
+| --- | --- | --- | --- |
+| Aritmetico F2–F3km | `talec.seed` / `talec.seedbc` | PNT-0317 | testo A64 → TALO → Mach-O; uscita `0…255` |
+| Nucleo di controllo | `talec-funzioni*.seed` / `*.seedbc` | PNT-0318…0322 | TALE-0 `T0F1`…`T0I1` → TALO → Mach-O; uscita 42 nei vettori |
+
+La separazione è deliberata: le catene di abbassamento e i limiti `FILE_CAP`
+di `abbassa-talec` non ammettono oggi la fusione fisica in un solo
+`talec.seed` senza regressione del profilo aritmetico. Il profilo
+`talec-funzioni*` **non** è uno strumento «ombra»: è il prodotto ufficiale
+del nucleo Accettato, invocato con i target Makefile dedicati.
+
+## Capacità Accettate
+
+1. **Procedure intere** (`T0F1`): firme esplicite, parametri, chiamata,
+   restituzione.
+2. **Legami locali immutabili** (`T0V1`): `sia` nel corpo, frame AArch64.
+3. **Selezione pura** (`T0S1`): confronto di uguaglianza e `CSET`/`CSEL`
+   (valutazione eager di entrambi i rami).
+4. **Ambiti e controllo** (`T0C1`): due blocchi terminali, solo il ramo
+   scelto eseguito.
+5. **Iterazione limitata** (`T0I1`): riduzione su intervallo semiaperto,
+   `B.HS` e arco all'indietro.
+
+Le capacità oltre 0322 (aggregati, moduli, …) restano nei medesimi moduli Seed
+come **candidati** finché le relative PNT non sono Accettate; non fanno canone.
+
+## Comandi
+
+```bash
+make verifica-funzioni-tale
+make prova-talec-funzioni-vm
+# alias: verifica-{variabili,selezione,controllo,iterazione}-tale
+```
+
+Regressione del profilo aritmetico (invariato):
+
+```bash
+make verifica-onda-f-host
+```

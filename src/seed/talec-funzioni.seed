@@ -1,4 +1,5 @@
-# talec-funzioni.seed — backend prodotto candidato PNT-0318…0328 (Bozze).
+# talec-funzioni.seed — backend profilo canone nominato PNT-0318…0322 (Accettate);
+# capacità 0323…0328 restano candidate (Bozze) nello stesso modulo.
 # Produce AArch64 con BL/RET reali e TALO multi-simbolo. I valori sono
 # parametri del backend; 20/22 compaiono soltanto nell'ingresso di prova VM.
 

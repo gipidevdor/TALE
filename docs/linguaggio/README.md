@@ -13,16 +13,23 @@ evitare equivoci, la documentazione distingue sempre:
   dalla catena corrente;
 - gli **esperimenti o le bozze**, che non sono ancora canone.
 
-## Profilo attuato
+## Profili attuati
 
-Il profilo corrente è aritmetico e orientato alla terminazione del processo.
-Consente di dichiarare pochi valori interi immutabili, calcolare
-deterministicamente un risultato e usare quel risultato come codice di uscita.
+Il prodotto ufficiale di `talec` espone **due** profili canone, distinti e
+entrambi Accettati:
 
-La descrizione completa è in
-[`profilo-aritmetico.md`](profilo-aritmetico.md). Le sigle storiche F2,
-F3a, …, F3km designano tappe cumulative di accettazione e prova; non sono
-modalità che l’utente debba selezionare nel sorgente.
+1. **Aritmetico F2–F3km** — pochi binding interi, operatori `più`/`meno`/`per`,
+   fino a settantaquattro operandi. Guida:
+   [`profilo-aritmetico.md`](profilo-aritmetico.md). Modulo Seed: `talec.seed`.
+2. **Nucleo di controllo** — procedure, locali immutabili, selezione pura,
+   ambiti/controllo, iterazione limitata (`T0F1`…`T0I1`). Guida:
+   [`profilo-nucleo-controllo.md`](profilo-nucleo-controllo.md). Moduli Seed:
+   `talec-funzioni*` (profilo canone nominato; non fuso in `talec.seed` per
+   limiti di abbassamento).
+
+Le sigle storiche F2, F3a, …, F3km designano tappe cumulative di accettazione
+e prova del solo profilo aritmetico; non sono modalità che l’utente debba
+selezionare nel sorgente.
 
 ## Lessico e stile
 

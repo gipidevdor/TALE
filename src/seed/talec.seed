@@ -1,8 +1,9 @@
-# talec.seed — compilatore TALE-Seed, profilo F2 + F3a…F3km (PNT-0013 / 0016–0315).
+# talec.seed — compilatore TALE-Seed, profilo aritmetico F2 + F3a…F3km (PNT-0013 / 0016–0315; testa PNT-0317).
 # Lessico chiuso: PNT-0006 §5.2.1. Unica composta: Elenco[Byte].
 # Catena: .tale → Talec → testo A64 ≡ exit42.a64.txt → (taleas → taleld).
 # Parser consolidato: 0…3 binding, 1…74 operandi, più/meno/per; diagnostiche 1001…1007.
 # Seed v1: n = numero di byte di ingresso. Nessun bump golden C2. PNT-0005.
+# Profilo nucleo di controllo Accettato (PNT-0318…0322): moduli talec-funzioni* (profilo canone nominato; non fuso qui).
 
 procedura UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) restituisce Naturale64.
   sia i: Naturale64 = 0.

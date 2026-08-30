@@ -18,7 +18,7 @@ essere ancora canone.
 | Abbassamento Seed | Attuato nei profili ufficiali | equivalenza byte con i riferimenti e percorso su macchina Seed |
 | `taleas` | Attuato per exit42 e un catalogo AArch64 circoscritto | sorgente Seed e prove dedicate |
 | `taleld` | Attuato per il TALO minimo | validazione, CRC e costruzione Mach-O del profilo |
-| `talec` | Attuato per il profilo aritmetico F2–F3km | analisi consolidata, emissione AArch64/TALO e prove F |
+| `talec` | Attuato: profilo aritmetico F2–F3km **e** nucleo di controllo (`talec-funzioni*`) | analisi/emissione F; procedure…iterazione PNT-0318…0322 |
 | Nucleo semantico | Oracolo candidato completo nel profilo intero puro; non ancora prodotto né canone | PNT-0361/0362 Bozze, `funzione`, riferimenti risolti, tipi ed effetti vuoti |
 | TALE-0 semantica | Confine centrale testuale completo nell'oracolo; primo sottoinsieme binario nel prodotto Seed | PNT-0363/0365/0367/0368/0371…0411 Bozze, sessantacinque `T0Z1` tipizzate e risolte; trentasei prodotti diretti fino a due osservazioni scalari calcolate che alimentano verifiche binarie con risultati composti e ripiego scalare, con T0K1 relegato a oracolo storico; vettore funzionale di riferimento da 108 byte sulla macchina Seed |
 | RI generale | Catena candidata separata nel prodotto Seed fino al Mach-O pre-firma, con diagnostica TRG1; non ancora canone | PNT-0364/0366…0411 Bozze; il nuovo profilo calcola due osservazioni in funzioni nulle, le inoltra a verifiche binarie che producono `Somma[Intero,Intero]` e usa un ripiego `Intero`; T0Z1/RIG1/TALO misurano 538/793/1.255 byte, il Mach-O da 20.480 byte è byte-identico all'oracolo; ritorno scalare `X0`, ABI composta `X0`/`X1` e consumo `X0`…`X4` verificati per le uscite 42, 30, 24 e 37 |
@@ -61,17 +61,22 @@ essere ancora canone.
 
 ## Che cosa sa fare oggi `talec`
 
-Il compilatore Seed riconosce un modulo molto piccolo: fino a tre binding
-immutabili di interi nell’intervallo `0…255`, seguiti da una restituzione
-aritmetica. Gli operandi possono essere letterali o nomi definiti dai binding;
-gli operatori sono `più`, `meno` e `per`; la valutazione è da sinistra verso
-destra. Il limite corrente è di settantaquattro operandi.
+`talec` ufficiale espone due profili canone:
 
-Se il modulo è valido, l’analisi produce un valore tra `0` e `255`. Da quel
-valore il compilatore può emettere la sequenza AArch64 di terminazione o un
-oggetto TALO minimo. La catena successiva produce il Mach-O corrispondente.
-Dettagli e limiti sono in
-[`docs/linguaggio/profilo-aritmetico.md`](../linguaggio/profilo-aritmetico.md).
+**Profilo aritmetico** (`talec.seed`, PNT-0317): fino a tre binding immutabili
+di interi nell’intervallo `0…255`, restituzione aritmetica con `più`, `meno` e
+`per`, fino a settantaquattro operandi. L’analisi produce un valore `0…255` e
+può emettere AArch64 di terminazione o TALO minimo. Dettagli:
+[`profilo-aritmetico.md`](../linguaggio/profilo-aritmetico.md).
+
+**Profilo nucleo di controllo** (`talec-funzioni*`, PNT-0318…0322 Accettate):
+procedure intere, legami locali immutabili, selezione pura, ambiti/controllo
+terminale e iterazione limitata (`T0F1`…`T0I1`), fino a Mach-O eseguito sulla
+Seed VM. Dettagli:
+[`profilo-nucleo-controllo.md`](../linguaggio/profilo-nucleo-controllo.md).
+I moduli `*-funzioni*` sono il prodotto ufficiale di questo nucleo (profilo
+canone nominato); non sono un tool «ombra» e non sostituiscono `talec.seed`
+per F2–F3km.
 
 ## Che cosa non va ancora promesso
 
@@ -136,12 +141,13 @@ agli atti (0315 Sostituita).
 
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
 PNT-0318…0322 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
-nucleo di controllo (`T0F1`…`T0I1`) nel profilo prodotto nominato
-`talec-funzioni*`. Lato normativo del lotto chiuso; resta l'integrazione di
-prodotto (profilo canone nominato vs unificazione in `talec.seed`) e, dopo,
-il prossimo varco semantico (tipicamente PNT-0323+ aggregati **oppure** un
-pezzo verso autocompilazione), una sola PNT in discussione. Evidenza:
-`make verifica-funzioni-tale` e `make prova-talec-funzioni-vm`. Niente F3kn.
+nucleo di controllo (`T0F1`…`T0I1`) nel **profilo canone nominato**
+`talec-funzioni*` (distinto da `talec.seed` / F2–F3km per limiti di
+abbassamento). Integrazione di prodotto del lotto chiusa a livello di profilo
+nominato. Prossimo varco semantico tipico: PNT-0323+ (aggregati) **oppure** un
+pezzo verso autocompilazione, una sola PNT in discussione. Evidenza:
+`make verifica-funzioni-tale`, `make prova-talec-funzioni-vm`,
+`make verifica-onda-f-host`. Niente F3kn.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

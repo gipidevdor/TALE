@@ -30,6 +30,7 @@ REQUIRED_PATHS=(
   "docs/terminologia/regole-controllo.json"
   "docs/linguaggio/README.md"
   "docs/linguaggio/profilo-aritmetico.md"
+  "docs/linguaggio/profilo-nucleo-controllo.md"
   "docs/normativa/README.md"
   "docs/normativa/PANORAMICA.md"
   "docs/normativa/INDICE.md"

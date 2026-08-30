@@ -20,11 +20,11 @@ PNT-0005.
 | [`abbassa-taleld-strutturato.seedbc.*`](abbassa-taleld-strutturato.seedbc.bin) | Seedbc VM fixture → ≡ taleld-strutturato (F2b-11) |
 | [`taleas.seed`](taleas.seed) | Assemblatore Seed: profilo exit42 + encode catalogo (MOVK/RET/MOVZ-P3) |
 | [`taleas.seedbc.bin`](taleas.seedbc.bin) / [`.hex`](taleas.seedbc.hex) | Abbassamento seedbc v1 di `TaleasExit42` (artefatto; non sostituisce `.seed`) |
-| [`talec.seed`](talec.seed) | F2/F3a…F3km: parser LL(1) consolidato, diagnostiche, A64 e TALO |
+| [`talec.seed`](talec.seed) | F2/F3a…F3km: parser LL(1) consolidato, diagnostiche, A64 e TALO (PNT-0317) |
 | [`talec.seedbc.*`](talec.seedbc.bin) | Seedbc VM ingresso `TalecExit42` → A64 |
 | [`talec-talo.seedbc.*`](talec-talo.seedbc.bin) | Seedbc VM ingresso `TalecTaloExit42` → TALO |
-| [`talec-funzioni.seed`](talec-funzioni.seed) | PNT-0318…0328/0350…0358/0366…0411 Bozze: parti posteriori AArch64 per RIM1 e RIG1, `MUL`, parametri di blocco scalari e composti, prodotti, somme, dominanza e risultati locali o parametrici; i valori scalari e composti conservano ordine e identità attraverso unioni, ritorni e chiamate entro il contratto corrente, con ingressi separati e diagnostiche TRD1/TRG1 |
-| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | PNT-0318…0328/0351…0356/0365…0411 Bozze: analizzatore storico, produzione diretta `TALE → T0Z1` di trentasei profili fino a due osservazioni scalari calcolate che alimentano verifiche binarie, migrazione dei formati storici usata come oracolo, trasformazione RIG1 con ambienti locale e parametrico distinti, ambiti, tipi, UTF-8 e diagnostica TFD1 |
+| [`talec-funzioni.seed`](talec-funzioni.seed) | Profilo canone nominato PNT-0318…0322 Accettate; 0323…0328/0350…0358/0366…0411 Bozze nello stesso modulo: parti posteriori AArch64 per RIM1 e RIG1, `MUL`, parametri di blocco scalari e composti, prodotti, somme, dominanza e risultati locali o parametrici; i valori scalari e composti conservano ordine e identità attraverso unioni, ritorni e chiamate entro il contratto corrente, con ingressi separati e diagnostiche TRD1/TRG1 |
+| [`talec-funzioni-frontend.seed`](talec-funzioni-frontend.seed) | Profilo canone nominato PNT-0318…0322 Accettate; 0323…0328/0351…0356/0365…0411 Bozze nello stesso modulo: analizzatore storico, produzione diretta `TALE → T0Z1` di trentasei profili fino a due osservazioni scalari calcolate che alimentano verifiche binarie, migrazione dei formati storici usata come oracolo, trasformazione RIG1 con ambienti locale e parametrico distinti, ambiti, tipi, UTF-8 e diagnostica TFD1 |
 | [`talec-tale0-semantica.seedbc.*`](talec-tale0-semantica.seedbc.bin) | PNT-0365/0367/0372…0411 Bozze: prodotto Seed dai formati storici o dai trentasei ingressi diretti alla TALE-0 centrale binaria `T0Z1`, senza sorgente incorporato; accetta anche una forma storica esterna negli involucri di prova |
 | [`talec-rig1.seedbc.*`](talec-rig1.seedbc.bin) | PNT-0366/0372…0411 Bozze: trasformatore di livello Seed `T0Z1` → RI generale binaria `RIG1`, con categorie funzione/procedura, rami esclusivi e unione tipata, prodotti e risultati composti fra chiamate, incluse due osservatrici `() → Intero`, due verifiche `(Intero, Intero) → Somma[Intero,Intero]` e il consumatore con ripiego `Intero`; RIM1 resta invariata |
 | [`talec-rig1-validatore.seedbc.*`](talec-rig1-validatore.seedbc.bin) | PNT-0366 Bozza: validatore Seed strutturale e semantico `RIG1`, incluse firme di chiamata, nomi, raggiungibilità e sottrazione guardata |
@@ -205,10 +205,12 @@ make verifica-talec-seedbc      # riproducibilità degli artefatti
 make verifica-seed-lower-talec  # abbassa-talec sulla Seed VM
 ```
 
-### Catene funzioni, controllo, iterazione, aggregati e memoria candidate
+### Catene funzioni, controllo, iterazione (canone) e aggregati/memoria candidati
 
-PNT-0318…0328 restano Bozze e non modificano il canone F3. Il sorgente
-separato `talec-funzioni-frontend.seed` produce le forme binarie `T0F1`,
+PNT-0318…0322 sono **Accettate** nel profilo canone nominato `talec-funzioni*`
+([#347](https://github.com/gpicchiarelli/TALE/issues/347)); non modificano
+`talec.seed` / F3. PNT-0323…0328 restano Bozze nello stesso modulo. Il sorgente
+`talec-funzioni-frontend.seed` produce le forme binarie `T0F1`,
 `T0V1`, `T0S1`, `T0C1`, `T0I1`, `T0D1`, `T0A1`, `T0P1`, `T0M1`, `T0R1` e `T0B1`, risolve parametri, legami e ambiti nell'ordine,
 controlla tipi/arità e produce diagnostiche TFD1 con posizione. `talec-funzioni.seed` valida la forma
 prima di consumarla, emette pila temporanea, frame locali, argomenti `X0`/`X1`,
@@ -229,7 +231,8 @@ secondo comando esegue sulla macchina Seed
 le catene verticali dedicate a funzioni, locali, selezione, controllo e
 iterazione, incluse coppia totalizzata, vettore nominabile e passaggio del suo
 descrittore compatto per valore in `X0`, più il vettore da quattro membri
-posseduto dal frame e fino a due prestiti immutabili call-scoped distinti. Le PNT restano Bozze.
+posseduto dal frame e fino a due prestiti immutabili call-scoped distinti.
+Il nucleo 0318…0322 è canone; 0323…0328 restano Bozze.
 
 Il terzo comando confronta sette procedure, le loro sette varianti `funzione`,
 quattro selezioni pure, inclusa quella annidata, un'alternativa funzionale su

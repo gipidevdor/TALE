@@ -5,21 +5,21 @@ SPDX-License-Identifier: BSD-3-Clause
 
 # Onda F — primo compilatore `talec`
 
-Onda F porta la catena oltre TALE-Seed. Lo stato attuato è **F3km**:
-`talec.seed` riconosce F2 e i 299 profili F3a…F3km definiti dalle
-PNT-0016…0315 Accettate. Il limite normativo corrente è una catena di 74
-operandi, con al massimo tre binding `sia`.
+Onda F porta la catena oltre TALE-Seed. Lo stato attuato comprende **F3km**
+(`talec.seed`: F2 e i 299 profili F3a…F3km; testa normativa PNT-0317) e il
+**nucleo di controllo** Accettato PNT-0318…0322 nel profilo canone nominato
+`talec-funzioni*`. Il limite aritmetico corrente è una catena di 74 operandi,
+con al massimo tre binding `sia`.
 
 **Non** è previsto un F3kn (settantacinquesimo letterale): le soglie adiacenti
-non aggiungono capacità semantica. Il prossimo passo di prodotto sul fronte
-normativo F è il consolidamento: [PNT-0316](../../../docs/normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
-(**In discussione**, [#346](https://github.com/gpicchiarelli/TALE/issues/346))
-e, dopo di essa, [PNT-0317](../../../docs/normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
-(Bozza). Un profilo linguistico successivo oltre il consolidato richiede una
-PNT secondo PNT-0000 e PNT-0015.
+non aggiungono capacità semantica. [PNT-0316](../../../docs/normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md)
+e [PNT-0317](../../../docs/normativa/proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md)
+sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
+[PNT-0318](../../../docs/normativa/proposte/PNT-0318-funzioni-intere-minime.md)…
+[PNT-0322](../../../docs/normativa/proposte/PNT-0322-iterazione-limitata-riduzione.md)
+sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)).
 
-PNT-0318…0350 sono **Bozze** qualitative: aggiungono procedure, legami locali,
-selezione pura, ambiti di ramo, controllo condizionale, iterazione limitata e
+PNT-0323…0350 sono **Bozze** qualitative: aggiungono
 aggregati indicizzabili totalizzati, fino al vettore nominabile compatto passato
 per valore tra procedure, al vettore da quattro membri posseduto dal frame e
 fino a due prestiti immutabili limitati alla chiamata e un profilo minimo di
@@ -90,7 +90,7 @@ dell’artefatto deterministico pre-firma.
 | [`abbassa-talec.seedbc.bin`](../../seed/abbassa-talec.seedbc.bin) | fixture prodotto che emette `talec.seedbc` (32.538 byte) |
 | [`verifica-profili-f3-tale.py`](../../../strumenti/verifica-profili-f3-tale.py) | oracolo host consolidato; non è `talec` |
 | [`prova-talec-exit42.py`](../../../strumenti/prova-talec-exit42.py) | confronto host fra prodotto Seed, vettori e diagnostiche |
-| [`talec-funzioni.seed`](../../seed/talec-funzioni.seed) | PNT-0318…0328 Bozze: backend `BL`/`RET`, frame, salti, cicli, vettori per valore, memoria posseduta, prestiti call-scoped, TALO e linker Seed |
+| [`talec-funzioni.seed`](../../seed/talec-funzioni.seed) | Profilo canone nominato PNT-0318…0322 Accettate (+ 0323…0328 Bozze nello stesso modulo): backend `BL`/`RET`, frame, salti, cicli, vettori per valore, memoria posseduta, prestiti call-scoped, TALO e linker Seed |
 | [`talec-funzioni-frontend.seed`](../../seed/talec-funzioni-frontend.seed) | parser, forme `T0F1`…`T0B1`, nomi, tipi e diagnostiche prodotto |
 | [`talec-funzioni-e2e.seedbc.bin`](../../seed/talec-funzioni-e2e.seedbc.bin) | catena VM unica da sorgente a Mach-O |
 | [`talec-variabili-frontend.seedbc.bin`](../../seed/talec-variabili-frontend.seedbc.bin) | frontend VM dei legami locali PNT-0319 |
@@ -176,7 +176,7 @@ make verifica-f3km-tale
 # macOS Apple Silicon: artefatti realmente eseguiti dalla Seed VM
 make verifica-onda-f-vm
 
-# Separata perché PNT-0318…0350 sono ancora Bozze
+# Nucleo Accettato (PNT-0318…0322); 0323+ restano Bozze nei medesimi target
 make verifica-funzioni-tale prova-talec-funzioni-vm
 make verifica-ri-minima-tale prova-talec-ri-minima-vm
 make verifica-moduli-sorgente-tale prova-talec-moduli-sorgente-vm
