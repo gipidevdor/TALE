@@ -50,7 +50,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo minimo Accettato PNT-0330 (`modulo`/`esporta`/`usa`); coda fino a PNT-0339 ancora Bozza | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | Nucleo moduli Accettato PNT-0329…0334 (TALI v1 + codegen + importi 1–2); coda 0335…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Compilazione separata | Nucleo moduli Accettato PNT-0329…0335 (fino a firme nullarie); coda 0336…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -852,11 +852,12 @@ soltanto `incrementa` o soltanto `raddoppia`; i TALO risultano di 261 o 260
 byte, contro 320 per due importi. Restano chiusi il catalogo dei
 nomi e la firma unaria intera.
 
-Il varco di **firme nullarie nell'interfaccia TALI** è proposto da PNT-0335 e
-attuato nel prodotto Seed: la libreria espone due procedure unarie e
-`costante()` nullaria; il consumatore verifica arità e tipo parametro nel
-record prima di emettere un TALO che inizia direttamente con `CALL26`. TALI,
-due TALO e Mach-O attraversano la VM fino a `42`.
+Il varco di **firme nullarie nell'interfaccia TALI** è **Accettato**
+(PNT-0335, [#351](https://github.com/gpicchiarelli/TALE/issues/351)): la
+libreria espone due procedure unarie e `costante()` nullaria; il consumatore
+verifica arità e tipo parametro nel record prima di emettere un TALO che
+inizia direttamente con `CALL26`. TALI, due TALO e Mach-O attraversano la VM
+fino a `42`.
 
 Il varco di **firma binaria omogenea** è proposto da PNT-0336 e attuato nel
 prodotto Seed: `somma(20, 22)` è validata contro l'arità due TALI, dispone i

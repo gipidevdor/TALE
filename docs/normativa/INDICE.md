@@ -339,7 +339,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0332 | Interfaccia binaria parametrica dei moduli | Accettata | [PNT-0332-interfaccia-binaria-parametrica-moduli.md](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) |
 | 0333 | Codegen e collegamento guidati dall'interfaccia | Accettata | [PNT-0333-codegen-collegamento-guidati-interfaccia.md](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) |
 | 0334 | Importi parametrici guidati da TALI | Accettata | [PNT-0334-importi-parametrici-guidati-tali.md](proposte/PNT-0334-importi-parametrici-guidati-tali.md) |
-| 0335 | Firme nullarie nell'interfaccia TALI | Bozza | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
+| 0335 | Firme nullarie nell'interfaccia TALI | Accettata | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
 | 0336 | Firma binaria omogenea nell'interfaccia TALI | Bozza | [PNT-0336-firma-binaria-omogenea-tali.md](proposte/PNT-0336-firma-binaria-omogenea-tali.md) |
 | 0337 | Collegamento di tre moduli guidato da due interfacce | Bozza | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
 | 0338 | Dipendenza transitiva fra moduli separati | Bozza | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
@@ -453,9 +453,10 @@ PNT-0333 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/3
 codegen e collegamento guidati dall'interfaccia (risoluzione per nome).
 PNT-0334 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 importi parametrici guidati da TALI (uno o due).
-PNT-0335…0350 sono **Bozze** per
-firme TALI e oltre. PNT-0335 rende osservabile
-in TALI la distinzione fra firma unaria e nullaria; PNT-0336 aggiunge una
+PNT-0335 è **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+firme nullarie nell'interfaccia TALI.
+PNT-0336…0350 sono **Bozze** per
+firma binaria e oltre. PNT-0336 aggiunge una
 firma binaria omogenea `somma(Intero, Intero)` e rende osservabile la
 disposizione degli argomenti in `X0`/`X1`; PNT-0337 separa `algebra` e
 `matematica` in due librerie con TALI autonome e collega tre TALO; PNT-0338

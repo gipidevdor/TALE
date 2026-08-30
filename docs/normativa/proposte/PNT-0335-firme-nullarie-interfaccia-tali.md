@@ -1,13 +1,13 @@
 ---
 pnt: 0335
 titolo: "Firme nullarie nell'interfaccia TALI"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
 aggiornata: 2026-08-13
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/351"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -33,17 +33,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0335 |
 | Titolo | Firme nullarie nell'interfaccia TALI |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-13 |
 | Aggiornata | 2026-08-13 |
-| Discussione | — |
+| Discussione | [#351](https://github.com/gpicchiarelli/TALE/issues/351) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329…0334 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: TALI con firme unarie/nullarie, chiamata `costante()`, VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: firme `[1,1,0]`, `costante()` senza argomento sintetico, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -158,7 +158,7 @@ oracolo ↔ `strumenti/verifica-firme-interfaccia-tale.py`; VM ↔
 | Arità validata ma ignorata dal codegen | TALO nullario inizia con `BL`, senza `MOVZ X0` |
 | Zero confuso con tipo mancante invalido | Regola accoppiata `arità=0 ↔ parametro=0` |
 | Regressione delle TALI unarie | Artefatti PNT-0332…0334 rigenerati e regressioni dedicate |
-| Bozze precedenti trattate come canone | Target isolato e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -169,8 +169,7 @@ Accettato viene modificato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0335. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto delle firme nullarie TALI; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

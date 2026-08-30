@@ -120,6 +120,9 @@ codegen e collegamento guidati dall'interfaccia.
 [PNT-0334](proposte/PNT-0334-importi-parametrici-guidati-tali.md) è
 **Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
 importi parametrici guidati da TALI.
+[PNT-0335](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) è
+**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
+firme nullarie TALI.
 
 ## Come usare questa mappa
 
