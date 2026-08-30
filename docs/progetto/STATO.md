@@ -24,7 +24,7 @@ essere ancora canone.
 | RI generale | Catena candidata separata nel prodotto Seed fino al Mach-O pre-firma, con diagnostica TRG1; non ancora canone | PNT-0364/0366…0411 Bozze; il nuovo profilo calcola due osservazioni in funzioni nulle, le inoltra a verifiche binarie che producono `Somma[Intero,Intero]` e usa un ripiego `Intero`; T0Z1/RIG1/TALO misurano 538/793/1.255 byte, il Mach-O da 20.480 byte è byte-identico all'oracolo; ritorno scalare `X0`, ABI composta `X0`/`X1` e consumo `X0`…`X4` verificati per le uscite 42, 30, 24 e 37 |
 | Calcolo funzionale ricorsivo | Oracolo e catena Seed candidati completi; non ancora canone | PNT-0360…0368 Bozze: ricorsione disciplinata, unioni esplicite, confini binari separati e macchina Seed → Mach-O nativo → uscite 55, 120 e 42 |
 | Procedure intere | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0318 Accettata, frontend/TALE-0/backend Seed, VM sorgente → Mach-O → uscita 42 |
-| Legami locali immutabili | Catena prodotto candidata completa; non ancora canone | PNT-0319 Bozza, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
+| Legami locali immutabili | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0319 Accettata, forma `T0V1`, frame AArch64, VM sorgente → Mach-O → uscita 42 |
 | Selezione intera pura | Catena prodotto candidata completa; non ancora canone | PNT-0320 Bozza, forma `T0S1`, `CSET`/`CSEL`, VM sorgente → Mach-O → uscita 42 |
 | Ambiti e controllo condizionale | Catena prodotto candidata completa; non ancora canone | PNT-0321 Bozza, forma `T0C1`, salti e ambiti fratelli, VM sorgente → Mach-O → uscita 42 |
 | Iterazione limitata | Catena prodotto candidata completa; non ancora canone | PNT-0322 Bozza, forma `T0I1`, riduzione immutabile, `B.HS` e arco all'indietro, VM sorgente → Mach-O → uscita 42 |
@@ -89,8 +89,8 @@ Il deposito non dimostra ancora:
 - procedure oltre i profili Accettati `Intero` (PNT-0318) e i profili candidati
   aggregati omogenei e la firma isolata `(VistaByte, Intero)`;
   PNT-0325 resta Bozza e non estende il canone;
-- variabili mutabili, assegnazione o ombreggiamento; PNT-0319 propone soltanto
-  legami locali immutabili e resta una Bozza senza autorità normativa;
+- variabili mutabili, assegnazione o ombreggiamento; PNT-0319 Accettata copre
+  soltanto legami locali immutabili;
 - controllo generale annidato o non terminale; PNT-0321 propone soltanto due
   blocchi terminali, pur valutando realmente il solo ramo scelto;
 - cicli generali, annidati o con uscita anticipata; PNT-0322 propone soltanto
@@ -135,9 +135,9 @@ agli atti (0315 Sostituita).
 ## Prossimo incremento utile
 
 PNT-0316/0317 sono **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
-PNT-0318 è **Accettata** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
-procedure intere minime nel profilo `talec-funzioni*`. Prossimo passo normativo:
-**PNT-0319…0322** (legami locali, selezione pura, ambiti/controllo, iterazione
+PNT-0318 e PNT-0319 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
+procedure e legami locali nel profilo `talec-funzioni*`. Prossimo passo
+normativo: **PNT-0320…0322** (selezione pura, ambiti/controllo, iterazione
 limitata); restano **Bozze** con catena prodotto già dimostrata. Evidenza:
 `make verifica-funzioni-tale` (alias
 `verifica-{variabili,selezione,controllo,iterazione}-tale`) e

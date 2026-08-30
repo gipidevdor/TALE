@@ -1,13 +1,13 @@
 ---
 pnt: 0319
 titolo: "Legami locali immutabili nelle procedure intere"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/347"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,17 +29,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0319 |
 | Titolo | Legami locali immutabili nelle procedure intere |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-09 |
-| Aggiornata | 2026-08-09 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#347](https://github.com/gpicchiarelli/TALE/issues/347) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005, PNT-0013, PNT-0318 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato nel profilo `talec-funzioni*`; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0V1`, frame AArch64) |
 
 ## 2. Abstract
 
@@ -192,11 +192,10 @@ Tracciabilità candidata:
 | Corrompere PNT-0318 | Ingressi e firme `T0F1`/`T0V1` distinti, regressione byte-identica |
 | Accesso oltre il quadro | Indice risolto, limite 16 e validatore indipendente |
 | Pila non bilanciata | celle uniformi, ripristino `SP` da `X29`, esecuzione annidata |
-| Bozza trattata come canone | isolamento `talec-funzioni*` e stato ripetuto in indice/documentazione |
+| Confondere profilo e canone aritmetico | profilo `talec-funzioni*` e stato ripetuto in indice/documentazione |
 
-Come per PNT-0318 §8.1, l'attuazione candidata richiesta dall'incarico resta
-isolata; integrazione in `talec.seed` e promozione normativa richiedono il
-processo PNT-0000.
+Come per PNT-0318 §8.1, il prodotto ufficiale di questo sottoinsieme resta nel
+profilo nominato `talec-funzioni*`, distinto da `talec.seed` (F2–F3km).
 
 ## 9. Evoluzione e compatibilità
 
@@ -206,8 +205,9 @@ locali senza introdurre ancora mutazione.
 
 ## 10. Profili
 
-Profilo candidato del primo `talec` AArch64/Mach-O. Non applicabile al canone
-TALE-Seed né ai profili stabili finché la proposta resta Bozza.
+Profilo prodotto del primo `talec` AArch64/Mach-O per legami locali immutabili
+nel profilo nominato `talec-funzioni*`. Non applicabile al canone TALE-Seed né
+al profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 
@@ -220,4 +220,4 @@ TALE-Seed né ai profili stabili finché la proposta resta Bozza.
 - PNT-0001 §§16, 19, 24, 40–42, 48–51
 - PNT-0002, PNT-0003, PNT-0004, PNT-0005
 - PNT-0013
-- PNT-0318 (Bozza)
+- PNT-0318 (Accettata)

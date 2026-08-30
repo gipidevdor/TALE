@@ -80,9 +80,10 @@ le aree aperte figurano:
 **Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)):
 unità normative più significative, criterio di fase, e profilo aritmetico
 parametrico che sostituisce formalmente PNT-0315/F3km.
-[PNT-0318](proposte/PNT-0318-funzioni-intere-minime.md) è **Accettata**
+[PNT-0318](proposte/PNT-0318-funzioni-intere-minime.md) e
+[PNT-0319](proposte/PNT-0319-legami-locali-immutabili.md) sono **Accettate**
 ([#347](https://github.com/gpicchiarelli/TALE/issues/347)): procedure intere
-minime nel profilo prodotto `talec-funzioni*`.
+e legami locali immutabili nel profilo prodotto `talec-funzioni*`.
 
 ## Come usare questa mappa
 

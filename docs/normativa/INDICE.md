@@ -323,7 +323,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0316 | Granularità, consolidamento e leggibilità delle PNT | Accettata | [PNT-0316-granularita-consolidamento-pnt.md](proposte/PNT-0316-granularita-consolidamento-pnt.md) |
 | 0317 | Profilo aritmetico consolidato di talec | Accettata | [PNT-0317-profilo-aritmetico-talec-consolidato.md](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) |
 | 0318 | Funzioni intere minime nel primo compilatore TALE | Accettata | [PNT-0318-funzioni-intere-minime.md](proposte/PNT-0318-funzioni-intere-minime.md) |
-| 0319 | Legami locali immutabili nelle procedure intere | Bozza | [PNT-0319-legami-locali-immutabili.md](proposte/PNT-0319-legami-locali-immutabili.md) |
+| 0319 | Legami locali immutabili nelle procedure intere | Accettata | [PNT-0319-legami-locali-immutabili.md](proposte/PNT-0319-legami-locali-immutabili.md) |
 | 0320 | Selezione intera pura | Bozza | [PNT-0320-selezione-intera-pura.md](proposte/PNT-0320-selezione-intera-pura.md) |
 | 0321 | Ambiti lessicali e controllo condizionale | Bozza | [PNT-0321-ambiti-controllo-condizionale.md](proposte/PNT-0321-ambiti-controllo-condizionale.md) |
 | 0322 | Iterazione limitata e riduzione immutabile | Bozza | [PNT-0322-iterazione-limitata-riduzione.md](proposte/PNT-0322-iterazione-limitata-riduzione.md) |
@@ -422,10 +422,11 @@ PNT-0316 e PNT-0317 sono **Accettate**
 ([#346](https://github.com/gpicchiarelli/TALE/issues/346)): processo di
 granularità/consolidamento e profilo aritmetico parametrico senza F3kn.
 PNT-0316 adotta anche il criterio semantico di selezione delle nuove fasi.
-PNT-0318 è **Accettata** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
-procedure intere minime (`T0F1`) nel profilo prodotto `talec-funzioni*`.
-PNT-0319…0350 sono **Bozze** per
-legami locali immutabili, selezione pura, controllo condizionale con ambiti e
+PNT-0318 e PNT-0319 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
+procedure intere minime (`T0F1`) e legami locali immutabili (`T0V1`) nel
+profilo prodotto `talec-funzioni*`.
+PNT-0320…0350 sono **Bozze** per
+selezione pura, controllo condizionale con ambiti e
 iterazione limitata, dati indicizzabili, vettore nominabile e relativo
 passaggio per valore, fino al possesso locale e al prestito call-scoped. PNT-0326 è attuata nel prodotto
 Seed con forma `T0M1` e vettore da quattro membri posseduto esclusivamente dal
