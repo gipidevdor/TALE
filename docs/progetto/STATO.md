@@ -45,7 +45,7 @@ essere ancora canone.
 | Tre moduli separati | Canone Accettato; prodotto Seed dedicato | PNT-0337 Accettata, due TALI autonome, tre TALO, `somma(incrementa(19),22)`, VM → 42 |
 | Dipendenza transitiva | Canone Accettato; prodotto Seed dedicato | PNT-0338 Accettata, `applicazione → matematica → algebra`, tre `CALL26`, VM → 42 |
 | Grafo a diamante | Canone Accettato; prodotto Seed dedicato | PNT-0339 Accettata, quattro TALO, sette `CALL26`, `matematica` e `calcolo` → `algebra`, VM → 42 |
-| Ordine oggetti indipendente | Linker candidato non posizionale; non ancora canone | PNT-0340 Bozza, classificazione completa, duplicati/estranei rifiutati, VM → 42 |
+| Ordine oggetti indipendente | Canone Accettato; prodotto Seed dedicato | PNT-0340 Accettata, classificazione completa, duplicati/estranei rifiutati, VM → 42 |
 | Pacchetto di oggetti | Contenitore candidato auto-delimitante; non ancora canone | PNT-0341 Bozza, TALP v1, quattro lunghezze validate, VM → 42 |
 | Pacchetto parametrico | Tre profili candidati con un solo parser; non ancora canone | PNT-0342 Bozza, TALP v2 con 2–4 TALO, tre esecuzioni VM → 42 |
 | Grafo derivato dai metadati | Piano del diamante candidato ricavato dai TALO; non ancora canone | PNT-0343 Bozza, `SIMBOLI`/`STRINGHE` → ruoli, validazione integrale separata, VM → 42 |
@@ -115,9 +115,10 @@ Il deposito non dimostra ancora:
   compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0329…0339 Accettate chiudono fino al
-  grafo a diamante; PNT-0340…0349 restano Bozze per ordine, TALP e topologia
-  fino a cinque unità acicliche, pur serializzando fino a sedici record TALI;
+- un sistema di moduli generale: PNT-0329…0340 Accettate chiudono grafi di
+  collegamento (ordine indipendente incluso); PNT-0341…0349 restano Bozze per
+  TALP e topologia fino a cinque unità acicliche, pur serializzando fino a
+  sedici record TALI;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -155,11 +156,12 @@ nucleo di controllo, aggregati, possesso e prestiti call-scoped
 PNT-0329…0332 sono **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
 nucleo moduli (collegamento separato, sorgente minimi, due simboli, TALI v1).
 PNT-0333…0336 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351));
-PNT-0337…0339 sono **Accettate** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)).
-Prossimo varco tipico: PNT-0340 (ordine oggetti indipendente). Evidenza:
-`make verifica-grafo-diamante-tale`, `make prova-talec-grafo-diamante-vm`,
+PNT-0337…0340 sono **Accettate** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+grafi di collegamento (tre moduli, transitiva, diamante, ordine indipendente).
+**Checkpoint Onda B:** prossimo = 0341+ (TALP); non aprire 0341 nello stesso commit.
+Evidenza: `make verifica-ordine-oggetti-tale`, `make prova-taleld-ordine-oggetti-vm`,
 `make verifica-onda-f-host`.
-Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0340+ qui.
+Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

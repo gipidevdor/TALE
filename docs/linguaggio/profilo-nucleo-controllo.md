@@ -55,9 +55,9 @@ Le capacità oltre 0328 restano nei target dedicati; PNT-0329…0332 sono
 **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350))
 (nucleo moduli fino a TALI v1) e PNT-0333…0336 sono **Accettate**
 ([#351](https://github.com/gpicchiarelli/TALE/issues/351)) (interfaccia e firme TALI)
-e PNT-0337…0339 sono **Accettate**
-([#352](https://github.com/gpicchiarelli/TALE/issues/352)) (grafi),
-fuori dal profilo `T0F1`…`T0B1`. La coda 0340+ resta candidata.
+e PNT-0337…0340 sono **Accettate**
+([#352](https://github.com/gpicchiarelli/TALE/issues/352)) (grafi collegamento),
+fuori dal profilo `T0F1`…`T0B1`. La coda 0341+ resta candidata.
 
 ## Comandi
 

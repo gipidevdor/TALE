@@ -1,13 +1,13 @@
 ---
 pnt: 0340
 titolo: "Ordine indipendente degli oggetti nel collegamento"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-13
-aggiornata: 2026-08-13
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/352"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -30,15 +30,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0340 |
 | Titolo | Ordine indipendente degli oggetti nel collegamento |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-13 |
-| Discussione | — |
+| Creata / aggiornata | 2026-08-13 / 2026-08-30 |
+| Discussione | [#352](https://github.com/gpicchiarelli/TALE/issues/352) |
 | Sostituisce / sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0329, PNT-0333, PNT-0338, PNT-0339 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: classificazione e normalizzazione di quattro TALO, Seed VM → 42; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: classificazione completa, ordine irrilevante, VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -121,7 +121,7 @@ Collegamenti: prodotto ↔ `src/seed/taleld-ordine-oggetti.seed`; oracolo ↔
 | Oggetti della stessa dimensione confusi | Confronto byte per byte con l'oggetto atteso |
 | Duplicati compensati da un ruolo assente | Invarianti simultanei di somma e prodotto nel dominio chiuso |
 | Normalizzazione diversa dal link canonico | Delega finale a `TaleldGrafoDiamante` |
-| Bozze precedenti trattate come canone | Target isolato e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -131,8 +131,7 @@ topologico senza reinterpretare gli oggetti esistenti.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0340. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto dell'ordine indipendente degli oggetti; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

@@ -138,6 +138,10 @@ dipendenza transitiva.
 **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
 grafo a diamante.
 
+[PNT-0340](proposte/PNT-0340-ordine-oggetti-indipendente.md) è
+**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+ordine oggetti indipendente.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

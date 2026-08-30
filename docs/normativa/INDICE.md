@@ -344,7 +344,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0337 | Collegamento di tre moduli guidato da due interfacce | Accettata | [PNT-0337-collegamento-tre-moduli-due-interfacce.md](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) |
 | 0338 | Dipendenza transitiva fra moduli separati | Accettata | [PNT-0338-dipendenza-transitiva-moduli.md](proposte/PNT-0338-dipendenza-transitiva-moduli.md) |
 | 0339 | Grafo a diamante di moduli separati | Accettata | [PNT-0339-grafo-diamante-moduli.md](proposte/PNT-0339-grafo-diamante-moduli.md) |
-| 0340 | Ordine indipendente degli oggetti nel collegamento | Bozza | [PNT-0340-ordine-oggetti-indipendente.md](proposte/PNT-0340-ordine-oggetti-indipendente.md) |
+| 0340 | Ordine indipendente degli oggetti nel collegamento | Accettata | [PNT-0340-ordine-oggetti-indipendente.md](proposte/PNT-0340-ordine-oggetti-indipendente.md) |
 | 0341 | Pacchetto auto-delimitante di oggetti TALO | Bozza | [PNT-0341-pacchetto-oggetti-talo.md](proposte/PNT-0341-pacchetto-oggetti-talo.md) |
 | 0342 | Pacchetto TALO parametrico per più profili di collegamento | Bozza | [PNT-0342-pacchetto-talo-parametrico.md](proposte/PNT-0342-pacchetto-talo-parametrico.md) |
 | 0343 | Grafo di collegamento derivato dai metadati TALO | Bozza | [PNT-0343-grafo-derivato-metadati-talo.md](proposte/PNT-0343-grafo-derivato-metadati-talo.md) |
@@ -463,9 +463,10 @@ PNT-0338 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/3
 dipendenza transitiva fra moduli separati.
 PNT-0339 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
 grafo a diamante di moduli separati.
-PNT-0340…0350 sono **Bozze** per
-ordine oggetti e oltre. PNT-0340 rende
-l'ordine dei quattro oggetti irrilevante; PNT-0341 li incapsula nel contenitore
+PNT-0340 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
+ordine indipendente degli oggetti nel collegamento.
+PNT-0341…0350 sono **Bozze** per
+pacchetti TALP e oltre. PNT-0341 li incapsula nel contenitore
 auto-delimitante TALP v1; PNT-0342 introduce TALP v2 e seleziona per conteggio
 i profili a due, tre e quattro TALO; PNT-0343 ricava i ruoli del diamante da
 importi e definizioni nelle sezioni `SIMBOLI`/`STRINGHE`; PNT-0344 costruisce

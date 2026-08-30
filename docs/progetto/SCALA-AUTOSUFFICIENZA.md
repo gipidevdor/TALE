@@ -50,7 +50,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo minimo Accettato PNT-0330 (`modulo`/`esporta`/`usa`); coda fino a PNT-0339 ancora Bozza | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | Nucleo moduli Accettato PNT-0329…0339 (fino a diamante); coda 0340…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Compilazione separata | Nucleo moduli Accettato PNT-0329…0340 (grafi collegamento); coda 0341…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -886,7 +886,8 @@ interfacce autonome e sono entrambe consumate dal principale. Quattro TALO e
 sette `CALL26` attraversano il linker e la Seed VM fino all'uscita 42. Restano
 fuori quantità arbitrarie, cicli e ordinamento topologico automatico.
 
-Il varco di **ordine indipendente degli oggetti** è proposto da PNT-0340 e
+Il varco di **ordine indipendente degli oggetti** è **Accettato**
+(PNT-0340, [#352](https://github.com/gpicchiarelli/TALE/issues/352)) e
 attuato nel prodotto Seed: i quattro TALO del diamante sono classificati per
 identità e contenuto, normalizzati e collegati nello stesso Mach-O per ordini
 non topologici; duplicati, mancanti ed estranei sono rifiutati.
