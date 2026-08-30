@@ -1,13 +1,13 @@
 ---
 pnt: 0329
 titolo: "Collegamento separato minimo di due oggetti TALO"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/350"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -27,17 +27,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0329 |
 | Titolo | Collegamento separato minimo di due oggetti TALO |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#350](https://github.com/gpicchiarelli/TALE/issues/350) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0003, PNT-0004, PNT-0005 |
 | Grado | G2 |
-| Stato attuativo | Candidato oggetto completo nel prodotto Seed; non definisce ancora sintassi sorgente dei moduli |
+| Stato attuativo | Accettata; prodotto Seed: due TALO, `CALL26`, `taleld-moduli` → Mach-O uscita 42 |
 
 ## 2. Abstract
 
@@ -125,7 +125,7 @@ Collegamenti minimi: questa PNT; `src/seed/taleld-moduli.seed`;
 | Confondere il prototipo con il modello sorgente dei moduli | Ambito limitato esplicitamente al confine TALO |
 | Accettare oggetti ostili | Validazione completa prima di offset, simboli e codice |
 | Dipendenza dall'ordine | Ordine esplicito e coperto da prova negativa |
-| Bozza trattata come canone | Artefatti e target separati; stato Bozza nell'indice |
+| Confondere profilo moduli e canone aritmetico | Artefatti e target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -135,8 +135,7 @@ artefatto precedente viene reinterpretato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato isolato PNT-0329. Non applicabile ai
-profili accettati F2–F3km e alle Bozze PNT-0318…0328.
+Profilo prodotto del collegamento separato minimo (due oggetti TALO); distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*` (PNT-0318…0328).
 
 ## 11. Domande aperte
 

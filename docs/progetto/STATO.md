@@ -34,7 +34,7 @@ essere ancora canone.
 | Memoria posseduta nel frame | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0326 Accettata, forma `T0M1`, quattro membri impacchettati in una cella del frame, nessun alias, VM sorgente → Mach-O → uscita 42 |
 | Prestito immutabile | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0327 Accettata, forma `T0R1`, `presta(dati)`, durata call-scoped, puntatore di sola lettura in `X0`, VM sorgente → Mach-O → uscita 42 |
 | Due prestiti immutabili | Canone Accettato; prodotto nel profilo `talec-funzioni*` | PNT-0328 Accettata, forma `T0B1`, proprietari distinti, puntatori di sola lettura in `X0`/`X1`, VM sorgente → Mach-O → uscita 42 |
-| Collegamento separato | Catena oggetto candidata completa; non ancora canone | PNT-0329 Bozza, due TALO indipendenti, simbolo esterno `_incrementa`, rilocazione `CALL26`, VM → Mach-O → uscita 42 |
+| Collegamento separato | Canone Accettato; prodotto Seed dedicato | PNT-0329 Accettata, due TALO indipendenti, simbolo esterno `_incrementa`, rilocazione `CALL26`, VM → Mach-O → uscita 42 |
 | Moduli sorgente | Catena candidata completa nel profilo minimo; non ancora canone | PNT-0330 Bozza, `modulo`/`esporta`/`usa`, due sorgenti → due TALO → VM → Mach-O → uscita 42 |
 | Interfaccia multi-simbolo | Catena candidata completa per due simboli; non ancora canone | PNT-0331 Bozza, due esportazioni/usi, due `CALL26` verso offset distinti, VM → uscita 42 |
 | Interfaccia binaria di modulo | Catena candidata con confine serializzato; non ancora canone | PNT-0332 Bozza, TALI v1 parametrica prodotta e consumata sulla VM → uscita 42 |
@@ -152,9 +152,11 @@ PNT-0326…0328 sono **Accettate** ([#349](https://github.com/gpicchiarelli/TALE
 nucleo di controllo, aggregati, possesso e prestiti call-scoped
 (`T0F1`…`T0B1`) nel **profilo canone nominato** `talec-funzioni*` (distinto da
 `talec.seed` / F2–F3km).
-Prossimo varco semantico tipico: PNT-0329 (collegamento separato) **oppure** un
+PNT-0329 è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
+collegamento separato minimo di due oggetti TALO.
+Prossimo varco semantico tipico: PNT-0330 (moduli sorgente) **oppure** un
 pezzo verso autocompilazione, una sola PNT in discussione. Evidenza:
-`make verifica-doppio-prestito-tale`, `make prova-talec-funzioni-vm`,
+`make verifica-moduli-tale`, `make prova-taleld-moduli-vm`,
 `make verifica-onda-f-host`. Niente F3kn.
 
 Le PNT-0318…0358 devono attraversare il processo

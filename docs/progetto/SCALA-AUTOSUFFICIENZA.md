@@ -50,7 +50,7 @@ Ordina le capacità necessarie al TALE nucleare e all'autocompilazione.
 | Sequenze e testo | Valore immutabile di 1…3 byte, vista call-scoped su 1…4 byte e file RIM1 esterno verso la parte posteriore, PNT-0351…0358 Bozze | Collegare capacità dinamica all'ingresso del linguaggio |
 | Riferimenti e memoria | Possesso PNT-0326 e prestiti PNT-0327/0328 Accettati; vista puntatore-lunghezza PNT-0354 nel prodotto Seed, ancora Bozza | Estendere la composizione senza alias impliciti né fuga |
 | Moduli | Profilo candidato PNT-0339: due librerie possono condividere una dipendenza tramite TALI | Tipi eterogenei e nomi disponibili generali rispetto a TALI |
-| Compilazione separata | TALP v2 con 2–5 TALO → piano → layout e `CALL26` generali → Mach-O, PNT-0329…0349 Bozze | Collezione dinamica o più definizioni/sezioni dati |
+| Compilazione separata | Collegamento minimo Accettato PNT-0329; TALP v2 e coda 0330…0349 ancora Bozze | Collezione dinamica o più definizioni/sezioni dati |
 | Rappresentazione intermedia | RIM1 candidata per dieci profili, passata come file esterno fra due stadi Seed da 49.792 e 30.495 byte con diagnostica TRD1, PNT-0350…0358 Bozze | Ampliare capacità e tassonomia degli errori senza fondere gli stadi |
 | Libreria fondamentale | Non attuato | Primitive necessarie a software ordinario e al compilatore |
 | `talec` scritto in TALE | Non attuato | Il compilatore è esprimibile e costruibile con la catena TALE |
@@ -811,11 +811,12 @@ stadio da 30.495 byte li valida nel prodotto e produce Mach-O byte-identico al
 monolite storico da 64.780 byte. L'ambiente ospitante materializza soltanto i
 byte e non interpreta RIM1.
 
-Il varco di **collegamento separato minimo** è proposto da PNT-0329 e attuato
-al confine oggetto: libreria e principale sono TALO v1 distinti, il riferimento
-`_incrementa` resta esterno fino al linker e una `AARCH64_CALL26` viene risolta
-deterministicamente. La sintassi sorgente resta deliberatamente fuori dal
-perimetro della sola PNT-0329 ed è affrontata separatamente da PNT-0330.
+Il varco di **collegamento separato minimo** è **Accettato**
+(PNT-0329, [#350](https://github.com/gpicchiarelli/TALE/issues/350)): libreria e
+principale sono TALO v1 distinti, il riferimento `_incrementa` resta esterno
+fino al linker e una `AARCH64_CALL26` viene risolta deterministicamente fino al
+Mach-O. La sintassi sorgente resta deliberatamente fuori dal perimetro della
+sola PNT-0329 ed è affrontata separatamente da PNT-0330.
 
 Il varco di **moduli sorgente minimi** è proposto da PNT-0330 e attuato nel
 prodotto Seed: `modulo matematica` esporta `incrementa(Intero)`, `modulo

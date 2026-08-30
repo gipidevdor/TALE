@@ -102,6 +102,9 @@ parametrico che sostituisce formalmente PNT-0315/F3km.
 [PNT-0328](proposte/PNT-0328-doppio-prestito-immutabile.md) è **Accettata**
 ([#349](https://github.com/gpicchiarelli/TALE/issues/349)): doppio prestito
 `T0B1`.
+[PNT-0329](proposte/PNT-0329-collegamento-due-oggetti-talo.md) è **Accettata**
+([#350](https://github.com/gpicchiarelli/TALE/issues/350)): collegamento
+separato minimo di due TALO.
 
 ## Come usare questa mappa
 
