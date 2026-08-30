@@ -326,7 +326,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0319 | Legami locali immutabili nelle procedure intere | Accettata | [PNT-0319-legami-locali-immutabili.md](proposte/PNT-0319-legami-locali-immutabili.md) |
 | 0320 | Selezione intera pura | Accettata | [PNT-0320-selezione-intera-pura.md](proposte/PNT-0320-selezione-intera-pura.md) |
 | 0321 | Ambiti lessicali e controllo condizionale | Accettata | [PNT-0321-ambiti-controllo-condizionale.md](proposte/PNT-0321-ambiti-controllo-condizionale.md) |
-| 0322 | Iterazione limitata e riduzione immutabile | Bozza | [PNT-0322-iterazione-limitata-riduzione.md](proposte/PNT-0322-iterazione-limitata-riduzione.md) |
+| 0322 | Iterazione limitata e riduzione immutabile | Accettata | [PNT-0322-iterazione-limitata-riduzione.md](proposte/PNT-0322-iterazione-limitata-riduzione.md) |
 | 0323 | Coppia intera indicizzabile con accesso totalizzato | Bozza | [PNT-0323-coppia-indicizzabile-totalizzata.md](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) |
 | 0324 | Vettore immutabile nominabile con descrittore compatto | Bozza | [PNT-0324-vettore-immutabile-nominabile.md](proposte/PNT-0324-vettore-immutabile-nominabile.md) |
 | 0325 | Passaggio per valore del vettore compatto | Bozza | [PNT-0325-passaggio-vettore-per-valore.md](proposte/PNT-0325-passaggio-vettore-per-valore.md) |
@@ -422,11 +422,12 @@ PNT-0316 e PNT-0317 sono **Accettate**
 ([#346](https://github.com/gpicchiarelli/TALE/issues/346)): processo di
 granularità/consolidamento e profilo aritmetico parametrico senza F3kn.
 PNT-0316 adotta anche il criterio semantico di selezione delle nuove fasi.
-PNT-0318…0321 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
-procedure (`T0F1`), locali (`T0V1`), selezione pura (`T0S1`) e ambiti/controllo
-(`T0C1`) nel profilo prodotto `talec-funzioni*`.
-PNT-0322…0350 sono **Bozze** per
-iterazione limitata, dati indicizzabili, vettore nominabile e relativo
+PNT-0318…0322 sono **Accettate** ([#347](https://github.com/gpicchiarelli/TALE/issues/347)):
+nucleo di controllo (procedure `T0F1`, locali `T0V1`, selezione `T0S1`,
+ambiti/controllo `T0C1`, iterazione `T0I1`) nel profilo prodotto
+`talec-funzioni*`, distinto da `talec.seed` (F2–F3km / PNT-0317).
+PNT-0323…0350 sono **Bozze** per
+dati indicizzabili, vettore nominabile e relativo
 passaggio per valore, fino al possesso locale e al prestito call-scoped. PNT-0326 è attuata nel prodotto
 Seed con forma `T0M1` e vettore da quattro membri posseduto esclusivamente dal
 frame, senza alias né cessione. PNT-0327 è una **Bozza** attuata nel prodotto

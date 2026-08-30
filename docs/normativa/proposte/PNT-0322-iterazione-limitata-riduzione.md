@@ -1,13 +1,13 @@
 ---
 pnt: 0322
 titolo: "Iterazione limitata e riduzione immutabile"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-09
-aggiornata: 2026-08-09
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/347"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -29,13 +29,15 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0322 |
 | Titolo | Iterazione limitata e riduzione immutabile |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
-| Creata / aggiornata | 2026-08-09 |
+| Creata | 2026-08-09 |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#347](https://github.com/gpicchiarelli/TALE/issues/347) |
 | Richiede | PNT-0001, PNT-0003, PNT-0005, PNT-0013, PNT-0318, PNT-0319, PNT-0321 |
 | Grado | G2 |
-| Stato attuativo | Candidato isolato nel profilo `talec-funzioni*`; non estende il canone Accettato |
+| Stato attuativo | Accettata; prodotto Seed nel profilo nominato `talec-funzioni*` (`T0I1`, `B.HS` e arco all'indietro) |
 
 ## 2. Abstract
 
@@ -151,7 +153,7 @@ all'indietro, validano TALO e ottengono uscita 42 dal Mach-O tramite Seed VM.
 | Ciclo non terminante | Passo implicito `+1` e limite acquisito una volta |
 | Mutazione nascosta | Accumulatore descritto come rilegatura tra passi |
 | Stato di pila divergente | Quadro fisso e corpo con un solo valore |
-| Bozza trattata come canone | Firma e profilo isolati, stato ripetuto nell'indice |
+| Confondere profilo e canone aritmetico | Firma e profilo `talec-funzioni*`, stato ripetuto nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -161,7 +163,8 @@ soltanto intervalli numerici.
 
 ## 10. Profili
 
-Profilo candidato del primo `talec` AArch64/Mach-O; escluso dai profili stabili.
+Profilo prodotto del primo `talec` AArch64/Mach-O per iterazione limitata nel
+profilo nominato `talec-funzioni*`; distinto dal profilo aritmetico F2–F3km.
 
 ## 11. Domande aperte
 
