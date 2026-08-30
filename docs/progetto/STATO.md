@@ -37,7 +37,7 @@ essere ancora canone.
 | Collegamento separato | Canone Accettato; prodotto Seed dedicato | PNT-0329 Accettata, due TALO indipendenti, simbolo esterno `_incrementa`, rilocazione `CALL26`, VM → Mach-O → uscita 42 |
 | Moduli sorgente | Canone Accettato; prodotto Seed dedicato | PNT-0330 Accettata, `modulo`/`esporta`/`usa`, due sorgenti → due TALO → VM → Mach-O → uscita 42 |
 | Interfaccia multi-simbolo | Canone Accettato; prodotto Seed dedicato | PNT-0331 Accettata, due esportazioni/usi, due `CALL26` verso offset distinti, VM → uscita 42 |
-| Interfaccia binaria di modulo | Catena candidata con confine serializzato; non ancora canone | PNT-0332 Bozza, TALI v1 parametrica prodotta e consumata sulla VM → uscita 42 |
+| Interfaccia binaria di modulo | Canone Accettato; prodotto Seed dedicato | PNT-0332 Accettata, TALI v1 parametrica prodotta e consumata sulla VM → uscita 42 |
 | Codegen guidato dall'interfaccia | Catena candidata indipendente dall'ordine; non ancora canone | PNT-0333 Bozza, simboli `[incrementa,raddoppia]`/`[raddoppia,incrementa]`, rilocazioni `[0,1]`/`[1,0]`, linker per nome → 42 |
 | Importi parametrici | Catena candidata per una o due dipendenze; non ancora canone | PNT-0334 Bozza, piano iterato, TALI minima, TALO 260/261/320 byte, VM → 42 |
 | Firme TALI nullarie | Catena candidata con arità consumata; non ancora canone | PNT-0335 Bozza, firme `[1,1,0]`, `costante()` senza argomento sintetico, VM → 42 |
@@ -115,9 +115,10 @@ Il deposito non dimostra ancora:
   compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0330…0348 portano il candidato a cinque
-  unità acicliche, con sole firme intere omogenee fino ad arità due, pur serializzando fino a
-  sedici record TALI;
+- un sistema di moduli generale: PNT-0329…0332 Accettate chiudono collegamento
+  separato, sorgente minimi, due simboli e TALI v1; PNT-0333…0348 restano Bozze
+  per la coda parametrica fino a cinque unità acicliche, con sole firme intere
+  omogenee fino ad arità due, pur serializzando fino a sedici record TALI;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -152,12 +153,14 @@ PNT-0326…0328 sono **Accettate** ([#349](https://github.com/gpicchiarelli/TALE
 nucleo di controllo, aggregati, possesso e prestiti call-scoped
 (`T0F1`…`T0B1`) nel **profilo canone nominato** `talec-funzioni*` (distinto da
 `talec.seed` / F2–F3km).
-PNT-0329…0331 sono **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
-collegamento separato, moduli sorgente e interfaccia a due simboli.
-Prossimo varco semantico tipico: PNT-0332 (TALI parametrica) **oppure** un
+PNT-0329…0332 sono **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
+nucleo moduli (collegamento separato, sorgente minimi, due simboli, TALI v1).
+**Checkpoint:** stop prima di PNT-0333+ (codegen per nome / coda parametrica /
+TALP). Prossimo varco tipico: lotto 0333… (onda successiva) **oppure** un
 pezzo verso autocompilazione, una sola PNT in discussione. Evidenza:
-`make verifica-moduli-multipli-tale`, `make prova-talec-moduli-multipli-vm`,
-`make verifica-onda-f-host`. Niente F3kn.
+`make verifica-interfaccia-moduli-tale`, `make prova-talec-interfaccia-moduli-vm`,
+`make verifica-onda-f-host`. Niente F3kn; niente merge `talec-funzioni*` →
+`talec.seed`.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

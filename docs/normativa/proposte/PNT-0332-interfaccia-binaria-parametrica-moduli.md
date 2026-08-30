@@ -1,13 +1,13 @@
 ---
 pnt: 0332
 titolo: "Interfaccia binaria parametrica dei moduli"
-stato: Bozza
+stato: Accettata
 tipo: Standard
 creata: 2026-08-11
-aggiornata: 2026-08-11
+aggiornata: 2026-08-30
 autori:
   - Giacomo Picchiarelli
-discussione: null
+discussione: "https://github.com/gpicchiarelli/TALE/issues/350"
 sostituisce: null
 sostituita_da: null
 richiede:
@@ -30,17 +30,17 @@ grado: G2
 | --- | --- |
 | Numero | PNT-0332 |
 | Titolo | Interfaccia binaria parametrica dei moduli |
-| Stato | Bozza |
+| Stato | Accettata |
 | Tipo | Standard |
 | Autori | Giacomo Picchiarelli |
 | Creata | 2026-08-11 |
-| Aggiornata | 2026-08-11 |
-| Discussione | — |
+| Aggiornata | 2026-08-30 |
+| Discussione | [#350](https://github.com/gpicchiarelli/TALE/issues/350) |
 | Sostituisce | — |
 | Sostituita da | — |
 | Richiede | PNT-0001, PNT-0002, PNT-0005, PNT-0013, PNT-0318, PNT-0329, PNT-0330, PNT-0331 |
 | Grado | G2 |
-| Stato attuativo | Candidato completo nel prodotto Seed: TALI prodotta, validata e consumata sulla VM; la proposta resta Bozza |
+| Stato attuativo | Accettata; prodotto Seed: TALI v1 parametrica prodotta e consumata sulla VM → uscita 42 |
 
 ## 2. Abstract
 
@@ -187,7 +187,7 @@ Collegamenti: prodotto ↔ `src/seed/talec-interfaccia-moduli.seed`; sorgenti �
 | Accesso fuori intervallo da TALI ostile | Limiti e totale verificati prima di record e stringhe |
 | Due nomi collidono o sono duplicati | Confronto byte per byte e rifiuto quadratico entro 16 record |
 | TALI confusa con un oggetto collegabile | Magia e responsabilità distinte da TALO |
-| Bozze PNT-0329…0331 trattate come canone | Target isolati e stato Bozza invariato |
+| Confondere profilo moduli e canone aritmetico | Target dedicati; stato Accettata nell'indice |
 
 ## 9. Evoluzione e compatibilità
 
@@ -198,8 +198,7 @@ nuova versione. Nessun profilo Accettato viene reinterpretato.
 
 ## 10. Profili
 
-Obbligatoria soltanto per il candidato PNT-0332. Non applicabile ai profili
-Accettati F2–F3km né ai moduli Seed PNT-0009.
+Profilo prodotto dell'interfaccia binaria parametrica TALI v1; distinto dal profilo aritmetico F2–F3km e dal nucleo `talec-funzioni*`.
 
 ## 11. Domande aperte
 

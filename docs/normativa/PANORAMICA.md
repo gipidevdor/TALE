@@ -111,6 +111,9 @@ minimi.
 [PNT-0331](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) è **Accettata**
 ([#350](https://github.com/gpicchiarelli/TALE/issues/350)): interfaccia a due
 simboli.
+[PNT-0332](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) è
+**Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)): TALI
+v1 parametrica.
 
 ## Come usare questa mappa
 

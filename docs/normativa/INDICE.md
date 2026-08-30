@@ -336,7 +336,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0329 | Collegamento separato minimo di due oggetti TALO | Accettata | [PNT-0329-collegamento-due-oggetti-talo.md](proposte/PNT-0329-collegamento-due-oggetti-talo.md) |
 | 0330 | Moduli sorgente minimi con esportazione e uso qualificato | Accettata | [PNT-0330-moduli-sorgente-minimi.md](proposte/PNT-0330-moduli-sorgente-minimi.md) |
 | 0331 | Interfaccia di modulo ordinata con due simboli | Accettata | [PNT-0331-interfaccia-modulo-due-simboli.md](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) |
-| 0332 | Interfaccia binaria parametrica dei moduli | Bozza | [PNT-0332-interfaccia-binaria-parametrica-moduli.md](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) |
+| 0332 | Interfaccia binaria parametrica dei moduli | Accettata | [PNT-0332-interfaccia-binaria-parametrica-moduli.md](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) |
 | 0333 | Codegen e collegamento guidati dall'interfaccia | Bozza | [PNT-0333-codegen-collegamento-guidati-interfaccia.md](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) |
 | 0334 | Importi parametrici guidati da TALI | Bozza | [PNT-0334-importi-parametrici-guidati-tali.md](proposte/PNT-0334-importi-parametrici-guidati-tali.md) |
 | 0335 | Firme nullarie nell'interfaccia TALI | Bozza | [PNT-0335-firme-nullarie-interfaccia-tali.md](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) |
@@ -447,9 +447,10 @@ PNT-0330 è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/3
 moduli sorgente minimi con `modulo`/`esporta`/`usa`.
 PNT-0331 è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
 interfaccia di modulo ordinata con due simboli.
-PNT-0332…0350 sono **Bozze** per
-TALI e oltre. PNT-0332 separa una TALI v1 con tabella parametrica,
-prodotta dalla libreria e consumata dal principale; PNT-0333 rende codegen e
+PNT-0332 è **Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
+interfaccia binaria parametrica TALI v1.
+PNT-0333…0350 sono **Bozze** per
+codegen guidato dall'interfaccia e oltre. PNT-0333 rende codegen e
 linker indipendenti dall'ordine tramite risoluzione per nome; PNT-0334 deriva
 con cicli quantità e layout per uno o due importi; PNT-0335 rende osservabile
 in TALI la distinzione fra firma unaria e nullaria; PNT-0336 aggiunge una

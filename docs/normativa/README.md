@@ -39,7 +39,7 @@ progetto è più utile raggruppare le PNT per responsabilità:
 | Primo compilatore | 0013, 0016–0315 | perimetro `talec` e crescita storica del profilo F |
 | Consolidamento | 0316–0317 | 0316 e 0317 Accettate (#346); profilo consolidato F |
 | Nucleo di controllo | 0318–0328 | 0318–0322 Accettate (#347); 0323–0325 Accettate (#348); 0326–0328 Accettate (#349); profilo `talec-funzioni*` |
-| Nucleo moduli | 0329–0332 | 0329–0331 Accettate (#350); 0332 Bozza; collegamento/moduli minimi |
+| Nucleo moduli | 0329–0332 | 0329–0332 Accettate (#350); collegamento/moduli/TALI minimi |
 
 La [panoramica](PANORAMICA.md) spiega queste famiglie senza ripetere il corpo
 delle proposte.

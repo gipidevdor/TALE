@@ -51,10 +51,10 @@ del nucleo Accettato, invocato con i target Makefile dedicati.
 11. **Doppio prestito** (`T0B1`): due proprietari distinti, puntatori di sola
     lettura in `X0`/`X1`.
 
-Le capacità oltre 0328 restano nei target dedicati; PNT-0329…0331 sono
+Le capacità oltre 0328 restano nei target dedicati; PNT-0329…0332 sono
 **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350))
-(collegamento separato, moduli sorgente, interfaccia a due simboli), fuori dal
-profilo `T0F1`…`T0B1`. La coda 0332+ resta candidata finché non Accettata.
+(nucleo moduli fino a TALI v1), fuori dal profilo `T0F1`…`T0B1`. La coda
+0333+ resta candidata e **fuori** da questo checkpoint.
 
 ## Comandi
 
