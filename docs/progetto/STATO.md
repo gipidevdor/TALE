@@ -47,7 +47,7 @@ essere ancora canone.
 | Grafo a diamante | Canone Accettato; prodotto Seed dedicato | PNT-0339 Accettata, quattro TALO, sette `CALL26`, `matematica` e `calcolo` → `algebra`, VM → 42 |
 | Ordine oggetti indipendente | Canone Accettato; prodotto Seed dedicato | PNT-0340 Accettata, classificazione completa, duplicati/estranei rifiutati, VM → 42 |
 | Pacchetto di oggetti | Canone Accettato; prodotto Seed dedicato | PNT-0341 Accettata, TALP v1, quattro lunghezze validate, VM → 42 |
-| Pacchetto parametrico | Tre profili candidati con un solo parser; non ancora canone | PNT-0342 Bozza, TALP v2 con 2–4 TALO, tre esecuzioni VM → 42 |
+| Pacchetto parametrico | Canone Accettato; prodotto Seed dedicato | PNT-0342 Accettata, TALP v2 con 2–4 TALO, tre esecuzioni VM → 42 |
 | Grafo derivato dai metadati | Piano del diamante candidato ricavato dai TALO; non ancora canone | PNT-0343 Bozza, `SIMBOLI`/`STRINGHE` → ruoli, validazione integrale separata, VM → 42 |
 | Ordinamento topologico | Pianificatore candidato indipendente dai nomi storici; non ancora canone | PNT-0344 Bozza, risoluzione univoca, spareggio lessicografico, cicli rifiutati, VM → 42 |
 | Piano topologico parametrico | Pianificatore candidato unico fino a cinque oggetti; non ancora canone | PNT-0345/0348 Bozza, N=2…5; il caso cinque è attraversato dall'emettitore generale |
@@ -115,9 +115,7 @@ Il deposito non dimostra ancora:
   compatti e una vista immutabile locale limitata a quattro byte e restano Bozze;
 - concorrenza strutturata, che resta legata a una PNT non Accettata;
 - un assemblatore e un collegatore generali per l’intera piattaforma;
-- un sistema di moduli generale: PNT-0329…0341 Accettate chiudono fino a TALP
-  v1; PNT-0342…0349 restano Bozze per TALP parametrico e topologia fino a
-  cinque unità acicliche, pur serializzando fino a sedici record TALI;
+- un sistema di moduli generale: PNT-0329…0342 Accettate chiudono fino a questo varco; PNT-0343…0349 restano Bozze per la coda successiva;
 - l’autocompilazione del compilatore TALE;
 - portabilità oltre Apple Silicon / Mach-O.
 
@@ -155,11 +153,12 @@ nucleo di controllo, aggregati, possesso e prestiti call-scoped
 PNT-0329…0332 sono **Accettate** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)):
 nucleo moduli (collegamento separato, sorgente minimi, due simboli, TALI v1).
 PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
-PNT-0341 è **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)): TALP v1.
-Prossimo varco tipico: PNT-0342 (TALP parametrico). Evidenza:
-`make verifica-pacchetto-oggetti-tale`, `make prova-taleld-pacchetto-oggetti-vm`,
+PNT-0333…0340 sono **Accettate** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)/[#352](https://github.com/gpicchiarelli/TALE/issues/352));
+PNT-0341…0342 sono **Accettate** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)).
+Prossimo varco tipico: PNT-0343 (grafo da metadati). Evidenza:
+`make verifica-pacchetto-parametrico-tale`, `make prova-taleld-pacchetto-parametrico-vm`,
 `make verifica-onda-f-host`.
-Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0342+ qui.
+Niente F3kn; niente merge `talec-funzioni*` → `talec.seed`; niente 0343+ qui.
 
 Le PNT-0318…0358 devono attraversare il processo
 senza anticiparne l'accettazione. La RIM1 minima è ora osservabile, consumata

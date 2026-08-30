@@ -146,6 +146,10 @@ ordine oggetti indipendente.
 **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
 TALP v1.
 
+[PNT-0342](proposte/PNT-0342-pacchetto-talo-parametrico.md) è
+**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+TALP v2 parametrico.
+
 ## Come usare questa mappa
 
 Per una modifica al formato TALO non serve leggere tutte le PNT F3: si parte

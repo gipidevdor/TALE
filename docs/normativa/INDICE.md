@@ -346,7 +346,7 @@ Ultimo aggiornamento: 2026-08-30.
 | 0339 | Grafo a diamante di moduli separati | Accettata | [PNT-0339-grafo-diamante-moduli.md](proposte/PNT-0339-grafo-diamante-moduli.md) |
 | 0340 | Ordine indipendente degli oggetti nel collegamento | Accettata | [PNT-0340-ordine-oggetti-indipendente.md](proposte/PNT-0340-ordine-oggetti-indipendente.md) |
 | 0341 | Pacchetto auto-delimitante di oggetti TALO | Accettata | [PNT-0341-pacchetto-oggetti-talo.md](proposte/PNT-0341-pacchetto-oggetti-talo.md) |
-| 0342 | Pacchetto TALO parametrico per più profili di collegamento | Bozza | [PNT-0342-pacchetto-talo-parametrico.md](proposte/PNT-0342-pacchetto-talo-parametrico.md) |
+| 0342 | Pacchetto TALO parametrico per più profili di collegamento | Accettata | [PNT-0342-pacchetto-talo-parametrico.md](proposte/PNT-0342-pacchetto-talo-parametrico.md) |
 | 0343 | Grafo di collegamento derivato dai metadati TALO | Bozza | [PNT-0343-grafo-derivato-metadati-talo.md](proposte/PNT-0343-grafo-derivato-metadati-talo.md) |
 | 0344 | Ordinamento topologico deterministico del grafo TALO | Bozza | [PNT-0344-ordinamento-topologico-grafo-talo.md](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) |
 | 0345 | Piano topologico parametrico per due–quattro TALO | Bozza | [PNT-0345-piano-topologico-parametrico.md](proposte/PNT-0345-piano-topologico-parametrico.md) |
@@ -467,9 +467,10 @@ PNT-0340 è **Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/3
 ordine indipendente degli oggetti nel collegamento.
 PNT-0341 è **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
 pacchetto auto-delimitante di oggetti TALO (TALP v1).
-PNT-0342…0350 sono **Bozze** per
-TALP parametrico e oltre. PNT-0342 introduce TALP v2 e seleziona per conteggio
-i profili a due, tre e quattro TALO; PNT-0343 ricava i ruoli del diamante da
+PNT-0342 è **Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
+pacchetto TALO parametrico (TALP v2, 2–4).
+PNT-0343…0350 sono **Bozze** per
+grafo da metadati e oltre. PNT-0343 ricava i ruoli del diamante da
 importi e definizioni nelle sezioni `SIMBOLI`/`STRINGHE`; PNT-0344 costruisce
 un piano topologico stabile e rifiuta i cicli; PNT-0345 applica lo stesso piano
 ai conteggi da due a quattro e instrada i tre emettitori verificati; PNT-0346
