@@ -71,6 +71,7 @@ processo normativo cambiano attraverso una PNT secondo
 | Oracoli e controlli di sviluppo | `strumenti/` | Non introdurre una catena prodotto parallela |
 | Politica e materiali di prova | `prove/` | Documentare che cosa dimostra ogni verifica |
 | Automazione del deposito | `.github/` | Mantenere i controlli riproducibili e non cosmetici |
+| Cronologia | `CHANGELOG.md` | Registrare le modifiche rilevanti per chi legge, senza duplicare `STATO.md` |
 
 I percorsi `documentazione/` e `chatgpt/` sono mantenuti per compatibilità e
 materiali storici. I nuovi testi di riferimento appartengono alla struttura
@@ -107,9 +108,11 @@ quali contratti conserva e quali migrazioni richiede.
 3. Aggiungere o aggiornare le prove insieme al comportamento.
 4. Eseguire almeno i controlli pertinenti indicati sotto.
 5. Riesaminare l’intera differenza prima di proporre l’integrazione.
-6. Aprire una richiesta di integrazione collegando le PNT e le questioni
-   interessate; su `main` si preferisce condensare il lavoro in un unico commit
-   coerente al momento dell’integrazione.
+6. Aprire una richiesta di integrazione compilando il
+   [modello](.github/PULL_REQUEST_TEMPLATE.md): collegare le PNT e le
+   questioni interessate e riportare le evidenze ottenute. Su `main` si
+   preferisce condensare il lavoro in un unico commit coerente al momento
+   dell’integrazione.
 
 I nomi dei rami possono seguire le famiglie `feat/`, `fix/`, `docs/` e `pnt/`.
 I commit devono essere piccoli, coerenti e descrittivi. Sono adatti, per esempio:

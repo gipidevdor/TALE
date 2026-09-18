@@ -54,9 +54,9 @@ jobs:
               echo "Vedi [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/${TAG}/CHANGELOG.md)."
               echo
             fi
-            echo "Documentazione normativa: PNT-0000 / PNT-0001."
+            echo "Normativa: PNT-0000, PNT-0001 e indice ufficiale in docs/normativa/INDICE.md."
             echo
-            echo "Nessun artefatto compilatore in questo rilascio finché non esiste \`src/\`."
+            echo "Questo rilascio non contiene binari installabili della catena degli strumenti: il compilatore si esegue dal deposito (vedi README.md)."
             echo
             echo "Licenza: BSD-3-Clause."
           } > "${NOTES_FILE}"

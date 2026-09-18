@@ -1,7 +1,7 @@
 # Panoramica della normativa
 
 Questa pagina è una vista informativa del canone. Serve a trovare le PNT
-pertinenti senza leggere il registro come un’unica sequenza di oltre trecento
+pertinenti senza leggere il registro come un’unica sequenza di quasi cinquecento
 documenti. Lo stato ufficiale resta quello dell’[INDICE](INDICE.md).
 
 ## Nucleo del progetto
@@ -65,118 +65,61 @@ La [guida al profilo](../linguaggio/profilo-aritmetico.md) offre una
 spiegazione leggibile. Il canone corrente resta però distribuito nelle PNT
 Accettate fino a quando un consolidamento non sarà formalmente adottato.
 
+## Estensioni Accettate oltre il profilo aritmetico
+
+Dopo il profilo aritmetico il canone cresce in tre direzioni, tutte Accettate.
+Il consolidamento precede le altre:
+[PNT-0316](proposte/PNT-0316-granularita-consolidamento-pnt.md) adotta il
+criterio di granularità e
+[PNT-0317](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) sostituisce
+PNT-0315/F3km con un profilo aritmetico parametrico
+([#346](https://github.com/gpicchiarelli/TALE/issues/346)).
+
+### Nucleo di controllo (`talec-funzioni*`)
+
+| PNT | Questione | Contratto |
+| --- | --- | --- |
+| [0318](proposte/PNT-0318-funzioni-intere-minime.md)…[0322](proposte/PNT-0322-iterazione-limitata-riduzione.md) | [#347](https://github.com/gpicchiarelli/TALE/issues/347) | procedure intere, legami locali, selezione, controllo e iterazione limitata (`T0F1`…`T0I1`) |
+| [0323](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) | [#348](https://github.com/gpicchiarelli/TALE/issues/348) | coppia indicizzabile (`T0D1`) |
+| [0324](proposte/PNT-0324-vettore-immutabile-nominabile.md) | [#348](https://github.com/gpicchiarelli/TALE/issues/348) | vettore nominabile (`T0A1`) |
+| [0325](proposte/PNT-0325-passaggio-vettore-per-valore.md) | [#348](https://github.com/gpicchiarelli/TALE/issues/348) | passaggio per valore (`T0P1`) |
+| [0326](proposte/PNT-0326-vettore-posseduto-nel-frame.md) | [#349](https://github.com/gpicchiarelli/TALE/issues/349) | possesso nel frame (`T0M1`) |
+| [0327](proposte/PNT-0327-prestito-immutabile-call-scoped.md) | [#349](https://github.com/gpicchiarelli/TALE/issues/349) | prestito immutabile limitato alla chiamata (`T0R1`) |
+| [0328](proposte/PNT-0328-doppio-prestito-immutabile.md) | [#349](https://github.com/gpicchiarelli/TALE/issues/349) | doppio prestito immutabile (`T0B1`) |
+
+### Moduli e collegamento separato
+
+| PNT | Questione | Contratto |
+| --- | --- | --- |
+| [0329](proposte/PNT-0329-collegamento-due-oggetti-talo.md)…[0332](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) | [#350](https://github.com/gpicchiarelli/TALE/issues/350) | collegamento di due TALO, moduli sorgente minimi, interfaccia a due simboli e TALI v1 parametrica |
+| [0333](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md)…[0336](proposte/PNT-0336-firma-binaria-omogenea-tali.md) | [#351](https://github.com/gpicchiarelli/TALE/issues/351) | generazione e collegamento guidati dall’interfaccia, importi parametrici, firme nullarie e binaria |
+| [0337](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md)…[0340](proposte/PNT-0340-ordine-oggetti-indipendente.md) | [#352](https://github.com/gpicchiarelli/TALE/issues/352) | tre moduli, dipendenza transitiva, grafo a diamante e ordine indipendente degli oggetti |
+| [0341](proposte/PNT-0341-pacchetto-oggetti-talo.md)…[0344](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) | [#353](https://github.com/gpicchiarelli/TALE/issues/353) | pacchetti TALP v1 e v2, grafo derivato dai metadati TALO e ordinamento topologico |
+| [0345](proposte/PNT-0345-piano-topologico-parametrico.md)…[0349](proposte/PNT-0349-pacchetto-topologico-cinque-oggetti.md) | [#354](https://github.com/gpicchiarelli/TALE/issues/354) | piano, pacchetto topologico ed emissione generale per due–quattro oggetti e poi cinque |
+
+### Rappresentazione intermedia minima
+
+[PNT-0350](proposte/PNT-0350-rappresentazione-intermedia-minima.md)…
+[PNT-0358](proposte/PNT-0358-diagnostica-rim1-strutturata.md) sono **Accettate**
+([#355](https://github.com/gpicchiarelli/TALE/issues/355)): RIM1 tipizzata,
+sequenze e testo UTF-8 compatti, viste byte con lunghezza verificata, ingresso
+esterno della parte posteriore e diagnostica strutturata TRD1.
+
 ## Proposte aperte
 
-Le PNT non Accettate devono essere considerate separatamente dal canone. Tra
-le aree aperte figurano:
+Le PNT non Accettate devono essere considerate separatamente dal canone. Sono
+in stato **Bozza**:
 
-- concorrenza strutturata;
-- politica di ottimizzazione sull’intero insieme di istruzioni della
-  piattaforma;
-- consolidamento del processo PNT e del profilo aritmetico F.
+| PNT | Area | Che cosa descrivono |
+| --- | --- | --- |
+| [0011](proposte/PNT-0011-concorrenza-strutturata.md) | Concorrenza | compiti strutturati con determinismo osservabile |
+| [0014](proposte/PNT-0014-ottimizzazione-isa-piattaforma.md) | Ottimizzazione | politica sull’intero insieme di istruzioni della piattaforma |
+| [0359](proposte/PNT-0359-nucleo-semantico-dialetti-interoperabili.md)…[0411](proposte/PNT-0411-osservazioni-fase-calcolate-risultati-inoltrati.md) | Nucleo semantico | calcolo funzionale, TALE-0 semantica ([0363](proposte/PNT-0363-tale-zero-semantica-v1.md)), RI generale ([0364](proposte/PNT-0364-ri-generale-a-blocchi-v1.md)), prodotti, somme, risultati e osservazioni di fase |
+| [0412](proposte/PNT-0412-ingresso-sorgente-esterno-catena-rim1.md)…[0479](proposte/PNT-0479-verifiche-binarie-comando-unificato.md) | Comando unificato | ingresso sorgente esterno e [comando unico](proposte/PNT-0414-ingresso-unificato-del-compilatore.md) da uno a quattro file `.tale` fino al Mach-O, con moduli e parte anteriore composta |
 
-[PNT-0316](proposte/PNT-0316-granularita-consolidamento-pnt.md) e
-[PNT-0317](proposte/PNT-0317-profilo-aritmetico-talec-consolidato.md) sono
-**Accettate** ([#346](https://github.com/gpicchiarelli/TALE/issues/346)):
-unità normative più significative, criterio di fase, e profilo aritmetico
-parametrico che sostituisce formalmente PNT-0315/F3km.
-[PNT-0318](proposte/PNT-0318-funzioni-intere-minime.md)…
-[PNT-0322](proposte/PNT-0322-iterazione-limitata-riduzione.md) sono **Accettate**
-([#347](https://github.com/gpicchiarelli/TALE/issues/347)): nucleo di controllo
-(`T0F1`…`T0I1`) nel profilo prodotto nominato `talec-funzioni*`.
-[PNT-0323](proposte/PNT-0323-coppia-indicizzabile-totalizzata.md) è **Accettata**
-([#348](https://github.com/gpicchiarelli/TALE/issues/348)): coppia indicizzabile
-`T0D1` nello stesso profilo.
-[PNT-0324](proposte/PNT-0324-vettore-immutabile-nominabile.md) è **Accettata**
-([#348](https://github.com/gpicchiarelli/TALE/issues/348)): vettore nominabile
-`T0A1`.
-[PNT-0325](proposte/PNT-0325-passaggio-vettore-per-valore.md) è **Accettata**
-([#348](https://github.com/gpicchiarelli/TALE/issues/348)): passaggio per valore
-`T0P1`.
-[PNT-0326](proposte/PNT-0326-vettore-posseduto-nel-frame.md) è **Accettata**
-([#349](https://github.com/gpicchiarelli/TALE/issues/349)): possesso nel frame
-`T0M1`.
-[PNT-0327](proposte/PNT-0327-prestito-immutabile-call-scoped.md) è **Accettata**
-([#349](https://github.com/gpicchiarelli/TALE/issues/349)): prestito call-scoped
-`T0R1`.
-[PNT-0328](proposte/PNT-0328-doppio-prestito-immutabile.md) è **Accettata**
-([#349](https://github.com/gpicchiarelli/TALE/issues/349)): doppio prestito
-`T0B1`.
-[PNT-0329](proposte/PNT-0329-collegamento-due-oggetti-talo.md) è **Accettata**
-([#350](https://github.com/gpicchiarelli/TALE/issues/350)): collegamento
-separato minimo di due TALO.
-[PNT-0330](proposte/PNT-0330-moduli-sorgente-minimi.md) è **Accettata**
-([#350](https://github.com/gpicchiarelli/TALE/issues/350)): moduli sorgente
-minimi.
-[PNT-0331](proposte/PNT-0331-interfaccia-modulo-due-simboli.md) è **Accettata**
-([#350](https://github.com/gpicchiarelli/TALE/issues/350)): interfaccia a due
-simboli.
-[PNT-0332](proposte/PNT-0332-interfaccia-binaria-parametrica-moduli.md) è
-**Accettata** ([#350](https://github.com/gpicchiarelli/TALE/issues/350)): TALI
-v1 parametrica.
-[PNT-0333](proposte/PNT-0333-codegen-collegamento-guidati-interfaccia.md) è
-**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
-codegen e collegamento guidati dall'interfaccia.
-[PNT-0334](proposte/PNT-0334-importi-parametrici-guidati-tali.md) è
-**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
-importi parametrici guidati da TALI.
-[PNT-0335](proposte/PNT-0335-firme-nullarie-interfaccia-tali.md) è
-**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
-firme nullarie TALI.
-[PNT-0336](proposte/PNT-0336-firma-binaria-omogenea-tali.md) è
-**Accettata** ([#351](https://github.com/gpicchiarelli/TALE/issues/351)):
-firma binaria omogenea TALI.
-[PNT-0337](proposte/PNT-0337-collegamento-tre-moduli-due-interfacce.md) è
-**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
-tre moduli / due TALI.
-
-[PNT-0338](proposte/PNT-0338-dipendenza-transitiva-moduli.md) è
-**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
-dipendenza transitiva.
-
-[PNT-0339](proposte/PNT-0339-grafo-diamante-moduli.md) è
-**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
-grafo a diamante.
-
-[PNT-0340](proposte/PNT-0340-ordine-oggetti-indipendente.md) è
-**Accettata** ([#352](https://github.com/gpicchiarelli/TALE/issues/352)):
-ordine oggetti indipendente.
-
-[PNT-0341](proposte/PNT-0341-pacchetto-oggetti-talo.md) è
-**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
-TALP v1.
-
-[PNT-0342](proposte/PNT-0342-pacchetto-talo-parametrico.md) è
-**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
-TALP v2 parametrico.
-
-[PNT-0343](proposte/PNT-0343-grafo-derivato-metadati-talo.md) è
-**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
-grafo da metadati TALO.
-
-[PNT-0344](proposte/PNT-0344-ordinamento-topologico-grafo-talo.md) è
-**Accettata** ([#353](https://github.com/gpicchiarelli/TALE/issues/353)):
-ordinamento topologico.
-
-[PNT-0345](proposte/PNT-0345-piano-topologico-parametrico.md) è
-**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
-piano topologico N=2…4.
-
-[PNT-0346](proposte/PNT-0346-pacchetto-talo-topologico.md) è
-**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
-pacchetto topologico N=2…4.
-
-[PNT-0347](proposte/PNT-0347-emissione-generale-grafo-talo.md) è
-**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
-emissione generale N=2…4.
-
-[PNT-0348](proposte/PNT-0348-grafo-talo-cinque-oggetti.md) è
-**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
-emissione N=5.
-
-[PNT-0349](proposte/PNT-0349-pacchetto-topologico-cinque-oggetti.md) è
-**Accettata** ([#354](https://github.com/gpicchiarelli/TALE/issues/354)):
-pacchetto topologico N=5.
+Una Bozza può possedere già un prototipo e prove verdi senza per questo
+vincolare il progetto. Lo stato di attuazione di ciascuna è in
+[`STATO.md`](../progetto/STATO.md).
 
 ## Come usare questa mappa
 

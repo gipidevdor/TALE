@@ -29,26 +29,22 @@ pubblico debbano esporre:
    `talec-funzioni*` (profilo canone nominato; non fuso in `talec.seed` per
    limiti di abbassamento).
 
-Le PNT-0412 e PNT-0413 **Bozze** mantengono ingressi espliciti soltanto come
-riferimenti di sviluppo. PNT-0414 li fonde nel comando candidato
-`talec sorgente.tale -o programma`: non esiste `--profilo`, e una parte
-anteriore Seed sceglie la forma minima sufficiente. PNT-0415…0426 fanno
-convergere sulla RIG1 la prima composizione, diciotto grafi funzionali scalari,
-due legami dipendenti nel quarto, iterazione finita nel quinto, accesso
-totalizzato alla coppia nel sesto, un vettore binario nominato nel settimo,
-tre descrittori compatti da uno a tre elementi, lo stesso vettore conservato
-nella visita dinamica nell'ottavo e il controllo con unione tipata;
-l'undicesimo grafo passa il descrittore per valore a una
-procedura, due conservano il vettore da quattro membri in una cella posseduta
-del frame, tre lo prestano singolarmente e gli ultimi due correlano proprietari
-distinti senza copiarli né farne fuggire gli indirizzi. PNT-0427 **Bozza**
-estende lo stesso comando alla forma
-`talec libreria.tale principale.tale -o programma`: le unità sono convalidate
-separatamente e il legame qualificato produce una RIG1 ordinaria, senza
-selettori di profilo. Le quindici classi storiche restano un ripiego RIM1
-interno; interfacce multi-simbolo e grafi modulari non sono ancora fusi.
-Nessuna di queste Bozze modifica il canone Accettato
-`0…9` o introduce un nuovo profilo.
+Le PNT-0412…0479 **Bozze** riuniscono gli ingressi storici in un solo comando
+candidato, `talec sorgente.tale -o programma` (PNT-0414), che accetta anche da
+due a quattro file, per esempio `talec libreria.tale principale.tale -o
+programma`. Non esiste `--profilo`: una parte anteriore Seed sceglie la forma
+minima sufficiente.
+
+Le forme accettate convergono sulla catena `TALE → T0Z1 → RIG1`: grafi
+funzionali scalari, iterazione finita, coppie, vettori compatti, possesso,
+prestiti immutabili, osservatori e verificatori con risultati strutturati. Le
+quindici classi storiche restano un ripiego RIM1 interno. Nella stessa
+invocazione i moduli producono TALI, TALO e un pacchetto TALP v2, con
+collegamento per nome. Il quadro completo delle capacità è in
+[`STATO.md`](../progetto/STATO.md).
+
+Nessuna di queste Bozze modifica il canone Accettato (RIM1 `0…9`) né
+introduce un nuovo profilo.
 
 Le sigle storiche F2, F3a, …, F3km designano tappe cumulative di accettazione
 e prova del solo profilo aritmetico; non sono modalità che l’utente debba

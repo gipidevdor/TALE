@@ -11,10 +11,12 @@ authors:
 repository-code: "https://github.com/gpicchiarelli/TALE"
 url: "https://github.com/gpicchiarelli/TALE"
 abstract: >-
-  TALE è un linguaggio di programmazione nativo italiano, compilato e
-  staticamente tipizzato, memory-safe, con catena di compilazione autonoma
-  verso AArch64 / Mach-O (TALE → TALE-0 → RI → AArch64 → TALO → Mach-O).
-  In fase fondativa: normativa PNT e infrastruttura repository.
+  TALE è un progetto di linguaggio di programmazione nativo in italiano
+  tecnico normato, compilato, staticamente tipizzato e sicuro rispetto alla
+  memoria, con catena di compilazione autonoma verso AArch64 / Mach-O
+  (TALE → TALE-0 → RI → AArch64 → TALO → Mach-O). Il deposito contiene la
+  normativa (PNT), la catena di avvio, la macchina Seed e un primo compilatore
+  `talec` su profili ristretti; il linguaggio completo non è ancora attuato.
 keywords:
   - TALE
   - programming-language

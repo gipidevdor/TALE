@@ -55,8 +55,9 @@ metodo ha permesso di dimostrare realmente la produzione di un Mach-O che
 termina con codice `42`, invece di limitarsi a descrivere una futura catena di strumenti.
 Ha anche prodotto una frammentazione eccessiva delle PNT del profilo F: una
 variazione del numero di operandi è stata spesso registrata come nuova
-proposta. Le bozze di consolidamento presenti nell’indice affrontano questa
-deriva senza modificare retroattivamente il canone.
+proposta. PNT-0316 e PNT-0317, Accettate, affrontano questa deriva: la prima
+fissa il criterio di granularità, la seconda consolida il profilo aritmetico
+senza riscrivere retroattivamente il canone storico.
 
 L’obiettivo della nuova organizzazione è conservare la precisione delle prove
 e recuperare la leggibilità concettuale. Una capacità parametrica deve essere

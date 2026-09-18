@@ -1,5 +1,5 @@
 name: Segnalazione bug
-description: Problema osservato nel progetto TALE (docs, tooling, futuro compilatore)
+description: Errore o incoerenza osservati in documentazione, strumenti, prove o compilatore
 title: "[bug] "
 labels: ["bug"]
 assignees:
@@ -8,12 +8,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Grazie per la segnalazione. Per vulnerabilità di sicurezza usa [SECURITY.md](../SECURITY.md), non questo form.
+        Grazie per la segnalazione. Per vulnerabilità di sicurezza usa [SECURITY.md](https://github.com/gpicchiarelli/TALE/blob/main/SECURITY.md), non questo modulo.
   - type: textarea
     id: descrizione
     attributes:
       label: Descrizione
-      description: Cosa non funziona o cosa è inconsistente?
+      description: Che cosa non funziona o che cosa è incoerente?
     validations:
       required: true
   - type: textarea
@@ -39,9 +39,10 @@ body:
       label: Area
       options:
         - Documentazione
-        - CI / tooling
         - Normativa (PNT)
-        - Compilatore (futuro)
+        - Compilatore (`talec`) e catena di avvio
+        - Strumenti, oracoli e prove
+        - CI e automazione del deposito
         - Altro
     validations:
       required: true
@@ -49,8 +50,8 @@ body:
     id: ambiente
     attributes:
       label: Ambiente
-      description: OS, commit/branch
-      placeholder: "macOS 15, commit abc1234, branch main"
+      description: Sistema operativo, architettura, commit e ramo
+      placeholder: "macOS 15 arm64, commit abc1234, ramo main"
   - type: textarea
     id: note
     attributes:

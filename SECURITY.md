@@ -35,8 +35,9 @@ Non aprire issue ordinarie per vulnerabilità sfruttabili.
 ## Tempi di risposta
 
 Obiettivo: riconoscimento entro **7 giorni** lavorativi e piano di mitigazione
-proporzionato alla gravità. Non è ancora pubblicata una policy CVE pubblica
-(progetto in fase fondativa / pre-compilatore).
+proporzionato alla gravità. Il progetto non pubblica ancora rilasci versionati
+della catena degli strumenti e non ha una politica pubblica per gli
+identificativi CVE.
 
 ## Segreti e accesso
 
@@ -45,6 +46,9 @@ ruotare immediatamente i segreti e avvisare i maintainer.
 
 ## Catena di fornitura
 
-Sono previsti (quando Actions è disponibile): CodeQL, Dependency Review,
-OpenSSF Scorecard. SBOM e attestazioni sugli artefatti saranno valutati quando
-esisterà una toolchain rilasciabile — vedi [docs/RELEASE.md](docs/RELEASE.md).
+Sono configurati in [`.github/workflows/`](.github/workflows/): CodeQL
+(Python e GitHub Actions), Dependency Review sulle richieste di integrazione e
+OpenSSF Scorecard. Dependabot aggiorna settimanalmente le azioni GitHub
+([`.github/dependabot.yml`](.github/dependabot.yml)). SBOM e attestazioni sugli
+artefatti saranno valutati quando esisterà una catena di strumenti
+rilasciabile: vedi [`docs/RELEASE.md`](docs/RELEASE.md).

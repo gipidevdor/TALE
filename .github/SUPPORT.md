@@ -1,24 +1,31 @@
 # Supporto — TALE
 
-Grazie per l’interesse al progetto.
+Grazie per l’interesse al progetto. Il deposito è privato: le segnalazioni sono
+gestite dalle persone che vi hanno accesso.
 
 ## Dove chiedere
 
 | Bisogno | Dove |
 | --- | --- |
-| Bug / inconsistenza docs o tooling | [Issue — Bug](https://github.com/gpicchiarelli/TALE/issues/new?template=bug.yml) |
-| Nuova feature / evoluzione | [Issue — Feature](https://github.com/gpicchiarelli/TALE/issues/new?template=feature.yml) |
-| Proposta normativa (PNT) | [Issue — PNT](https://github.com/gpicchiarelli/TALE/issues/new?template=pnt.yml) e [`docs/normativa/`](../docs/normativa/README.md) |
-| Discussione generale | [Discussions](https://github.com/gpicchiarelli/TALE/discussions) (se abilitate) |
-| Vulnerabilità | [SECURITY.md](../SECURITY.md) — **non** aprire issue ordinarie |
-| Contributi | [CONTRIBUTING.md](../CONTRIBUTING.md) |
+| Errore o incoerenza in documentazione, strumenti o compilatore | [Questione — Segnalazione bug](https://github.com/gpicchiarelli/TALE/issues/new?template=bug.yml) |
+| Evoluzione di strumenti, documentazione o infrastruttura | [Questione — Richiesta feature](https://github.com/gpicchiarelli/TALE/issues/new?template=feature.yml) |
+| Decisione su linguaggio, formati o catena degli strumenti | [Questione — Proposta normativa](https://github.com/gpicchiarelli/TALE/issues/new?template=pnt.yml) e [`docs/normativa/`](../docs/normativa/README.md) |
+| Capire lo stato del progetto | [`docs/progetto/STATO.md`](../docs/progetto/STATO.md) |
+| Vulnerabilità | [`SECURITY.md`](../SECURITY.md) — **non** aprire questioni ordinarie |
+| Contribuire | [`CONTRIBUTING.md`](../CONTRIBUTING.md) |
 
-## Cosa non è ancora disponibile
+Le GitHub Discussions e la wiki non sono abilitate: la documentazione vive in
+[`docs/`](../docs/README.md) e le richieste passano dalle questioni.
 
-- Compilatore / toolchain eseguibile nel repository (`src/` assente).
-- Pacchetti installabili o binari ufficiali oltre a eventuali tag docs-only.
-- Wiki GitHub (disabilitata: la documentazione vive in `docs/`).
+## Che cosa non è ancora disponibile
 
-## Contatto maintainer
+- Un compilatore TALE completo. Esistono la catena di avvio, la macchina Seed
+  e un primo `talec` su profili ristretti; il perimetro reale è descritto in
+  [`docs/progetto/STATO.md`](../docs/progetto/STATO.md).
+- Pacchetti installabili, binari ufficiali o release versionate della catena
+  degli strumenti. Vedi [`docs/RELEASE.md`](../docs/RELEASE.md).
+- Esecuzione dei binari Mach-O fuori da macOS su Apple Silicon.
 
-Owner: [@gpicchiarelli](https://github.com/gpicchiarelli).
+## Contatto
+
+Responsabile del progetto: [@gpicchiarelli](https://github.com/gpicchiarelli).

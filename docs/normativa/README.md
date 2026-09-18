@@ -40,7 +40,10 @@ progetto è più utile raggruppare le PNT per responsabilità:
 | Consolidamento | 0316–0317 | 0316 e 0317 Accettate (#346); profilo consolidato F |
 | Nucleo di controllo | 0318–0328 | 0318–0322 Accettate (#347); 0323–0325 Accettate (#348); 0326–0328 Accettate (#349); profilo `talec-funzioni*` |
 | Nucleo moduli | 0329–0332 | 0329–0332 Accettate (#350); collegamento/moduli/TALI minimi |
-| Moduli avanzati | 0333–0349 | 0333–0349 Accettate (#351–#354); stop pre-0350 |
+| Moduli avanzati | 0333–0349 | 0333–0349 Accettate (#351–#354); TALP, grafo derivato dai metadati e piano topologico fino a cinque oggetti |
+| Rappresentazione intermedia minima | 0350–0358 | 0350–0358 Accettate (#355); RIM1, sequenze e viste byte, ingresso esterno e diagnostica TRD1 |
+| Nucleo semantico e RI generale | 0359–0411 | **Bozze**; TALE-0 semantica (T0Z1), RI generale (RIG1), prodotti, somme, risultati e osservazioni di fase |
+| Comando unificato | 0412–0479 | **Bozze**; un solo comando da uno a quattro file `.tale` fino al Mach-O, con moduli e parte anteriore composta |
 
 La [panoramica](PANORAMICA.md) spiega queste famiglie senza ripetere il corpo
 delle proposte.

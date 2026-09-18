@@ -1,5 +1,5 @@
 name: Richiesta feature
-description: Evoluzione del linguaggio, della toolchain o dell’infrastruttura (non normativa formale)
+description: Evoluzione degli strumenti, della documentazione o dell’infrastruttura (non normativa formale)
 title: "[feat] "
 labels: ["enhancement"]
 assignees:
@@ -8,7 +8,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Per decisioni di linguaggio/toolchain che richiedono una **PNT**, usa il form «Proposta normativa».
+        Per decisioni su linguaggio, formati o catena degli strumenti, che richiedono una **PNT**, usa il modulo «Proposta normativa».
   - type: textarea
     id: sintesi
     attributes:
@@ -35,9 +35,10 @@ body:
     attributes:
       label: Ambito
       options:
-        - Documentazione / DX
-        - CI / repository
-        - Toolchain / compilatore (futuro)
+        - Documentazione ed esperienza d’uso
+        - CI e automazione del deposito
+        - Strumenti, oracoli e prove
+        - Compilatore (`talec`) e catena di avvio
         - Altro
     validations:
       required: true

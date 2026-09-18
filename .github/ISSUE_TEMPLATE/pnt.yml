@@ -10,6 +10,8 @@ body:
       value: |
         Leggere [PNT-0000](https://github.com/gpicchiarelli/TALE/blob/main/docs/normativa/proposte/PNT-0000-processo.md)
         e [INDICE.md](https://github.com/gpicchiarelli/TALE/blob/main/docs/normativa/INDICE.md) prima di aprire.
+        Il criterio di granularità è in [PNT-0316](https://github.com/gpicchiarelli/TALE/blob/main/docs/normativa/proposte/PNT-0316-granularita-consolidamento-pnt.md):
+        una PNT è una decisione autonoma, non un singolo caso di una regola già parametrica.
   - type: textarea
     id: sintesi
     attributes:
@@ -21,8 +23,8 @@ body:
     id: numero
     attributes:
       label: Numero PNT previsto
-      description: Es. 0005 (o “da assegnare”)
-      placeholder: "0005"
+      description: Primo numero libero nell’indice (o “da assegnare”)
+      placeholder: "da assegnare"
   - type: dropdown
     id: tipo
     attributes:
@@ -51,10 +53,10 @@ body:
     id: impatto
     attributes:
       label: Impatto
-      description: Linguaggio, toolchain, documentazione, compatibilità con PNT accettate
+      description: Linguaggio, catena degli strumenti, documentazione, compatibilità con PNT Accettate
       value: |
         - Linguaggio / sintassi / semantica:
-        - Toolchain (AArch64 / Mach-O):
+        - Catena degli strumenti (AArch64 / Mach-O):
         - Documentazione / profili:
         - Compatibilità con PNT accettate:
     validations:

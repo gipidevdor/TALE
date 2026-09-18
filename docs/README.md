@@ -58,6 +58,18 @@ ufficiale, tutte le proposte e i vettori di conformità.
   [PROMPT-DEPOSITO](chatgpt/PROMPT-DEPOSITO.md).
 - [`RELEASE.md`](RELEASE.md) descrive la politica di rilascio.
 
+## Deposito e collaborazione
+
+| Documento | Contenuto |
+| --- | --- |
+| [`../README.md`](../README.md) | Presentazione, stato in breve e prime prove |
+| [`../CONTRIBUTING.md`](../CONTRIBUTING.md) | Come contribuire e quali verifiche eseguire |
+| [`../CODE_OF_CONDUCT.md`](../CODE_OF_CONDUCT.md) | Codice di condotta |
+| [`../SECURITY.md`](../SECURITY.md) | Segnalazione delle vulnerabilità |
+| [`../.github/SUPPORT.md`](../.github/SUPPORT.md) | Dove chiedere supporto |
+| [`../CHANGELOG.md`](../CHANGELOG.md) | Cronologia delle modifiche rilevanti |
+| [`../CITATION.cff`](../CITATION.cff) | Come citare TALE |
+
 ## Alberi storici e ausiliari
 
 [`../documentazione/`](../documentazione/README.md) e
