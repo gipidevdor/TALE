@@ -1,0 +1,10 @@
+# Catalogo negativo — F3dz (PNT-0146 Accettata).
+- file: f3dz-trentaduesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentaduesimo nome non bound
+- file: f3dz-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3dz-senza-trentaduesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trentuno operandi

@@ -1,0 +1,3 @@
+funzione principale() restituisce Intero.
+sia dati: Vettore = vettore(19, 42).
+restituisce elemento(dati, 1, 0).

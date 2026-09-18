@@ -1,0 +1,5 @@
+# Payload CODICE TALO — exit 42 (PNT-0003 §5.5)
+# 12 byte little-endian: MOVZ X0,#42 ; MOVZ X16,#1 ; SVC #0x80
+40 05 80 D2
+30 00 80 D2
+01 10 00 D4

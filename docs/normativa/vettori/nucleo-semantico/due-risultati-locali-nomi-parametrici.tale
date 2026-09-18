@@ -1,0 +1,8 @@
+funzione primaProva() restituisce RisultatoIntero.
+restituisce errore(7).
+funzione secondaProva() restituisce RisultatoIntero.
+restituisce successo(42).
+funzione principale() restituisce Intero.
+sia primo: RisultatoIntero = primaProva().
+sia secondo: RisultatoIntero = secondaProva().
+restituisce recupera(primo, recupera(secondo, 24)).

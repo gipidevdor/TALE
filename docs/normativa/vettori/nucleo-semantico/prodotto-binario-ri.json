@@ -1,0 +1,26 @@
+{
+  "formato": "RI-generale-v1",
+  "procedure": [
+    {
+      "blocchi": [
+        {
+          "istruzioni": [
+            {"destinazione": "%0", "operazione": "costante", "tipo": "Intero", "valore": 20},
+            {"destinazione": "%1", "operazione": "costante", "tipo": "Intero", "valore": 22},
+            {"destinazione": "%2", "operandi": ["%0", "%1"], "operazione": "forma_prodotto", "tipo": "Prodotto[Intero,Intero]"},
+            {"destinazione": "%3", "indice": 0, "operando": "%2", "operazione": "componente_prodotto", "tipo": "Intero"},
+            {"destinazione": "%4", "indice": 1, "operando": "%2", "operazione": "componente_prodotto", "tipo": "Intero"},
+            {"destinazione": "%5", "operandi": ["%3", "%4"], "operazione": "somma", "tipo": "Intero"},
+            {"operazione": "restituisci", "valore": "%5"}
+          ],
+          "nome": "ingresso"
+        }
+      ],
+      "categoria": "funzione",
+      "effetti": [],
+      "nome": "principale",
+      "parametri": [],
+      "risultato": "Intero"
+    }
+  ]
+}

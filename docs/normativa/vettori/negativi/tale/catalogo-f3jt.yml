@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3jt (PNT-0296 Accettata).
+- file: f3jt-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3jt-senza-settantesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3jt richiede settanta operandi (sessantanove = F3jp)
+- file: f3jt-settantesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3jt ammette solo letterali (nome = F3ju+)

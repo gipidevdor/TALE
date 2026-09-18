@@ -1,0 +1,4 @@
+procedura scegli(a: Intero, b: Intero) restituisce Intero.
+restituisce se a uguale b allora 42 altrimenti 0.
+procedura principale() restituisce Intero.
+restituisce scegli(7, 7).

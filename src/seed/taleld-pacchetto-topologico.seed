@@ -1,0 +1,73 @@
+# taleld-pacchetto-topologico.seed — prodotto canonico PNT-0346/0349 (Accettate).
+# Integra il contenitore TALP v2 con il piano topologico parametrico fino a
+# cinque oggetti.
+
+procedura AvanzaPacchettoTopologico(posizione: Naturale64, lunghezza: Naturale64, totale: Naturale64) restituisce Naturale64.
+  se posizione maggiore totale; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se lunghezza maggiore totale meno posizione; allora restituisce 0.; altrimenti restituisce posizione più lunghezza.
+
+procedura AnalizzaPacchettoTopologico(pacchetto: Elenco[Byte], dimensione: Naturale64, emette: Naturale64) restituisce Elenco[Byte].
+  se dimensione minore 16; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se pacchetto[0] diverso 84; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[1] diverso 65; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[2] diverso 76; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[3] diverso 80; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[4] diverso 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[5] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia quanti: Naturale64 = pacchetto[6].
+  se quanti minore 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 5; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[7] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia intestazione: Naturale64 = 8 più (quanti per 4).
+  se intestazione maggiore dimensione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  se n0 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se n1 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 2; allora sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).; altrimenti sia n2: Naturale64 = 0.
+  se quanti maggiore 3; allora sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).; altrimenti sia n3: Naturale64 = 0.
+  se quanti maggiore 4; allora sia n4: Naturale64 = Leggi32Funzioni(pacchetto, 24).; altrimenti sia n4: Naturale64 = 0.
+  se quanti maggiore 2; allora sia attivo2: Naturale64 = n2.; altrimenti sia attivo2: Naturale64 = 1.
+  se attivo2 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 3; allora sia attivo3: Naturale64 = n3.; altrimenti sia attivo3: Naturale64 = 1.
+  se attivo3 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 4; allora sia attivo4: Naturale64 = n4.; altrimenti sia attivo4: Naturale64 = 1.
+  se attivo4 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = intestazione.
+  sia p1: Naturale64 = AvanzaPacchettoTopologico(p0, n0, dimensione).
+  se p1 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia p2: Naturale64 = AvanzaPacchettoTopologico(p1, n1, dimensione).
+  se p2 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 2; allora sia p3: Naturale64 = AvanzaPacchettoTopologico(p2, n2, dimensione).; altrimenti sia p3: Naturale64 = p2.
+  se p3 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 3; allora sia p4: Naturale64 = AvanzaPacchettoTopologico(p3, n3, dimensione).; altrimenti sia p4: Naturale64 = p3.
+  se p4 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 4; allora sia fine: Naturale64 = AvanzaPacchettoTopologico(p4, n4, dimensione).; altrimenti sia fine: Naturale64 = p4.
+  se fine diverso dimensione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  se quanti maggiore 2; allora sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).; altrimenti sia o2: Elenco[Byte] = [].
+  se quanti maggiore 3; allora sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).; altrimenti sia o3: Elenco[Byte] = [].
+  se quanti maggiore 4; allora sia o4: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p4, n4).; altrimenti sia o4: Elenco[Byte] = [].
+  se emette uguale 0; allora restituisce PianoTopologicoParametrico(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4).; altrimenti restituisce TaleldEmissioneGenerale(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4).
+
+procedura PianoPacchettoTopologico(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Elenco[Byte].
+  restituisce AnalizzaPacchettoTopologico(pacchetto, dimensione, 0).
+
+procedura TaleldPacchettoTopologico(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Elenco[Byte].
+  restituisce AnalizzaPacchettoTopologico(pacchetto, dimensione, 1).
+
+procedura TaleldPacchettoTopologicoDueCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoTopologico(PacchettoParametricoDueCanone(), 450).
+
+procedura TaleldPacchettoTopologicoTreCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoTopologico(PacchettoParametricoTreCanone(), 677).
+
+procedura TaleldPacchettoTopologicoCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoTopologico(PacchettoParametricoQuattroCanone(), 1144).
+
+procedura PacchettoTopologicoCinqueCanone() restituisce Elenco[Byte].
+  restituisce [84,65,76,80,2,0,5,0] più Pack32Funzioni(367) più Pack32Funzioni(327) più Pack32Funzioni(173) più Pack32Funzioni(303) più Pack32Funzioni(171) più TalecModuloPrincipaleCinqueCanone() più TalecModuloCalcoloDiamanteCanone() più TalecModuloAlgebraTreCanone() più TalecModuloMatematicaTransitivaCanone() più TalecModuloIdentitaCinqueCanone().
+
+procedura TaleldPacchettoTopologicoCinqueCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoTopologico(PacchettoTopologicoCinqueCanone(), 1369).

@@ -1,0 +1,10 @@
+funzione incrementa(valore: Intero) restituisce Intero.
+restituisce valore più 1.
+funzione aumenta(valore: Intero) restituisce Intero.
+restituisce valore più 3.
+funzione raddoppia(valore: Intero) restituisce Intero.
+restituisce valore per 2.
+funzione scegli(valore: Intero, selettore: Intero) restituisce Intero.
+restituisce se selettore uguale 0 allora aumenta(valore) altrimenti raddoppia(valore).
+funzione principale() restituisce Intero.
+restituisce scegli(incrementa(20), 1).

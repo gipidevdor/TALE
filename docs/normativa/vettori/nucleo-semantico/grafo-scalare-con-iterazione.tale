@@ -1,0 +1,4 @@
+funzione principale() restituisce Intero.
+itera i da 0 fino 7 con totale: Intero = 21.
+prosegue totale più i.
+fine.

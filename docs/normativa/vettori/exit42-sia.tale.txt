@@ -1,0 +1,4 @@
+; exit42-sia.tale.txt — programma canone F3a (PNT-0017 Accettata)
+; Binding immutabile + restituisce su nome; abbassa a exit42.a64.txt / TALO `_inizio`.
+sia uscita: Intero = 42.
+restituisce uscita.

@@ -1,0 +1,223 @@
+# taleld-ordinamento-topologico.seed — attuato secondo PNT-0344 (Accettata).
+# Costruisce un piano deterministico dalle dipendenze dei simboli TALO.
+
+procedura BaseSimboliTopologico(talo: Elenco[Byte]) restituisce Naturale64.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  sia ds: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 2) meno 1.
+  restituisce Leggi64Funzioni(talo, ds più 8).
+
+procedura BaseStringheTopologico(talo: Elenco[Byte]) restituisce Naturale64.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  sia dt: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 4) meno 1.
+  restituisce Leggi64Funzioni(talo, dt più 8).
+
+procedura DimensioneStringheTopologico(talo: Elenco[Byte]) restituisce Naturale64.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  sia dt: Naturale64 = DescrittoreSezioneMetadati(talo, sezioni, 4) meno 1.
+  restituisce Leggi64Funzioni(talo, dt più 16).
+
+procedura BaseRecordTopologico(talo: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  restituisce BaseSimboliTopologico(talo) più (indice per 24).
+
+procedura NomeSimboloValidoTopologico(talo: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  sia record: Naturale64 = BaseRecordTopologico(talo, indice).
+  sia nome: Naturale64 = Leggi32Funzioni(talo, record).
+  sia dim: Naturale64 = DimensioneStringheTopologico(talo).
+  se nome uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se nome maggiore dim meno 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia base: Naturale64 = BaseStringheTopologico(talo).
+  sia i: Naturale64 = nome.
+  mentre i minore dim; ripeti
+    se talo[base più i] uguale 0; allora restituisce 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura StatoSimboloValidoTopologico(talo: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  sia record: Naturale64 = BaseRecordTopologico(talo, indice).
+  sia sezione: Naturale64 = Leggi32Funzioni(talo, record più 4).
+  sia legame: Naturale64 = Leggi32Funzioni(talo, record più 16).
+  sia importato: Naturale64 = ImportatoMetadati(sezione, legame).
+  sia definito: Naturale64 = DefinitoMetadati(sezione, legame).
+  se importato più definito diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ValidaSimboliTopologici(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se ValidaMetadatiTalo(talo, n) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  sia quanti: Naturale64 = QuantiSimboliMetadati(talo).
+  sia i: Naturale64 = 0.
+  sia definizioni: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    se NomeSimboloValidoTopologico(talo, i) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se StatoSimboloValidoTopologico(talo, i) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    sia record: Naturale64 = BaseRecordTopologico(talo, i).
+    sia definito: Naturale64 = DefinitoMetadati(Leggi32Funzioni(talo, record più 4), Leggi32Funzioni(talo, record più 16)).
+    sia definizioni: Naturale64 = definizioni più definito.
+    sia i: Naturale64 = i più 1.
+  .
+  se definizioni diverso 1; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura IndiceDefinizioneTopologico(talo: Elenco[Byte]) restituisce Naturale64.
+  sia quanti: Naturale64 = QuantiSimboliMetadati(talo).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = BaseRecordTopologico(talo, i).
+    se DefinitoMetadati(Leggi32Funzioni(talo, record più 4), Leggi32Funzioni(talo, record più 16)) uguale 1; allora restituisce i.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura UgualeNomeSimboliTopologico(a: Elenco[Byte], ia: Naturale64, b: Elenco[Byte], ib: Naturale64) restituisce Naturale64.
+  sia ra: Naturale64 = BaseRecordTopologico(a, ia).
+  sia rb: Naturale64 = BaseRecordTopologico(b, ib).
+  sia pa: Naturale64 = BaseStringheTopologico(a) più Leggi32Funzioni(a, ra).
+  sia pb: Naturale64 = BaseStringheTopologico(b) più Leggi32Funzioni(b, rb).
+  sia i: Naturale64 = 0.
+  mentre i minore 65535; ripeti
+    sia ba: Naturale64 = a[pa più i].
+    sia bb: Naturale64 = b[pb più i].
+    se ba diverso bb; allora restituisce 0.; altrimenti sia uguale: Naturale64 = 1.
+    se ba uguale 0; allora restituisce uguale.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura MinoreNomeSimboliTopologico(a: Elenco[Byte], ia: Naturale64, b: Elenco[Byte], ib: Naturale64) restituisce Naturale64.
+  sia ra: Naturale64 = BaseRecordTopologico(a, ia).
+  sia rb: Naturale64 = BaseRecordTopologico(b, ib).
+  sia pa: Naturale64 = BaseStringheTopologico(a) più Leggi32Funzioni(a, ra).
+  sia pb: Naturale64 = BaseStringheTopologico(b) più Leggi32Funzioni(b, rb).
+  sia i: Naturale64 = 0.
+  mentre i minore 65535; ripeti
+    sia ba: Naturale64 = a[pa più i].
+    sia bb: Naturale64 = b[pb più i].
+    se ba minore bb; allora restituisce 1.; altrimenti sia continua: Naturale64 = 1.
+    se ba maggiore bb; allora restituisce 0.; altrimenti sia continua: Naturale64 = continua.
+    se ba uguale 0; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura UgualeDefinizioniTopologico(a: Elenco[Byte], b: Elenco[Byte]) restituisce Naturale64.
+  restituisce UgualeNomeSimboliTopologico(a, IndiceDefinizioneTopologico(a), b, IndiceDefinizioneTopologico(b)).
+
+procedura ImportaDaTopologico(importatore: Elenco[Byte], fornitore: Elenco[Byte]) restituisce Naturale64.
+  sia definizione: Naturale64 = IndiceDefinizioneTopologico(fornitore).
+  sia quanti: Naturale64 = QuantiSimboliMetadati(importatore).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = BaseRecordTopologico(importatore, i).
+    sia importato: Naturale64 = ImportatoMetadati(Leggi32Funzioni(importatore, record più 4), Leggi32Funzioni(importatore, record più 16)).
+    se importato uguale 1; allora sia uguale: Naturale64 = UgualeNomeSimboliTopologico(importatore, i, fornitore, definizione).; altrimenti sia uguale: Naturale64 = 0.
+    se uguale uguale 1; allora restituisce 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura ContaRisoluzioniTopologico(importatore: Elenco[Byte], simbolo: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Naturale64.
+  sia c0: Naturale64 = UgualeNomeSimboliTopologico(importatore, simbolo, o0, IndiceDefinizioneTopologico(o0)).
+  sia c1: Naturale64 = UgualeNomeSimboliTopologico(importatore, simbolo, o1, IndiceDefinizioneTopologico(o1)).
+  sia c2: Naturale64 = UgualeNomeSimboliTopologico(importatore, simbolo, o2, IndiceDefinizioneTopologico(o2)).
+  sia c3: Naturale64 = UgualeNomeSimboliTopologico(importatore, simbolo, o3, IndiceDefinizioneTopologico(o3)).
+  restituisce c0 più c1 più c2 più c3.
+
+procedura ImportiRisoltiTopologico(importatore: Elenco[Byte], o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Naturale64.
+  sia quanti: Naturale64 = QuantiSimboliMetadati(importatore).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = BaseRecordTopologico(importatore, i).
+    sia importato: Naturale64 = ImportatoMetadati(Leggi32Funzioni(importatore, record più 4), Leggi32Funzioni(importatore, record più 16)).
+    se importato uguale 1; allora sia risoluzioni: Naturale64 = ContaRisoluzioniTopologico(importatore, i, o0, o1, o2, o3).; altrimenti sia risoluzioni: Naturale64 = 1.
+    se risoluzioni diverso 1; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 1.
+
+procedura ValidaGrafoQuattroTopologico(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Naturale64.
+  sia v0: Naturale64 = ValidaSimboliTopologici(o0, n0).
+  sia v1: Naturale64 = ValidaSimboliTopologici(o1, n1).
+  sia v2: Naturale64 = ValidaSimboliTopologici(o2, n2).
+  sia v3: Naturale64 = ValidaSimboliTopologici(o3, n3).
+  se v0 più v1 più v2 più v3 diverso 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se UgualeDefinizioniTopologico(o0, o1) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeDefinizioniTopologico(o0, o2) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeDefinizioniTopologico(o0, o3) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeDefinizioniTopologico(o1, o2) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeDefinizioniTopologico(o1, o3) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeDefinizioniTopologico(o2, o3) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia r0: Naturale64 = ImportiRisoltiTopologico(o0, o0, o1, o2, o3).
+  sia r1: Naturale64 = ImportiRisoltiTopologico(o1, o0, o1, o2, o3).
+  sia r2: Naturale64 = ImportiRisoltiTopologico(o2, o0, o1, o2, o3).
+  sia r3: Naturale64 = ImportiRisoltiTopologico(o3, o0, o1, o2, o3).
+  se r0 più r1 più r2 più r3 diverso 4; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura OggettoIndiceTopologico(indice: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Elenco[Byte].
+  se indice uguale 0; allora restituisce o0.; altrimenti sia valido: Naturale64 = 1.
+  se indice uguale 1; allora restituisce o1.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 2; allora restituisce o2.; altrimenti restituisce o3.
+
+procedura SelezionatoIndiceTopologico(indice: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64) restituisce Naturale64.
+  se indice uguale 0; allora restituisce s0.; altrimenti sia valido: Naturale64 = 1.
+  se indice uguale 1; allora restituisce s1.; altrimenti sia valido: Naturale64 = valido.
+  se indice uguale 2; allora restituisce s2.; altrimenti restituisce s3.
+
+procedura ProntoIndiceTopologico(indice: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Naturale64.
+  sia importatore: Elenco[Byte] = OggettoIndiceTopologico(indice, o0, o1, o2, o3).
+  sia d0: Naturale64 = ImportaDaTopologico(importatore, o0).
+  sia d1: Naturale64 = ImportaDaTopologico(importatore, o1).
+  sia d2: Naturale64 = ImportaDaTopologico(importatore, o2).
+  sia d3: Naturale64 = ImportaDaTopologico(importatore, o3).
+  se d0 maggiore s0; allora restituisce 0.; altrimenti sia pronto: Naturale64 = 1.
+  se d1 maggiore s1; allora restituisce 0.; altrimenti sia pronto: Naturale64 = pronto.
+  se d2 maggiore s2; allora restituisce 0.; altrimenti sia pronto: Naturale64 = pronto.
+  se d3 maggiore s3; allora restituisce 0.; altrimenti restituisce pronto.
+
+procedura MinoreDefinizioneIndiceTopologico(a: Naturale64, b: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Naturale64.
+  sia oa: Elenco[Byte] = OggettoIndiceTopologico(a, o0, o1, o2, o3).
+  sia ob: Elenco[Byte] = OggettoIndiceTopologico(b, o0, o1, o2, o3).
+  restituisce MinoreNomeSimboliTopologico(oa, IndiceDefinizioneTopologico(oa), ob, IndiceDefinizioneTopologico(ob)).
+
+procedura AggiornaMiglioreTopologico(candidato: Naturale64, migliore: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Naturale64.
+  se migliore uguale 4; allora restituisce candidato.; altrimenti sia valido: Naturale64 = 1.
+  se MinoreDefinizioneIndiceTopologico(candidato, migliore, o0, o1, o2, o3) uguale 1; allora restituisce candidato.; altrimenti restituisce migliore.
+
+procedura ScegliProntoTopologico(s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte]) restituisce Naturale64.
+  sia migliore: Naturale64 = 4.
+  sia i: Naturale64 = 0.
+  mentre i minore 4; ripeti
+    sia selezionato: Naturale64 = SelezionatoIndiceTopologico(i, s0, s1, s2, s3).
+    sia pronto: Naturale64 = ProntoIndiceTopologico(i, s0, s1, s2, s3, o0, o1, o2, o3).
+    se selezionato più pronto uguale 1; allora sia migliore: Naturale64 = AggiornaMiglioreTopologico(i, migliore, o0, o1, o2, o3).; altrimenti sia migliore: Naturale64 = migliore.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce migliore.
+
+procedura PianoTopologicoQuattro(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  se ValidaGrafoQuattroTopologico(o0, n0, o1, n1, o2, n2, o3, n3) diverso 1; allora restituisce [0,0,0,0,0].; altrimenti sia valido: Naturale64 = 1.
+  sia s0: Naturale64 = 0.
+  sia s1: Naturale64 = 0.
+  sia s2: Naturale64 = 0.
+  sia s3: Naturale64 = 0.
+  sia piano: Elenco[Byte] = [1].
+  sia passo: Naturale64 = 0.
+  mentre passo minore 4; ripeti
+    sia migliore: Naturale64 = ScegliProntoTopologico(s0, s1, s2, s3, o0, o1, o2, o3).
+    se migliore uguale 4; allora restituisce [0,0,0,0,0].; altrimenti sia piano: Elenco[Byte] = piano più [migliore].
+    se migliore uguale 0; allora sia s0: Naturale64 = 1.; altrimenti sia s0: Naturale64 = s0.
+    se migliore uguale 1; allora sia s1: Naturale64 = 1.; altrimenti sia s1: Naturale64 = s1.
+    se migliore uguale 2; allora sia s2: Naturale64 = 1.; altrimenti sia s2: Naturale64 = s2.
+    se migliore uguale 3; allora sia s3: Naturale64 = 1.; altrimenti sia s3: Naturale64 = s3.
+    sia passo: Naturale64 = passo più 1.
+  .
+  restituisce piano.
+
+procedura TaleldGrafoTopologico(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  sia piano: Elenco[Byte] = PianoTopologicoQuattro(o0, n0, o1, n1, o2, n2, o3, n3).
+  se piano[0] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  sia algebra: Elenco[Byte] = OggettoIndiceTopologico(piano[1], o0, o1, o2, o3).
+  sia matematica: Elenco[Byte] = OggettoIndiceTopologico(piano[2], o0, o1, o2, o3).
+  sia calcolo: Elenco[Byte] = OggettoIndiceTopologico(piano[3], o0, o1, o2, o3).
+  sia principale: Elenco[Byte] = OggettoIndiceTopologico(piano[4], o0, o1, o2, o3).
+  restituisce TaleldGrafoDiamante(algebra, 173, matematica, 303, calcolo, 327, principale, 317).
+
+procedura TaleldGrafoTopologicoCanone() restituisce Elenco[Byte].
+  restituisce TaleldGrafoTopologico(TalecModuloPrincipaleDiamanteCanone(), 317, TalecModuloCalcoloDiamanteCanone(), 327, TalecModuloAlgebraTreCanone(), 173, TalecModuloMatematicaTransitivaCanone(), 303).

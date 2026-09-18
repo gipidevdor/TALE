@@ -1,0 +1,7 @@
+# Catalogo negativo — sottoinsieme TALE F3KA (PNT-0303 Accettata).
+- file: f3ka-nome-ignoto.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: settantunesimo nome non bound
+- file: f3ka-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo

@@ -1,0 +1,18 @@
+# Catalogo negativo — sottoinsieme TALE F2 (PNT-0016). Oracolo: verifica-exit42-tale.
+# Non è talec prodotto (PNT-0005).
+
+- file: ritorna-42.tale.txt
+  diagnosi: TALE-E-TALEC-LESSICO-001
+  nota: sinonimo vietato (PNT-0001 §5)
+
+- file: senza-punto.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-001
+  nota: manca terminatore periodo
+
+- file: due-periodi.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-001
+  nota: più di un periodo
+
+- file: fuori-intervallo.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: letterale > 255

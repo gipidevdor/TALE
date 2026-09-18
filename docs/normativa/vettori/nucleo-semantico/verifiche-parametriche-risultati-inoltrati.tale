@@ -1,0 +1,10 @@
+funzione verificaSintassi(codice: Intero) restituisce RisultatoIntero.
+restituisce se codice uguale 0 allora successo(30) altrimenti errore(codice).
+funzione verificaTipi(codice: Intero) restituisce RisultatoIntero.
+restituisce se codice uguale 0 allora successo(42) altrimenti errore(codice).
+funzione gestisce(primo: RisultatoIntero, secondo: RisultatoIntero, ripiego: Intero) restituisce Intero.
+restituisce recupera(primo, recupera(secondo, ripiego)).
+funzione principale() restituisce Intero.
+sia primo: RisultatoIntero = verificaSintassi(7).
+sia secondo: RisultatoIntero = verificaTipi(0).
+restituisce gestisce(primo, secondo, 24).

@@ -1,0 +1,10 @@
+# Catalogo negativo — F3cu (PNT-0115 Accettata).
+- file: f3cu-ventiquattresimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: ventiquattresimo nome non bound
+- file: f3cu-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3cu-senza-ventiquattresimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: ventitré operandi

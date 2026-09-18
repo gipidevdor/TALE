@@ -1,0 +1,3 @@
+; exit42-lit-catena55.tale.txt — programma canone F3hl (PNT-0236 Accettata)
+; Zero binding; catena a cinquantacinque letterali → 42.
+restituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

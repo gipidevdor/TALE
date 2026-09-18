@@ -1,0 +1,3 @@
+; exit42-lit-catena64.tale.txt — programma canone F3iv (PNT-0272 Accettata)
+; Zero binding; catena a sessantaquattro letterali → 42.
+restituisce 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 0 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

@@ -1,0 +1,5 @@
+; exit42-due-sia-catena.tale.txt — programma canone F3l (PNT-0028 Accettata)
+; Due binding; (a più 1) più 1 → 42; b inutilizzato.
+sia a: Intero = 40.
+sia b: Intero = 0.
+restituisce a più 1 più 1.

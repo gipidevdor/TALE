@@ -1,0 +1,755 @@
+# talec.seed — compilatore TALE-Seed, profilo aritmetico F2 + F3a…F3km (PNT-0013 / 0016–0315; testa PNT-0317).
+# Lessico chiuso: PNT-0006 §5.2.1. Unica composta: Elenco[Byte].
+# Catena: .tale → Talec → testo A64 ≡ exit42.a64.txt → (taleas → taleld).
+# Parser consolidato: 0…3 binding, 1…74 operandi, più/meno/per; diagnostiche 1001…1007.
+# Seed v1: n = numero di byte di ingresso. Nessun bump golden C2. PNT-0005.
+# Profilo nucleo di controllo Accettato (PNT-0318…0322): moduli talec-funzioni* (profilo canone nominato; non fuso qui).
+
+procedura UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  sia ok: Naturale64 = 1.
+  mentre i minore n; ripeti
+    se a[ai più i] diverso b[bi più i]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce ok.
+
+procedura ESpazio(c: Naturale64) restituisce Naturale64.
+  se c uguale 32; allora restituisce 1.; altrimenti sia x: Naturale64 = 0.
+  .
+  se c uguale 9; allora restituisce 1.; altrimenti sia x: Naturale64 = 0.
+  .
+  se c uguale 10; allora restituisce 1.; altrimenti sia x: Naturale64 = 0.
+  .
+  se c uguale 13; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura ECifra(c: Naturale64) restituisce Naturale64.
+  se c minore 48; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se c maggiore 57; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ELettera(c: Naturale64) restituisce Naturale64.
+  se c minore 65; allora restituisce 0.; altrimenti sia x: Naturale64 = 1.
+  .
+  se c maggiore 90; allora sia y: Naturale64 = 0.; altrimenti restituisce 1.
+  .
+  se c minore 97; allora restituisce 0.; altrimenti sia z: Naturale64 = 1.
+  .
+  se c maggiore 122; allora restituisce 0.; altrimenti restituisce 1.
+
+# Avanza su spazi/NL e commenti «;»…fine riga.
+procedura SaltaScarto(ingresso: Elenco[Byte], i: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = i.
+  sia modo: Naturale64 = 0.
+  sia k: Naturale64 = 0.
+  mentre k minore 8192; ripeti
+    se p minore n; allora sia c: Naturale64 = ingresso[p].; altrimenti restituisce p.
+    .
+    sia is_nl: Naturale64 = 0.
+    se c uguale 10; allora sia is_nl: Naturale64 = 1.; altrimenti sia is_nl: Naturale64 = 0.
+    .
+    se c uguale 13; allora sia is_nl: Naturale64 = 1.; altrimenti sia is_nl: Naturale64 = is_nl.
+    .
+    sia in_comm: Naturale64 = 0.
+    se modo uguale 1; allora sia in_comm: Naturale64 = 1.; altrimenti sia in_comm: Naturale64 = 0.
+    .
+    sia in_norm: Naturale64 = 0.
+    se modo uguale 0; allora sia in_norm: Naturale64 = 1.; altrimenti sia in_norm: Naturale64 = 0.
+    .
+    sia esci_comm: Naturale64 = 0.
+    se in_comm uguale 1; allora sia esci_comm: Naturale64 = is_nl.; altrimenti sia esci_comm: Naturale64 = 0.
+    .
+    se esci_comm uguale 1; allora sia modo: Naturale64 = 0.; altrimenti sia modo: Naturale64 = modo.
+    .
+    se in_comm uguale 1; allora sia p: Naturale64 = p più 1.; altrimenti sia p: Naturale64 = p.
+    .
+    se in_comm uguale 1; allora sia k: Naturale64 = k più 1.; altrimenti sia gestito: Naturale64 = 0.
+    .
+    sia sp: Naturale64 = ESpazio(c).
+    sia av_sp: Naturale64 = 0.
+    se in_norm uguale 1; allora sia av_sp: Naturale64 = sp.; altrimenti sia av_sp: Naturale64 = 0.
+    .
+    se av_sp uguale 1; allora sia p: Naturale64 = p più 1.; altrimenti sia p: Naturale64 = p.
+    .
+    se av_sp uguale 1; allora sia k: Naturale64 = k più 1.; altrimenti sia g2: Naturale64 = 0.
+    .
+    sia semi: Naturale64 = 0.
+    se c uguale 59; allora sia semi: Naturale64 = 1.; altrimenti sia semi: Naturale64 = 0.
+    .
+    sia entra: Naturale64 = 0.
+    se in_norm uguale 1; allora sia entra: Naturale64 = semi.; altrimenti sia entra: Naturale64 = 0.
+    .
+    se av_sp uguale 1; allora sia entra: Naturale64 = 0.; altrimenti sia entra: Naturale64 = entra.
+    .
+    se in_comm uguale 1; allora sia entra: Naturale64 = 0.; altrimenti sia entra: Naturale64 = entra.
+    .
+    se entra uguale 1; allora sia modo: Naturale64 = 1.; altrimenti sia modo: Naturale64 = modo.
+    .
+    se entra uguale 1; allora sia p: Naturale64 = p più 1.; altrimenti sia p: Naturale64 = p.
+    .
+    se entra uguale 1; allora sia k: Naturale64 = k più 1.; altrimenti sia g3: Naturale64 = 0.
+    .
+    sia fatto: Naturale64 = 0.
+    se in_norm uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = 0.
+    .
+    se av_sp uguale 1; allora sia fatto: Naturale64 = 0.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se entra uguale 1; allora sia fatto: Naturale64 = 0.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se in_comm uguale 1; allora sia fatto: Naturale64 = 0.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se fatto uguale 1; allora restituisce p.; altrimenti sia k: Naturale64 = k più 1.
+    .
+  .
+  restituisce p.
+
+procedura ParolaRestituisce() restituisce Elenco[Byte].
+  restituisce [114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101].
+
+procedura ParolaSia() restituisce Elenco[Byte].
+  restituisce [115, 105, 97].
+
+procedura ParolaIntero() restituisce Elenco[Byte].
+  restituisce [73, 110, 116, 101, 114, 111].
+
+# «più» UTF-8 (U+00F9): p i C3 B9 — PNT-0019.
+procedura ParolaPiu() restituisce Elenco[Byte].
+  restituisce [112, 105, 195, 185].
+
+# «meno» ASCII — PNT-0020.
+procedura ParolaMeno() restituisce Elenco[Byte].
+  restituisce [109, 101, 110, 111].
+
+# «per» ASCII — PNT-0021.
+procedura ParolaPer() restituisce Elenco[Byte].
+  restituisce [112, 101, 114].
+
+# Fine esclusiva dell’identificatore (solo lettere); se vuoto → p.
+procedura FineIdent(ingresso: Elenco[Byte], p: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia q: Naturale64 = p.
+  sia k: Naturale64 = 0.
+  mentre k minore 64; ripeti
+    se q minore n; allora sia c: Naturale64 = ingresso[q].; altrimenti restituisce q.
+    .
+    se ELettera(c) uguale 0; allora restituisce q.; altrimenti sia q: Naturale64 = q più 1.
+    .
+    sia k: Naturale64 = k più 1.
+  .
+  restituisce q.
+
+# Parser consolidato F2/F3a…F3km (PNT-0016…0315 Accettate).
+# Il profilo ammette fino a tre binding e fino a settantaquattro operandi.
+# Le catene sono analizzate con un ciclo: la lunghezza non determina più la
+# struttura dell'implementazione.
+
+procedura RestoBaseTalec(n: Naturale64, base: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso base) per base).
+
+procedura ParolaEsattaTalec(ingresso: Elenco[Byte], p: Naturale64, n: Naturale64, parola: Elenco[Byte], lunghezza: Naturale64) restituisce Naturale64.
+  sia fine: Naturale64 = p più lunghezza.
+  se fine maggiore n; allora restituisce 0.; altrimenti sia ok: Naturale64 = UgualeIntervallo(ingresso, p, parola, 0, lunghezza).
+  .
+  se ok uguale 0; allora restituisce 0.; altrimenti sia seguito: Naturale64 = 0.
+  .
+  se fine minore n; allora sia seguito: Naturale64 = ELettera(ingresso[fine]).; altrimenti sia seguito: Naturale64 = 0.
+  .
+  se seguito uguale 1; allora restituisce 0.; altrimenti restituisce 1.
+
+# Binding impacchettato in Naturale64:
+# p_succ (17 bit), nome_i (17), nome_f (17), valore (8), errore (3).
+procedura ImpacchettaBindingTalec(p: Naturale64, nome_i: Naturale64, nome_f: Naturale64, valore: Naturale64, errore: Naturale64) restituisce Naturale64.
+  restituisce p più (nome_i per 131072) più (nome_f per 17179869184) più (valore per 2251799813685248) più (errore per 576460752303423488).
+
+procedura BindingPosTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco, 131072).
+
+procedura BindingNomeITalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco diviso 131072, 131072).
+
+procedura BindingNomeFTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco diviso 17179869184, 131072).
+
+procedura BindingValoreTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco diviso 2251799813685248, 256).
+
+procedura BindingErroreTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce pacco diviso 576460752303423488.
+
+procedura LeggiBindingTalec(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = p0 più 3.
+  sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  sia nome_i: Naturale64 = p.
+  sia nome_f: Naturale64 = FineIdent(ingresso, p, n).
+  se nome_f uguale nome_i; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).; altrimenti sia ok_nome: Naturale64 = 1.
+  .
+  sia p: Naturale64 = nome_f.
+  sia cifra_dopo_nome: Naturale64 = 0.
+  se p minore n; allora sia cifra_dopo_nome: Naturale64 = ECifra(ingresso[p]).; altrimenti sia cifra_dopo_nome: Naturale64 = 0.
+  .
+  se cifra_dopo_nome uguale 1; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 1).; altrimenti sia ok_confine: Naturale64 = 1.
+  .
+  sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  se p minore n; allora sia due_punti: Naturale64 = ingresso[p].; altrimenti restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).
+  .
+  se due_punti diverso 58; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).; altrimenti sia p: Naturale64 = p più 1.
+  .
+  sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  se ParolaEsattaTalec(ingresso, p, n, ParolaIntero(), 6) uguale 0; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 3).; altrimenti sia p: Naturale64 = p più 6.
+  .
+  sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  se p minore n; allora sia uguale: Naturale64 = ingresso[p].; altrimenti restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).
+  .
+  se uguale diverso 61; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).; altrimenti sia p: Naturale64 = p più 1.
+  .
+  sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  sia valore: Naturale64 = 0.
+  sia cifre: Naturale64 = 0.
+  sia leggendo: Naturale64 = 1.
+  mentre leggendo uguale 1; ripeti
+    sia c: Naturale64 = 0.
+    se p minore n; allora sia c: Naturale64 = ingresso[p].; altrimenti sia c: Naturale64 = 0.
+    .
+    sia cifra: Naturale64 = 0.
+    se p minore n; allora sia cifra: Naturale64 = ECifra(c).; altrimenti sia cifra: Naturale64 = 0.
+    .
+    se cifra uguale 0; allora sia leggendo: Naturale64 = 0.; altrimenti sia cifre: Naturale64 = cifre più 1.
+    .
+    sia nuovo: Naturale64 = valore.
+    se cifra uguale 1; allora sia nuovo: Naturale64 = valore per 10 più (c meno 48).; altrimenti sia nuovo: Naturale64 = valore.
+    .
+    se nuovo maggiore 255; allora sia valore: Naturale64 = 256.; altrimenti sia valore: Naturale64 = nuovo.
+    .
+    se cifra uguale 1; allora sia p: Naturale64 = p più 1.; altrimenti sia p: Naturale64 = p.
+    .
+  .
+  se cifre uguale 0; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 3).; altrimenti sia ok_valore: Naturale64 = 1.
+  .
+  se valore maggiore 255; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 4).; altrimenti sia ok_intervallo: Naturale64 = 1.
+  .
+  sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  se p minore n; allora sia punto: Naturale64 = ingresso[p].; altrimenti restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).
+  .
+  se punto diverso 46; allora restituisce ImpacchettaBindingTalec(p, 0, 0, 0, 6).; altrimenti sia p: Naturale64 = p più 1.
+  .
+  restituisce ImpacchettaBindingTalec(SaltaScarto(ingresso, p, n), nome_i, nome_f, valore, 0).
+
+# Operando impacchettato: p_succ (17 bit), valore (8), letterale (1), errore (3).
+procedura ImpacchettaOperandoTalec(p: Naturale64, valore: Naturale64, letterale: Naturale64, errore: Naturale64) restituisce Naturale64.
+  restituisce p più (valore per 131072) più (letterale per 33554432) più (errore per 67108864).
+
+procedura OperandoPosTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco, 131072).
+
+procedura OperandoValoreTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco diviso 131072, 256).
+
+procedura OperandoLetteraleTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce RestoBaseTalec(pacco diviso 33554432, 2).
+
+procedura OperandoErroreTalec(pacco: Naturale64) restituisce Naturale64.
+  restituisce pacco diviso 67108864.
+
+procedura LeggiOperandoTalec(ingresso: Elenco[Byte], n: Naturale64, p0: Naturale64, quanti_binding: Naturale64, nome1_i: Naturale64, nome1_f: Naturale64, val1: Naturale64, nome2_i: Naturale64, nome2_f: Naturale64, val2: Naturale64, nome3_i: Naturale64, nome3_f: Naturale64, val3: Naturale64, errore_altro: Naturale64, errore_nome: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = p0.
+  sia c: Naturale64 = 0.
+  se p minore n; allora sia c: Naturale64 = ingresso[p].; altrimenti restituisce ImpacchettaOperandoTalec(p, 0, 0, errore_altro).
+  .
+  se ECifra(c) uguale 1; allora sia modo: Naturale64 = 1.; altrimenti sia modo: Naturale64 = 0.
+  .
+  se modo uguale 1; allora sia valore: Naturale64 = 0.; altrimenti sia valore: Naturale64 = 0.
+  .
+  se modo uguale 1; allora sia cifre: Naturale64 = 0.; altrimenti sia cifre: Naturale64 = 0.
+  .
+  se modo uguale 1; allora sia leggendo: Naturale64 = 1.; altrimenti sia leggendo: Naturale64 = 0.
+  .
+  mentre leggendo uguale 1; ripeti
+    sia d: Naturale64 = 0.
+    se p minore n; allora sia d: Naturale64 = ingresso[p].; altrimenti sia d: Naturale64 = 0.
+    .
+    sia cifra: Naturale64 = 0.
+    se p minore n; allora sia cifra: Naturale64 = ECifra(d).; altrimenti sia cifra: Naturale64 = 0.
+    .
+    se cifra uguale 0; allora sia leggendo: Naturale64 = 0.; altrimenti sia cifre: Naturale64 = cifre più 1.
+    .
+    sia nuovo: Naturale64 = valore.
+    se cifra uguale 1; allora sia nuovo: Naturale64 = valore per 10 più (d meno 48).; altrimenti sia nuovo: Naturale64 = valore.
+    .
+    se nuovo maggiore 255; allora sia valore: Naturale64 = 256.; altrimenti sia valore: Naturale64 = nuovo.
+    .
+    se cifra uguale 1; allora sia p: Naturale64 = p più 1.; altrimenti sia p: Naturale64 = p.
+    .
+  .
+  se modo uguale 1; allora sia fuori: Naturale64 = 0.; altrimenti sia fuori: Naturale64 = 0.
+  .
+  se valore maggiore 255; allora sia fuori: Naturale64 = modo.; altrimenti sia fuori: Naturale64 = 0.
+  .
+  se fuori uguale 1; allora restituisce ImpacchettaOperandoTalec(p, 0, 1, 4).; altrimenti sia ok_numero: Naturale64 = 1.
+  .
+  se modo uguale 1; allora restituisce ImpacchettaOperandoTalec(p, valore, 1, 0).; altrimenti sia prova_nome: Naturale64 = 1.
+  .
+  se ELettera(c) uguale 0; allora restituisce ImpacchettaOperandoTalec(p, 0, 0, errore_altro).; altrimenti sia nome_i: Naturale64 = p.
+  .
+  sia nome_f: Naturale64 = FineIdent(ingresso, p, n).
+  sia p: Naturale64 = nome_f.
+  sia cifra_dopo_nome: Naturale64 = 0.
+  se p minore n; allora sia cifra_dopo_nome: Naturale64 = ECifra(ingresso[p]).; altrimenti sia cifra_dopo_nome: Naturale64 = 0.
+  .
+  se cifra_dopo_nome uguale 1; allora restituisce ImpacchettaOperandoTalec(p, 0, 0, 1).; altrimenti sia lunghezza: Naturale64 = nome_f meno nome_i.
+  .
+  sia m1: Naturale64 = 0.
+  se lunghezza uguale (nome1_f meno nome1_i); allora sia m1: Naturale64 = UgualeIntervallo(ingresso, nome_i, ingresso, nome1_i, lunghezza).; altrimenti sia m1: Naturale64 = 0.
+  .
+  se quanti_binding uguale 0; allora sia m1: Naturale64 = 0.; altrimenti sia m1: Naturale64 = m1.
+  .
+  sia m2: Naturale64 = 0.
+  se lunghezza uguale (nome2_f meno nome2_i); allora sia m2: Naturale64 = UgualeIntervallo(ingresso, nome_i, ingresso, nome2_i, lunghezza).; altrimenti sia m2: Naturale64 = 0.
+  .
+  se quanti_binding minore 2; allora sia m2: Naturale64 = 0.; altrimenti sia m2: Naturale64 = m2.
+  .
+  sia m3: Naturale64 = 0.
+  se lunghezza uguale (nome3_f meno nome3_i); allora sia m3: Naturale64 = UgualeIntervallo(ingresso, nome_i, ingresso, nome3_i, lunghezza).; altrimenti sia m3: Naturale64 = 0.
+  .
+  se quanti_binding minore 3; allora sia m3: Naturale64 = 0.; altrimenti sia m3: Naturale64 = m3.
+  .
+  se m1 uguale 1; allora restituisce ImpacchettaOperandoTalec(p, val1, 0, 0).; altrimenti sia prova2: Naturale64 = 1.
+  .
+  se m2 uguale 1; allora restituisce ImpacchettaOperandoTalec(p, val2, 0, 0).; altrimenti sia prova3: Naturale64 = 1.
+  .
+  se m3 uguale 1; allora restituisce ImpacchettaOperandoTalec(p, val3, 0, 0).; altrimenti restituisce ImpacchettaOperandoTalec(p, 0, 0, errore_nome).
+
+procedura ApplicaOperatoreTalec(sinistro: Naturale64, destro: Naturale64, operatore: Naturale64) restituisce Naturale64.
+  se operatore uguale 1; allora sia risultato: Naturale64 = sinistro più destro.; altrimenti sia risultato: Naturale64 = 0.
+  .
+  se operatore uguale 2; allora sia sottozero: Naturale64 = 0.; altrimenti sia sottozero: Naturale64 = 0.
+  .
+  se sinistro minore destro; allora sia sottozero: Naturale64 = 1.; altrimenti sia sottozero: Naturale64 = sottozero.
+  .
+  se operatore diverso 2; allora sia sottozero: Naturale64 = 0.; altrimenti sia sottozero: Naturale64 = sottozero.
+  .
+  se sottozero uguale 1; allora restituisce 1004.; altrimenti sia ok_meno: Naturale64 = 1.
+  .
+  se operatore uguale 2; allora sia risultato: Naturale64 = sinistro meno destro.; altrimenti sia risultato: Naturale64 = risultato.
+  .
+  se operatore uguale 3; allora sia risultato: Naturale64 = sinistro per destro.; altrimenti sia risultato: Naturale64 = risultato.
+  .
+  se risultato maggiore 255; allora restituisce 1004.; altrimenti restituisce risultato.
+
+procedura AnalizzaTaleConsolidato(ingresso: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n maggiore 65536; allora restituisce 1006.; altrimenti sia p: Naturale64 = SaltaScarto(ingresso, 0, n).
+  .
+  sia quanti_binding: Naturale64 = 0.
+  sia nome1_i: Naturale64 = 0.
+  sia nome1_f: Naturale64 = 0.
+  sia val1: Naturale64 = 0.
+  sia nome2_i: Naturale64 = 0.
+  sia nome2_f: Naturale64 = 0.
+  sia val2: Naturale64 = 0.
+  sia nome3_i: Naturale64 = 0.
+  sia nome3_f: Naturale64 = 0.
+  sia val3: Naturale64 = 0.
+  sia continua_binding: Naturale64 = 1.
+  mentre continua_binding uguale 1; ripeti
+    sia is_sia: Naturale64 = ParolaEsattaTalec(ingresso, p, n, ParolaSia(), 3).
+    sia troppo: Naturale64 = 0.
+    se quanti_binding uguale 3; allora sia troppo: Naturale64 = is_sia.; altrimenti sia troppo: Naturale64 = 0.
+    .
+    se troppo uguale 1; allora restituisce 1006.; altrimenti sia pacco: Naturale64 = ImpacchettaBindingTalec(p, 0, 0, 0, 0).
+    .
+    se is_sia uguale 1; allora sia pacco: Naturale64 = LeggiBindingTalec(ingresso, n, p).; altrimenti sia pacco: Naturale64 = pacco.
+    .
+    sia errore_binding: Naturale64 = BindingErroreTalec(pacco).
+    se errore_binding diverso 0; allora restituisce 1000 più errore_binding.; altrimenti sia nuovo_i: Naturale64 = BindingNomeITalec(pacco).
+    .
+    sia nuovo_f: Naturale64 = BindingNomeFTalec(pacco).
+    sia nuovo_val: Naturale64 = BindingValoreTalec(pacco).
+    sia nuova_lunghezza: Naturale64 = nuovo_f meno nuovo_i.
+    sia duplicato1: Naturale64 = 0.
+    se nuova_lunghezza uguale (nome1_f meno nome1_i); allora sia duplicato1: Naturale64 = UgualeIntervallo(ingresso, nuovo_i, ingresso, nome1_i, nuova_lunghezza).; altrimenti sia duplicato1: Naturale64 = 0.
+    .
+    se quanti_binding uguale 0; allora sia duplicato1: Naturale64 = 0.; altrimenti sia duplicato1: Naturale64 = duplicato1.
+    .
+    sia duplicato2: Naturale64 = 0.
+    se nuova_lunghezza uguale (nome2_f meno nome2_i); allora sia duplicato2: Naturale64 = UgualeIntervallo(ingresso, nuovo_i, ingresso, nome2_i, nuova_lunghezza).; altrimenti sia duplicato2: Naturale64 = 0.
+    .
+    se quanti_binding minore 2; allora sia duplicato2: Naturale64 = 0.; altrimenti sia duplicato2: Naturale64 = duplicato2.
+    .
+    sia duplicato: Naturale64 = duplicato1.
+    se duplicato uguale 0; allora sia duplicato: Naturale64 = duplicato2.; altrimenti sia duplicato: Naturale64 = duplicato.
+    .
+    se is_sia uguale 0; allora sia duplicato: Naturale64 = 0.; altrimenti sia duplicato: Naturale64 = duplicato.
+    .
+    se duplicato uguale 1; allora restituisce 1007.; altrimenti sia slot1: Naturale64 = 0.
+    .
+    se quanti_binding uguale 0; allora sia slot1: Naturale64 = is_sia.; altrimenti sia slot1: Naturale64 = 0.
+    .
+    se slot1 uguale 1; allora sia nome1_i: Naturale64 = nuovo_i.; altrimenti sia nome1_i: Naturale64 = nome1_i.
+    .
+    se slot1 uguale 1; allora sia nome1_f: Naturale64 = nuovo_f.; altrimenti sia nome1_f: Naturale64 = nome1_f.
+    .
+    se slot1 uguale 1; allora sia val1: Naturale64 = nuovo_val.; altrimenti sia val1: Naturale64 = val1.
+    .
+    sia slot2: Naturale64 = 0.
+    se quanti_binding uguale 1; allora sia slot2: Naturale64 = is_sia.; altrimenti sia slot2: Naturale64 = 0.
+    .
+    se slot2 uguale 1; allora sia nome2_i: Naturale64 = nuovo_i.; altrimenti sia nome2_i: Naturale64 = nome2_i.
+    .
+    se slot2 uguale 1; allora sia nome2_f: Naturale64 = nuovo_f.; altrimenti sia nome2_f: Naturale64 = nome2_f.
+    .
+    se slot2 uguale 1; allora sia val2: Naturale64 = nuovo_val.; altrimenti sia val2: Naturale64 = val2.
+    .
+    sia slot3: Naturale64 = 0.
+    se quanti_binding uguale 2; allora sia slot3: Naturale64 = is_sia.; altrimenti sia slot3: Naturale64 = 0.
+    .
+    se slot3 uguale 1; allora sia nome3_i: Naturale64 = nuovo_i.; altrimenti sia nome3_i: Naturale64 = nome3_i.
+    .
+    se slot3 uguale 1; allora sia nome3_f: Naturale64 = nuovo_f.; altrimenti sia nome3_f: Naturale64 = nome3_f.
+    .
+    se slot3 uguale 1; allora sia val3: Naturale64 = nuovo_val.; altrimenti sia val3: Naturale64 = val3.
+    .
+    se is_sia uguale 1; allora sia p: Naturale64 = BindingPosTalec(pacco).; altrimenti sia p: Naturale64 = p.
+    .
+    se is_sia uguale 1; allora sia quanti_binding: Naturale64 = quanti_binding più 1.; altrimenti sia quanti_binding: Naturale64 = quanti_binding.
+    .
+    se is_sia uguale 0; allora sia continua_binding: Naturale64 = 0.; altrimenti sia continua_binding: Naturale64 = 1.
+    .
+  .
+  sia errore_sintassi: Naturale64 = 1006.
+  se quanti_binding uguale 0; allora sia errore_sintassi: Naturale64 = 1002.; altrimenti sia errore_sintassi: Naturale64 = 1006.
+  .
+  sia fine_restituisce: Naturale64 = p più 11.
+  se fine_restituisce maggiore n; allora restituisce errore_sintassi.; altrimenti sia parola_restituisce: Naturale64 = UgualeIntervallo(ingresso, p, ParolaRestituisce(), 0, 11).
+  .
+  se parola_restituisce uguale 0; allora sia errore_kw: Naturale64 = errore_sintassi.; altrimenti sia errore_kw: Naturale64 = 0.
+  .
+  se quanti_binding uguale 0; allora sia errore_kw: Naturale64 = 1001.; altrimenti sia errore_kw: Naturale64 = errore_kw.
+  .
+  se parola_restituisce uguale 0; allora restituisce errore_kw.; altrimenti sia p: Naturale64 = fine_restituisce.
+  .
+  sia colla_restituisce: Naturale64 = 0.
+  se p minore n; allora sia colla_restituisce: Naturale64 = ELettera(ingresso[p]).; altrimenti sia colla_restituisce: Naturale64 = 0.
+  .
+  se colla_restituisce uguale 1; allora restituisce 1001.; altrimenti sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+  .
+  sia errore_primo: Naturale64 = 6.
+  se quanti_binding uguale 0; allora sia errore_primo: Naturale64 = 3.; altrimenti sia errore_primo: Naturale64 = 6.
+  .
+  sia errore_nome_primo: Naturale64 = 5.
+  se quanti_binding uguale 0; allora sia errore_nome_primo: Naturale64 = 3.; altrimenti sia errore_nome_primo: Naturale64 = 5.
+  .
+  sia operando: Naturale64 = LeggiOperandoTalec(ingresso, n, p, quanti_binding, nome1_i, nome1_f, val1, nome2_i, nome2_f, val2, nome3_i, nome3_f, val3, errore_primo, errore_nome_primo).
+  sia errore_operando: Naturale64 = OperandoErroreTalec(operando).
+  se errore_operando diverso 0; allora restituisce 1000 più errore_operando.; altrimenti sia p: Naturale64 = OperandoPosTalec(operando).
+  .
+  sia risultato: Naturale64 = OperandoValoreTalec(operando).
+  sia primo_letterale: Naturale64 = OperandoLetteraleTalec(operando).
+  sia qualche_letterale: Naturale64 = primo_letterale.
+  sia operandi: Naturale64 = 1.
+  sia continua_espressione: Naturale64 = 1.
+  mentre continua_espressione uguale 1; ripeti
+    sia p: Naturale64 = SaltaScarto(ingresso, p, n).
+    sia c: Naturale64 = 0.
+    se p minore n; allora sia c: Naturale64 = ingresso[p].; altrimenti restituisce errore_sintassi.
+    .
+    se c uguale 46; allora sia chiudi: Naturale64 = 1.; altrimenti sia chiudi: Naturale64 = 0.
+    .
+    se chiudi uguale 1; allora sia p_fine: Naturale64 = SaltaScarto(ingresso, p più 1, n).; altrimenti sia p_fine: Naturale64 = p.
+    .
+    se chiudi uguale 1; allora sia extra: Naturale64 = p_fine.; altrimenti sia extra: Naturale64 = n.
+    .
+    se extra diverso n; allora restituisce errore_sintassi.; altrimenti sia profilo_unario: Naturale64 = 0.
+    .
+    se operandi uguale 1; allora sia profilo_unario: Naturale64 = quanti_binding.; altrimenti sia profilo_unario: Naturale64 = 0.
+    .
+    se chiudi uguale 0; allora sia profilo_unario: Naturale64 = 0.; altrimenti sia profilo_unario: Naturale64 = profilo_unario.
+    .
+    se profilo_unario diverso 0; allora sia unario_letterale: Naturale64 = primo_letterale.; altrimenti sia unario_letterale: Naturale64 = 0.
+    .
+    se unario_letterale uguale 1; allora restituisce 1006.; altrimenti sia profilo_misto: Naturale64 = 0.
+    .
+    se operandi uguale 2; allora sia profilo_misto: Naturale64 = 1.; altrimenti sia profilo_misto: Naturale64 = 0.
+    .
+    se chiudi uguale 0; allora sia profilo_misto: Naturale64 = 0.; altrimenti sia profilo_misto: Naturale64 = profilo_misto.
+    .
+    se quanti_binding diverso 1; allora sia profilo_misto: Naturale64 = 0.; altrimenti sia profilo_misto: Naturale64 = profilo_misto.
+    .
+    se qualche_letterale uguale 1; allora sia profilo_misto: Naturale64 = 0.; altrimenti sia profilo_misto: Naturale64 = profilo_misto.
+    .
+    se profilo_misto uguale 1; allora restituisce 1006.; altrimenti sia esito_chiuso: Naturale64 = risultato.
+    .
+    se chiudi uguale 1; allora restituisce esito_chiuso.; altrimenti sia operatori_ammessi: Naturale64 = 1.
+    .
+    se operandi uguale 74; allora restituisce 1006.; altrimenti sia operatore: Naturale64 = 0.
+    .
+    se ParolaEsattaTalec(ingresso, p, n, ParolaPiu(), 4) uguale 1; allora sia operatore: Naturale64 = 1.; altrimenti sia operatore: Naturale64 = 0.
+    .
+    se operatore uguale 0; allora sia prova_meno: Naturale64 = ParolaEsattaTalec(ingresso, p, n, ParolaMeno(), 4).; altrimenti sia prova_meno: Naturale64 = 0.
+    .
+    se prova_meno uguale 1; allora sia operatore: Naturale64 = 2.; altrimenti sia operatore: Naturale64 = operatore.
+    .
+    se operatore uguale 0; allora sia prova_per: Naturale64 = ParolaEsattaTalec(ingresso, p, n, ParolaPer(), 3).; altrimenti sia prova_per: Naturale64 = 0.
+    .
+    se prova_per uguale 1; allora sia operatore: Naturale64 = 3.; altrimenti sia operatore: Naturale64 = operatore.
+    .
+    se operatore uguale 0; allora restituisce errore_sintassi.; altrimenti sia lunghezza_operatore: Naturale64 = 4.
+    .
+    se operatore uguale 3; allora sia lunghezza_operatore: Naturale64 = 3.; altrimenti sia lunghezza_operatore: Naturale64 = lunghezza_operatore.
+    .
+    sia p: Naturale64 = SaltaScarto(ingresso, p più lunghezza_operatore, n).
+    sia errore_nome_destro: Naturale64 = 5.
+    se quanti_binding uguale 0; allora sia errore_nome_destro: Naturale64 = 6.; altrimenti sia errore_nome_destro: Naturale64 = 5.
+    .
+    sia destro: Naturale64 = LeggiOperandoTalec(ingresso, n, p, quanti_binding, nome1_i, nome1_f, val1, nome2_i, nome2_f, val2, nome3_i, nome3_f, val3, 6, errore_nome_destro).
+    sia errore_destro: Naturale64 = OperandoErroreTalec(destro).
+    se errore_destro diverso 0; allora restituisce 1000 più errore_destro.; altrimenti sia p: Naturale64 = OperandoPosTalec(destro).
+    .
+    sia valore_destro: Naturale64 = OperandoValoreTalec(destro).
+    sia destro_letterale: Naturale64 = OperandoLetteraleTalec(destro).
+    se destro_letterale uguale 1; allora sia qualche_letterale: Naturale64 = 1.; altrimenti sia qualche_letterale: Naturale64 = qualche_letterale.
+    .
+    sia risultato: Naturale64 = ApplicaOperatoreTalec(risultato, valore_destro, operatore).
+    se risultato maggiore 255; allora restituisce risultato.; altrimenti sia operandi: Naturale64 = operandi più 1.
+    .
+  .
+  restituisce 1006.
+
+# Analizza il profilo consolidato F2/F3a…F3km.
+# Uscita: 0…255 OK; altrimenti diagnostica 1001…1007.
+procedura AnalizzaTale(ingresso: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  restituisce AnalizzaTaleConsolidato(ingresso, n).
+
+# PNT-0016 §5.7 + PNT-0017/0018 §5.7: testo diagnostica ASCII (vuoto se OK 0…255).
+procedura TestoDiagnosticaTalec(codice: Naturale64) restituisce Elenco[Byte].
+  se codice uguale 1001; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 76, 69, 83, 83, 73, 67, 79, 45, 48, 48, 49].; altrimenti sia a: Naturale64 = 0.
+  .
+  se codice uguale 1002; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 83, 73, 78, 84, 65, 83, 83, 73, 45, 48, 48, 49].; altrimenti sia b: Naturale64 = 0.
+  .
+  se codice uguale 1003; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 84, 73, 80, 79, 45, 48, 48, 49].; altrimenti sia c: Naturale64 = 0.
+  .
+  se codice uguale 1004; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 83, 69, 77, 65, 78, 84, 73, 67, 65, 45, 48, 48, 49].; altrimenti sia d: Naturale64 = 0.
+  .
+  se codice uguale 1005; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 83, 69, 77, 65, 78, 84, 73, 67, 65, 45, 48, 48, 50].; altrimenti sia e: Naturale64 = 0.
+  .
+  se codice uguale 1006; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 83, 73, 78, 84, 65, 83, 83, 73, 45, 48, 48, 50].; altrimenti sia f: Naturale64 = 0.
+  .
+  se codice uguale 1007; allora restituisce [84, 65, 76, 69, 45, 69, 45, 84, 65, 76, 69, 67, 45, 83, 69, 77, 65, 78, 84, 73, 67, 65, 45, 48, 48, 51].; altrimenti restituisce [].
+
+procedura DiagnosticaTale(ingresso: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia v: Naturale64 = AnalizzaTale(ingresso, n).
+  se v minore 256; allora restituisce [].; altrimenti restituisce TestoDiagnosticaTalec(v).
+
+procedura TestoCanoneTale() restituisce Elenco[Byte].
+  restituisce [
+  59, 32, 101, 120, 105, 116, 52, 50, 46, 116, 97, 108, 101, 46, 116, 120,
+  116, 32, 226, 128, 148, 32, 112, 114, 111, 103, 114, 97, 109, 109, 97, 32,
+  99, 97, 110, 111, 110, 101, 32, 70, 50, 32, 40, 80, 78, 84, 45, 48,
+  48, 49, 54, 32, 65, 99, 99, 101, 116, 116, 97, 116, 97, 41, 10, 59,
+  32, 85, 110, 105, 99, 111, 32, 112, 101, 114, 105, 111, 100, 111, 32, 100,
+  101, 108, 32, 109, 111, 100, 117, 108, 111, 32, 100, 105, 32, 105, 110, 103,
+  114, 101, 115, 115, 111, 59, 32, 97, 98, 98, 97, 115, 115, 97, 32, 97,
+  32, 101, 120, 105, 116, 52, 50, 46, 97, 54, 52, 46, 116, 120, 116, 32,
+  47, 32, 84, 65, 76, 79, 32, 96, 95, 105, 110, 105, 122, 105, 111, 96,
+  46, 10, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 52, 50,
+  46, 10
+].
+
+procedura TestoCanoneA64() restituisce Elenco[Byte].
+  restituisce [
+  59, 32, 101, 120, 105, 116, 52, 50, 46, 97, 54, 52, 46, 116, 120, 116,
+  32, 226, 128, 148, 32, 112, 114, 111, 103, 114, 97, 109, 109, 97, 32, 99,
+  97, 109, 112, 105, 111, 110, 101, 32, 110, 111, 114, 109, 97, 116, 105, 118,
+  111, 32, 40, 80, 78, 84, 45, 48, 48, 48, 51, 32, 194, 167, 53, 46,
+  53, 41, 10, 59, 32, 84, 101, 114, 109, 105, 110, 97, 122, 105, 111, 110,
+  101, 32, 112, 114, 111, 99, 101, 115, 115, 111, 32, 99, 111, 110, 32, 115,
+  116, 97, 116, 111, 32, 52, 50, 32, 118, 105, 97, 32, 83, 89, 83, 95,
+  101, 120, 105, 116, 32, 115, 117, 32, 109, 97, 99, 79, 83, 32, 65, 65,
+  114, 99, 104, 54, 52, 46, 10, 109, 111, 118, 122, 32, 88, 48, 44, 32,
+  35, 52, 50, 10, 109, 111, 118, 122, 32, 88, 49, 54, 44, 32, 35, 49,
+  10, 115, 118, 99, 32, 35, 48, 120, 56, 48, 10
+].
+
+procedura Talec(ingresso: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia v: Naturale64 = AnalizzaTale(ingresso, n).
+  se v diverso 42; allora restituisce [].; altrimenti restituisce TestoCanoneA64().
+
+procedura TalecExit42() restituisce Elenco[Byte].
+  restituisce Talec(TestoCanoneTale(), 162).
+
+# --- F2b-3: CODICE A64 per qualsiasi N in 0…255 (PNT-0003 formule; ≠ testo A64) ---
+
+procedura Resto256(n: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso 256) per 256).
+
+procedura ByteDi(n: Naturale64) restituisce Byte.
+  restituisce Resto256(n).
+
+procedura Unisci(a: Elenco[Byte], b: Elenco[Byte]) restituisce Elenco[Byte].
+  restituisce a più b.
+
+procedura Pack32(n: Naturale64) restituisce Elenco[Byte].
+  sia b0: Byte = ByteDi(n).
+  sia b1: Byte = ByteDi(n diviso 256).
+  sia b2: Byte = ByteDi(n diviso 65536).
+  sia b3: Byte = ByteDi(n diviso 16777216).
+  restituisce [b0, b1, b2, b3].
+
+procedura EncodeMovz64(rd: Naturale64, imm16: Naturale64, hw: Naturale64) restituisce Naturale64.
+  restituisce 3531603968 più (((hw per 2097152) più (imm16 per 32)) più rd).
+
+procedura EncodeSvc(imm16: Naturale64) restituisce Naturale64.
+  restituisce 3556769793 più (imm16 per 32).
+
+# SYS_exit macOS: movz X0,#val; movz X16,#1; svc #0x80.
+procedura CodiceUscita(valore: Naturale64) restituisce Elenco[Byte].
+  se valore maggiore 255; allora restituisce [].; altrimenti sia x: Naturale64 = 1.
+  .
+  sia w0: Naturale64 = EncodeMovz64(0, valore, 0).
+  sia w1: Naturale64 = EncodeMovz64(16, 1, 0).
+  sia w2: Naturale64 = EncodeSvc(128).
+  restituisce Unisci(Unisci(Pack32(w0), Pack32(w1)), Pack32(w2)).
+
+procedura TalecCodice(ingresso: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia v: Naturale64 = AnalizzaTale(ingresso, n).
+  se v maggiore 255; allora restituisce [].; altrimenti restituisce CodiceUscita(v).
+
+procedura CodiceCanoneExit42() restituisce Elenco[Byte].
+  restituisce [64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212].
+
+# --- F2b-4: CRC-32/ISO-HDLC + TALO v1 per N∈0…255 (PNT-0002 §5.3.1) ---
+
+procedura And1(n: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso 2) per 2).
+
+procedura Pack16(n: Naturale64) restituisce Elenco[Byte].
+  restituisce [ByteDi(n), ByteDi(n diviso 256)].
+
+procedura Xor32(a: Naturale64, b: Naturale64) restituisce Naturale64.
+  sia r: Naturale64 = 0.
+  sia aa: Naturale64 = a.
+  sia bb: Naturale64 = b.
+  sia pot: Naturale64 = 1.
+  sia i: Naturale64 = 0.
+  mentre i minore 32; ripeti
+    sia ba: Naturale64 = And1(aa).
+    sia bb1: Naturale64 = And1(bb).
+    sia bit: Naturale64 = 0.
+    se ba uguale bb1; allora sia bit: Naturale64 = 0.; altrimenti sia bit: Naturale64 = 1.
+    .
+    se bit uguale 1; allora sia r: Naturale64 = r più pot.; altrimenti sia r: Naturale64 = r.
+    .
+    sia aa: Naturale64 = aa diviso 2.
+    sia bb: Naturale64 = bb diviso 2.
+    sia pot: Naturale64 = pot per 2.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+# Polinomio reflected 0xEDB88320 = 3988292384; init/xorout 0xFFFFFFFF.
+procedura Crc32Aggiorna(crc: Naturale64, b: Naturale64) restituisce Naturale64.
+  sia c: Naturale64 = Xor32(crc, b).
+  sia i: Naturale64 = 0.
+  mentre i minore 8; ripeti
+    sia bit: Naturale64 = And1(c).
+    sia c: Naturale64 = c diviso 2.
+    se bit uguale 1; allora sia c: Naturale64 = Xor32(c, 3988292384).; altrimenti sia c: Naturale64 = c.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce c.
+
+procedura Crc32Iso(dati: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia crc: Naturale64 = 4294967295.
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia crc: Naturale64 = Crc32Aggiorna(crc, dati[i]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce Xor32(crc, 4294967295).
+
+procedura PayloadStringheTalo() restituisce Elenco[Byte].
+  restituisce [0, 95, 105, 110, 105, 122, 105, 111, 0].
+
+procedura RecordSimboloInizioTalo() restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = Pack32(1).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(0)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(0)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(0)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(2)).
+  sia r: Elenco[Byte] = Unisci(r, Pack32(1)).
+  restituisce r.
+
+procedura DescrittoreCodiceTalo() restituisce Elenco[Byte].
+  sia d: Elenco[Byte] = Pack32(1).
+  sia d: Elenco[Byte] = Unisci(d, Pack32(3)).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(128), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(12), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(4), Pack32(0))).
+  restituisce d.
+
+procedura DescrittoreSimboliTalo() restituisce Elenco[Byte].
+  sia d: Elenco[Byte] = Pack32(2).
+  sia d: Elenco[Byte] = Unisci(d, Pack32(2)).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(144), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(24), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(8), Pack32(0))).
+  restituisce d.
+
+procedura DescrittoreStringheTalo() restituisce Elenco[Byte].
+  sia d: Elenco[Byte] = Pack32(4).
+  sia d: Elenco[Byte] = Unisci(d, Pack32(2)).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(168), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(9), Pack32(0))).
+  sia d: Elenco[Byte] = Unisci(d, Unisci(Pack32(1), Pack32(0))).
+  restituisce d.
+
+procedura IntestazioneTalo(impronta: Naturale64) restituisce Elenco[Byte].
+  sia h: Elenco[Byte] = [84, 65, 76, 79].
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(3)).
+  sia h: Elenco[Byte] = Unisci(h, Pack32(0)).
+  sia h: Elenco[Byte] = Unisci(h, Unisci(Pack32(177), Pack32(0))).
+  sia h: Elenco[Byte] = Unisci(h, Unisci(Pack32(impronta), Pack32(0))).
+  restituisce h.
+
+procedura CorpoDescrittoriTalo() restituisce Elenco[Byte].
+  restituisce Unisci(DescrittoreCodiceTalo(), Unisci(DescrittoreSimboliTalo(), DescrittoreStringheTalo())).
+
+# Scrive TALO v1 (177 byte) da CODICE 12 byte; impronta CRC calcolata in Seed.
+procedura ScriviTaloDaCodice(codice: Elenco[Byte]) restituisce Elenco[Byte].
+  sia corpo: Elenco[Byte] = CorpoDescrittoriTalo().
+  sia payload: Elenco[Byte] = Unisci(Unisci(Unisci(codice, [0, 0, 0, 0]), RecordSimboloInizioTalo()), PayloadStringheTalo()).
+  sia prova: Elenco[Byte] = Unisci(Unisci(IntestazioneTalo(0), corpo), payload).
+  sia crc: Naturale64 = Crc32Iso(prova, 177).
+  restituisce Unisci(Unisci(IntestazioneTalo(crc), corpo), payload).
+
+procedura TalecTalo(ingresso: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia v: Naturale64 = AnalizzaTale(ingresso, n).
+  se v maggiore 255; allora restituisce [].; altrimenti restituisce ScriviTaloDaCodice(CodiceUscita(v)).
+
+# F2b-6: ingresso VM zero-arg → TALO canone (senza host taleas).
+procedura TalecTaloExit42() restituisce Elenco[Byte].
+  restituisce TalecTalo(TestoCanoneTale(), 162).
+
+procedura VerificaAnalisiF2() restituisce Naturale64.
+  se AnalizzaTale(TestoCanoneTale(), 162) diverso 42; allora restituisce 0.; altrimenti sia a: Naturale64 = 1.
+  .
+  se AnalizzaTale([114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 52, 50, 46], 15) diverso 42; allora restituisce 0.; altrimenti sia b: Naturale64 = 1.
+  .
+  se AnalizzaTale([114, 105, 116, 111, 114, 110, 97, 32, 52, 50, 46], 11) diverso 1001; allora restituisce 0.; altrimenti sia d1: Naturale64 = 1.
+  .
+  se AnalizzaTale([114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 50, 53, 54, 46], 16) diverso 1004; allora restituisce 0.; altrimenti sia d2: Naturale64 = 1.
+  .
+  se AnalizzaTale([114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 52, 50], 14) diverso 1002; allora restituisce 0.; altrimenti sia d3: Naturale64 = 1.
+  .
+  se AnalizzaTale([115, 105, 97, 32, 117, 115, 99, 105, 116, 97, 58, 32, 73, 110, 116, 101, 114, 111, 32, 61, 32, 52, 50, 46, 10, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 117, 115, 99, 105, 116, 97, 46, 10], 45) diverso 42; allora restituisce 0.; altrimenti sia f3: Naturale64 = 1.
+  .
+  se AnalizzaTale([115, 105, 97, 32, 105, 110, 117, 116, 105, 108, 105, 122, 122, 97, 116, 111, 58, 32, 73, 110, 116, 101, 114, 111, 32, 61, 32, 48, 46, 10, 115, 105, 97, 32, 117, 115, 99, 105, 116, 97, 58, 32, 73, 110, 116, 101, 114, 111, 32, 61, 32, 52, 50, 46, 10, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 117, 115, 99, 105, 116, 97, 46, 10], 75) diverso 42; allora restituisce 0.; altrimenti sia f3b: Naturale64 = 1.
+  .
+  # F3c–F3e/F3g: prove host (prova-talec-exit42); omessi qui per FILE_CAP abbassa-talec.
+  se AnalizzaTale([115, 105, 97, 32, 97, 58, 32, 73, 110, 116, 101, 114, 111, 32, 61, 32, 48, 46, 10, 115, 105, 97, 32, 98, 58, 32, 73, 110, 116, 101, 114, 111, 32, 61, 32, 48, 46, 10, 115, 105, 97, 32, 117, 115, 99, 105, 116, 97, 58, 32, 73, 110, 116, 101, 114, 111, 32, 61, 32, 52, 50, 46, 10, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 117, 115, 99, 105, 116, 97, 46, 10], 83) diverso 42; allora restituisce 0.; altrimenti sia f3f: Naturale64 = 1.
+  .
+  se UgualeIntervallo(CodiceUscita(42), 0, CodiceCanoneExit42(), 0, 12) uguale 0; allora restituisce 0.; altrimenti sia c: Naturale64 = 1.
+  .
+  se UgualeIntervallo(TalecTalo(TestoCanoneTale(), 162), 0, ScriviTaloDaCodice(CodiceCanoneExit42()), 0, 177) uguale 0; allora restituisce 0.; altrimenti restituisce 1.

@@ -1,0 +1,10 @@
+# Catalogo negativo — F3ha (PNT-0225 Accettata).
+- file: f3ha-cinquantaduesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: cinquantaduesimo nome non bound
+- file: f3ha-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3ha-senza-cinquantaduesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: cinquantuno operandi (F3gw/gx/gy)

@@ -1,0 +1,14 @@
+funzione sondaSintassi() restituisce Intero.
+restituisce 1 più 2 per 2 più 1.
+funzione sondaTipi() restituisce Intero.
+restituisce 5 meno 3.
+funzione controllaSintassi(atteso: Intero, osservato: Intero) restituisce RisultatoIntero.
+restituisce se osservato uguale atteso allora successo(30) altrimenti errore(osservato).
+funzione controllaTipi(atteso: Intero, osservato: Intero) restituisce RisultatoIntero.
+restituisce se osservato uguale atteso allora successo(42) altrimenti errore(osservato).
+funzione combina(primo: RisultatoIntero, secondo: RisultatoIntero, ripiego: Intero) restituisce Intero.
+restituisce recupera(primo, recupera(secondo, ripiego)).
+funzione principale() restituisce Intero.
+sia primo: RisultatoIntero = controllaSintassi(4, sondaSintassi()).
+sia secondo: RisultatoIntero = controllaTipi(2, sondaTipi()).
+restituisce combina(primo, secondo, 24).

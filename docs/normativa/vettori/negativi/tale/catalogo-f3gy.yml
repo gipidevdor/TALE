@@ -1,0 +1,10 @@
+# Catalogo negativo — F3gy (PNT-0223 Accettata).
+- file: f3gy-cinquantunesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: cinquantunesimo nome non bound
+- file: f3gy-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3gy-senza-cinquantunesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: cinquanta operandi (F3gs/gt/gu)

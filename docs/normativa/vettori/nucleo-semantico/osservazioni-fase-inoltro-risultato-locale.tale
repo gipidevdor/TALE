@@ -1,0 +1,27 @@
+funzione sondaSintassi(seme:Intero) restituisce Intero.
+sia base:Intero=seme più 2.
+sia doppio:Intero=base più base.
+restituisce doppio più 1.
+funzione sondaTipi(seme:Intero) restituisce Intero.
+sia scarto:Intero=seme per 1.
+sia identita:Intero=scarto per 1.
+restituisce identita.
+funzione controllaSintassi(atteso:Intero,osservato:Intero) restituisce RisultatoIntero.
+restituisce se osservato uguale atteso allora successo(30) altrimenti errore(osservato).
+funzione controllaTipi(atteso:Intero,osservato:Intero) restituisce RisultatoIntero.
+restituisce se osservato uguale atteso allora successo(42) altrimenti errore(osservato).
+funzione combina(primo:RisultatoIntero,secondo:RisultatoIntero,ripiego:Intero) restituisce Intero.
+restituisce recupera(primo, recupera(secondo, ripiego)).
+funzione preparaFase(semeFase:Intero) restituisce Vettore.
+restituisce vettore(semeFase,semeFase più 6).
+funzione coordinaDiagnostica(ingressoFase:Vettore) restituisce RisultatoIntero.
+sia bs:Intero=elemento(ingressoFase,0,0).
+sia bt:Intero=elemento(ingressoFase,1,0).
+sia es:RisultatoIntero=controllaSintassi(bs,sondaSintassi(bs)).
+sia et:RisultatoIntero=controllaTipi(bt,sondaTipi(bt)).
+restituisce se bs uguale bt allora es altrimenti et.
+funzione inoltraDiagnostica(esito: RisultatoIntero) restituisce RisultatoIntero.
+restituisce esito.
+funzione principale() restituisce Intero.
+sia r: RisultatoIntero = controllaTipi(0, sondaTipi(1)).
+restituisce combina(coordinaDiagnostica(preparaFase(elemento(sequenza(1, 2), 0, 0))), inoltraDiagnostica(r), recupera(r, 1)).

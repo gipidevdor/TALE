@@ -1,0 +1,3 @@
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(40 più 2, 10 per 2).
+  restituisce elemento(dati, 0, 0).

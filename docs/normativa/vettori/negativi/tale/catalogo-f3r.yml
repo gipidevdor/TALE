@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3r (PNT-0034 Accettata).
+# Oracolo: verifica-f3r-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3r-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3r-sesto-non-lit.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: sesto operando non letterale
+
+- file: f3r-senza-quinto-op.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3r richiede cinque OP (quattro OP = F3q)

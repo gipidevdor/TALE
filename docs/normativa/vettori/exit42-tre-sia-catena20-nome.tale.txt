@@ -1,0 +1,6 @@
+; exit42-tre-sia-catena20-nome.tale.txt — programma canone F3ce (PNT-0099 Accettata)
+; Tre binding; (((((((((((((((((((23 più 1)…) più a) → 42; b/c inutilizzati.
+sia a: Intero = 1.
+sia b: Intero = 0.
+sia c: Intero = 0.
+restituisce 23 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

@@ -1,0 +1,4 @@
+procedura valore(a: Intero) restituisce Intero.
+restituisce a.
+procedura principale() restituisce Intero.
+restituisce valore(20, 22).

@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3ak (PNT-0053 Accettata).
+# Oracolo: verifica-f3ak-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3ak-nono-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: nono nome non bound
+
+- file: f3ak-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3ak-senza-nono.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3ak richiede nove operandi (otto = F3ag)

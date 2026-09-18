@@ -1,0 +1,2 @@
+procedura principale() restituisce Intero.
+  restituisce elemento(coppia(7, 42), 1, 9).

@@ -1,0 +1,5 @@
+; exit42-due-sia-catena31-nome.tale.txt — programma canone F3dv (PNT-0142 Accettata)
+; Due binding; ((((((((((((((((((((((((((((((12 più 1)…) più a) → 42; b inutilizzato.
+sia a: Intero = 1.
+sia b: Intero = 0.
+restituisce 12 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

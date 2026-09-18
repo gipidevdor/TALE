@@ -1,0 +1,121 @@
+# taleld-moduli-multipli.seed — attuato secondo PNT-0331 (Accettata).
+# Due simboli esterni e due rilocazioni CALL26 ordinate.
+
+procedura UgualeByteModuloMultiplo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia k: Naturale64 = 0.
+  sia ok: Naturale64 = 1.
+  mentre k minore n; ripeti
+    se a[ai più k] diverso b[k]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia k: Naturale64 = k più 1.
+  .
+  restituisce ok.
+
+procedura StringheLibreriaMultipla() restituisce Elenco[Byte].
+  restituisce [0,95,105,110,99,114,101,109,101,110,116,97,0,95,114,97,100,100,111,112,112,105,97,0].
+
+procedura StringhePrincipaleMultiplo() restituisce Elenco[Byte].
+  restituisce [0,95,105,110,99,114,101,109,101,110,116,97,0,95,114,97,100,100,111,112,112,105,97,0,95,105,110,105,122,105,111,0].
+
+procedura TalecModuloLibreriaMultiplaCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(2432697344) più Pack32Funzioni(3596551104) più Pack32Funzioni(2332033024) più Pack32Funzioni(3596551104).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 0, 0, 2) più SimboloModulo(13, 0, 8, 2).
+  sia stringhe: Elenco[Byte] = StringheLibreriaMultipla().
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(216).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 16, 4) più DescrittoreFunzioni(2, 2, 144, 48, 8) più DescrittoreFunzioni(4, 2, 192, 24, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più simboli più stringhe, 216).
+
+procedura TalecModuloPrincipaleMultiploCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531604608) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(13, 4294967295, 0, 3) più SimboloModulo(24, 0, 0, 2).
+  sia rilocazioni: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(4) più Pack32Funzioni(0) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(8) più Pack32Funzioni(1) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = StringhePrincipaleMultiplo().
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(320).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 20, 4) più DescrittoreFunzioni(2, 2, 184, 72, 8) più DescrittoreFunzioni(3, 2, 256, 32, 8) più DescrittoreFunzioni(4, 2, 288, 32, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più ZeriFunzioni(4) più simboli più rilocazioni più stringhe, 320).
+
+procedura ValidaModuloLibreriaMultipla(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 216; allora restituisce 0.; altrimenti sia valido: Naturale64 = ValidaModuloComune(talo, n, 3).
+  se valido diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 40) diverso 128; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 48) diverso 16; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 72) diverso 144; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 80) diverso 48; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 104) diverso 192; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 112) diverso 24; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 128) diverso 2432697344; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 132) diverso 3596551104; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 136) diverso 2332033024; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 140) diverso 3596551104; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 144) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 148) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 152) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 160) diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 164) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 168) diverso 13; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 172) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 176) diverso 8; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 184) diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 188) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(talo, 192, StringheLibreriaMultipla(), 24) diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ValidaModuloPrincipaleMultiplo(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 320; allora restituisce 0.; altrimenti sia valido: Naturale64 = ValidaModuloComune(talo, n, 4).
+  se valido diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 40) diverso 160; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 48) diverso 20; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 72) diverso 184; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 80) diverso 72; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 104) diverso 256; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 112) diverso 32; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 136) diverso 288; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 144) diverso 32; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 160) diverso 3531604608; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 164) diverso 2483027968; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 168) diverso 2483027968; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 172) diverso 3531604016; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 176) diverso 3556773889; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 180) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 184) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 188) diverso 4294967295; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 192) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 200) diverso 3; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 204) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 208) diverso 13; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 212) diverso 4294967295; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 216) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 224) diverso 3; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 228) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 232) diverso 24; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 236) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi64Funzioni(talo, 240) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 248) diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 252) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 256) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 260) diverso 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 264) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 268) diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 272) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 276) diverso 8; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 280) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, 284) diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(talo, 288, StringhePrincipaleMultiplo(), 32) diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TaloCollegatoModuliMultipli(codice: Elenco[Byte]) restituisce Elenco[Byte].
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 0, 0, 2).
+  sia stringhe: Elenco[Byte] = [0,95,105,110,105,122,105,111,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(201).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 36, 4) più DescrittoreFunzioni(2, 2, 168, 24, 8) più DescrittoreFunzioni(4, 2, 192, 9, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più ZeriFunzioni(4) più simboli più stringhe, 201).
+
+procedura TaleldDueSimboli(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se ValidaModuloLibreriaMultipla(libreria, dim_libreria) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaModuloPrincipaleMultiplo(principale, dim_principale) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia chiamata_incrementa: Naturale64 = EncodeBlFormaFunzioni(4, 20).
+  sia chiamata_raddoppia: Naturale64 = EncodeBlFormaFunzioni(8, 28).
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531604608) più Pack32Funzioni(chiamata_incrementa) più Pack32Funzioni(chiamata_raddoppia) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889) più Pack32Funzioni(2432697344) più Pack32Funzioni(3596551104) più Pack32Funzioni(2332033024) più Pack32Funzioni(3596551104).
+  sia talo: Elenco[Byte] = TaloCollegatoModuliMultipli(codice).
+  restituisce TaleldFunzioniForma(talo, 201).
+
+procedura TaleldModuliMultipliCanone() restituisce Elenco[Byte].
+  restituisce TaleldDueSimboli(TalecModuloLibreriaMultiplaCanone(), 216, TalecModuloPrincipaleMultiploCanone(), 320).

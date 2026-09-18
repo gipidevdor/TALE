@@ -1,0 +1,5 @@
+procedura precedente(n: Intero) restituisce Intero.
+restituisce n meno 1.
+
+procedura principale() restituisce Intero.
+restituisce precedente(10).

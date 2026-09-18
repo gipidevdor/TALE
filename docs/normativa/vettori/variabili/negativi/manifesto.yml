@@ -1,0 +1,17 @@
+casi:
+  - file: duplicato.tale
+    errore: TALE-E-TALEC-NOME-LOCALE-001
+  - file: conflitto-parametro.tale
+    errore: TALE-E-TALEC-NOME-LOCALE-001
+  - file: uso-anticipato.tale
+    errore: TALE-E-TALEC-NOME-004
+  - file: autoriferimento.tale
+    errore: TALE-E-TALEC-NOME-004
+  - file: tipo-locale.tale
+    errore: TALE-E-TALEC-TIPO-LOCALE-001
+  - file: dichiarazione-incompleta.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: fuori-ambito.tale
+    errore: TALE-E-TALEC-NOME-004
+  - file: oltre-limite.tale
+    errore: TALE-E-TALEC-ABI-LOCALE-001

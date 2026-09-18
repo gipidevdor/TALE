@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+title: TALE
+message: >-
+  Se usi TALE (linguaggio, normativa o toolchain), cita preferibilmente
+  questo file CITATION.cff.
+type: software
+authors:
+  - family-names: Picchiarelli
+    given-names: Giacomo
+    alias: gpicchiarelli
+repository-code: "https://github.com/gpicchiarelli/TALE"
+url: "https://github.com/gpicchiarelli/TALE"
+abstract: >-
+  TALE è un linguaggio di programmazione nativo italiano, compilato e
+  staticamente tipizzato, memory-safe, con catena di compilazione autonoma
+  verso AArch64 / Mach-O (TALE → TALE-0 → RI → AArch64 → TALO → Mach-O).
+  In fase fondativa: normativa PNT e infrastruttura repository.
+keywords:
+  - TALE
+  - programming-language
+  - compiler
+  - AArch64
+  - Mach-O
+  - Italian
+  - PNT
+license: BSD-3-Clause
+version: 0.0.0
+date-released: "2026-07-30"

@@ -1,0 +1,3 @@
+; exit42-lit-catena4.tale.txt — programma canone F3p (PNT-0032 Accettata)
+; Zero binding; (((39 più 1) più 1) più 1) → 42.
+restituisce 39 più 1 più 1 più 1.

@@ -1,0 +1,7 @@
+procedura primo(dati: Vettore) restituisce Intero.
+  restituisce elemento(dati, 0, 0).
+procedura inoltra(dati: Vettore) restituisce Intero.
+  restituisce primo(dati).
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(42, 7).
+  restituisce inoltra(dati).

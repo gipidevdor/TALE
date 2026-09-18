@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3gj (PNT-0208 Accettata).
+- file: f3gj-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3gj-senza-quarantottesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3gj richiede quarantotto operandi (quarantasette = F3gf)
+- file: f3gj-quarantottesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3gj ammette solo letterali (nome = F3gk+)

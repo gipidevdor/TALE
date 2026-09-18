@@ -1,0 +1,3 @@
+; identificatore con cifra (vietato in F3a)
+sia uscita1: Intero = 42.
+restituisce uscita1.

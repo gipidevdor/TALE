@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3e (PNT-0021 Accettata).
+# Oracolo: verifica-f3e-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3e-operando-assente.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: secondo operando non bound
+
+- file: f3e-prodotto-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: 20×20 fuori 0…255
+
+- file: f3e-senza-per.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: periodo F3b (solo nome); oracolo F3e richiede per

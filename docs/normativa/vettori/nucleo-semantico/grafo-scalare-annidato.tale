@@ -1,0 +1,6 @@
+funzione identita(a: Intero) restituisce Intero.
+restituisce a.
+funzione somma(a: Intero, b: Intero) restituisce Intero.
+restituisce a più b.
+funzione principale() restituisce Intero.
+restituisce somma(identita(20), identita(22)).

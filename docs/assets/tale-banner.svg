@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="500" viewBox="0 0 1500 500" role="img" aria-label="TALE &#8212; italiano tecnico normato">
+  <rect width="1500" height="500" fill="#f4ebd8"/>
+  <line x1="520" y1="120" x2="980" y2="120" stroke="#1a1510" stroke-width="1.5" stroke-linecap="square"/>
+  <text x="750" y="255" text-anchor="middle" font-family="Georgia, 'Times New Roman', Times, serif" font-size="150" font-weight="700" fill="#1a1510" letter-spacing="0.12em">TALE<tspan fill="#0b3d91">.</tspan></text>
+  <line x1="520" y1="290" x2="980" y2="290" stroke="#1a1510" stroke-width="1.5" stroke-linecap="square"/>
+  <text x="750" y="350" text-anchor="middle" font-family="Georgia, 'Times New Roman', Times, serif" font-size="22" fill="#1a1510" letter-spacing="0.05em">italiano tecnico normato &#183; compilato &#183; tipizzato &#183; sicuro nella memoria</text>
+  <text x="750" y="400" text-anchor="middle" font-family="Georgia, 'Times New Roman', Times, serif" font-size="18" fill="#5c5346" letter-spacing="0.18em">periodo &#183; punto &#183; norma</text>
+</svg>

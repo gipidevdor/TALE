@@ -1,0 +1,5 @@
+procedura ultimo(dati: Vettore) restituisce Intero.
+  restituisce elemento(dati, 2, 0).
+procedura principale() restituisce Intero.
+  sia dati: Intero = 42.
+  restituisce ultimo(dati).

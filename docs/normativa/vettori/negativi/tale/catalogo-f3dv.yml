@@ -1,0 +1,10 @@
+# Catalogo negativo — F3DV (PNT-0142 Accettata).
+- file: f3dv-trentunesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentunesimo nome non bound
+- file: f3dv-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3dv-senza-trentunesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trenta operandi

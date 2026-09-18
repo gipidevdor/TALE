@@ -1,0 +1,3 @@
+; exit42-piu-lit.tale.txt — programma canone F3n (PNT-0030 Accettata)
+; Zero binding; 40 più 2 → 42.
+restituisce 40 più 2.

@@ -1,0 +1,4 @@
+procedura valore() restituisce Intero.
+restituisce assente.
+procedura principale() restituisce Intero.
+restituisce valore().

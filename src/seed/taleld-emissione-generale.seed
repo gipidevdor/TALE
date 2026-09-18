@@ -1,0 +1,305 @@
+# taleld-emissione-generale.seed — prodotto canonico PNT-0347/0348 (Accettate).
+# Layout e CALL26 sono derivati dal grafo TALO, senza selezione per profilo.
+
+procedura Allinea8EmissioneGenerale(n: Naturale64) restituisce Naturale64.
+  restituisce ((n più 7) diviso 8) per 8.
+
+procedura BaseCodiceEmissioneGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  restituisce Leggi64Funzioni(talo, 40).
+
+procedura DimensioneCodiceEmissioneGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  restituisce Leggi64Funzioni(talo, 48).
+
+procedura BaseRilocazioniEmissioneGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  se Leggi16Funzioni(talo, 10) uguale 3; allora restituisce 0.; altrimenti restituisce Leggi64Funzioni(talo, 104).
+
+procedura QuanteRilocazioniEmissioneGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  se Leggi16Funzioni(talo, 10) uguale 3; allora restituisce 0.; altrimenti restituisce Leggi64Funzioni(talo, 112) diviso 16.
+
+procedura DescrittoreEmissioneGenerale(talo: Elenco[Byte], base: Naturale64, tipo: Naturale64, flag: Naturale64, allineamento: Naturale64) restituisce Naturale64.
+  se Leggi32Funzioni(talo, base) diverso tipo; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi32Funzioni(talo, base più 4) diverso flag; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, base più 24) diverso allineamento; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi32Funzioni(talo, base più 28) diverso 0; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura ValidaStrutturaEmissioneGenerale(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se ValidaMetadatiTalo(talo, n) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  sia sezioni: Naturale64 = Leggi16Funzioni(talo, 10).
+  sia intestazione: Naturale64 = 32 più (sezioni per 32).
+  se DescrittoreEmissioneGenerale(talo, 32, 1, 3, 4) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia off_codice: Naturale64 = Leggi64Funzioni(talo, 40).
+  sia dim_codice: Naturale64 = Leggi64Funzioni(talo, 48).
+  se off_codice diverso intestazione; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_codice uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se dim_codice maggiore 12288; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se (dim_codice diviso 4) per 4 diverso dim_codice; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se DescrittoreEmissioneGenerale(talo, 64, 2, 2, 8) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia off_simboli: Naturale64 = Leggi64Funzioni(talo, 72).
+  sia dim_simboli: Naturale64 = Leggi64Funzioni(talo, 80).
+  se off_simboli diverso Allinea8EmissioneGenerale(off_codice più dim_codice); allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia p: Naturale64 = off_codice più dim_codice.
+  mentre p minore off_simboli; ripeti
+    se talo[p] diverso 0; allora restituisce 0.; altrimenti sia p: Naturale64 = p più 1.
+    sia p: Naturale64 = p.
+  .
+  se sezioni uguale 4; allora sia base_stringhe: Naturale64 = 128.; altrimenti sia base_stringhe: Naturale64 = 96.
+  se sezioni uguale 4; allora sia reloc_ok: Naturale64 = DescrittoreEmissioneGenerale(talo, 96, 3, 2, 8).; altrimenti sia reloc_ok: Naturale64 = 1.
+  se reloc_ok diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se sezioni uguale 4; allora sia off_reloc: Naturale64 = Leggi64Funzioni(talo, 104).; altrimenti sia off_reloc: Naturale64 = off_simboli più dim_simboli.
+  se sezioni uguale 4; allora sia dim_reloc: Naturale64 = Leggi64Funzioni(talo, 112).; altrimenti sia dim_reloc: Naturale64 = 0.
+  se off_reloc diverso off_simboli più dim_simboli; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se sezioni uguale 4; allora sia reloc_nonzero: Naturale64 = dim_reloc.; altrimenti sia reloc_nonzero: Naturale64 = 1.
+  se reloc_nonzero uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se (dim_reloc diviso 16) per 16 diverso dim_reloc; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se DescrittoreEmissioneGenerale(talo, base_stringhe, 4, 2, 1) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia off_stringhe: Naturale64 = Leggi64Funzioni(talo, base_stringhe più 8).
+  se off_stringhe diverso off_reloc più dim_reloc; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura ContaRilocazioniSimboloGenerale(talo: Elenco[Byte], simbolo: Naturale64) restituisce Naturale64.
+  sia base: Naturale64 = BaseRilocazioniEmissioneGenerale(talo).
+  sia quanti: Naturale64 = QuanteRilocazioniEmissioneGenerale(talo).
+  sia i: Naturale64 = 0.
+  sia trovate: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = base più (i per 16).
+    se Leggi32Funzioni(talo, record più 8) uguale simbolo; allora sia trovate: Naturale64 = trovate più 1.; altrimenti sia trovate: Naturale64 = trovate.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce trovate.
+
+procedura ValidaSimboliEmissioneGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  sia quanti: Naturale64 = QuantiSimboliMetadati(talo).
+  sia dim_codice: Naturale64 = DimensioneCodiceEmissioneGenerale(talo).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = BaseRecordTopologico(talo, i).
+    sia sezione: Naturale64 = Leggi32Funzioni(talo, record più 4).
+    sia valore: Naturale64 = Leggi64Funzioni(talo, record più 8).
+    sia legame: Naturale64 = Leggi32Funzioni(talo, record più 16).
+    sia importato: Naturale64 = ImportatoMetadati(sezione, legame).
+    sia definito: Naturale64 = DefinitoMetadati(sezione, legame).
+    se Leggi32Funzioni(talo, record più 20) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+    se importato uguale 1; allora sia stato_valore: Naturale64 = valore.; altrimenti sia stato_valore: Naturale64 = 0.
+    se stato_valore diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se definito uguale 1; allora sia sezione_def: Naturale64 = sezione.; altrimenti sia sezione_def: Naturale64 = 0.
+    se sezione_def diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se definito uguale 1; allora sia valore_def: Naturale64 = valore.; altrimenti sia valore_def: Naturale64 = 0.
+    se valore_def maggiore dim_codice meno 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se (valore_def diviso 4) per 4 diverso valore_def; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    sia riferimenti: Naturale64 = ContaRilocazioniSimboloGenerale(talo, i).
+    se importato uguale 1; allora sia riferito: Naturale64 = riferimenti.; altrimenti sia riferito: Naturale64 = 1.
+    se riferito uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se definito uguale 1; allora sia non_riferito: Naturale64 = riferimenti.; altrimenti sia non_riferito: Naturale64 = 0.
+    se non_riferito diverso 0; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 1.
+
+procedura OffsetRilocazioneDuplicatoGenerale(talo: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  sia base: Naturale64 = BaseRilocazioniEmissioneGenerale(talo).
+  sia offset: Naturale64 = Leggi32Funzioni(talo, base più (indice per 16) più 4).
+  sia j: Naturale64 = indice più 1.
+  sia quanti: Naturale64 = QuanteRilocazioniEmissioneGenerale(talo).
+  mentre j minore quanti; ripeti
+    se Leggi32Funzioni(talo, base più (j per 16) più 4) uguale offset; allora restituisce 1.; altrimenti sia j: Naturale64 = j più 1.
+    sia j: Naturale64 = j.
+  .
+  restituisce 0.
+
+procedura ValidaRilocazioniEmissioneGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  sia base: Naturale64 = BaseRilocazioniEmissioneGenerale(talo).
+  sia quanti: Naturale64 = QuanteRilocazioniEmissioneGenerale(talo).
+  sia simboli: Naturale64 = QuantiSimboliMetadati(talo).
+  sia off_codice: Naturale64 = BaseCodiceEmissioneGenerale(talo).
+  sia dim_codice: Naturale64 = DimensioneCodiceEmissioneGenerale(talo).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = base più (i per 16).
+    sia offset: Naturale64 = Leggi32Funzioni(talo, record più 4).
+    sia simbolo: Naturale64 = Leggi32Funzioni(talo, record più 8).
+    se Leggi32Funzioni(talo, record) diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+    se offset maggiore dim_codice meno 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se (offset diviso 4) per 4 diverso offset; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se simbolo maggiore simboli meno 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    sia simbolo_record: Naturale64 = BaseRecordTopologico(talo, simbolo).
+    se ImportatoMetadati(Leggi32Funzioni(talo, simbolo_record più 4), Leggi32Funzioni(talo, simbolo_record più 16)) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se Leggi32Funzioni(talo, record più 12) diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se Leggi32Funzioni(talo, off_codice più offset) diverso 2483027968; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+    se OffsetRilocazioneDuplicatoGenerale(talo, i) diverso 0; allora restituisce 0.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 1.
+
+procedura ValidaOggettoEmissioneGenerale(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se ValidaSimboliTopologici(talo, n) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se ValidaStrutturaEmissioneGenerale(talo, n) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se ValidaSimboliEmissioneGenerale(talo) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  restituisce ValidaRilocazioniEmissioneGenerale(talo).
+
+procedura DipendenteNonDispostoGenerale(quanti: Naturale64, candidato: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia fornitore: Elenco[Byte] = OggettoIndicePiano(candidato, o0, o1, o2, o3, o4).
+  sia j: Naturale64 = 0.
+  mentre j minore quanti; ripeti
+    sia disposto: Naturale64 = SelezionatoIndicePiano(j, s0, s1, s2, s3, s4).
+    sia importatore: Elenco[Byte] = OggettoIndicePiano(j, o0, o1, o2, o3, o4).
+    sia dipende: Naturale64 = ImportaDaTopologico(importatore, fornitore).
+    se disposto uguale 0; allora sia non_disposto: Naturale64 = 1.; altrimenti sia non_disposto: Naturale64 = 0.
+    se non_disposto più dipende uguale 2; allora restituisce 1.; altrimenti sia j: Naturale64 = j più 1.
+    sia j: Naturale64 = j.
+  .
+  restituisce 0.
+
+procedura ProntoLayoutGenerale(quanti: Naturale64, indice: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  se SelezionatoIndicePiano(indice, s0, s1, s2, s3, s4) uguale 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se DipendenteNonDispostoGenerale(quanti, indice, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4) uguale 1; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura ScegliLayoutGenerale(quanti: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia migliore: Naturale64 = 5.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    se ProntoLayoutGenerale(quanti, i, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4) uguale 1; allora sia migliore: Naturale64 = AggiornaMigliorePiano(i, migliore, o0, o1, o2, o3, o4).; altrimenti sia migliore: Naturale64 = migliore.
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce migliore.
+
+procedura ContaProntiLayoutGenerale(quanti: Naturale64, s0: Naturale64, s1: Naturale64, s2: Naturale64, s3: Naturale64, s4: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia pronti: Naturale64 = 0.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia pronti: Naturale64 = pronti più ProntoLayoutGenerale(quanti, i, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce pronti.
+
+procedura DefinizioneInizioGenerale(talo: Elenco[Byte]) restituisce Naturale64.
+  sia indice: Naturale64 = IndiceDefinizioneTopologico(talo).
+  sia record: Naturale64 = BaseRecordTopologico(talo, indice).
+  sia nome: Naturale64 = Leggi32Funzioni(talo, record).
+  sia base: Naturale64 = BaseStringheTopologico(talo).
+  se UgualeInterfaccia(talo, base più nome, NomeInizioMetadati(), 0, 7) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se talo[base più nome più 7] diverso 0; allora restituisce 0.; altrimenti restituisce valido.
+
+procedura PianoLayoutGenerale(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64, o4: Elenco[Byte], n4: Naturale64) restituisce Elenco[Byte].
+  sia topologico: Elenco[Byte] = PianoTopologicoParametrico(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4).
+  se topologico[0] diverso 1; allora restituisce [0].; altrimenti sia valido: Naturale64 = 1.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia oggetto: Elenco[Byte] = OggettoIndicePiano(i, o0, o1, o2, o3, o4).
+    sia dimensione: Naturale64 = DimensioneIndicePiano(quanti, i, n0, n1, n2, n3, n4).
+    se ValidaOggettoEmissioneGenerale(oggetto, dimensione) diverso 1; allora restituisce [0].; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  sia s0: Naturale64 = 0.
+  sia s1: Naturale64 = 0.
+  sia s2: Naturale64 = 0.
+  sia s3: Naturale64 = 0.
+  sia s4: Naturale64 = 0.
+  sia piano: Elenco[Byte] = [1, quanti].
+  sia passo: Naturale64 = 0.
+  mentre passo minore quanti; ripeti
+    se passo uguale 0; allora sia radici: Naturale64 = ContaProntiLayoutGenerale(quanti, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4).; altrimenti sia radici: Naturale64 = 1.
+    se radici diverso 1; allora restituisce [0].; altrimenti sia valido: Naturale64 = valido.
+    sia migliore: Naturale64 = ScegliLayoutGenerale(quanti, s0, s1, s2, s3, s4, o0, o1, o2, o3, o4).
+    se migliore uguale 5; allora restituisce [0].; altrimenti sia oggetto: Elenco[Byte] = OggettoIndicePiano(migliore, o0, o1, o2, o3, o4).
+    se passo uguale 0; allora sia ingresso: Naturale64 = DefinizioneInizioGenerale(oggetto).; altrimenti sia ingresso: Naturale64 = 1.
+    se ingresso diverso 1; allora restituisce [0].; altrimenti sia piano: Elenco[Byte] = piano più [migliore].
+    se migliore uguale 0; allora sia s0: Naturale64 = 1.; altrimenti sia s0: Naturale64 = s0.
+    se migliore uguale 1; allora sia s1: Naturale64 = 1.; altrimenti sia s1: Naturale64 = s1.
+    se migliore uguale 2; allora sia s2: Naturale64 = 1.; altrimenti sia s2: Naturale64 = s2.
+    se migliore uguale 3; allora sia s3: Naturale64 = 1.; altrimenti sia s3: Naturale64 = s3.
+    se migliore uguale 4; allora sia s4: Naturale64 = 1.; altrimenti sia s4: Naturale64 = s4.
+    sia passo: Naturale64 = passo più 1.
+  .
+  restituisce piano.
+
+procedura BaseOggettoCollegatoGenerale(indice: Naturale64, piano: Elenco[Byte], quanti: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia posizione: Naturale64 = 0.
+  sia base: Naturale64 = 0.
+  mentre posizione minore quanti; ripeti
+    sia corrente: Naturale64 = piano[2 più posizione].
+    se corrente uguale indice; allora restituisce base.; altrimenti sia oggetto: Elenco[Byte] = OggettoIndicePiano(corrente, o0, o1, o2, o3, o4).
+    sia base: Naturale64 = base più DimensioneCodiceEmissioneGenerale(oggetto).
+    sia posizione: Naturale64 = posizione più 1.
+  .
+  restituisce base.
+
+procedura RecordRilocazioneOffsetGenerale(talo: Elenco[Byte], offset: Naturale64) restituisce Naturale64.
+  sia base: Naturale64 = BaseRilocazioniEmissioneGenerale(talo).
+  sia quanti: Naturale64 = QuanteRilocazioniEmissioneGenerale(talo).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = base più (i per 16).
+    se Leggi32Funzioni(talo, record più 4) uguale offset; allora restituisce record più 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura FornitoreSimboloGenerale(quanti: Naturale64, importatore: Elenco[Byte], simbolo: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia fornitore: Elenco[Byte] = OggettoIndicePiano(i, o0, o1, o2, o3, o4).
+    se UgualeNomeSimboliTopologico(importatore, simbolo, fornitore, IndiceDefinizioneTopologico(fornitore)) uguale 1; allora restituisce i più 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura EmettiCodiceOggettoGenerale(indice: Naturale64, piano: Elenco[Byte], quanti: Naturale64, o0: Elenco[Byte], o1: Elenco[Byte], o2: Elenco[Byte], o3: Elenco[Byte], o4: Elenco[Byte]) restituisce Elenco[Byte].
+  sia oggetto: Elenco[Byte] = OggettoIndicePiano(indice, o0, o1, o2, o3, o4).
+  sia off_codice: Naturale64 = BaseCodiceEmissioneGenerale(oggetto).
+  sia dim_codice: Naturale64 = DimensioneCodiceEmissioneGenerale(oggetto).
+  sia base_collegata: Naturale64 = BaseOggettoCollegatoGenerale(indice, piano, quanti, o0, o1, o2, o3, o4).
+  sia codice: Elenco[Byte] = [].
+  sia offset: Naturale64 = 0.
+  mentre offset minore dim_codice; ripeti
+    sia trovato: Naturale64 = RecordRilocazioneOffsetGenerale(oggetto, offset).
+    se trovato uguale 0; allora sia parola: Naturale64 = Leggi32Funzioni(oggetto, off_codice più offset).; altrimenti sia parola: Naturale64 = 0.
+    se trovato uguale 0; allora sia record: Naturale64 = 0.; altrimenti sia record: Naturale64 = trovato meno 1.
+    se trovato diverso 0; allora sia simbolo: Naturale64 = Leggi32Funzioni(oggetto, record più 8).; altrimenti sia simbolo: Naturale64 = 0.
+    se trovato diverso 0; allora sia fornitore1: Naturale64 = FornitoreSimboloGenerale(quanti, oggetto, simbolo, o0, o1, o2, o3, o4).; altrimenti sia fornitore1: Naturale64 = 1.
+    se fornitore1 uguale 0; allora restituisce [].; altrimenti sia fornitore: Naturale64 = fornitore1 meno 1.
+    se trovato diverso 0; allora sia oggetto_fornitore: Elenco[Byte] = OggettoIndicePiano(fornitore, o0, o1, o2, o3, o4).; altrimenti sia oggetto_fornitore: Elenco[Byte] = oggetto.
+    se trovato diverso 0; allora sia definizione: Naturale64 = BaseRecordTopologico(oggetto_fornitore, IndiceDefinizioneTopologico(oggetto_fornitore)).; altrimenti sia definizione: Naturale64 = 0.
+    se trovato diverso 0; allora sia destinazione: Naturale64 = BaseOggettoCollegatoGenerale(fornitore, piano, quanti, o0, o1, o2, o3, o4) più Leggi64Funzioni(oggetto_fornitore, definizione più 8).; altrimenti sia destinazione: Naturale64 = 0.
+    se trovato diverso 0; allora sia parola: Naturale64 = EncodeBlFormaFunzioni(base_collegata più offset, destinazione).; altrimenti sia parola: Naturale64 = parola.
+    sia codice: Elenco[Byte] = codice più Pack32Funzioni(parola).
+    sia offset: Naturale64 = offset più 4.
+  .
+  restituisce codice.
+
+procedura TaloCollegatoEmissioneGenerale(codice: Elenco[Byte], dim_codice: Naturale64) restituisce Elenco[Byte].
+  sia off_simboli: Naturale64 = Allinea8EmissioneGenerale(128 più dim_codice).
+  sia off_stringhe: Naturale64 = off_simboli più 24.
+  sia totale: Naturale64 = off_stringhe più 9.
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(totale).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, dim_codice, 4) più DescrittoreFunzioni(2, 2, off_simboli, 24, 8) più DescrittoreFunzioni(4, 2, off_stringhe, 9, 1).
+  sia payload: Elenco[Byte] = codice più ZeriFunzioni(off_simboli meno 128 meno dim_codice) più SimboloModulo(1, 0, 0, 2) più [0,95,105,110,105,122,105,111,0].
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, payload, totale).
+
+procedura TaleldEmissioneGenerale(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64, o4: Elenco[Byte], n4: Naturale64) restituisce Elenco[Byte].
+  sia piano: Elenco[Byte] = PianoLayoutGenerale(quanti, o0, n0, o1, n1, o2, n2, o3, n3, o4, n4).
+  se piano[0] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  sia codice: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  sia dim_codice: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia indice: Naturale64 = piano[2 più i].
+    sia parte: Elenco[Byte] = EmettiCodiceOggettoGenerale(indice, piano, quanti, o0, o1, o2, o3, o4).
+    sia codice: Elenco[Byte] = codice più parte.
+    sia oggetto: Elenco[Byte] = OggettoIndicePiano(indice, o0, o1, o2, o3, o4).
+    sia dim_codice: Naturale64 = dim_codice più DimensioneCodiceEmissioneGenerale(oggetto).
+    sia i: Naturale64 = i più 1.
+  .
+  se dim_codice maggiore 12288; allora restituisce [].; altrimenti sia talo: Elenco[Byte] = TaloCollegatoEmissioneGenerale(codice, dim_codice).
+  restituisce TaleldFunzioniForma(talo, Leggi64Funzioni(talo, 16)).
+
+procedura TaleldEmissioneGeneraleDueCanone() restituisce Elenco[Byte].
+  restituisce TaleldEmissioneGenerale(2, TalecModuloPrincipaleCanone(), 261, TalecModuloLibreriaCanone(), 173, [], 0, [], 0, [], 0).
+
+procedura TaleldEmissioneGeneraleTreCanone() restituisce Elenco[Byte].
+  restituisce TaleldEmissioneGenerale(3, TalecModuloPrincipaleTreCanone(), 316, TalecModuloMatematicaTreCanone(), 168, TalecModuloAlgebraTreCanone(), 173, [], 0, [], 0).
+
+procedura TaleldEmissioneGeneraleCanone() restituisce Elenco[Byte].
+  restituisce TaleldEmissioneGenerale(4, TalecModuloPrincipaleDiamanteCanone(), 317, TalecModuloCalcoloDiamanteCanone(), 327, TalecModuloAlgebraTreCanone(), 173, TalecModuloMatematicaTransitivaCanone(), 303, [], 0).
+
+procedura TaleldEmissioneGeneraleCinqueCanone() restituisce Elenco[Byte].
+  restituisce TaleldEmissioneGenerale(5, TalecModuloPrincipaleCinqueCanone(), 367, TalecModuloCalcoloDiamanteCanone(), 327, TalecModuloAlgebraTreCanone(), 173, TalecModuloMatematicaTransitivaCanone(), 303, TalecModuloIdentitaCinqueCanone(), 171).

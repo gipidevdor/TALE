@@ -1,0 +1,57 @@
+name: Richiesta feature
+description: Evoluzione del linguaggio, della toolchain o dell’infrastruttura (non normativa formale)
+title: "[feat] "
+labels: ["enhancement"]
+assignees:
+  - gpicchiarelli
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Per decisioni di linguaggio/toolchain che richiedono una **PNT**, usa il form «Proposta normativa».
+  - type: textarea
+    id: sintesi
+    attributes:
+      label: Sintesi
+      description: Una frase — cosa si propone e perché
+    validations:
+      required: true
+  - type: textarea
+    id: motivazione
+    attributes:
+      label: Motivazione
+      description: Problema, lacuna o opportunità
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: Descrizione della soluzione desiderata
+    validations:
+      required: true
+  - type: dropdown
+    id: ambito
+    attributes:
+      label: Ambito
+      options:
+        - Documentazione / DX
+        - CI / repository
+        - Toolchain / compilatore (futuro)
+        - Altro
+    validations:
+      required: true
+  - type: textarea
+    id: alternative
+    attributes:
+      label: Alternative considerate
+      description: Opzionale
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: Ho controllato issue e PNT esistenti
+          required: true
+        - label: Non duplico contenuto di PNT-0001 fuori dal file ufficiale
+          required: true

@@ -1,0 +1,5 @@
+modulo applicazione.
+usa algebra.incrementa.
+usa matematica.somma.
+procedura principale() restituisce Intero.
+restituisce somma(incrementa(19), 22).

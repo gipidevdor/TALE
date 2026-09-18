@@ -1,0 +1,6 @@
+procedura misura(dati: VistaByte, n: Intero) restituisce Intero.
+restituisce n più elemento(dati, 1, 0).
+procedura principale() restituisce Intero.
+sia limite: Intero = 1 più 1.
+sia dati: Vettore = vettore(19, 20, 0, 0).
+restituisce misura(presta(dati), 1 più 0) più misura(presta(dati), limite) più 20.

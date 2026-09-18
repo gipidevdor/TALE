@@ -1,0 +1,75 @@
+# seed-lower-taleas — nucleo macchina lower prodotto (Onda E2 / SPEC-seed-lower §5.1)
+# Abbassa il profilo exit42 di taleas: emissione flattened seedbc v1 byte-identica
+# a src/seed/taleas.seedbc.bin. Payload TALO = canone exit42.talo.bin (≡ TaleasExit42).
+# PNT-0005: bootstrap macchina — non è taleas in linguaggio ospite; non è seed-lower.py.
+# Piattaforma: AArch64 / macOS (svc #0x80).
+#
+# Path di uscita (NUL-terminato): /tmp/tale-seed-lower.seedbc
+# Algoritmo: header SBCv + elenco_vuoto + (push_u8; da_byte; concat)×177 + halt.
+#
+# Encoding word: seed-lower-taleas.words.hex (LE). Mach-O: *.macho.pre.bin/.hex.
+
+_main:
+    sub   sp, sp, #768
+    mov   x20, sp                 ; buffer seedbc (742 byte usati)
+
+    ; header seedbc v1 (offset_codice=32, dim_codice=710, dim_file=742)
+    movz  w0, #0x4253             ; 'SB'
+    movk  w0, #0x7643, lsl #16    ; 'Cv'
+    str   w0, [x20]
+    movz  x0, #0x0001
+    movk  x0, #0x0001, lsl #16    ; versione=1, ordine=1, riservato=0
+    str   x0, [x20, #4]
+    movz  w0, #32
+    str   w0, [x20, #12]
+    movz  w0, #710
+    str   w0, [x20, #16]
+    str   wzr, [x20, #20]         ; ingresso=0
+    movz  x0, #742
+    str   x0, [x20, #24]
+
+    mov   w0, #0x14               ; elenco_vuoto
+    strb  w0, [x20, #32]
+
+    adr   x21, payload            ; TALO canone 177 byte
+    add   x22, x20, #33
+    mov   x23, xzr
+1:
+    cmp   x23, #177
+    b.ge  2f
+    mov   w0, #0x01               ; push_u8
+    strb  w0, [x22], #1
+    ldrb  w0, [x21, x23]
+    strb  w0, [x22], #1
+    mov   w0, #0x15               ; da_byte
+    strb  w0, [x22], #1
+    mov   w0, #0x13               ; concat
+    strb  w0, [x22], #1
+    add   x23, x23, #1
+    b     1b
+2:
+    mov   w0, #0xFE               ; halt
+    strb  w0, [x22]
+
+    adr   x0, path
+    movz  x1, #0x601              ; O_WRONLY|O_CREAT|O_TRUNC
+    movz  x2, #0x1A4              ; 0644
+    movz  x16, #5                 ; SYS_open
+    svc   #0x80
+    mov   x19, x0
+    mov   x0, x19
+    mov   x1, x20
+    movz  x2, #742
+    movz  x16, #4                 ; SYS_write
+    svc   #0x80
+    mov   x0, x19
+    movz  x16, #6                 ; SYS_close
+    svc   #0x80
+    movz  x0, #0
+    movz  x16, #1                 ; SYS_exit
+    svc   #0x80
+
+path:
+    ; "/tmp/tale-seed-lower.seedbc" + NUL + allineamento
+payload:
+    ; 177 byte = docs/normativa/vettori/exit42.talo.bin

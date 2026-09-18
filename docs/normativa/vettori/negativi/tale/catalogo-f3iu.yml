@@ -1,0 +1,7 @@
+# Catalogo negativo — sottoinsieme TALE F3IU (PNT-0271 Accettata).
+- file: f3iu-nome-ignoto.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: sessantatresimo nome non bound
+- file: f3iu-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo

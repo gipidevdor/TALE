@@ -1,0 +1,7 @@
+# encode-exit42.words.hex — tre Word32 del programma campione (PNT-0003 §5.5)
+# Una riga = word in notazione catalogo (8 cifre hex, valore 32 bit).
+# In memoria: little-endian → payload 40 05 80 D2 30 00 80 D2 01 10 00 D4
+# Vettori: MOVZ-P1, MOVZ-P2, SVC-P1 (catalogo-a64-minimo.yml)
+D2800540
+D2800030
+D4001001

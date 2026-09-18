@@ -1,0 +1,4 @@
+procedura valore() restituisce Byte.
+restituisce 42.
+procedura principale() restituisce Intero.
+restituisce valore().

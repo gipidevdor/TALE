@@ -1,0 +1,6 @@
+funzione fallisce() restituisce RisultatoIntero.
+restituisce errore(9).
+funzione propaga() restituisce RisultatoIntero.
+restituisce fallisce().
+funzione principale() restituisce Intero.
+restituisce recupera(se 40 uguale 40 allora successo(33) altrimenti propaga(), 40).

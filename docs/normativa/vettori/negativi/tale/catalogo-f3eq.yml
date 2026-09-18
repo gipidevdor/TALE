@@ -1,0 +1,10 @@
+# Catalogo negativo — F3eq (PNT-0163 Accettata).
+- file: f3eq-trentaseiesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: trentaseiesimo nome non bound
+- file: f3eq-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3eq-senza-trentaseiesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: trentacinque operandi

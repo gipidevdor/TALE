@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3bq (PNT-0085 Accettata).
+# Oracolo: verifica-f3bq-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3bq-diciassettesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: diciassettesimo nome non bound
+
+- file: f3bq-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3bq-senza-diciassettesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3bq richiede diciassette operandi (sedici = F3bm)

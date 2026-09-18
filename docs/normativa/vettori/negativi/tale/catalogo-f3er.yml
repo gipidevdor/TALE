@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3er (PNT-0164 Accettata).
+- file: f3er-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3er-senza-trentasettesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3er richiede trentasette operandi (trentasei = F3en)
+- file: f3er-trentasettesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3er ammette solo letterali (nome = F3es+)

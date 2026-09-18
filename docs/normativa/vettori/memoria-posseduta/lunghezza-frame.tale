@@ -1,0 +1,3 @@
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(7, 8, 9, 10).
+  restituisce lunghezza(dati) più 38.

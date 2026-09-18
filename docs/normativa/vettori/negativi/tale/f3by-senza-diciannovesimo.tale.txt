@@ -1,0 +1,2 @@
+sia a: Intero = 1.
+restituisce 25 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

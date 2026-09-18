@@ -1,0 +1,10 @@
+# Catalogo negativo — F3ga (PNT-0199 Accettata).
+- file: f3ga-quarantacinquesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: quarantacinquesimo nome non bound
+- file: f3ga-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3ga-senza-quarantacinquesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: quarantaquattro operandi (F3fw)

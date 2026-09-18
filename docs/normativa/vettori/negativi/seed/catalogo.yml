@@ -1,0 +1,29 @@
+# Corpus negativo grammatica Seed v1 (PNT-0008 §7).
+# Rifiuto atteso da analizzatore LL(1) / oracolo lower (make verifica-seed-lower).
+# NON sono taleas/taleld (PNT-0005). Non collegato a verifica-negativi.py (Fase 1 binari).
+
+versione_catalogo: 1
+ambito: grammatica-seed-v1
+fonte: PNT-0008
+
+vettori:
+  - id: SEED-N-routine
+    file: firma-routine.seed
+    diagnosi: TALE-E-SEED-LEX-0001
+    motivo: "parola sinonimo vietata 'routine' al posto di 'procedura'"
+  - id: SEED-N-freccia
+    file: firma-freccia.seed
+    diagnosi: TALE-E-SEED-LEX-0002
+    motivo: "token '->' vietato; firma richiede 'restituisce Tipo'"
+  - id: SEED-N-elenco
+    file: elenco-naturale8.seed
+    diagnosi: TALE-E-SEED-SYN-0001
+    motivo: "Elenco[Naturale8] fuori da Elenco[Byte]"
+  - id: SEED-N-se-senza-allora
+    file: se-senza-allora.seed
+    diagnosi: TALE-E-SEED-SYN-0002
+    motivo: "se senza allora"
+  - id: SEED-N-punto-mancante
+    file: punto-mancante.seed
+    diagnosi: TALE-E-SEED-SYN-0003
+    motivo: "manca '.' di chiusura periodo su restituisce"

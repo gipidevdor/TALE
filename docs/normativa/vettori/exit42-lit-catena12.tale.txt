@@ -1,0 +1,3 @@
+; exit42-lit-catena12.tale.txt — programma canone F3av (PNT-0064 Accettata)
+; Zero binding; (((((((((((31 più 1)…) più 1) → 42.
+restituisce 31 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1.

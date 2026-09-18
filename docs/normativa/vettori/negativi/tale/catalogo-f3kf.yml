@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3kf (PNT-0308 Accettata).
+- file: f3kf-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3kf-senza-settantatresimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3kf richiede settantatre operandi (settantadue = F3kb)
+- file: f3kf-settantatresimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3kf ammette solo letterali (nome = F3kg+)

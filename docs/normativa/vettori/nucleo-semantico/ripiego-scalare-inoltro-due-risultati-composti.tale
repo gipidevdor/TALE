@@ -1,0 +1,10 @@
+funzione iniziale() restituisce RisultatoIntero.
+restituisce errore(7).
+funzione alternativo() restituisce RisultatoIntero.
+restituisce successo(42).
+funzione gestisce(primo: RisultatoIntero, secondo: RisultatoIntero, ripiego: Intero) restituisce Intero.
+restituisce recupera(primo, recupera(secondo, ripiego)).
+funzione principale() restituisce Intero.
+sia primo: RisultatoIntero = iniziale().
+sia secondo: RisultatoIntero = alternativo().
+restituisce gestisce(primo, secondo, 24).

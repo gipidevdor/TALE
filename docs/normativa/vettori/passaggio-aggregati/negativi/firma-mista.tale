@@ -1,0 +1,5 @@
+procedura combina(dati: Vettore, valore: Intero) restituisce Intero.
+  restituisce elemento(dati, 0, 0) più valore.
+procedura principale() restituisce Intero.
+  sia dati: Vettore = vettore(40).
+  restituisce combina(dati, 2).

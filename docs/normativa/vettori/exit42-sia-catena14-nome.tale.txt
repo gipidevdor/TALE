@@ -1,0 +1,4 @@
+; exit42-sia-catena14-nome.tale.txt — programma canone F3be (PNT-0073 Accettata)
+; Un binding; (((((((((((((29 più 1)…) più a) → 42.
+sia a: Intero = 1.
+restituisce 29 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

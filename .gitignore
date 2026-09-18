@@ -1,0 +1,150 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+.DocumentRevisions-V100
+.fseventsd
+.Spotlight-V100
+.TemporaryItems
+.Trashes
+.VolumeIcon.icns
+.com.apple.timemachine.donotpresent
+.AppleDB
+.AppleDesktop
+Network Trash Folder
+Temporary Items
+.apdisk
+*.icloud
+
+# Editor / IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+*.code-workspace
+
+# Cursor (locale; regole condivise possono essere tracciate se esplicite)
+.cursor/plans/
+.cursor/debug.log
+
+# Secrets / ambiente
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
+*.crt
+secrets/
+credentials.json
+*.secret
+
+# Build / artifact compilatore TALE
+build/
+out/
+dist/
+target/
+bin/
+obj/
+*.o
+*.a
+*.so
+*.dylib
+*.dll
+*.exe
+*.out
+*.app
+*.dSYM/
+*.bc
+*.ll
+*.s
+*.S
+*.ir
+*.tale.ir
+*.talebc
+
+# Mach-O / linker junk
+*.d
+*.mod
+*.pcm
+*.map
+*.sym
+*.toc
+a.out
+*.macho
+__pycache__/
+
+# Dipendenze / cache tool
+node_modules/
+.npm/
+.yarn/
+.pnpm-store/
+.cache/
+.parcel-cache/
+.turbo/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+Cargo.lock
+# (sbloccare quando/se Rust sarà adottato formalmente)
+
+# Test / coverage
+coverage/
+*.gcda
+*.gcno
+*.gcov
+lcov.info
+.nyc_output/
+
+# Log e temporanei
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+tmp/
+temp/
+.Temporary/
+
+# Archivi
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Git / tooling locale
+*.patch
+!.github/**
+
+# Snapshot / backup editor
+*~.nib
+*.pbxuser
+!default.pbxuser
+*.mode1v3
+!default.mode1v3
+*.mode2v3
+!default.mode2v3
+*.perspectivev3
+!default.perspectivev3
+
+# Artefatti prove Fase 1
+/prove/prova_fondazione
+/prove/prova_aarch64
+/prove/prova_talo
+/build/

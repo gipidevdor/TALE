@@ -1,0 +1,132 @@
+# talec-codegen-interfaccia.seed — attuato secondo PNT-0333 (Accettata).
+# L'ordine dei simboli esterni segue gli importi sorgente; rilocazioni e linker
+# risolvono i nomi senza assumere incrementa=0 e raddoppia=1.
+
+procedura ValidaSorgentePrincipaleImportiInvertiti(s: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  sia p: Naturale64 = ConsumaParolaModuloS(s, 0, n, KwModuloS(), 6).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwApplicazioneS(), 12).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwUsaS(), 3).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwMatematicaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRaddoppiaModuloS(), 9).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwUsaS(), 3).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwMatematicaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwProceduraModuloS(), 9).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwPrincipaleModuloS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwInteroModuloS(), 6).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRestituisceModuloS(), 11).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwRaddoppiaModuloS(), 9).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaParolaModuloS(s, p, n, KwIncrementaS(), 10).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 40).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 50).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 48).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 41).
+  sia p: Naturale64 = ConsumaByteModuloS(s, p, n, 46).
+  se SaltaModuloS(s, p, n) uguale n; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura TestoCanonePrincipaleImportiInvertitiS() restituisce Elenco[Byte].
+  restituisce [
+  109,111,100,117,108,111,32,97,112,112,108,105,99,97,122,105,111,110,101,46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,114,97,100,100,111,112,112,105,97,46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,105,110,99,114,101,109,101,110,116,97,46,10,112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,114,97,100,100,111,112,112,105,97,40,105,110,99,114,101,109,101,110,116,97,40,50,48,41,41,46,10
+  ].
+
+procedura NomeOggettoGuidato(nome: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia r: Elenco[Byte] = [95].
+  sia i: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia r: Elenco[Byte] = r più [nome[i]].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce r.
+
+procedura TalecModuloPrincipaleGuidatoOggetto(nome0: Elenco[Byte], dim0: Naturale64, nome1: Elenco[Byte], dim1: Naturale64, indice_interna: Naturale64, indice_esterna: Naturale64) restituisce Elenco[Byte].
+  se (dim0 più dim1) diverso 19; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se indice_interna maggiore 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se indice_esterna maggiore 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se indice_interna uguale indice_esterna; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia simbolo0: Elenco[Byte] = NomeOggettoGuidato(nome0, dim0).
+  sia simbolo1: Elenco[Byte] = NomeOggettoGuidato(nome1, dim1).
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531604608) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia offset1: Naturale64 = dim0 più 3.
+  sia offset_inizio: Naturale64 = dim0 più dim1 più 5.
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(offset1, 4294967295, 0, 3) più SimboloModulo(offset_inizio, 0, 0, 2).
+  sia rilocazioni: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(4) più Pack32Funzioni(indice_interna) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(8) più Pack32Funzioni(indice_esterna) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = [0] più simbolo0 più [0] più simbolo1 più [0,95,105,110,105,122,105,111,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(320).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 20, 4) più DescrittoreFunzioni(2, 2, 184, 72, 8) più DescrittoreFunzioni(3, 2, 256, 32, 8) più DescrittoreFunzioni(4, 2, 288, 32, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più ZeriFunzioni(4) più simboli più rilocazioni più stringhe, 320).
+
+procedura TalecModuloPrincipaleGuidato(s: Elenco[Byte], n: Naturale64, tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  se ValidaInterfacciaMatematica(tali, dim_tali) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaSorgentePrincipaleMultiplo(s, n) uguale 1; allora restituisce TalecModuloPrincipaleGuidatoOggetto(KwIncrementaS(), 10, KwRaddoppiaModuloS(), 9, 0, 1).; altrimenti sia valido: Naturale64 = valido.
+  se ValidaSorgentePrincipaleImportiInvertiti(s, n) uguale 1; allora restituisce TalecModuloPrincipaleGuidatoOggetto(KwRaddoppiaModuloS(), 9, KwIncrementaS(), 10, 1, 0).; altrimenti restituisce [].
+
+procedura ClassePrincipaleGuidato(talo: Elenco[Byte], n: Naturale64) restituisce Naturale64.
+  se n diverso 320; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  sia canonico: Elenco[Byte] = TalecModuloPrincipaleGuidatoOggetto(KwIncrementaS(), 10, KwRaddoppiaModuloS(), 9, 0, 1).
+  se UgualeByteModuloMultiplo(talo, 0, canonico, 320) uguale 1; allora restituisce 1.; altrimenti sia valido: Naturale64 = valido.
+  sia invertito: Elenco[Byte] = TalecModuloPrincipaleGuidatoOggetto(KwRaddoppiaModuloS(), 9, KwIncrementaS(), 10, 1, 0).
+  se UgualeByteModuloMultiplo(talo, 0, invertito, 320) uguale 1; allora restituisce 2.; altrimenti restituisce 0.
+
+procedura LunghezzaNomeTaloGuidato(talo: Elenco[Byte], inizio: Naturale64) restituisce Naturale64.
+  sia n: Naturale64 = 0.
+  sia continua: Naturale64 = 1.
+  mentre continua uguale 1; ripeti
+    se talo[inizio più n] uguale 0; allora sia continua: Naturale64 = 0.; altrimenti sia n: Naturale64 = n più 1.
+    sia n: Naturale64 = n.
+  .
+  restituisce n.
+
+procedura UgualeNomeTaloGuidato(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64) restituisce Naturale64.
+  sia an: Naturale64 = LunghezzaNomeTaloGuidato(a, ai).
+  sia bn: Naturale64 = LunghezzaNomeTaloGuidato(b, bi).
+  se an diverso bn; allora restituisce 0.; altrimenti restituisce UgualeInterfaccia(a, ai, b, bi, an).
+
+procedura DestinazioneSimboloGuidato(libreria: Elenco[Byte], principale: Elenco[Byte], indice: Naturale64) restituisce Naturale64.
+  se indice maggiore 1; allora restituisce 0.; altrimenti sia base_simbolo: Naturale64 = 184 più (indice per 24).
+  sia offset_nome: Naturale64 = Leggi32Funzioni(principale, base_simbolo).
+  sia nome_principale: Naturale64 = 288 più offset_nome.
+  sia j: Naturale64 = 0.
+  mentre j minore 2; ripeti
+    sia simbolo_libreria: Naturale64 = 144 più (j per 24).
+    sia nome_libreria: Naturale64 = 192 più Leggi32Funzioni(libreria, simbolo_libreria).
+    se UgualeNomeTaloGuidato(principale, nome_principale, libreria, nome_libreria) uguale 1; allora restituisce 20 più Leggi64Funzioni(libreria, simbolo_libreria più 8).; altrimenti sia j: Naturale64 = j più 1.
+    sia j: Naturale64 = j.
+  .
+  restituisce 0.
+
+procedura TaleldGuidatoInterfaccia(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se ValidaModuloLibreriaMultipla(libreria, dim_libreria) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ClassePrincipaleGuidato(principale, dim_principale) uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia indice_interna: Naturale64 = Leggi32Funzioni(principale, 264).
+  sia indice_esterna: Naturale64 = Leggi32Funzioni(principale, 280).
+  sia destinazione_interna: Naturale64 = DestinazioneSimboloGuidato(libreria, principale, indice_interna).
+  sia destinazione_esterna: Naturale64 = DestinazioneSimboloGuidato(libreria, principale, indice_esterna).
+  se destinazione_interna uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se destinazione_esterna uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531604608) più Pack32Funzioni(EncodeBlFormaFunzioni(4, destinazione_interna)) più Pack32Funzioni(EncodeBlFormaFunzioni(8, destinazione_esterna)) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889) più Pack32Funzioni(2432697344) più Pack32Funzioni(3596551104) più Pack32Funzioni(2332033024) più Pack32Funzioni(3596551104).
+  sia talo: Elenco[Byte] = TaloCollegatoModuliMultipli(codice).
+  restituisce TaleldFunzioniForma(talo, 201).
+
+procedura TalecModuliCodegenInterfaccia(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  sia tali: Elenco[Byte] = TalecInterfacciaLibreria(libreria, dim_libreria).
+  se ValidaInterfacciaMatematica(tali, 87) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  sia oggetto: Elenco[Byte] = TalecModuloPrincipaleGuidato(principale, dim_principale, tali, 87).
+  se ClassePrincipaleGuidato(oggetto, 320) uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  restituisce TaleldGuidatoInterfaccia(TalecModuloLibreriaMultiplaCanone(), 216, oggetto, 320).
+
+procedura TalecPrincipaleImportiInvertitiCanone() restituisce Elenco[Byte].
+  restituisce TalecModuloPrincipaleGuidato(TestoCanonePrincipaleImportiInvertitiS(), 156, InterfacciaMatematicaCanone(), 87).
+
+procedura TalecModuliCodegenInterfacciaCanone() restituisce Elenco[Byte].
+  restituisce TalecModuliCodegenInterfaccia(TestoCanoneLibreriaMultiplaS(), 182, TestoCanonePrincipaleImportiInvertitiS(), 156).

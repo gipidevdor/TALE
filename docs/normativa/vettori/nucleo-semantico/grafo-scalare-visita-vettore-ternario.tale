@@ -1,0 +1,5 @@
+funzione principale() restituisce Intero.
+sia dati: Vettore = vettore(19, 23, 42).
+itera i da 0 fino lunghezza(dati) con corrente: Intero = 0.
+prosegue elemento(dati, i, 0).
+fine.

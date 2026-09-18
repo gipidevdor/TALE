@@ -1,0 +1,24 @@
+---
+description: Convenzioni per l’area src/ della toolchain TALE (prodotto ufficiale)
+globs: src/**/*
+alwaysApply: false
+---
+
+# Toolchain / `src/`
+
+## Principi
+
+- **Solo TALE** (PNT-0005): vietato C/Zig/Rust/C++ come implementazione degli strumenti.
+- Bootstrap ammesso: codice macchina / hex documentato → TALE-Seed (PNT-0001 §35).
+- Catena proprietaria: nessun LLVM/Clang/GCC obbligatorio per il prodotto.
+- Piattaforma: AArch64 / Mach-O; traguardo **42** via `taleas` + `taleld` in TALE.
+- Correttezza e determinismo prima delle ottimizzazioni.
+
+## CI
+
+- `make docs-check` fallisce se compaiono `*.c`/`*.h`/… sotto `src/` o `prove/`.
+- `.github/TOOLCHAIN_READY` solo quando esiste build reale del prodotto TALE.
+
+## Normativa
+
+[PNT-0005](docs/normativa/proposte/PNT-0005-strumenti-in-tale.md) · PNT-0001 §35.

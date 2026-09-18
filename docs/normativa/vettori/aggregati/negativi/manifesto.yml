@@ -1,0 +1,9 @@
+casi:
+  - file: vettore-vuoto.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: troppi-membri.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: membro-non-letterale.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001
+  - file: vettore-come-intero.tale
+    errore: TALE-E-TALEC-TIPO-ARGOMENTI-002

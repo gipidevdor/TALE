@@ -1,0 +1,10 @@
+# Catalogo negativo — F3gt (PNT-0218 Accettata).
+- file: f3gt-cinquantesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: cinquantesimo nome non bound
+- file: f3gt-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3gt-senza-cinquantesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: quarantanove operandi (F3go/gp/gq)

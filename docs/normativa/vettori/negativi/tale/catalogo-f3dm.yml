@@ -1,0 +1,10 @@
+# Catalogo negativo — F3dm (PNT-0133 Accettata).
+- file: f3dm-ventinovesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: ventinovesimo nome non bound
+- file: f3dm-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3dm-senza-ventinovesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: ventotto operandi

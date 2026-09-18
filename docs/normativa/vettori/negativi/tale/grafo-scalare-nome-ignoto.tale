@@ -1,0 +1,4 @@
+funzione identita(a: Intero) restituisce Intero.
+restituisce a.
+funzione principale() restituisce Intero.
+restituisce assente(42).

@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3cr (PNT-0112 Accettata).
+# Oracolo: verifica-f3cr-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3cr-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3cr-senza-ventiquattresimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3cr richiede ventiquattro operandi (ventitré = F3cn)
+
+- file: f3cr-ventiquattresimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3cr ammette solo letterali (nome = F3cs+)

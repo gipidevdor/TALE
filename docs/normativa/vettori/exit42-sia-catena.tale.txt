@@ -1,0 +1,4 @@
+; exit42-sia-catena.tale.txt — programma canone F3k (PNT-0027 Accettata)
+; Un binding; (a più 1) più 1 → 42.
+sia a: Intero = 40.
+restituisce a più 1 più 1.

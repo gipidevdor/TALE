@@ -1,0 +1,5 @@
+; exit42-due-sia-catena20-nome.tale.txt — programma canone F3cd (PNT-0098 Accettata)
+; Due binding; (((((((((((((((((((23 più 1)…) più a) → 42; b inutilizzato.
+sia a: Intero = 1.
+sia b: Intero = 0.
+restituisce 23 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

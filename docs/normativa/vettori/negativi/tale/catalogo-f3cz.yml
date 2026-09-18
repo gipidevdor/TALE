@@ -1,0 +1,14 @@
+# Catalogo negativo — sottoinsieme TALE F3cz (PNT-0120 Accettata).
+# Oracolo: verifica-f3cz-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3cz-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+
+- file: f3cz-senza-ventiseiesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3cz richiede ventisei operandi (venticinque = F3cv)
+
+- file: f3cz-ventiseiesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3cz ammette solo letterali (nome = F3da+)

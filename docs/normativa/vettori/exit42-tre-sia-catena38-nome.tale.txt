@@ -1,0 +1,6 @@
+; exit42-tre-sia-catena38-nome.tale.txt — programma canone F3ey (PNT-0171 Accettata)
+; Tre binding; (((((((((((((((((((((((((((((((((((((5 più 1)…) più a) → 42; b/c inutilizzati.
+sia a: Intero = 1.
+sia b: Intero = 0.
+sia c: Intero = 0.
+restituisce 5 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più 1 più a.

@@ -1,0 +1,6 @@
+; exit42-tre-sia-catena7-nome.tale.txt — programma canone F3ae (PNT-0047 Accettata)
+; Tre binding; ((((((36 più 1)…) più a) → 42; b e c inutilizzati.
+sia a: Intero = 1.
+sia b: Intero = 0.
+sia c: Intero = 0.
+restituisce 36 più 1 più 1 più 1 più 1 più 1 più a.

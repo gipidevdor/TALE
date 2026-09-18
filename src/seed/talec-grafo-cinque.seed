@@ -1,0 +1,20 @@
+# talec-grafo-cinque.seed — attuato secondo PNT-0348 (Accettata).
+# Aggiunge al diamante un fornitore `_identita` realmente chiamato dal punto
+# d'ingresso; cinque TALO e otto CALL26 conservano l'uscita osservabile 42.
+
+procedura TalecModuloIdentitaCinqueCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(3596551104).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 0, 0, 2).
+  sia stringhe: Elenco[Byte] = [0,95,105,100,101,110,116,105,116,97,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(171).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 4, 4) più DescrittoreFunzioni(2, 2, 136, 24, 8) più DescrittoreFunzioni(4, 2, 160, 11, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più [0,0,0,0] più simboli più stringhe, 171).
+
+procedura TalecModuloPrincipaleCinqueCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(3531605152) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(2483027968) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(11, 4294967295, 0, 3) più SimboloModulo(21, 4294967295, 0, 3) più SimboloModulo(31, 0, 0, 2).
+  sia rilocazioni: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(4) più Pack32Funzioni(0) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(8) più Pack32Funzioni(1) più Pack32Funzioni(2) più Pack32Funzioni(0) più Pack32Funzioni(12) più Pack32Funzioni(2) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = [0,95,105,100,101,110,116,105,116,97,0,95,100,117,101,118,111,108,116,101,0,95,116,114,101,118,111,108,116,101,0,95,105,110,105,122,105,111,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(367).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 24, 4) più DescrittoreFunzioni(2, 2, 184, 96, 8) più DescrittoreFunzioni(3, 2, 280, 48, 8) più DescrittoreFunzioni(4, 2, 328, 39, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più simboli più rilocazioni più stringhe, 367).

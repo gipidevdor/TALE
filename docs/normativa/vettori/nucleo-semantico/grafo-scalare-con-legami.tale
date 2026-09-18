@@ -1,0 +1,6 @@
+funzione combina(a: Intero, b: Intero) restituisce Intero.
+sia base: Intero = a più b.
+sia doppio: Intero = base più base.
+restituisce doppio.
+funzione principale() restituisce Intero.
+restituisce combina(10, 11).

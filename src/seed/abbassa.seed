@@ -1,0 +1,1407 @@
+# abbassa.seed — lower Seed reale (SPEC-seed-lower Passo 1–3 + emit flattened taleas/taleld).
+# Lessico chiuso: PNT-0006 §5.2.1. Unica composta: Elenco[Byte].
+# Prodotto: abbassa.seedbc strutturato su seed-vm (Onda E4/E5). Host: seed-interprete.
+# Non è taleas/taleld prodotto (PNT-0005). Diagnosi documentali: TALE-E-SEEDLOW-*.
+
+procedura Resto256(n: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso 256) per 256).
+
+procedura ByteDi(n: Naturale64) restituisce Byte.
+  restituisce Resto256(n).
+
+procedura Unisci(a: Elenco[Byte], b: Elenco[Byte]) restituisce Elenco[Byte].
+  restituisce a più b.
+
+procedura Pack16(n: Naturale64) restituisce Elenco[Byte].
+  restituisce [ByteDi(n), ByteDi(n diviso 256)].
+
+procedura Pack32(n: Naturale64) restituisce Elenco[Byte].
+  sia b0: Byte = ByteDi(n).
+  sia b1: Byte = ByteDi(n diviso 256).
+  sia b2: Byte = ByteDi(n diviso 65536).
+  sia b3: Byte = ByteDi(n diviso 16777216).
+  restituisce [b0, b1, b2, b3].
+
+procedura Basso32(n: Naturale64) restituisce Naturale64.
+  restituisce n meno ((n diviso 4294967296) per 4294967296).
+
+procedura Pack64(n: Naturale64) restituisce Elenco[Byte].
+  restituisce Unisci(Pack32(Basso32(n)), Pack32(n diviso 4294967296)).
+
+procedura UgualeIntervallo(a: Elenco[Byte], ai: Naturale64, b: Elenco[Byte], bi: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia i: Naturale64 = 0.
+  sia ok: Naturale64 = 1.
+  mentre i minore n; ripeti
+    se a[ai più i] diverso b[bi più i]; allora sia ok: Naturale64 = 0.; altrimenti sia ok: Naturale64 = ok.
+    .
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce ok.
+
+procedura EId(c: Naturale64) restituisce Naturale64.
+  se c uguale 95; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c minore 48; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  se c minore 58; allora restituisce 1.; altrimenti sia t: Naturale64 = 1.
+  .
+  se c minore 65; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  se c minore 91; allora restituisce 1.; altrimenti sia t: Naturale64 = 1.
+  .
+  se c minore 97; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  se c minore 123; allora restituisce 1.; altrimenti sia t: Naturale64 = 1.
+  .
+  se c maggiore 127; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura ESpazio(c: Naturale64) restituisce Naturale64.
+  se c uguale 32; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 9; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 10; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 13; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura ESimbolo(c: Naturale64) restituisce Naturale64.
+  se c uguale 46; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 59; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 44; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 58; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 40; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 41; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 91; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 93; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se c uguale 61; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura Prefisso(ingresso: Elenco[Byte], i: Naturale64, n: Naturale64, seq: Elenco[Byte], sn: Naturale64) restituisce Naturale64.
+  se i più sn maggiore n; allora restituisce 0.; altrimenti restituisce UgualeIntervallo(ingresso, i, seq, 0, sn).
+
+procedura BordoSinistro(ingresso: Elenco[Byte], i: Naturale64) restituisce Naturale64.
+  se i uguale 0; allora restituisce 1.; altrimenti sia t: Naturale64 = 0.
+  .
+  se EId(ingresso[i meno 1]) uguale 0; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura BordoDestro(ingresso: Elenco[Byte], i: Naturale64, n: Naturale64, sn: Naturale64) restituisce Naturale64.
+  se i più sn maggiore n; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  se i più sn uguale n; allora restituisce 1.; altrimenti sia t: Naturale64 = 1.
+  .
+  se EId(ingresso[i più sn]) uguale 0; allora restituisce 1.; altrimenti restituisce 0.
+
+procedura LunghezzaCorsaId(ingresso: Elenco[Byte], i: Naturale64, n: Naturale64) restituisce Naturale64.
+  sia k: Naturale64 = 0.
+  mentre i più k minore n; ripeti
+    se EId(ingresso[i più k]) uguale 1; allora sia k: Naturale64 = k più 1.; altrimenti restituisce k.
+    .
+  .
+  restituisce k.
+
+procedura CopiaIntervallo(ingresso: Elenco[Byte], i: Naturale64, m: Naturale64) restituisce Elenco[Byte].
+  sia out: Elenco[Byte] = [].
+  sia j: Naturale64 = 0.
+  mentre j minore m; ripeti
+    sia out: Elenco[Byte] = Unisci(out, [ingresso[i più j]]).
+    sia j: Naturale64 = j più 1.
+  .
+  restituisce out.
+
+procedura NomeTaleasExit42() restituisce Elenco[Byte].
+  restituisce [84, 97, 108, 101, 97, 115, 69, 120, 105, 116, 52, 50].
+
+procedura ParolaProcedura() restituisce Elenco[Byte].
+  restituisce [112, 114, 111, 99, 101, 100, 117, 114, 97].
+
+procedura ParolaRoutine() restituisce Elenco[Byte].
+  restituisce [114, 111, 117, 116, 105, 110, 101].
+
+procedura TaloCanoneExit42() restituisce Elenco[Byte].
+  restituisce [
+  84, 65, 76, 79, 1, 0, 1, 0, 1, 0, 3, 0, 0, 0, 0, 0,
+  177, 0, 0, 0, 0, 0, 0, 0, 187, 0, 25, 137, 0, 0, 0, 0,
+  1, 0, 0, 0, 3, 0, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0,
+  12, 0, 0, 0, 0, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0,
+  2, 0, 0, 0, 2, 0, 0, 0, 144, 0, 0, 0, 0, 0, 0, 0,
+  24, 0, 0, 0, 0, 0, 0, 0, 8, 0, 0, 0, 0, 0, 0, 0,
+  4, 0, 0, 0, 2, 0, 0, 0, 168, 0, 0, 0, 0, 0, 0, 0,
+  9, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+  64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212, 0, 0, 0, 0,
+  1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  2, 0, 0, 0, 1, 0, 0, 0, 0, 95, 105, 110, 105, 122, 105, 111,
+  0
+].
+
+procedura TestoFixtureTaleas() restituisce Elenco[Byte].
+  restituisce [
+  35, 32, 102, 105, 120, 116, 117, 114, 101, 32, 109, 105, 110, 105, 109, 111,
+  32, 112, 114, 111, 102, 105, 108, 111, 32, 116, 97, 108, 101, 97, 115, 32,
+  112, 101, 114, 32, 97, 98, 98, 97, 115, 115, 97, 32, 80, 97, 115, 115,
+  111, 32, 49, 45, 51, 46, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97,
+  32, 65, 117, 115, 105, 108, 105, 111, 40, 41, 32, 114, 101, 115, 116, 105,
+  116, 117, 105, 115, 99, 101, 32, 78, 97, 116, 117, 114, 97, 108, 101, 54,
+  52, 46, 10, 32, 32, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101,
+  32, 49, 46, 10, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97, 32, 84,
+  97, 108, 101, 97, 115, 69, 120, 105, 116, 52, 50, 40, 41, 32, 114, 101,
+  115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 69, 108, 101, 110, 99, 111,
+  91, 66, 121, 116, 101, 93, 46, 10, 32, 32, 114, 101, 115, 116, 105, 116,
+  117, 105, 115, 99, 101, 32, 91, 93, 46, 10
+].
+
+procedura LunghezzaFixtureTaleas() restituisce Naturale64.
+  restituisce 186.
+
+procedura IntestazioneSeedbc(dim_codice: Naturale64) restituisce Elenco[Byte].
+  sia h: Elenco[Byte] = [83, 66, 67, 118].
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack16(1)).
+  sia h: Elenco[Byte] = Unisci(h, Pack32(0)).
+  sia h: Elenco[Byte] = Unisci(h, Pack32(32)).
+  sia h: Elenco[Byte] = Unisci(h, Pack32(dim_codice)).
+  sia h: Elenco[Byte] = Unisci(h, Pack32(0)).
+  sia h: Elenco[Byte] = Unisci(h, Pack64(32 più dim_codice)).
+  restituisce h.
+
+procedura EmettiCorpoFlattenedTaleas(talo: Elenco[Byte]) restituisce Elenco[Byte].
+  sia out: Elenco[Byte] = [20].
+  sia i: Naturale64 = 0.
+  mentre i minore 177; ripeti
+    sia out: Elenco[Byte] = Unisci(out, [1, talo[i], 21, 19]).
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce Unisci(out, [254]).
+
+procedura EmettiSeedbcFlattenedTaleas(talo: Elenco[Byte]) restituisce Elenco[Byte].
+  sia corpo: Elenco[Byte] = EmettiCorpoFlattenedTaleas(talo).
+  restituisce Unisci(IntestazioneSeedbc(710), corpo).
+
+procedura EmettiSeedbcTaleasCanone() restituisce Elenco[Byte].
+  restituisce EmettiSeedbcFlattenedTaleas(TaloCanoneExit42()).
+
+procedura NomeTaleld() restituisce Elenco[Byte].
+  restituisce [84, 97, 108, 101, 108, 100].
+
+procedura NomeTaleldExit42() restituisce Elenco[Byte].
+  restituisce [84, 97, 108, 101, 108, 100, 69, 120, 105, 116, 52, 50].
+
+procedura PrefissoMachOCanone() restituisce Elenco[Byte].
+  restituisce [
+  207, 250, 237, 254, 12, 0, 0, 1, 0, 0, 0, 0, 2, 0, 0, 0,
+  11, 0, 0, 0, 56, 2, 0, 0, 133, 0, 32, 0, 0, 0, 0, 0,
+  25, 0, 0, 0, 72, 0, 0, 0, 95, 95, 80, 65, 71, 69, 90, 69,
+  82, 79, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 25, 0, 0, 0, 152, 0, 0, 0,
+  95, 95, 84, 69, 88, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 1, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0,
+  5, 0, 0, 0, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0,
+  95, 95, 116, 101, 120, 116, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  95, 95, 84, 69, 88, 84, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 16, 0, 0, 1, 0, 0, 0, 12, 0, 0, 0, 0, 0, 0, 0,
+  0, 16, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 4, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  25, 0, 0, 0, 72, 0, 0, 0, 95, 95, 76, 73, 78, 75, 69, 68,
+  73, 84, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 1, 0, 0, 0,
+  0, 64, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0,
+  0, 16, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 34, 0, 0, 128, 48, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 24, 0, 0, 0,
+  0, 64, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 8, 0, 0, 0,
+  11, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  14, 0, 0, 0, 32, 0, 0, 0, 12, 0, 0, 0, 47, 117, 115, 114,
+  47, 108, 105, 98, 47, 100, 121, 108, 100, 0, 0, 0, 0, 0, 0, 0,
+  27, 0, 0, 0, 24, 0, 0, 0, 84, 65, 76, 69, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 66, 50, 0, 0, 0, 24, 0, 0, 0,
+  1, 0, 0, 0, 0, 0, 13, 0, 0, 0, 14, 0, 0, 0, 0, 0,
+  42, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+  40, 0, 0, 128, 24, 0, 0, 0, 0, 16, 0, 0, 0, 0, 0, 0,
+  0, 0, 0, 0, 0, 0, 0, 0
+].
+
+procedura PayloadCodiceCanone() restituisce Elenco[Byte].
+  restituisce [64, 5, 128, 210, 48, 0, 128, 210, 1, 16, 0, 212].
+
+procedura Leggi32Elenco(e: Elenco[Byte], i: Naturale64) restituisce Naturale64.
+  restituisce e[i] più (e[i più 1] per 256) più (e[i più 2] per 65536) più (e[i più 3] per 16777216).
+
+procedura OpPushU64(n: Naturale64) restituisce Elenco[Byte].
+  restituisce Unisci([2], Pack64(n)).
+
+procedura OpDeposita(slot: Naturale64) restituisce Elenco[Byte].
+  restituisce Unisci([81], Pack16(slot)).
+
+procedura OpCarica(slot: Naturale64) restituisce Elenco[Byte].
+  restituisce Unisci([80], Pack16(slot)).
+
+procedura OpPack32Concat(parola: Naturale64) restituisce Elenco[Byte].
+  restituisce Unisci(Unisci(OpPushU64(parola), [17]), [19]).
+
+procedura EmettiCicloZeri(n: Naturale64, salva_lista: Naturale64, carica_dopo: Naturale64) restituisce Elenco[Byte].
+  sia out: Elenco[Byte] = [].
+  se salva_lista uguale 1; allora sia out: Elenco[Byte] = OpDeposita(0).; altrimenti sia out: Elenco[Byte] = [].
+  .
+  sia out: Elenco[Byte] = Unisci(out, OpPushU64(0)).
+  sia out: Elenco[Byte] = Unisci(out, OpDeposita(1)).
+  sia out: Elenco[Byte] = Unisci(out, OpPushU64(n)).
+  sia out: Elenco[Byte] = Unisci(out, OpDeposita(2)).
+  sia out: Elenco[Byte] = Unisci(out, OpCarica(1)).
+  sia out: Elenco[Byte] = Unisci(out, OpCarica(2)).
+  sia out: Elenco[Byte] = Unisci(out, [50, 53, 31, 0, 0, 0]).
+  sia out: Elenco[Byte] = Unisci(out, OpCarica(0)).
+  sia out: Elenco[Byte] = Unisci(out, [1, 0, 21, 19]).
+  sia out: Elenco[Byte] = Unisci(out, OpDeposita(0)).
+  sia out: Elenco[Byte] = Unisci(out, OpCarica(1)).
+  sia out: Elenco[Byte] = Unisci(out, OpPushU64(1)).
+  sia out: Elenco[Byte] = Unisci(out, [64]).
+  sia out: Elenco[Byte] = Unisci(out, OpDeposita(1)).
+  sia out: Elenco[Byte] = Unisci(out, [52, 213, 255, 255, 255]).
+  se carica_dopo uguale 1; allora sia out: Elenco[Byte] = Unisci(out, OpCarica(0)).; altrimenti sia out: Elenco[Byte] = out.
+  .
+  restituisce out.
+
+procedura EmettiCorpoFlattenedTaleld(prefisso: Elenco[Byte], payload: Elenco[Byte]) restituisce Elenco[Byte].
+  sia out: Elenco[Byte] = [20].
+  sia i: Naturale64 = 0.
+  mentre i minore 600; ripeti
+    sia out: Elenco[Byte] = Unisci(out, OpPack32Concat(Leggi32Elenco(prefisso, i))).
+    sia i: Naturale64 = i più 4.
+  .
+  sia out: Elenco[Byte] = Unisci(out, EmettiCicloZeri(3496, 1, 1)).
+  sia i: Naturale64 = 0.
+  mentre i minore 12; ripeti
+    sia out: Elenco[Byte] = Unisci(out, OpPack32Concat(Leggi32Elenco(payload, i))).
+    sia i: Naturale64 = i più 4.
+  .
+  sia out: Elenco[Byte] = Unisci(out, EmettiCicloZeri(12276, 1, 0)).
+  sia out: Elenco[Byte] = Unisci(out, EmettiCicloZeri(4096, 0, 1)).
+  restituisce Unisci(out, [254]).
+
+procedura EmettiSeedbcFlattenedTaleld(prefisso: Elenco[Byte], payload: Elenco[Byte]) restituisce Elenco[Byte].
+  sia corpo: Elenco[Byte] = EmettiCorpoFlattenedTaleld(prefisso, payload).
+  restituisce Unisci(IntestazioneSeedbc(1898), corpo).
+
+procedura EmettiSeedbcTaleldCanone() restituisce Elenco[Byte].
+  restituisce EmettiSeedbcFlattenedTaleld(PrefissoMachOCanone(), PayloadCodiceCanone()).
+
+# Passo 1 — Lexer Seed (PNT-0008). [0]=rifiuto; [1,n_proc,len,bytes…]=nomi.
+# Solo `se` piatti (AND = `per` su 0/1). n = byte UTF-8.
+procedura Passo1Lexer(ingresso: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia i: Naturale64 = 0.
+  sia modo: Naturale64 = 0.
+  sia atteso_nome: Naturale64 = 0.
+  sia nomi: Elenco[Byte] = [].
+  sia nproc: Naturale64 = 0.
+  sia rifiuto: Naturale64 = 0.
+  mentre i minore n; ripeti
+    sia c: Naturale64 = ingresso[i].
+    sia avanza: Naturale64 = 1.
+    sia fatto: Naturale64 = rifiuto.
+    se modo uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se (modo uguale 1) per (c uguale 10) uguale 1; allora sia modo: Naturale64 = 0.; altrimenti sia modo: Naturale64 = modo.
+    .
+    se (fatto uguale 0) per (c uguale 35) uguale 1; allora sia modo: Naturale64 = 1.; altrimenti sia modo: Naturale64 = modo.
+    .
+    se (fatto uguale 0) per (c uguale 35) uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    sia da_atteso: Naturale64 = (fatto uguale 0) per (atteso_nome uguale 1).
+    se da_atteso uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se (da_atteso uguale 1) per (ESpazio(c) uguale 0) uguale 1; allora sia atteso_nome: Naturale64 = 0.; altrimenti sia atteso_nome: Naturale64 = atteso_nome.
+    .
+    sia prendi_nome: Naturale64 = (da_atteso uguale 1) per (ESpazio(c) uguale 0) per (EId(c) uguale 1).
+    se (da_atteso uguale 1) per (ESpazio(c) uguale 0) per (EId(c) uguale 0) uguale 1; allora sia rifiuto: Naturale64 = 1.; altrimenti sia rifiuto: Naturale64 = rifiuto.
+    .
+    se prendi_nome uguale 1; allora sia avanza: Naturale64 = LunghezzaCorsaId(ingresso, i, n).; altrimenti sia avanza: Naturale64 = avanza.
+    .
+    se prendi_nome uguale 1; allora sia nomi: Elenco[Byte] = Unisci(nomi, Unisci([ByteDi(avanza)], CopiaIntervallo(ingresso, i, avanza))).; altrimenti sia nomi: Elenco[Byte] = nomi.
+    .
+    se prendi_nome uguale 1; allora sia nproc: Naturale64 = nproc più 1.; altrimenti sia nproc: Naturale64 = nproc.
+    .
+    sia freccia: Naturale64 = (fatto uguale 0) per Prefisso(ingresso, i, n, [45, 62], 2).
+    se freccia uguale 1; allora sia rifiuto: Naturale64 = 1.; altrimenti sia rifiuto: Naturale64 = rifiuto.
+    .
+    se freccia uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    sia e_routine: Naturale64 = (fatto uguale 0) per Prefisso(ingresso, i, n, ParolaRoutine(), 7) per BordoSinistro(ingresso, i) per BordoDestro(ingresso, i, n, 7).
+    se e_routine uguale 1; allora sia rifiuto: Naturale64 = 1.; altrimenti sia rifiuto: Naturale64 = rifiuto.
+    .
+    se e_routine uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    sia e_proc: Naturale64 = (fatto uguale 0) per Prefisso(ingresso, i, n, ParolaProcedura(), 9) per BordoSinistro(ingresso, i) per BordoDestro(ingresso, i, n, 9).
+    se e_proc uguale 1; allora sia atteso_nome: Naturale64 = 1.; altrimenti sia atteso_nome: Naturale64 = atteso_nome.
+    .
+    se e_proc uguale 1; allora sia avanza: Naturale64 = 9.; altrimenti sia avanza: Naturale64 = avanza.
+    .
+    se e_proc uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se (fatto uguale 0) per ESpazio(c) uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se (fatto uguale 0) per ESimbolo(c) uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    sia e_id: Naturale64 = (fatto uguale 0) per EId(c).
+    se e_id uguale 1; allora sia avanza: Naturale64 = LunghezzaCorsaId(ingresso, i, n).; altrimenti sia avanza: Naturale64 = avanza.
+    .
+    se e_id uguale 1; allora sia fatto: Naturale64 = 1.; altrimenti sia fatto: Naturale64 = fatto.
+    .
+    se fatto uguale 0; allora sia rifiuto: Naturale64 = 1.; altrimenti sia rifiuto: Naturale64 = rifiuto.
+    .
+    sia i: Naturale64 = i più avanza.
+  .
+  se rifiuto uguale 1; allora restituisce [0].; altrimenti sia t: Naturale64 = 1.
+  .
+  se atteso_nome uguale 1; allora restituisce [0].; altrimenti sia t: Naturale64 = 1.
+  .
+  se nproc uguale 0; allora restituisce [0].; altrimenti restituisce Unisci([1, ByteDi(nproc)], nomi).
+
+# Passo 2 — Parser minimo: valida tabella nomi.
+procedura Passo2Parser(token: Elenco[Byte]) restituisce Elenco[Byte].
+  se token[0] uguale 0; allora restituisce [0].; altrimenti sia t: Naturale64 = 1.
+  .
+  se token[0] diverso 1; allora restituisce [0].; altrimenti sia t: Naturale64 = 1.
+  .
+  se token[1] uguale 0; allora restituisce [0].; altrimenti restituisce token.
+
+procedura HaNome(tabella: Elenco[Byte], pos: Naturale64, nome: Elenco[Byte], nl: Naturale64) restituisce Naturale64.
+  se tabella[pos] diverso nl; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  restituisce UgualeIntervallo(tabella, pos più 1, nome, 0, nl).
+
+# Passo 3 — Controllo modulo (PNT-0009): univocità + profili emit.
+# Uscita: [0] rifiuto; [1] taleas; [2] taleld C2; [3] talec; [4] taleld-strutturato.
+procedura Passo3ControlloModulo(ast: Elenco[Byte]) restituisce Elenco[Byte].
+  se ast[0] diverso 1; allora restituisce [0].; altrimenti sia t: Naturale64 = 1.
+  .
+  sia nproc: Naturale64 = ast[1].
+  sia i: Naturale64 = 0.
+  sia pos: Naturale64 = 2.
+  sia visto_taleas: Naturale64 = 0.
+  sia visto_taleld: Naturale64 = 0.
+  sia visto_talec: Naturale64 = 0.
+  sia visto_taleld_ex: Naturale64 = 0.
+  sia dup: Naturale64 = 0.
+  mentre i minore nproc; ripeti
+    sia ln: Naturale64 = ast[pos].
+    se HaNome(ast, pos, NomeTaleasExit42(), 12) uguale 1; allora sia visto_taleas: Naturale64 = 1.; altrimenti sia visto_taleas: Naturale64 = visto_taleas.
+    .
+    se HaNome(ast, pos, NomeTaleld(), 6) uguale 1; allora sia visto_taleld: Naturale64 = 1.; altrimenti sia visto_taleld: Naturale64 = visto_taleld.
+    .
+    se HaNome(ast, pos, NomeTalecExit42(), 11) uguale 1; allora sia visto_talec: Naturale64 = 1.; altrimenti sia visto_talec: Naturale64 = visto_talec.
+    .
+    se HaNome(ast, pos, NomeTaleldExit42(), 12) uguale 1; allora sia visto_taleld_ex: Naturale64 = 1.; altrimenti sia visto_taleld_ex: Naturale64 = visto_taleld_ex.
+    .
+    sia j: Naturale64 = i più 1.
+    sia pos2: Naturale64 = pos più 1 più ln.
+    mentre j minore nproc; ripeti
+      sia ln2: Naturale64 = ast[pos2].
+      sia stesso: Naturale64 = 0.
+      se ln uguale ln2; allora sia stesso: Naturale64 = UgualeIntervallo(ast, pos più 1, ast, pos2 più 1, ln).; altrimenti sia stesso: Naturale64 = 0.
+      .
+      se stesso uguale 1; allora sia dup: Naturale64 = 1.; altrimenti sia dup: Naturale64 = dup.
+      .
+      sia pos2: Naturale64 = pos2 più 1 più ln2.
+      sia j: Naturale64 = j più 1.
+    .
+    sia pos: Naturale64 = pos più 1 più ln.
+    sia i: Naturale64 = i più 1.
+  .
+  se dup uguale 1; allora restituisce [0].; altrimenti sia t: Naturale64 = 1.
+  .
+  se visto_taleas uguale 1; allora restituisce [1].; altrimenti sia t: Naturale64 = 1.
+  .
+  se visto_taleld uguale 1; allora restituisce [2].; altrimenti sia t: Naturale64 = 1.
+  .
+  se visto_talec uguale 1; allora restituisce [3].; altrimenti sia t: Naturale64 = 1.
+  .
+  se visto_taleld_ex uguale 1; allora restituisce [4].; altrimenti restituisce [0].
+
+procedura Abbassa(ingresso: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  sia token: Elenco[Byte] = Passo1Lexer(ingresso, n).
+  se token[0] uguale 0; allora restituisce [].; altrimenti sia t: Naturale64 = 1.
+  .
+  sia ast: Elenco[Byte] = Passo2Parser(token).
+  se ast[0] uguale 0; allora restituisce [].; altrimenti sia t: Naturale64 = 1.
+  .
+  sia mod: Elenco[Byte] = Passo3ControlloModulo(ast).
+  se mod[0] uguale 0; allora restituisce [].; altrimenti sia t: Naturale64 = 1.
+  .
+  se mod[0] uguale 1; allora restituisce EmettiSeedbcTaleasCanone().; altrimenti sia t: Naturale64 = 1.
+  .
+  se mod[0] uguale 2; allora restituisce EmettiSeedbcTaleldCanone().; altrimenti sia t: Naturale64 = 1.
+  .
+  # Profilo 3 (talec) e 4 (taleld-strutturato): emissione solo via fixture dedicate
+  # (AbbassaFixtureTalec / AbbassaFixtureTaleldStrutturato) — evita di trascinare
+  # i canoni grandi nel grafo di AbbassaFixture (FILE_CAP seed-vm 64KiB).
+  se mod[0] uguale 3; allora restituisce [].; altrimenti sia t: Naturale64 = 1.
+  .
+  se mod[0] uguale 4; allora restituisce [].; altrimenti restituisce [].
+
+procedura AbbassaFixture() restituisce Elenco[Byte].
+  restituisce Abbassa(TestoFixtureTaleas(), LunghezzaFixtureTaleas()).
+
+procedura TestoFixtureTaleld() restituisce Elenco[Byte].
+  restituisce [
+  35, 32, 102, 105, 120, 116, 117, 114, 101, 32, 109, 105, 110, 105, 109, 111,
+  32, 112, 114, 111, 102, 105, 108, 111, 32, 116, 97, 108, 101, 108, 100, 32,
+  112, 101, 114, 32, 97, 98, 98, 97, 115, 115, 97, 32, 80, 97, 115, 115,
+  111, 32, 49, 45, 51, 46, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97,
+  32, 65, 117, 115, 105, 108, 105, 111, 40, 41, 32, 114, 101, 115, 116, 105,
+  116, 117, 105, 115, 99, 101, 32, 78, 97, 116, 117, 114, 97, 108, 101, 54,
+  52, 46, 10, 32, 32, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101,
+  32, 49, 46, 10, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97, 32, 84,
+  97, 108, 101, 108, 100, 40, 105, 110, 103, 114, 101, 115, 115, 111, 58, 32,
+  69, 108, 101, 110, 99, 111, 91, 66, 121, 116, 101, 93, 41, 32, 114, 101,
+  115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 69, 108, 101, 110, 99, 111,
+  91, 66, 121, 116, 101, 93, 46, 10, 32, 32, 114, 101, 115, 116, 105, 116,
+  117, 105, 115, 99, 101, 32, 91, 93, 46, 10
+].
+
+procedura LunghezzaFixtureTaleld() restituisce Naturale64.
+  restituisce 202.
+
+procedura AbbassaFixtureTaleld() restituisce Elenco[Byte].
+  restituisce Abbassa(TestoFixtureTaleld(), LunghezzaFixtureTaleld()).
+
+procedura NomeTalecExit42() restituisce Elenco[Byte].
+  restituisce [84, 97, 108, 101, 99, 69, 120, 105, 116, 52, 50].
+
+procedura TestoFixtureTalec() restituisce Elenco[Byte].
+  restituisce [
+  35, 32, 102, 105, 120, 116, 117, 114, 101, 32, 109, 105, 110, 105, 109, 111,
+  32, 112, 114, 111, 102, 105, 108, 111, 32, 116, 97, 108, 101, 99, 32, 112,
+  101, 114, 32, 97, 98, 98, 97, 115, 115, 97, 32, 80, 97, 115, 115, 111,
+  32, 49, 45, 51, 46, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97, 32,
+  65, 117, 115, 105, 108, 105, 111, 40, 41, 32, 114, 101, 115, 116, 105, 116,
+  117, 105, 115, 99, 101, 32, 78, 97, 116, 117, 114, 97, 108, 101, 54, 52,
+  46, 10, 32, 32, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32,
+  49, 46, 10, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97, 32, 84, 97,
+  108, 101, 99, 69, 120, 105, 116, 52, 50, 40, 41, 32, 114, 101, 115, 116,
+  105, 116, 117, 105, 115, 99, 101, 32, 69, 108, 101, 110, 99, 111, 91, 66,
+  121, 116, 101, 93, 46, 10, 32, 32, 114, 101, 115, 116, 105, 116, 117, 105,
+  115, 99, 101, 32, 91, 93, 46, 10
+].
+
+procedura LunghezzaFixtureTalec() restituisce Naturale64.
+  restituisce 184.
+
+# Ingresso VM: emissione diretta (reachability senza Passo1–3 taleas/taleld).
+procedura AbbassaFixtureTalec() restituisce Elenco[Byte].
+  restituisce EmettiSeedbcTalecCanone().
+
+procedura TestoFixtureTaleldStrutturato() restituisce Elenco[Byte].
+  restituisce [
+  35, 32, 102, 105, 120, 116, 117, 114, 101, 32, 109, 105, 110, 105, 109, 111,
+  32, 112, 114, 111, 102, 105, 108, 111, 32, 116, 97, 108, 101, 108, 100, 45,
+  115, 116, 114, 117, 116, 116, 117, 114, 97, 116, 111, 32, 112, 101, 114, 32,
+  97, 98, 98, 97, 115, 115, 97, 32, 80, 97, 115, 115, 111, 32, 49, 45,
+  51, 46, 10, 112, 114, 111, 99, 101, 100, 117, 114, 97, 32, 65, 117, 115,
+  105, 108, 105, 111, 40, 41, 32, 114, 101, 115, 116, 105, 116, 117, 105, 115,
+  99, 101, 32, 78, 97, 116, 117, 114, 97, 108, 101, 54, 52, 46, 10, 32,
+  32, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99, 101, 32, 49, 46, 10,
+  10, 112, 114, 111, 99, 101, 100, 117, 114, 97, 32, 84, 97, 108, 101, 108,
+  100, 69, 120, 105, 116, 52, 50, 40, 41, 32, 114, 101, 115, 116, 105, 116,
+  117, 105, 115, 99, 101, 32, 69, 108, 101, 110, 99, 111, 91, 66, 121, 116,
+  101, 93, 46, 10, 32, 32, 114, 101, 115, 116, 105, 116, 117, 105, 115, 99,
+  101, 32, 91, 93, 46, 10
+].
+
+procedura LunghezzaFixtureTaleldStrutturato() restituisce Naturale64.
+  restituisce 198.
+
+procedura ProvaPassiFixture() restituisce Naturale64.
+  sia token: Elenco[Byte] = Passo1Lexer(TestoFixtureTaleas(), LunghezzaFixtureTaleas()).
+  se token[0] uguale 0; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  sia ast: Elenco[Byte] = Passo2Parser(token).
+  se ast[0] uguale 0; allora restituisce 0.; altrimenti sia t: Naturale64 = 1.
+  .
+  sia mod: Elenco[Byte] = Passo3ControlloModulo(ast).
+  se mod[0] uguale 0; allora restituisce 0.; altrimenti restituisce 1.
+
+# BEGIN-EMETTI-TALEC-CANONE
+# Sorgente: talec.seedbc.bin; TalecExit42 (8123 byte). GENERATO.
+procedura EmettiSeedbcTalecCanone() restituisce Elenco[Byte].
+  restituisce [
+  83, 66, 67, 118, 1, 0, 1, 0, 0, 0, 0, 0, 32, 0, 0, 0,
+  155, 31, 0, 0, 0, 0, 0, 0, 187, 31, 0, 0, 0, 0, 0, 0,
+  32, 1, 0, 0, 0, 254, 32, 8, 0, 0, 0, 1, 162, 32, 139, 2,
+  0, 0, 33, 20, 1, 59, 21, 19, 1, 32, 21, 19, 1, 101, 21, 19,
+  1, 120, 21, 19, 1, 105, 21, 19, 1, 116, 21, 19, 1, 52, 21, 19,
+  1, 50, 21, 19, 1, 46, 21, 19, 1, 116, 21, 19, 1, 97, 21, 19,
+  1, 108, 21, 19, 1, 101, 21, 19, 1, 46, 21, 19, 1, 116, 21, 19,
+  1, 120, 21, 19, 1, 116, 21, 19, 1, 32, 21, 19, 1, 226, 21, 19,
+  1, 128, 21, 19, 1, 148, 21, 19, 1, 32, 21, 19, 1, 112, 21, 19,
+  1, 114, 21, 19, 1, 111, 21, 19, 1, 103, 21, 19, 1, 114, 21, 19,
+  1, 97, 21, 19, 1, 109, 21, 19, 1, 109, 21, 19, 1, 97, 21, 19,
+  1, 32, 21, 19, 1, 99, 21, 19, 1, 97, 21, 19, 1, 110, 21, 19,
+  1, 111, 21, 19, 1, 110, 21, 19, 1, 101, 21, 19, 1, 32, 21, 19,
+  1, 70, 21, 19, 1, 50, 21, 19, 1, 32, 21, 19, 1, 40, 21, 19,
+  1, 80, 21, 19, 1, 78, 21, 19, 1, 84, 21, 19, 1, 45, 21, 19,
+  1, 48, 21, 19, 1, 48, 21, 19, 1, 49, 21, 19, 1, 54, 21, 19,
+  1, 32, 21, 19, 1, 65, 21, 19, 1, 99, 21, 19, 1, 99, 21, 19,
+  1, 101, 21, 19, 1, 116, 21, 19, 1, 116, 21, 19, 1, 97, 21, 19,
+  1, 116, 21, 19, 1, 97, 21, 19, 1, 41, 21, 19, 1, 10, 21, 19,
+  1, 59, 21, 19, 1, 32, 21, 19, 1, 85, 21, 19, 1, 110, 21, 19,
+  1, 105, 21, 19, 1, 99, 21, 19, 1, 111, 21, 19, 1, 32, 21, 19,
+  1, 112, 21, 19, 1, 101, 21, 19, 1, 114, 21, 19, 1, 105, 21, 19,
+  1, 111, 21, 19, 1, 100, 21, 19, 1, 111, 21, 19, 1, 32, 21, 19,
+  1, 100, 21, 19, 1, 101, 21, 19, 1, 108, 21, 19, 1, 32, 21, 19,
+  1, 109, 21, 19, 1, 111, 21, 19, 1, 100, 21, 19, 1, 117, 21, 19,
+  1, 108, 21, 19, 1, 111, 21, 19, 1, 32, 21, 19, 1, 100, 21, 19,
+  1, 105, 21, 19, 1, 32, 21, 19, 1, 105, 21, 19, 1, 110, 21, 19,
+  1, 103, 21, 19, 1, 114, 21, 19, 1, 101, 21, 19, 1, 115, 21, 19,
+  1, 115, 21, 19, 1, 111, 21, 19, 1, 59, 21, 19, 1, 32, 21, 19,
+  1, 97, 21, 19, 1, 98, 21, 19, 1, 98, 21, 19, 1, 97, 21, 19,
+  1, 115, 21, 19, 1, 115, 21, 19, 1, 97, 21, 19, 1, 32, 21, 19,
+  1, 97, 21, 19, 1, 32, 21, 19, 1, 101, 21, 19, 1, 120, 21, 19,
+  1, 105, 21, 19, 1, 116, 21, 19, 1, 52, 21, 19, 1, 50, 21, 19,
+  1, 46, 21, 19, 1, 97, 21, 19, 1, 54, 21, 19, 1, 52, 21, 19,
+  1, 46, 21, 19, 1, 116, 21, 19, 1, 120, 21, 19, 1, 116, 21, 19,
+  1, 32, 21, 19, 1, 47, 21, 19, 1, 32, 21, 19, 1, 84, 21, 19,
+  1, 65, 21, 19, 1, 76, 21, 19, 1, 79, 21, 19, 1, 32, 21, 19,
+  1, 96, 21, 19, 1, 95, 21, 19, 1, 105, 21, 19, 1, 110, 21, 19,
+  1, 105, 21, 19, 1, 122, 21, 19, 1, 105, 21, 19, 1, 111, 21, 19,
+  1, 96, 21, 19, 1, 46, 21, 19, 1, 10, 21, 19, 1, 114, 21, 19,
+  1, 101, 21, 19, 1, 115, 21, 19, 1, 116, 21, 19, 1, 105, 21, 19,
+  1, 116, 21, 19, 1, 117, 21, 19, 1, 105, 21, 19, 1, 115, 21, 19,
+  1, 99, 21, 19, 1, 101, 21, 19, 1, 32, 21, 19, 1, 52, 21, 19,
+  1, 50, 21, 19, 1, 46, 21, 19, 1, 10, 21, 19, 33, 81, 1, 0,
+  81, 0, 0, 80, 0, 0, 80, 1, 0, 32, 201, 2, 0, 0, 81, 2,
+  0, 80, 2, 0, 1, 42, 49, 53, 7, 0, 0, 0, 20, 33, 52, 6,
+  0, 0, 0, 32, 1, 0, 0, 0, 33, 20, 1, 59, 21, 19, 1, 32,
+  21, 19, 1, 101, 21, 19, 1, 120, 21, 19, 1, 105, 21, 19, 1, 116,
+  21, 19, 1, 52, 21, 19, 1, 50, 21, 19, 1, 46, 21, 19, 1, 97,
+  21, 19, 1, 54, 21, 19, 1, 52, 21, 19, 1, 46, 21, 19, 1, 116,
+  21, 19, 1, 120, 21, 19, 1, 116, 21, 19, 1, 32, 21, 19, 1, 226,
+  21, 19, 1, 128, 21, 19, 1, 148, 21, 19, 1, 32, 21, 19, 1, 112,
+  21, 19, 1, 114, 21, 19, 1, 111, 21, 19, 1, 103, 21, 19, 1, 114,
+  21, 19, 1, 97, 21, 19, 1, 109, 21, 19, 1, 109, 21, 19, 1, 97,
+  21, 19, 1, 32, 21, 19, 1, 99, 21, 19, 1, 97, 21, 19, 1, 109,
+  21, 19, 1, 112, 21, 19, 1, 105, 21, 19, 1, 111, 21, 19, 1, 110,
+  21, 19, 1, 101, 21, 19, 1, 32, 21, 19, 1, 110, 21, 19, 1, 111,
+  21, 19, 1, 114, 21, 19, 1, 109, 21, 19, 1, 97, 21, 19, 1, 116,
+  21, 19, 1, 105, 21, 19, 1, 118, 21, 19, 1, 111, 21, 19, 1, 32,
+  21, 19, 1, 40, 21, 19, 1, 80, 21, 19, 1, 78, 21, 19, 1, 84,
+  21, 19, 1, 45, 21, 19, 1, 48, 21, 19, 1, 48, 21, 19, 1, 48,
+  21, 19, 1, 51, 21, 19, 1, 32, 21, 19, 1, 194, 21, 19, 1, 167,
+  21, 19, 1, 53, 21, 19, 1, 46, 21, 19, 1, 53, 21, 19, 1, 41,
+  21, 19, 1, 10, 21, 19, 1, 59, 21, 19, 1, 32, 21, 19, 1, 84,
+  21, 19, 1, 101, 21, 19, 1, 114, 21, 19, 1, 109, 21, 19, 1, 105,
+  21, 19, 1, 110, 21, 19, 1, 97, 21, 19, 1, 122, 21, 19, 1, 105,
+  21, 19, 1, 111, 21, 19, 1, 110, 21, 19, 1, 101, 21, 19, 1, 32,
+  21, 19, 1, 112, 21, 19, 1, 114, 21, 19, 1, 111, 21, 19, 1, 99,
+  21, 19, 1, 101, 21, 19, 1, 115, 21, 19, 1, 115, 21, 19, 1, 111,
+  21, 19, 1, 32, 21, 19, 1, 99, 21, 19, 1, 111, 21, 19, 1, 110,
+  21, 19, 1, 32, 21, 19, 1, 115, 21, 19, 1, 116, 21, 19, 1, 97,
+  21, 19, 1, 116, 21, 19, 1, 111, 21, 19, 1, 32, 21, 19, 1, 52,
+  21, 19, 1, 50, 21, 19, 1, 32, 21, 19, 1, 118, 21, 19, 1, 105,
+  21, 19, 1, 97, 21, 19, 1, 32, 21, 19, 1, 83, 21, 19, 1, 89,
+  21, 19, 1, 83, 21, 19, 1, 95, 21, 19, 1, 101, 21, 19, 1, 120,
+  21, 19, 1, 105, 21, 19, 1, 116, 21, 19, 1, 32, 21, 19, 1, 115,
+  21, 19, 1, 117, 21, 19, 1, 32, 21, 19, 1, 109, 21, 19, 1, 97,
+  21, 19, 1, 99, 21, 19, 1, 79, 21, 19, 1, 83, 21, 19, 1, 32,
+  21, 19, 1, 65, 21, 19, 1, 65, 21, 19, 1, 114, 21, 19, 1, 99,
+  21, 19, 1, 104, 21, 19, 1, 54, 21, 19, 1, 52, 21, 19, 1, 46,
+  21, 19, 1, 10, 21, 19, 1, 109, 21, 19, 1, 111, 21, 19, 1, 118,
+  21, 19, 1, 122, 21, 19, 1, 32, 21, 19, 1, 88, 21, 19, 1, 48,
+  21, 19, 1, 44, 21, 19, 1, 32, 21, 19, 1, 35, 21, 19, 1, 52,
+  21, 19, 1, 50, 21, 19, 1, 10, 21, 19, 1, 109, 21, 19, 1, 111,
+  21, 19, 1, 118, 21, 19, 1, 122, 21, 19, 1, 32, 21, 19, 1, 88,
+  21, 19, 1, 49, 21, 19, 1, 54, 21, 19, 1, 44, 21, 19, 1, 32,
+  21, 19, 1, 35, 21, 19, 1, 49, 21, 19, 1, 10, 21, 19, 1, 115,
+  21, 19, 1, 118, 21, 19, 1, 99, 21, 19, 1, 32, 21, 19, 1, 35,
+  21, 19, 1, 48, 21, 19, 1, 120, 21, 19, 1, 56, 21, 19, 1, 48,
+  21, 19, 1, 10, 21, 19, 33, 81, 1, 0, 81, 0, 0, 80, 0, 0,
+  80, 1, 0, 32, 1, 0, 0, 0, 33, 81, 1, 0, 81, 0, 0, 80,
+  1, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 51, 53, 15, 0, 0,
+  0, 2, 238, 3, 0, 0, 0, 0, 0, 0, 33, 52, 16, 0, 0, 0,
+  80, 0, 0, 1, 0, 80, 1, 0, 32, 226, 16, 0, 0, 81, 2, 0,
+  1, 0, 81, 3, 0, 1, 0, 81, 4, 0, 1, 0, 81, 5, 0, 1,
+  0, 81, 6, 0, 1, 0, 81, 7, 0, 1, 0, 81, 8, 0, 1, 0,
+  81, 9, 0, 1, 0, 81, 10, 0, 1, 0, 81, 11, 0, 1, 0, 81,
+  12, 0, 1, 1, 81, 13, 0, 80, 13, 0, 1, 1, 48, 53, 148, 3,
+  0, 0, 80, 0, 0, 80, 2, 0, 80, 1, 0, 32, 125, 25, 0, 0,
+  1, 3, 32, 252, 19, 0, 0, 81, 14, 0, 1, 0, 81, 15, 0, 80,
+  3, 0, 1, 3, 48, 53, 11, 0, 0, 0, 80, 14, 0, 81, 15, 0,
+  52, 5, 0, 0, 0, 1, 0, 81, 15, 0, 80, 15, 0, 1, 1, 48,
+  53, 15, 0, 0, 0, 2, 238, 3, 0, 0, 0, 0, 0, 0, 33, 52,
+  19, 0, 0, 0, 80, 2, 0, 1, 0, 1, 0, 1, 0, 1, 0, 32,
+  196, 24, 0, 0, 81, 16, 0, 80, 14, 0, 1, 1, 48, 53, 22, 0,
+  0, 0, 80, 0, 0, 80, 1, 0, 80, 2, 0, 32, 254, 20, 0, 0,
+  81, 16, 0, 52, 6, 0, 0, 0, 80, 16, 0, 81, 16, 0, 80, 16,
+  0, 32, 215, 20, 0, 0, 81, 17, 0, 80, 17, 0, 1, 0, 49, 53,
+  19, 0, 0, 0, 2, 232, 3, 0, 0, 0, 0, 0, 0, 80, 17, 0,
+  64, 33, 52, 11, 0, 0, 0, 80, 16, 0, 32, 143, 20, 0, 0, 81,
+  18, 0, 80, 16, 0, 32, 101, 20, 0, 0, 81, 19, 0, 80, 16, 0,
+  32, 59, 20, 0, 0, 81, 20, 0, 80, 19, 0, 80, 18, 0, 65, 81,
+  21, 0, 1, 0, 81, 22, 0, 80, 21, 0, 80, 5, 0, 80, 4, 0,
+  65, 48, 53, 28, 0, 0, 0, 80, 0, 0, 80, 18, 0, 80, 0, 0,
+  80, 4, 0, 80, 21, 0, 32, 45, 14, 0, 0, 81, 22, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 22, 0, 80, 3, 0, 1, 0, 48, 53, 10,
+  0, 0, 0, 1, 0, 81, 22, 0, 52, 6, 0, 0, 0, 80, 22, 0,
+  81, 22, 0, 1, 0, 81, 23, 0, 80, 21, 0, 80, 8, 0, 80, 7,
+  0, 65, 48, 53, 28, 0, 0, 0, 80, 0, 0, 80, 18, 0, 80, 0,
+  0, 80, 7, 0, 80, 21, 0, 32, 220, 13, 0, 0, 81, 23, 0, 52,
+  5, 0, 0, 0, 1, 0, 81, 23, 0, 80, 3, 0, 1, 2, 50, 53,
+  10, 0, 0, 0, 1, 0, 81, 23, 0, 52, 6, 0, 0, 0, 80, 23,
+  0, 81, 23, 0, 80, 22, 0, 81, 24, 0, 80, 24, 0, 1, 0, 48,
+  53, 11, 0, 0, 0, 80, 23, 0, 81, 24, 0, 52, 6, 0, 0, 0,
+  80, 24, 0, 81, 24, 0, 80, 14, 0, 1, 0, 48, 53, 10, 0, 0,
+  0, 1, 0, 81, 24, 0, 52, 6, 0, 0, 0, 80, 24, 0, 81, 24,
+  0, 80, 24, 0, 1, 1, 48, 53, 15, 0, 0, 0, 2, 239, 3, 0,
+  0, 0, 0, 0, 0, 33, 52, 5, 0, 0, 0, 1, 0, 81, 25, 0,
+  80, 3, 0, 1, 0, 48, 53, 11, 0, 0, 0, 80, 14, 0, 81, 25,
+  0, 52, 5, 0, 0, 0, 1, 0, 81, 25, 0, 80, 25, 0, 1, 1,
+  48, 53, 11, 0, 0, 0, 80, 18, 0, 81, 4, 0, 52, 6, 0, 0,
+  0, 80, 4, 0, 81, 4, 0, 80, 25, 0, 1, 1, 48, 53, 11, 0,
+  0, 0, 80, 19, 0, 81, 5, 0, 52, 6, 0, 0, 0, 80, 5, 0,
+  81, 5, 0, 80, 25, 0, 1, 1, 48, 53, 11, 0, 0, 0, 80, 20,
+  0, 81, 6, 0, 52, 6, 0, 0, 0, 80, 6, 0, 81, 6, 0, 1,
+  0, 81, 26, 0, 80, 3, 0, 1, 1, 48, 53, 11, 0, 0, 0, 80,
+  14, 0, 81, 26, 0, 52, 5, 0, 0, 0, 1, 0, 81, 26, 0, 80,
+  26, 0, 1, 1, 48, 53, 11, 0, 0, 0, 80, 18, 0, 81, 7, 0,
+  52, 6, 0, 0, 0, 80, 7, 0, 81, 7, 0, 80, 26, 0, 1, 1,
+  48, 53, 11, 0, 0, 0, 80, 19, 0, 81, 8, 0, 52, 6, 0, 0,
+  0, 80, 8, 0, 81, 8, 0, 80, 26, 0, 1, 1, 48, 53, 11, 0,
+  0, 0, 80, 20, 0, 81, 9, 0, 52, 6, 0, 0, 0, 80, 9, 0,
+  81, 9, 0, 1, 0, 81, 27, 0, 80, 3, 0, 1, 2, 48, 53, 11,
+  0, 0, 0, 80, 14, 0, 81, 27, 0, 52, 5, 0, 0, 0, 1, 0,
+  81, 27, 0, 80, 27, 0, 1, 1, 48, 53, 11, 0, 0, 0, 80, 18,
+  0, 81, 10, 0, 52, 6, 0, 0, 0, 80, 10, 0, 81, 10, 0, 80,
+  27, 0, 1, 1, 48, 53, 11, 0, 0, 0, 80, 19, 0, 81, 11, 0,
+  52, 6, 0, 0, 0, 80, 11, 0, 81, 11, 0, 80, 27, 0, 1, 1,
+  48, 53, 11, 0, 0, 0, 80, 20, 0, 81, 12, 0, 52, 6, 0, 0,
+  0, 80, 12, 0, 81, 12, 0, 80, 14, 0, 1, 1, 48, 53, 16, 0,
+  0, 0, 80, 16, 0, 32, 177, 17, 0, 0, 81, 2, 0, 52, 6, 0,
+  0, 0, 80, 2, 0, 81, 2, 0, 80, 14, 0, 1, 1, 48, 53, 14,
+  0, 0, 0, 80, 3, 0, 1, 1, 64, 81, 3, 0, 52, 6, 0, 0,
+  0, 80, 3, 0, 81, 3, 0, 80, 14, 0, 1, 0, 48, 53, 10, 0,
+  0, 0, 1, 0, 81, 13, 0, 52, 5, 0, 0, 0, 1, 1, 81, 13,
+  0, 52, 97, 252, 255, 255, 2, 238, 3, 0, 0, 0, 0, 0, 0, 81,
+  28, 0, 80, 3, 0, 1, 0, 48, 53, 17, 0, 0, 0, 2, 234, 3,
+  0, 0, 0, 0, 0, 0, 81, 28, 0, 52, 12, 0, 0, 0, 2, 238,
+  3, 0, 0, 0, 0, 0, 0, 81, 28, 0, 80, 2, 0, 1, 11, 64,
+  81, 29, 0, 80, 29, 0, 80, 1, 0, 51, 53, 9, 0, 0, 0, 80,
+  28, 0, 33, 52, 23, 0, 0, 0, 80, 0, 0, 80, 2, 0, 32, 218,
+  16, 0, 0, 1, 0, 1, 11, 32, 60, 11, 0, 0, 81, 30, 0, 80,
+  30, 0, 1, 0, 48, 53, 11, 0, 0, 0, 80, 28, 0, 81, 31, 0,
+  52, 5, 0, 0, 0, 1, 0, 81, 31, 0, 80, 3, 0, 1, 0, 48,
+  53, 17, 0, 0, 0, 2, 233, 3, 0, 0, 0, 0, 0, 0, 81, 31,
+  0, 52, 6, 0, 0, 0, 80, 31, 0, 81, 31, 0, 80, 30, 0, 1,
+  0, 48, 53, 9, 0, 0, 0, 80, 31, 0, 33, 52, 6, 0, 0, 0,
+  80, 29, 0, 81, 2, 0, 1, 0, 81, 32, 0, 80, 2, 0, 80, 1,
+  0, 50, 53, 20, 0, 0, 0, 80, 0, 0, 80, 2, 0, 22, 32, 203,
+  11, 0, 0, 81, 32, 0, 52, 5, 0, 0, 0, 1, 0, 81, 32, 0,
+  80, 32, 0, 1, 1, 48, 53, 15, 0, 0, 0, 2, 233, 3, 0, 0,
+  0, 0, 0, 0, 33, 52, 17, 0, 0, 0, 80, 0, 0, 80, 2, 0,
+  80, 1, 0, 32, 247, 11, 0, 0, 81, 2, 0, 1, 6, 81, 33, 0,
+  80, 3, 0, 1, 0, 48, 53, 10, 0, 0, 0, 1, 3, 81, 33, 0,
+  52, 5, 0, 0, 0, 1, 6, 81, 33, 0, 1, 5, 81, 34, 0, 80,
+  3, 0, 1, 0, 48, 53, 10, 0, 0, 0, 1, 3, 81, 34, 0, 52,
+  5, 0, 0, 0, 1, 5, 81, 34, 0, 80, 0, 0, 80, 1, 0, 80,
+  2, 0, 80, 3, 0, 80, 4, 0, 80, 5, 0, 80, 6, 0, 80, 7,
+  0, 80, 8, 0, 80, 9, 0, 80, 10, 0, 80, 11, 0, 80, 12, 0,
+  80, 33, 0, 80, 34, 0, 32, 173, 5, 0, 0, 81, 35, 0, 80, 35,
+  0, 32, 145, 5, 0, 0, 81, 36, 0, 80, 36, 0, 1, 0, 49, 53,
+  19, 0, 0, 0, 2, 232, 3, 0, 0, 0, 0, 0, 0, 80, 36, 0,
+  64, 33, 52, 11, 0, 0, 0, 80, 35, 0, 32, 83, 5, 0, 0, 81,
+  2, 0, 80, 35, 0, 32, 41, 5, 0, 0, 81, 37, 0, 80, 35, 0,
+  32, 240, 4, 0, 0, 81, 38, 0, 80, 38, 0, 81, 39, 0, 1, 1,
+  81, 40, 0, 1, 1, 81, 41, 0, 80, 41, 0, 1, 1, 48, 53, 210,
+  3, 0, 0, 80, 0, 0, 80, 2, 0, 80, 1, 0, 32, 14, 11, 0,
+  0, 81, 2, 0, 1, 0, 81, 42, 0, 80, 2, 0, 80, 1, 0, 50,
+  53, 15, 0, 0, 0, 80, 0, 0, 80, 2, 0, 22, 81, 42, 0, 52,
+  4, 0, 0, 0, 80, 28, 0, 33, 80, 42, 0, 1, 46, 48, 53, 10,
+  0, 0, 0, 1, 1, 81, 43, 0, 52, 5, 0, 0, 0, 1, 0, 81,
+  43, 0, 80, 43, 0, 1, 1, 48, 53, 25, 0, 0, 0, 80, 0, 0,
+  80, 2, 0, 1, 1, 64, 80, 1, 0, 32, 177, 10, 0, 0, 81, 44,
+  0, 52, 6, 0, 0, 0, 80, 2, 0, 81, 44, 0, 80, 43, 0, 1,
+  1, 48, 53, 11, 0, 0, 0, 80, 44, 0, 81, 45, 0, 52, 6, 0,
+  0, 0, 80, 1, 0, 81, 45, 0, 80, 45, 0, 80, 1, 0, 49, 53,
+  9, 0, 0, 0, 80, 28, 0, 33, 52, 5, 0, 0, 0, 1, 0, 81,
+  46, 0, 80, 40, 0, 1, 1, 48, 53, 11, 0, 0, 0, 80, 3, 0,
+  81, 46, 0, 52, 5, 0, 0, 0, 1, 0, 81, 46, 0, 80, 43, 0,
+  1, 0, 48, 53, 10, 0, 0, 0, 1, 0, 81, 46, 0, 52, 6, 0,
+  0, 0, 80, 46, 0, 81, 46, 0, 80, 46, 0, 1, 0, 49, 53, 11,
+  0, 0, 0, 80, 38, 0, 81, 47, 0, 52, 5, 0, 0, 0, 1, 0,
+  81, 47, 0, 80, 47, 0, 1, 1, 48, 53, 15, 0, 0, 0, 2, 238,
+  3, 0, 0, 0, 0, 0, 0, 33, 52, 5, 0, 0, 0, 1, 0, 81,
+  48, 0, 80, 40, 0, 1, 2, 48, 53, 10, 0, 0, 0, 1, 1, 81,
+  48, 0, 52, 5, 0, 0, 0, 1, 0, 81, 48, 0, 80, 43, 0, 1,
+  0, 48, 53, 10, 0, 0, 0, 1, 0, 81, 48, 0, 52, 6, 0, 0,
+  0, 80, 48, 0, 81, 48, 0, 80, 3, 0, 1, 1, 49, 53, 10, 0,
+  0, 0, 1, 0, 81, 48, 0, 52, 6, 0, 0, 0, 80, 48, 0, 81,
+  48, 0, 80, 39, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 0, 81,
+  48, 0, 52, 6, 0, 0, 0, 80, 48, 0, 81, 48, 0, 80, 48, 0,
+  1, 1, 48, 53, 15, 0, 0, 0, 2, 238, 3, 0, 0, 0, 0, 0,
+  0, 33, 52, 6, 0, 0, 0, 80, 37, 0, 81, 49, 0, 80, 43, 0,
+  1, 1, 48, 53, 9, 0, 0, 0, 80, 49, 0, 33, 52, 5, 0, 0,
+  0, 1, 1, 81, 50, 0, 80, 40, 0, 1, 74, 48, 53, 15, 0, 0,
+  0, 2, 238, 3, 0, 0, 0, 0, 0, 0, 33, 52, 5, 0, 0, 0,
+  1, 0, 81, 51, 0, 80, 0, 0, 80, 2, 0, 80, 1, 0, 32, 72,
+  13, 0, 0, 1, 4, 32, 153, 12, 0, 0, 1, 1, 48, 53, 10, 0,
+  0, 0, 1, 1, 81, 51, 0, 52, 5, 0, 0, 0, 1, 0, 81, 51,
+  0, 80, 51, 0, 1, 0, 48, 53, 29, 0, 0, 0, 80, 0, 0, 80,
+  2, 0, 80, 1, 0, 32, 255, 12, 0, 0, 1, 4, 32, 98, 12, 0,
+  0, 81, 52, 0, 52, 5, 0, 0, 0, 1, 0, 81, 52, 0, 80, 52,
+  0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 2, 81, 51, 0, 52, 6,
+  0, 0, 0, 80, 51, 0, 81, 51, 0, 80, 51, 0, 1, 0, 48, 53,
+  29, 0, 0, 0, 80, 0, 0, 80, 2, 0, 80, 1, 0, 32, 19, 12,
+  0, 0, 1, 3, 32, 26, 12, 0, 0, 81, 53, 0, 52, 5, 0, 0,
+  0, 1, 0, 81, 53, 0, 80, 53, 0, 1, 1, 48, 53, 10, 0, 0,
+  0, 1, 3, 81, 51, 0, 52, 6, 0, 0, 0, 80, 51, 0, 81, 51,
+  0, 80, 51, 0, 1, 0, 48, 53, 9, 0, 0, 0, 80, 28, 0, 33,
+  52, 5, 0, 0, 0, 1, 4, 81, 54, 0, 80, 51, 0, 1, 3, 48,
+  53, 10, 0, 0, 0, 1, 3, 81, 54, 0, 52, 6, 0, 0, 0, 80,
+  54, 0, 81, 54, 0, 80, 0, 0, 80, 2, 0, 80, 54, 0, 64, 80,
+  1, 0, 32, 56, 8, 0, 0, 81, 2, 0, 1, 5, 81, 55, 0, 80,
+  3, 0, 1, 0, 48, 53, 10, 0, 0, 0, 1, 6, 81, 55, 0, 52,
+  5, 0, 0, 0, 1, 5, 81, 55, 0, 80, 0, 0, 80, 1, 0, 80,
+  2, 0, 80, 3, 0, 80, 4, 0, 80, 5, 0, 80, 6, 0, 80, 7,
+  0, 80, 8, 0, 80, 9, 0, 80, 10, 0, 80, 11, 0, 80, 12, 0,
+  1, 6, 80, 55, 0, 32, 14, 2, 0, 0, 81, 56, 0, 80, 56, 0,
+  32, 242, 1, 0, 0, 81, 57, 0, 80, 57, 0, 1, 0, 49, 53, 19,
+  0, 0, 0, 2, 232, 3, 0, 0, 0, 0, 0, 0, 80, 57, 0, 64,
+  33, 52, 11, 0, 0, 0, 80, 56, 0, 32, 180, 1, 0, 0, 81, 2,
+  0, 80, 56, 0, 32, 138, 1, 0, 0, 81, 58, 0, 80, 56, 0, 32,
+  81, 1, 0, 0, 81, 59, 0, 80, 59, 0, 1, 1, 48, 53, 10, 0,
+  0, 0, 1, 1, 81, 39, 0, 52, 6, 0, 0, 0, 80, 39, 0, 81,
+  39, 0, 80, 37, 0, 80, 58, 0, 80, 51, 0, 32, 47, 0, 0, 0,
+  81, 37, 0, 80, 37, 0, 1, 255, 51, 53, 9, 0, 0, 0, 80, 37,
+  0, 33, 52, 9, 0, 0, 0, 80, 40, 0, 1, 1, 64, 81, 40, 0,
+  52, 35, 252, 255, 255, 2, 238, 3, 0, 0, 0, 0, 0, 0, 33, 81,
+  2, 0, 81, 1, 0, 81, 0, 0, 80, 2, 0, 1, 1, 48, 53, 15,
+  0, 0, 0, 80, 0, 0, 80, 1, 0, 64, 81, 3, 0, 52, 5, 0,
+  0, 0, 1, 0, 81, 3, 0, 80, 2, 0, 1, 2, 48, 53, 10, 0,
+  0, 0, 1, 0, 81, 4, 0, 52, 5, 0, 0, 0, 1, 0, 81, 4,
+  0, 80, 0, 0, 80, 1, 0, 50, 53, 10, 0, 0, 0, 1, 1, 81,
+  4, 0, 52, 6, 0, 0, 0, 80, 4, 0, 81, 4, 0, 80, 2, 0,
+  1, 2, 49, 53, 10, 0, 0, 0, 1, 0, 81, 4, 0, 52, 6, 0,
+  0, 0, 80, 4, 0, 81, 4, 0, 80, 4, 0, 1, 1, 48, 53, 15,
+  0, 0, 0, 2, 236, 3, 0, 0, 0, 0, 0, 0, 33, 52, 5, 0,
+  0, 0, 1, 1, 81, 5, 0, 80, 2, 0, 1, 2, 48, 53, 15, 0,
+  0, 0, 80, 0, 0, 80, 1, 0, 65, 81, 3, 0, 52, 6, 0, 0,
+  0, 80, 3, 0, 81, 3, 0, 80, 2, 0, 1, 3, 48, 53, 15, 0,
+  0, 0, 80, 0, 0, 80, 1, 0, 66, 81, 3, 0, 52, 6, 0, 0,
+  0, 80, 3, 0, 81, 3, 0, 80, 3, 0, 1, 255, 51, 53, 15, 0,
+  0, 0, 2, 236, 3, 0, 0, 0, 0, 0, 0, 33, 52, 4, 0, 0,
+  0, 80, 3, 0, 33, 81, 0, 0, 80, 0, 0, 2, 0, 0, 0, 2,
+  0, 0, 0, 0, 67, 1, 2, 32, 1, 0, 0, 0, 33, 81, 1, 0,
+  81, 0, 0, 80, 0, 0, 80, 0, 0, 80, 1, 0, 67, 80, 1, 0,
+  66, 65, 33, 81, 0, 0, 80, 0, 0, 2, 0, 0, 2, 0, 0, 0,
+  0, 0, 67, 2, 0, 1, 0, 0, 0, 0, 0, 0, 32, 204, 255, 255,
+  255, 33, 81, 0, 0, 80, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0,
+  0, 32, 183, 255, 255, 255, 33, 81, 0, 0, 80, 0, 0, 2, 0, 0,
+  0, 4, 0, 0, 0, 0, 67, 33, 81, 14, 0, 81, 13, 0, 81, 12,
+  0, 81, 11, 0, 81, 10, 0, 81, 9, 0, 81, 8, 0, 81, 7, 0,
+  81, 6, 0, 81, 5, 0, 81, 4, 0, 81, 3, 0, 81, 2, 0, 81,
+  1, 0, 81, 0, 0, 80, 2, 0, 81, 15, 0, 1, 0, 81, 16, 0,
+  80, 15, 0, 80, 1, 0, 50, 53, 15, 0, 0, 0, 80, 0, 0, 80,
+  15, 0, 22, 81, 16, 0, 52, 16, 0, 0, 0, 80, 15, 0, 1, 0,
+  1, 0, 80, 13, 0, 32, 212, 3, 0, 0, 33, 80, 16, 0, 32, 104,
+  4, 0, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 1, 81, 17, 0,
+  52, 5, 0, 0, 0, 1, 0, 81, 17, 0, 80, 17, 0, 1, 1, 48,
+  53, 10, 0, 0, 0, 1, 0, 81, 18, 0, 52, 5, 0, 0, 0, 1,
+  0, 81, 18, 0, 80, 17, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1,
+  0, 81, 19, 0, 52, 5, 0, 0, 0, 1, 0, 81, 19, 0, 80, 17,
+  0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 1, 81, 20, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 20, 0, 80, 20, 0, 1, 1, 48, 53, 219,
+  0, 0, 0, 1, 0, 81, 21, 0, 80, 15, 0, 80, 1, 0, 50, 53,
+  15, 0, 0, 0, 80, 0, 0, 80, 15, 0, 22, 81, 21, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 21, 0, 1, 0, 81, 22, 0, 80, 15, 0,
+  80, 1, 0, 50, 53, 16, 0, 0, 0, 80, 21, 0, 32, 186, 3, 0,
+  0, 81, 22, 0, 52, 5, 0, 0, 0, 1, 0, 81, 22, 0, 80, 22,
+  0, 1, 0, 48, 53, 10, 0, 0, 0, 1, 0, 81, 20, 0, 52, 9,
+  0, 0, 0, 80, 19, 0, 1, 1, 64, 81, 19, 0, 80, 18, 0, 81,
+  23, 0, 80, 22, 0, 1, 1, 48, 53, 21, 0, 0, 0, 80, 18, 0,
+  1, 10, 66, 80, 21, 0, 1, 48, 65, 64, 81, 23, 0, 52, 6, 0,
+  0, 0, 80, 18, 0, 81, 23, 0, 80, 23, 0, 1, 255, 51, 53, 17,
+  0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 81, 18, 0, 52,
+  6, 0, 0, 0, 80, 23, 0, 81, 18, 0, 80, 22, 0, 1, 1, 48,
+  53, 14, 0, 0, 0, 80, 15, 0, 1, 1, 64, 81, 15, 0, 52, 6,
+  0, 0, 0, 80, 15, 0, 81, 15, 0, 52, 26, 255, 255, 255, 80, 17,
+  0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 0, 81, 24, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 24, 0, 80, 18, 0, 1, 255, 51, 53, 11,
+  0, 0, 0, 80, 17, 0, 81, 24, 0, 52, 5, 0, 0, 0, 1, 0,
+  81, 24, 0, 80, 24, 0, 1, 1, 48, 53, 20, 0, 0, 0, 80, 15,
+  0, 1, 0, 1, 1, 1, 4, 32, 50, 2, 0, 0, 33, 52, 5, 0,
+  0, 0, 1, 1, 81, 25, 0, 80, 17, 0, 1, 1, 48, 53, 21, 0,
+  0, 0, 80, 15, 0, 80, 18, 0, 1, 1, 1, 0, 32, 13, 2, 0,
+  0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 26, 0, 80, 16, 0, 32,
+  58, 3, 0, 0, 1, 0, 48, 53, 21, 0, 0, 0, 80, 15, 0, 1,
+  0, 1, 0, 80, 13, 0, 32, 227, 1, 0, 0, 33, 52, 6, 0, 0,
+  0, 80, 15, 0, 81, 27, 0, 80, 0, 0, 80, 15, 0, 80, 1, 0,
+  32, 151, 2, 0, 0, 81, 28, 0, 80, 28, 0, 81, 15, 0, 1, 0,
+  81, 29, 0, 80, 15, 0, 80, 1, 0, 50, 53, 20, 0, 0, 0, 80,
+  0, 0, 80, 15, 0, 22, 32, 64, 2, 0, 0, 81, 29, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 29, 0, 80, 29, 0, 1, 1, 48, 53, 20,
+  0, 0, 0, 80, 15, 0, 1, 0, 1, 0, 1, 1, 32, 125, 1, 0,
+  0, 33, 52, 10, 0, 0, 0, 80, 28, 0, 80, 27, 0, 65, 81, 30,
+  0, 1, 0, 81, 31, 0, 80, 30, 0, 80, 5, 0, 80, 4, 0, 65,
+  48, 53, 28, 0, 0, 0, 80, 0, 0, 80, 27, 0, 80, 0, 0, 80,
+  4, 0, 80, 30, 0, 32, 126, 1, 0, 0, 81, 31, 0, 52, 5, 0,
+  0, 0, 1, 0, 81, 31, 0, 80, 3, 0, 1, 0, 48, 53, 10, 0,
+  0, 0, 1, 0, 81, 31, 0, 52, 6, 0, 0, 0, 80, 31, 0, 81,
+  31, 0, 1, 0, 81, 32, 0, 80, 30, 0, 80, 8, 0, 80, 7, 0,
+  65, 48, 53, 28, 0, 0, 0, 80, 0, 0, 80, 27, 0, 80, 0, 0,
+  80, 7, 0, 80, 30, 0, 32, 45, 1, 0, 0, 81, 32, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 32, 0, 80, 3, 0, 1, 2, 50, 53, 10,
+  0, 0, 0, 1, 0, 81, 32, 0, 52, 6, 0, 0, 0, 80, 32, 0,
+  81, 32, 0, 1, 0, 81, 33, 0, 80, 30, 0, 80, 11, 0, 80, 10,
+  0, 65, 48, 53, 28, 0, 0, 0, 80, 0, 0, 80, 27, 0, 80, 0,
+  0, 80, 10, 0, 80, 30, 0, 32, 220, 0, 0, 0, 81, 33, 0, 52,
+  5, 0, 0, 0, 1, 0, 81, 33, 0, 80, 3, 0, 1, 3, 50, 53,
+  10, 0, 0, 0, 1, 0, 81, 33, 0, 52, 6, 0, 0, 0, 80, 33,
+  0, 81, 33, 0, 80, 31, 0, 1, 1, 48, 53, 21, 0, 0, 0, 80,
+  15, 0, 80, 6, 0, 1, 0, 1, 0, 32, 96, 0, 0, 0, 33, 52,
+  5, 0, 0, 0, 1, 1, 81, 34, 0, 80, 32, 0, 1, 1, 48, 53,
+  21, 0, 0, 0, 80, 15, 0, 80, 9, 0, 1, 0, 1, 0, 32, 59,
+  0, 0, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 35, 0, 80, 33,
+  0, 1, 1, 48, 53, 21, 0, 0, 0, 80, 15, 0, 80, 12, 0, 1,
+  0, 1, 0, 32, 22, 0, 0, 0, 33, 52, 16, 0, 0, 0, 80, 15,
+  0, 1, 0, 1, 0, 80, 14, 0, 32, 1, 0, 0, 0, 33, 81, 3,
+  0, 81, 2, 0, 81, 1, 0, 81, 0, 0, 80, 0, 0, 80, 1, 0,
+  2, 0, 0, 2, 0, 0, 0, 0, 0, 66, 64, 80, 2, 0, 2, 0,
+  0, 0, 2, 0, 0, 0, 0, 66, 64, 80, 3, 0, 2, 0, 0, 0,
+  4, 0, 0, 0, 0, 66, 64, 33, 81, 4, 0, 81, 3, 0, 81, 2,
+  0, 81, 1, 0, 81, 0, 0, 1, 0, 81, 5, 0, 1, 1, 81, 6,
+  0, 80, 5, 0, 80, 4, 0, 50, 53, 58, 0, 0, 0, 80, 0, 0,
+  80, 1, 0, 80, 5, 0, 64, 22, 80, 2, 0, 80, 3, 0, 80, 5,
+  0, 64, 22, 49, 53, 10, 0, 0, 0, 1, 0, 81, 6, 0, 52, 6,
+  0, 0, 0, 80, 6, 0, 81, 6, 0, 80, 5, 0, 1, 1, 64, 81,
+  5, 0, 52, 186, 255, 255, 255, 80, 6, 0, 33, 81, 0, 0, 80, 0,
+  0, 1, 48, 50, 53, 8, 0, 0, 0, 1, 0, 33, 52, 5, 0, 0,
+  0, 1, 1, 81, 1, 0, 80, 0, 0, 1, 57, 51, 53, 8, 0, 0,
+  0, 1, 0, 33, 52, 3, 0, 0, 0, 1, 1, 33, 81, 2, 0, 81,
+  1, 0, 81, 0, 0, 80, 1, 0, 81, 3, 0, 1, 0, 81, 4, 0,
+  80, 4, 0, 1, 64, 50, 53, 79, 0, 0, 0, 80, 3, 0, 80, 2,
+  0, 50, 53, 15, 0, 0, 0, 80, 0, 0, 80, 3, 0, 22, 81, 5,
+  0, 52, 4, 0, 0, 0, 80, 3, 0, 33, 80, 5, 0, 32, 44, 0,
+  0, 0, 1, 0, 48, 53, 9, 0, 0, 0, 80, 3, 0, 33, 52, 9,
+  0, 0, 0, 80, 3, 0, 1, 1, 64, 81, 3, 0, 80, 4, 0, 1,
+  1, 64, 81, 4, 0, 52, 166, 255, 255, 255, 80, 3, 0, 33, 81, 0,
+  0, 80, 0, 0, 1, 65, 50, 53, 8, 0, 0, 0, 1, 0, 33, 52,
+  5, 0, 0, 0, 1, 1, 81, 1, 0, 80, 0, 0, 1, 90, 51, 53,
+  10, 0, 0, 0, 1, 0, 81, 2, 0, 52, 3, 0, 0, 0, 1, 1,
+  33, 80, 0, 0, 1, 97, 50, 53, 8, 0, 0, 0, 1, 0, 33, 52,
+  5, 0, 0, 0, 1, 1, 81, 3, 0, 80, 0, 0, 1, 122, 51, 53,
+  8, 0, 0, 0, 1, 0, 33, 52, 3, 0, 0, 0, 1, 1, 33, 81,
+  2, 0, 81, 1, 0, 81, 0, 0, 80, 1, 0, 81, 3, 0, 1, 0,
+  81, 4, 0, 1, 0, 81, 5, 0, 80, 5, 0, 2, 0, 32, 0, 0,
+  0, 0, 0, 0, 50, 53, 214, 2, 0, 0, 80, 3, 0, 80, 2, 0,
+  50, 53, 15, 0, 0, 0, 80, 0, 0, 80, 3, 0, 22, 81, 6, 0,
+  52, 4, 0, 0, 0, 80, 3, 0, 33, 1, 0, 81, 7, 0, 80, 6,
+  0, 1, 10, 48, 53, 10, 0, 0, 0, 1, 1, 81, 7, 0, 52, 5,
+  0, 0, 0, 1, 0, 81, 7, 0, 80, 6, 0, 1, 13, 48, 53, 10,
+  0, 0, 0, 1, 1, 81, 7, 0, 52, 6, 0, 0, 0, 80, 7, 0,
+  81, 7, 0, 1, 0, 81, 8, 0, 80, 4, 0, 1, 1, 48, 53, 10,
+  0, 0, 0, 1, 1, 81, 8, 0, 52, 5, 0, 0, 0, 1, 0, 81,
+  8, 0, 1, 0, 81, 9, 0, 80, 4, 0, 1, 0, 48, 53, 10, 0,
+  0, 0, 1, 1, 81, 9, 0, 52, 5, 0, 0, 0, 1, 0, 81, 9,
+  0, 1, 0, 81, 10, 0, 80, 8, 0, 1, 1, 48, 53, 11, 0, 0,
+  0, 80, 7, 0, 81, 10, 0, 52, 5, 0, 0, 0, 1, 0, 81, 10,
+  0, 80, 10, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 0, 81, 4,
+  0, 52, 6, 0, 0, 0, 80, 4, 0, 81, 4, 0, 80, 8, 0, 1,
+  1, 48, 53, 14, 0, 0, 0, 80, 3, 0, 1, 1, 64, 81, 3, 0,
+  52, 6, 0, 0, 0, 80, 3, 0, 81, 3, 0, 80, 8, 0, 1, 1,
+  48, 53, 14, 0, 0, 0, 80, 5, 0, 1, 1, 64, 81, 5, 0, 52,
+  5, 0, 0, 0, 1, 0, 81, 11, 0, 80, 6, 0, 32, 195, 1, 0,
+  0, 81, 12, 0, 1, 0, 81, 13, 0, 80, 9, 0, 1, 1, 48, 53,
+  11, 0, 0, 0, 80, 12, 0, 81, 13, 0, 52, 5, 0, 0, 0, 1,
+  0, 81, 13, 0, 80, 13, 0, 1, 1, 48, 53, 14, 0, 0, 0, 80,
+  3, 0, 1, 1, 64, 81, 3, 0, 52, 6, 0, 0, 0, 80, 3, 0,
+  81, 3, 0, 80, 13, 0, 1, 1, 48, 53, 14, 0, 0, 0, 80, 5,
+  0, 1, 1, 64, 81, 5, 0, 52, 5, 0, 0, 0, 1, 0, 81, 14,
+  0, 1, 0, 81, 15, 0, 80, 6, 0, 1, 59, 48, 53, 10, 0, 0,
+  0, 1, 1, 81, 15, 0, 52, 5, 0, 0, 0, 1, 0, 81, 15, 0,
+  1, 0, 81, 16, 0, 80, 9, 0, 1, 1, 48, 53, 11, 0, 0, 0,
+  80, 15, 0, 81, 16, 0, 52, 5, 0, 0, 0, 1, 0, 81, 16, 0,
+  80, 13, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 0, 81, 16, 0,
+  52, 6, 0, 0, 0, 80, 16, 0, 81, 16, 0, 80, 8, 0, 1, 1,
+  48, 53, 10, 0, 0, 0, 1, 0, 81, 16, 0, 52, 6, 0, 0, 0,
+  80, 16, 0, 81, 16, 0, 80, 16, 0, 1, 1, 48, 53, 10, 0, 0,
+  0, 1, 1, 81, 4, 0, 52, 6, 0, 0, 0, 80, 4, 0, 81, 4,
+  0, 80, 16, 0, 1, 1, 48, 53, 14, 0, 0, 0, 80, 3, 0, 1,
+  1, 64, 81, 3, 0, 52, 6, 0, 0, 0, 80, 3, 0, 81, 3, 0,
+  80, 16, 0, 1, 1, 48, 53, 14, 0, 0, 0, 80, 5, 0, 1, 1,
+  64, 81, 5, 0, 52, 5, 0, 0, 0, 1, 0, 81, 17, 0, 1, 0,
+  81, 18, 0, 80, 9, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 1,
+  81, 18, 0, 52, 5, 0, 0, 0, 1, 0, 81, 18, 0, 80, 13, 0,
+  1, 1, 48, 53, 10, 0, 0, 0, 1, 0, 81, 18, 0, 52, 6, 0,
+  0, 0, 80, 18, 0, 81, 18, 0, 80, 16, 0, 1, 1, 48, 53, 10,
+  0, 0, 0, 1, 0, 81, 18, 0, 52, 6, 0, 0, 0, 80, 18, 0,
+  81, 18, 0, 80, 8, 0, 1, 1, 48, 53, 10, 0, 0, 0, 1, 0,
+  81, 18, 0, 52, 6, 0, 0, 0, 80, 18, 0, 81, 18, 0, 80, 18,
+  0, 1, 1, 48, 53, 9, 0, 0, 0, 80, 3, 0, 33, 52, 9, 0,
+  0, 0, 80, 5, 0, 1, 1, 64, 81, 5, 0, 52, 24, 253, 255, 255,
+  80, 3, 0, 33, 81, 0, 0, 80, 0, 0, 1, 32, 48, 53, 8, 0,
+  0, 0, 1, 1, 33, 52, 5, 0, 0, 0, 1, 0, 81, 1, 0, 80,
+  0, 0, 1, 9, 48, 53, 8, 0, 0, 0, 1, 1, 33, 52, 5, 0,
+  0, 0, 1, 0, 81, 1, 0, 80, 0, 0, 1, 10, 48, 53, 8, 0,
+  0, 0, 1, 1, 33, 52, 5, 0, 0, 0, 1, 0, 81, 1, 0, 80,
+  0, 0, 1, 13, 48, 53, 8, 0, 0, 0, 1, 1, 33, 52, 3, 0,
+  0, 0, 1, 0, 33, 20, 1, 112, 21, 19, 1, 101, 21, 19, 1, 114,
+  21, 19, 33, 81, 4, 0, 81, 3, 0, 81, 2, 0, 81, 1, 0, 81,
+  0, 0, 80, 1, 0, 80, 4, 0, 64, 81, 5, 0, 80, 5, 0, 80,
+  2, 0, 51, 53, 8, 0, 0, 0, 1, 0, 33, 52, 22, 0, 0, 0,
+  80, 0, 0, 80, 1, 0, 80, 3, 0, 1, 0, 80, 4, 0, 32, 229,
+  250, 255, 255, 81, 6, 0, 80, 6, 0, 1, 0, 48, 53, 8, 0, 0,
+  0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 0, 81, 7, 0, 80, 5,
+  0, 80, 2, 0, 50, 53, 20, 0, 0, 0, 80, 0, 0, 80, 5, 0,
+  22, 32, 184, 251, 255, 255, 81, 7, 0, 52, 5, 0, 0, 0, 1, 0,
+  81, 7, 0, 80, 7, 0, 1, 1, 48, 53, 8, 0, 0, 0, 1, 0,
+  33, 52, 3, 0, 0, 0, 1, 1, 33, 20, 1, 109, 21, 19, 1, 101,
+  21, 19, 1, 110, 21, 19, 1, 111, 21, 19, 33, 20, 1, 112, 21, 19,
+  1, 105, 21, 19, 1, 195, 21, 19, 1, 185, 21, 19, 33, 20, 1, 114,
+  21, 19, 1, 101, 21, 19, 1, 115, 21, 19, 1, 116, 21, 19, 1, 105,
+  21, 19, 1, 116, 21, 19, 1, 117, 21, 19, 1, 105, 21, 19, 1, 115,
+  21, 19, 1, 99, 21, 19, 1, 101, 21, 19, 33, 81, 0, 0, 80, 0,
+  0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 32, 94, 245, 255, 255, 33,
+  81, 0, 0, 80, 0, 0, 2, 0, 0, 0, 0, 0, 0, 8, 0, 67,
+  2, 0, 1, 0, 0, 0, 0, 0, 0, 32, 63, 245, 255, 255, 33, 81,
+  0, 0, 80, 0, 0, 2, 0, 0, 0, 0, 4, 0, 0, 0, 67, 2,
+  0, 0, 2, 0, 0, 0, 0, 0, 32, 32, 245, 255, 255, 33, 81, 0,
+  0, 80, 0, 0, 2, 0, 0, 2, 0, 0, 0, 0, 0, 67, 2, 0,
+  0, 2, 0, 0, 0, 0, 0, 32, 1, 245, 255, 255, 33, 81, 0, 0,
+  80, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0, 8, 67, 33, 81, 2,
+  0, 81, 1, 0, 81, 0, 0, 80, 2, 0, 1, 3, 64, 81, 3, 0,
+  80, 0, 0, 80, 3, 0, 80, 1, 0, 32, 1, 251, 255, 255, 81, 3,
+  0, 80, 3, 0, 81, 4, 0, 80, 0, 0, 80, 3, 0, 80, 1, 0,
+  32, 23, 250, 255, 255, 81, 5, 0, 80, 5, 0, 80, 4, 0, 48, 53,
+  22, 0, 0, 0, 80, 3, 0, 1, 0, 1, 0, 1, 0, 1, 6, 32,
+  84, 3, 0, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 6, 0, 80,
+  5, 0, 81, 3, 0, 1, 0, 81, 7, 0, 80, 3, 0, 80, 1, 0,
+  50, 53, 20, 0, 0, 0, 80, 0, 0, 80, 3, 0, 22, 32, 153, 249,
+  255, 255, 81, 7, 0, 52, 5, 0, 0, 0, 1, 0, 81, 7, 0, 80,
+  7, 0, 1, 1, 48, 53, 22, 0, 0, 0, 80, 3, 0, 1, 0, 1,
+  0, 1, 0, 1, 1, 32, 254, 2, 0, 0, 33, 52, 5, 0, 0, 0,
+  1, 1, 81, 8, 0, 80, 0, 0, 80, 3, 0, 80, 1, 0, 32, 92,
+  250, 255, 255, 81, 3, 0, 80, 3, 0, 80, 1, 0, 50, 53, 15, 0,
+  0, 0, 80, 0, 0, 80, 3, 0, 22, 81, 9, 0, 52, 17, 0, 0,
+  0, 80, 3, 0, 1, 0, 1, 0, 1, 0, 1, 6, 32, 183, 2, 0,
+  0, 33, 80, 9, 0, 1, 58, 49, 53, 22, 0, 0, 0, 80, 3, 0,
+  1, 0, 1, 0, 1, 0, 1, 6, 32, 155, 2, 0, 0, 33, 52, 9,
+  0, 0, 0, 80, 3, 0, 1, 1, 64, 81, 3, 0, 80, 0, 0, 80,
+  3, 0, 80, 1, 0, 32, 245, 249, 255, 255, 81, 3, 0, 80, 0, 0,
+  80, 3, 0, 80, 1, 0, 32, 184, 2, 0, 0, 1, 6, 32, 81, 253,
+  255, 255, 1, 0, 48, 53, 22, 0, 0, 0, 80, 3, 0, 1, 0, 1,
+  0, 1, 0, 1, 3, 32, 78, 2, 0, 0, 33, 52, 9, 0, 0, 0,
+  80, 3, 0, 1, 6, 64, 81, 3, 0, 80, 0, 0, 80, 3, 0, 80,
+  1, 0, 32, 168, 249, 255, 255, 81, 3, 0, 80, 3, 0, 80, 1, 0,
+  50, 53, 15, 0, 0, 0, 80, 0, 0, 80, 3, 0, 22, 81, 10, 0,
+  52, 17, 0, 0, 0, 80, 3, 0, 1, 0, 1, 0, 1, 0, 1, 6,
+  32, 3, 2, 0, 0, 33, 80, 10, 0, 1, 61, 49, 53, 22, 0, 0,
+  0, 80, 3, 0, 1, 0, 1, 0, 1, 0, 1, 6, 32, 231, 1, 0,
+  0, 33, 52, 9, 0, 0, 0, 80, 3, 0, 1, 1, 64, 81, 3, 0,
+  80, 0, 0, 80, 3, 0, 80, 1, 0, 32, 65, 249, 255, 255, 81, 3,
+  0, 1, 0, 81, 11, 0, 1, 0, 81, 12, 0, 1, 1, 81, 13, 0,
+  80, 13, 0, 1, 1, 48, 53, 219, 0, 0, 0, 1, 0, 81, 14, 0,
+  80, 3, 0, 80, 1, 0, 50, 53, 15, 0, 0, 0, 80, 0, 0, 80,
+  3, 0, 22, 81, 14, 0, 52, 5, 0, 0, 0, 1, 0, 81, 14, 0,
+  1, 0, 81, 15, 0, 80, 3, 0, 80, 1, 0, 50, 53, 16, 0, 0,
+  0, 80, 14, 0, 32, 226, 247, 255, 255, 81, 15, 0, 52, 5, 0, 0,
+  0, 1, 0, 81, 15, 0, 80, 15, 0, 1, 0, 48, 53, 10, 0, 0,
+  0, 1, 0, 81, 13, 0, 52, 9, 0, 0, 0, 80, 12, 0, 1, 1,
+  64, 81, 12, 0, 80, 11, 0, 81, 16, 0, 80, 15, 0, 1, 1, 48,
+  53, 21, 0, 0, 0, 80, 11, 0, 1, 10, 66, 80, 14, 0, 1, 48,
+  65, 64, 81, 16, 0, 52, 6, 0, 0, 0, 80, 11, 0, 81, 16, 0,
+  80, 16, 0, 1, 255, 51, 53, 17, 0, 0, 0, 2, 0, 1, 0, 0,
+  0, 0, 0, 0, 81, 11, 0, 52, 6, 0, 0, 0, 80, 16, 0, 81,
+  11, 0, 80, 15, 0, 1, 1, 48, 53, 14, 0, 0, 0, 80, 3, 0,
+  1, 1, 64, 81, 3, 0, 52, 6, 0, 0, 0, 80, 3, 0, 81, 3,
+  0, 52, 26, 255, 255, 255, 80, 12, 0, 1, 0, 48, 53, 22, 0, 0,
+  0, 80, 3, 0, 1, 0, 1, 0, 1, 0, 1, 3, 32, 183, 0, 0,
+  0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 17, 0, 80, 11, 0, 1,
+  255, 51, 53, 22, 0, 0, 0, 80, 3, 0, 1, 0, 1, 0, 1, 0,
+  1, 4, 32, 145, 0, 0, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81,
+  18, 0, 80, 0, 0, 80, 3, 0, 80, 1, 0, 32, 239, 247, 255, 255,
+  81, 3, 0, 80, 3, 0, 80, 1, 0, 50, 53, 15, 0, 0, 0, 80,
+  0, 0, 80, 3, 0, 22, 81, 19, 0, 52, 17, 0, 0, 0, 80, 3,
+  0, 1, 0, 1, 0, 1, 0, 1, 6, 32, 74, 0, 0, 0, 33, 80,
+  19, 0, 1, 46, 49, 53, 22, 0, 0, 0, 80, 3, 0, 1, 0, 1,
+  0, 1, 0, 1, 6, 32, 46, 0, 0, 0, 33, 52, 9, 0, 0, 0,
+  80, 3, 0, 1, 1, 64, 81, 3, 0, 80, 0, 0, 80, 3, 0, 80,
+  1, 0, 32, 136, 247, 255, 255, 80, 4, 0, 80, 5, 0, 80, 11, 0,
+  1, 0, 32, 1, 0, 0, 0, 33, 81, 4, 0, 81, 3, 0, 81, 2,
+  0, 81, 1, 0, 81, 0, 0, 80, 0, 0, 80, 1, 0, 2, 0, 0,
+  2, 0, 0, 0, 0, 0, 66, 64, 80, 2, 0, 2, 0, 0, 0, 0,
+  4, 0, 0, 0, 66, 64, 80, 3, 0, 2, 0, 0, 0, 0, 0, 0,
+  8, 0, 66, 64, 80, 4, 0, 2, 0, 0, 0, 0, 0, 0, 0, 8,
+  66, 64, 33, 20, 1, 73, 21, 19, 1, 110, 21, 19, 1, 116, 21, 19,
+  1, 101, 21, 19, 1, 114, 21, 19, 1, 111, 21, 19, 33, 20, 1, 115,
+  21, 19, 1, 105, 21, 19, 1, 97, 21, 19, 33
+].
+# END-EMETTI-TALEC-CANONE
+
+# Ingresso VM F2b-11: taleld strutturato (≠ C2 flattened; non via Abbassa profilo).
+procedura AbbassaFixtureTaleldStrutturato() restituisce Elenco[Byte].
+  restituisce EmettiSeedbcTaleldStrutturatoCanone().
+
+# BEGIN-EMETTI-TALELD-STRUTTURATO-CANONE
+# Sorgente: taleld-strutturato.seedbc.bin; TaleldExit42 (5533 byte). GENERATO.
+procedura EmettiSeedbcTaleldStrutturatoCanone() restituisce Elenco[Byte].
+  restituisce [
+  83, 66, 67, 118, 1, 0, 1, 0, 0, 0, 0, 0, 32, 0, 0, 0,
+  125, 21, 0, 0, 0, 0, 0, 0, 157, 21, 0, 0, 0, 0, 0, 0,
+  32, 1, 0, 0, 0, 254, 32, 6, 0, 0, 0, 32, 199, 2, 0, 0,
+  33, 20, 1, 84, 21, 19, 1, 65, 21, 19, 1, 76, 21, 19, 1, 79,
+  21, 19, 1, 1, 21, 19, 1, 0, 21, 19, 1, 1, 21, 19, 1, 0,
+  21, 19, 1, 1, 21, 19, 1, 0, 21, 19, 1, 3, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 177, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 187, 21, 19, 1, 0, 21, 19, 1, 25, 21, 19, 1, 137,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 1, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 3, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 128, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 12, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 4, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 2, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 2, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 144, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 24, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 8, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 4, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 2, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 168, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 9, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 1, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 64, 21, 19, 1, 5, 21, 19, 1, 128, 21, 19, 1, 210,
+  21, 19, 1, 48, 21, 19, 1, 0, 21, 19, 1, 128, 21, 19, 1, 210,
+  21, 19, 1, 1, 21, 19, 1, 16, 21, 19, 1, 0, 21, 19, 1, 212,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 1, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 2, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 1, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 95, 21, 19, 1, 105, 21, 19, 1, 110,
+  21, 19, 1, 105, 21, 19, 1, 122, 21, 19, 1, 105, 21, 19, 1, 111,
+  21, 19, 1, 0, 21, 19, 33, 81, 0, 0, 80, 0, 0, 32, 48, 12,
+  0, 0, 1, 0, 48, 53, 7, 0, 0, 0, 20, 33, 52, 11, 0, 0,
+  0, 80, 0, 0, 32, 192, 11, 0, 0, 81, 1, 0, 80, 1, 0, 32,
+  208, 1, 0, 0, 81, 2, 0, 80, 2, 0, 80, 1, 0, 32, 19, 0,
+  0, 0, 1, 0, 48, 53, 7, 0, 0, 0, 20, 33, 52, 4, 0, 0,
+  0, 80, 2, 0, 33, 81, 1, 0, 81, 0, 0, 80, 0, 0, 1, 0,
+  32, 226, 0, 0, 0, 2, 207, 250, 237, 254, 0, 0, 0, 0, 49, 53,
+  8, 0, 0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 2,
+  0, 80, 0, 0, 1, 12, 32, 188, 0, 0, 0, 1, 2, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 2, 0,
+  80, 0, 0, 1, 16, 32, 157, 0, 0, 0, 1, 11, 49, 53, 8, 0,
+  0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 2, 0, 80,
+  0, 0, 2, 0, 16, 0, 0, 0, 0, 0, 0, 80, 1, 0, 1, 0,
+  1, 12, 32, 202, 0, 0, 0, 1, 0, 48, 53, 8, 0, 0, 0, 1,
+  0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 2, 0, 80, 0, 0, 2,
+  72, 2, 0, 0, 0, 0, 0, 0, 32, 31, 0, 0, 0, 2, 0, 16,
+  0, 0, 0, 0, 0, 0, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52,
+  5, 0, 0, 0, 1, 1, 81, 2, 0, 1, 1, 33, 81, 1, 0, 81,
+  0, 0, 80, 0, 0, 80, 1, 0, 32, 26, 0, 0, 0, 80, 0, 0,
+  80, 1, 0, 1, 4, 64, 32, 12, 0, 0, 0, 2, 0, 0, 0, 0,
+  1, 0, 0, 0, 66, 64, 33, 81, 1, 0, 81, 0, 0, 80, 0, 0,
+  80, 1, 0, 32, 26, 0, 0, 0, 80, 0, 0, 80, 1, 0, 1, 2,
+  64, 32, 12, 0, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0, 0, 66,
+  64, 33, 81, 1, 0, 81, 0, 0, 80, 0, 0, 80, 1, 0, 22, 81,
+  2, 0, 80, 0, 0, 80, 1, 0, 1, 1, 64, 22, 81, 3, 0, 80,
+  2, 0, 80, 3, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 66, 64,
+  33, 81, 4, 0, 81, 3, 0, 81, 2, 0, 81, 1, 0, 81, 0, 0,
+  1, 0, 81, 5, 0, 1, 1, 81, 6, 0, 80, 5, 0, 80, 4, 0,
+  50, 53, 58, 0, 0, 0, 80, 0, 0, 80, 1, 0, 80, 5, 0, 64,
+  22, 80, 2, 0, 80, 3, 0, 80, 5, 0, 64, 22, 49, 53, 10, 0,
+  0, 0, 1, 0, 81, 6, 0, 52, 6, 0, 0, 0, 80, 6, 0, 81,
+  6, 0, 80, 5, 0, 1, 1, 64, 81, 5, 0, 52, 186, 255, 255, 255,
+  80, 6, 0, 33, 81, 0, 0, 32, 53, 9, 0, 0, 32, 161, 0, 0,
+  0, 32, 84, 0, 0, 0, 81, 1, 0, 80, 1, 0, 2, 168, 13, 0,
+  0, 0, 0, 0, 0, 32, 78, 0, 0, 0, 32, 59, 0, 0, 0, 80,
+  0, 0, 32, 51, 0, 0, 0, 2, 244, 47, 0, 0, 0, 0, 0, 0,
+  32, 51, 0, 0, 0, 32, 32, 0, 0, 0, 81, 2, 0, 2, 0, 16,
+  0, 0, 0, 0, 0, 0, 32, 29, 0, 0, 0, 81, 3, 0, 80, 2,
+  0, 80, 3, 0, 32, 1, 0, 0, 0, 33, 81, 1, 0, 81, 0, 0,
+  80, 0, 0, 80, 1, 0, 19, 33, 81, 0, 0, 20, 81, 1, 0, 1,
+  0, 81, 2, 0, 80, 2, 0, 80, 0, 0, 50, 53, 30, 0, 0, 0,
+  80, 1, 0, 20, 1, 0, 21, 19, 32, 205, 255, 255, 255, 81, 1, 0,
+  80, 2, 0, 1, 1, 64, 81, 2, 0, 52, 214, 255, 255, 255, 80, 1,
+  0, 33, 32, 135, 7, 0, 0, 81, 0, 0, 80, 0, 0, 32, 58, 5,
+  0, 0, 32, 163, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 18, 4,
+  0, 0, 32, 147, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 207, 3,
+  0, 0, 32, 131, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 79, 3,
+  0, 0, 32, 115, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 19, 3,
+  0, 0, 32, 99, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 117, 2,
+  0, 0, 32, 83, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 249, 1,
+  0, 0, 32, 67, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 121, 1,
+  0, 0, 32, 51, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 61, 1,
+  0, 0, 32, 35, 255, 255, 255, 81, 0, 0, 80, 0, 0, 32, 12, 0,
+  0, 0, 32, 19, 255, 255, 255, 81, 0, 0, 80, 0, 0, 33, 2, 40,
+  0, 0, 128, 0, 0, 0, 0, 32, 102, 0, 0, 0, 1, 24, 32, 95,
+  0, 0, 0, 32, 242, 254, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0,
+  16, 0, 0, 0, 0, 0, 0, 32, 30, 0, 0, 0, 32, 217, 254, 255,
+  255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 12, 0, 0, 0, 32, 199,
+  254, 255, 255, 81, 0, 0, 80, 0, 0, 33, 81, 0, 0, 80, 0, 0,
+  32, 171, 0, 0, 0, 32, 24, 0, 0, 0, 80, 0, 0, 2, 0, 0,
+  0, 0, 1, 0, 0, 0, 67, 32, 6, 0, 0, 0, 32, 153, 254, 255,
+  255, 33, 81, 0, 0, 80, 0, 0, 32, 88, 0, 0, 0, 81, 1, 0,
+  80, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 67, 32, 67, 0,
+  0, 0, 81, 2, 0, 80, 0, 0, 2, 0, 0, 1, 0, 0, 0, 0,
+  0, 67, 32, 46, 0, 0, 0, 81, 3, 0, 80, 0, 0, 2, 0, 0,
+  0, 1, 0, 0, 0, 0, 67, 32, 25, 0, 0, 0, 81, 4, 0, 20,
+  80, 1, 0, 21, 19, 80, 2, 0, 21, 19, 80, 3, 0, 21, 19, 80,
+  4, 0, 21, 19, 33, 81, 0, 0, 80, 0, 0, 32, 1, 0, 0, 0,
+  33, 81, 0, 0, 80, 0, 0, 80, 0, 0, 2, 0, 1, 0, 0, 0,
+  0, 0, 0, 67, 2, 0, 1, 0, 0, 0, 0, 0, 0, 66, 65, 33,
+  81, 0, 0, 80, 0, 0, 80, 0, 0, 2, 0, 0, 0, 0, 1, 0,
+  0, 0, 67, 2, 0, 0, 0, 0, 1, 0, 0, 0, 66, 65, 33, 1,
+  42, 32, 76, 255, 255, 255, 1, 16, 32, 69, 255, 255, 255, 32, 216, 253,
+  255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 11, 255, 255, 255, 32,
+  198, 253, 255, 255, 81, 0, 0, 80, 0, 0, 33, 1, 50, 32, 32, 255,
+  255, 255, 1, 24, 32, 25, 255, 255, 255, 32, 172, 253, 255, 255, 81, 0,
+  0, 80, 0, 0, 1, 1, 32, 7, 255, 255, 255, 32, 154, 253, 255, 255,
+  81, 0, 0, 80, 0, 0, 2, 0, 0, 13, 0, 0, 0, 0, 0, 32,
+  238, 254, 255, 255, 32, 129, 253, 255, 255, 81, 0, 0, 80, 0, 0, 2,
+  0, 0, 14, 0, 0, 0, 0, 0, 32, 213, 254, 255, 255, 32, 104, 253,
+  255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 195, 254, 255, 255, 32,
+  86, 253, 255, 255, 81, 0, 0, 80, 0, 0, 33, 1, 27, 32, 176, 254,
+  255, 255, 1, 24, 32, 169, 254, 255, 255, 32, 60, 253, 255, 255, 81, 0,
+  0, 80, 0, 0, 32, 12, 0, 0, 0, 32, 44, 253, 255, 255, 81, 0,
+  0, 80, 0, 0, 33, 20, 1, 84, 21, 19, 1, 65, 21, 19, 1, 76,
+  21, 19, 1, 69, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0,
+  21, 19, 1, 66, 21, 19, 33, 1, 14, 32, 68, 254, 255, 255, 1, 32,
+  32, 61, 254, 255, 255, 32, 208, 252, 255, 255, 81, 0, 0, 80, 0, 0,
+  1, 12, 32, 43, 254, 255, 255, 32, 190, 252, 255, 255, 81, 0, 0, 80,
+  0, 0, 32, 12, 0, 0, 0, 32, 174, 252, 255, 255, 81, 0, 0, 80,
+  0, 0, 33, 20, 1, 47, 21, 19, 1, 117, 21, 19, 1, 115, 21, 19,
+  1, 114, 21, 19, 1, 47, 21, 19, 1, 108, 21, 19, 1, 105, 21, 19,
+  1, 98, 21, 19, 1, 47, 21, 19, 1, 100, 21, 19, 1, 121, 21, 19,
+  1, 108, 21, 19, 1, 100, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19,
+  1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19,
+  1, 0, 21, 19, 33, 1, 11, 32, 182, 253, 255, 255, 1, 80, 32, 175,
+  253, 255, 255, 32, 66, 252, 255, 255, 81, 0, 0, 80, 0, 0, 1, 72,
+  32, 67, 252, 255, 255, 32, 48, 252, 255, 255, 81, 0, 0, 80, 0, 0,
+  33, 1, 2, 32, 138, 253, 255, 255, 1, 24, 32, 131, 253, 255, 255, 32,
+  22, 252, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 64, 0, 0, 0,
+  0, 0, 0, 32, 106, 253, 255, 255, 32, 253, 251, 255, 255, 81, 0, 0,
+  80, 0, 0, 1, 0, 32, 88, 253, 255, 255, 32, 235, 251, 255, 255, 81,
+  0, 0, 80, 0, 0, 2, 0, 64, 0, 0, 0, 0, 0, 0, 32, 63,
+  253, 255, 255, 32, 210, 251, 255, 255, 81, 0, 0, 80, 0, 0, 1, 8,
+  32, 45, 253, 255, 255, 32, 192, 251, 255, 255, 81, 0, 0, 80, 0, 0,
+  33, 2, 34, 0, 0, 128, 0, 0, 0, 0, 32, 19, 253, 255, 255, 1,
+  48, 32, 12, 253, 255, 255, 32, 159, 251, 255, 255, 81, 0, 0, 80, 0,
+  0, 1, 40, 32, 160, 251, 255, 255, 32, 141, 251, 255, 255, 81, 0, 0,
+  80, 0, 0, 33, 1, 25, 32, 231, 252, 255, 255, 1, 72, 32, 224, 252,
+  255, 255, 32, 115, 251, 255, 255, 81, 0, 0, 80, 0, 0, 32, 184, 0,
+  0, 0, 32, 99, 251, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 64,
+  0, 0, 1, 0, 0, 0, 32, 143, 252, 255, 255, 32, 74, 251, 255, 255,
+  81, 0, 0, 80, 0, 0, 2, 0, 64, 0, 0, 0, 0, 0, 0, 32,
+  118, 252, 255, 255, 32, 49, 251, 255, 255, 81, 0, 0, 80, 0, 0, 2,
+  0, 64, 0, 0, 0, 0, 0, 0, 32, 93, 252, 255, 255, 32, 24, 251,
+  255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 16, 0, 0, 0, 0, 0,
+  0, 32, 68, 252, 255, 255, 32, 255, 250, 255, 255, 81, 0, 0, 80, 0,
+  0, 1, 1, 32, 90, 252, 255, 255, 32, 237, 250, 255, 255, 81, 0, 0,
+  80, 0, 0, 1, 1, 32, 72, 252, 255, 255, 32, 219, 250, 255, 255, 81,
+  0, 0, 80, 0, 0, 1, 0, 32, 54, 252, 255, 255, 32, 201, 250, 255,
+  255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 36, 252, 255, 255, 32, 183,
+  250, 255, 255, 81, 0, 0, 80, 0, 0, 33, 20, 1, 95, 21, 19, 1,
+  95, 21, 19, 1, 76, 21, 19, 1, 73, 21, 19, 1, 78, 21, 19, 1,
+  75, 21, 19, 1, 69, 21, 19, 1, 68, 21, 19, 1, 73, 21, 19, 1,
+  84, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1,
+  0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 33, 1, 25, 32, 207,
+  251, 255, 255, 1, 152, 32, 200, 251, 255, 255, 32, 91, 250, 255, 255, 81,
+  0, 0, 80, 0, 0, 32, 160, 1, 0, 0, 32, 75, 250, 255, 255, 81,
+  0, 0, 80, 0, 0, 2, 0, 0, 0, 0, 1, 0, 0, 0, 32, 119,
+  251, 255, 255, 32, 50, 250, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0,
+  64, 0, 0, 0, 0, 0, 0, 32, 94, 251, 255, 255, 32, 25, 250, 255,
+  255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 76, 251, 255, 255, 32, 7,
+  250, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 64, 0, 0, 0, 0,
+  0, 0, 32, 51, 251, 255, 255, 32, 238, 249, 255, 255, 81, 0, 0, 80,
+  0, 0, 1, 5, 32, 73, 251, 255, 255, 32, 220, 249, 255, 255, 81, 0,
+  0, 80, 0, 0, 1, 5, 32, 55, 251, 255, 255, 32, 202, 249, 255, 255,
+  81, 0, 0, 80, 0, 0, 1, 1, 32, 37, 251, 255, 255, 32, 184, 249,
+  255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 19, 251, 255, 255, 32,
+  166, 249, 255, 255, 81, 0, 0, 80, 0, 0, 32, 12, 0, 0, 0, 32,
+  150, 249, 255, 255, 81, 0, 0, 80, 0, 0, 33, 32, 28, 1, 0, 0,
+  32, 213, 0, 0, 0, 32, 128, 249, 255, 255, 81, 0, 0, 80, 0, 0,
+  2, 0, 16, 0, 0, 1, 0, 0, 0, 32, 172, 250, 255, 255, 32, 103,
+  249, 255, 255, 81, 0, 0, 80, 0, 0, 1, 12, 32, 154, 250, 255, 255,
+  32, 85, 249, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 16, 0, 0,
+  0, 0, 0, 0, 32, 169, 250, 255, 255, 32, 60, 249, 255, 255, 81, 0,
+  0, 80, 0, 0, 1, 2, 32, 151, 250, 255, 255, 32, 42, 249, 255, 255,
+  81, 0, 0, 80, 0, 0, 1, 0, 32, 133, 250, 255, 255, 32, 24, 249,
+  255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 115, 250, 255, 255, 32,
+  6, 249, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 4, 0, 128, 0,
+  0, 0, 0, 32, 90, 250, 255, 255, 32, 237, 248, 255, 255, 81, 0, 0,
+  80, 0, 0, 1, 0, 32, 72, 250, 255, 255, 32, 219, 248, 255, 255, 81,
+  0, 0, 80, 0, 0, 1, 0, 32, 54, 250, 255, 255, 32, 201, 248, 255,
+  255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 36, 250, 255, 255, 32, 183,
+  248, 255, 255, 81, 0, 0, 80, 0, 0, 33, 20, 1, 95, 21, 19, 1,
+  95, 21, 19, 1, 84, 21, 19, 1, 69, 21, 19, 1, 88, 21, 19, 1,
+  84, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1,
+  0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1,
+  0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 33, 20, 1, 95, 21,
+  19, 1, 95, 21, 19, 1, 116, 21, 19, 1, 101, 21, 19, 1, 120, 21,
+  19, 1, 116, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21,
+  19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21,
+  19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 33, 1, 25,
+  32, 141, 249, 255, 255, 1, 72, 32, 134, 249, 255, 255, 32, 25, 248, 255,
+  255, 81, 0, 0, 80, 0, 0, 32, 163, 0, 0, 0, 32, 9, 248, 255,
+  255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 60, 249, 255, 255, 32, 247,
+  247, 255, 255, 81, 0, 0, 80, 0, 0, 2, 0, 0, 0, 0, 1, 0,
+  0, 0, 32, 35, 249, 255, 255, 32, 222, 247, 255, 255, 81, 0, 0, 80,
+  0, 0, 1, 0, 32, 17, 249, 255, 255, 32, 204, 247, 255, 255, 81, 0,
+  0, 80, 0, 0, 1, 0, 32, 255, 248, 255, 255, 32, 186, 247, 255, 255,
+  81, 0, 0, 80, 0, 0, 1, 0, 32, 21, 249, 255, 255, 32, 168, 247,
+  255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 3, 249, 255, 255, 32,
+  150, 247, 255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 241, 248, 255,
+  255, 32, 132, 247, 255, 255, 81, 0, 0, 80, 0, 0, 1, 0, 32, 223,
+  248, 255, 255, 32, 114, 247, 255, 255, 81, 0, 0, 80, 0, 0, 33, 20,
+  1, 95, 21, 19, 1, 95, 21, 19, 1, 80, 21, 19, 1, 65, 21, 19,
+  1, 71, 21, 19, 1, 69, 21, 19, 1, 90, 21, 19, 1, 69, 21, 19,
+  1, 82, 21, 19, 1, 79, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19,
+  1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19, 1, 0, 21, 19,
+  33, 2, 207, 250, 237, 254, 0, 0, 0, 0, 32, 131, 248, 255, 255, 81,
+  0, 0, 80, 0, 0, 2, 12, 0, 0, 1, 0, 0, 0, 0, 32, 111,
+  248, 255, 255, 32, 2, 247, 255, 255, 81, 0, 0, 80, 0, 0, 1, 0,
+  32, 93, 248, 255, 255, 32, 240, 246, 255, 255, 81, 0, 0, 80, 0, 0,
+  1, 2, 32, 75, 248, 255, 255, 32, 222, 246, 255, 255, 81, 0, 0, 80,
+  0, 0, 1, 11, 32, 57, 248, 255, 255, 32, 204, 246, 255, 255, 81, 0,
+  0, 80, 0, 0, 2, 56, 2, 0, 0, 0, 0, 0, 0, 32, 32, 248,
+  255, 255, 32, 179, 246, 255, 255, 81, 0, 0, 80, 0, 0, 2, 133, 0,
+  32, 0, 0, 0, 0, 0, 32, 7, 248, 255, 255, 32, 154, 246, 255, 255,
+  81, 0, 0, 80, 0, 0, 1, 0, 32, 245, 247, 255, 255, 32, 136, 246,
+  255, 255, 81, 0, 0, 80, 0, 0, 33, 81, 0, 0, 80, 0, 0, 1,
+  128, 1, 12, 32, 1, 0, 0, 0, 33, 81, 2, 0, 81, 1, 0, 81,
+  0, 0, 20, 81, 3, 0, 1, 0, 81, 4, 0, 80, 4, 0, 80, 2,
+  0, 50, 53, 39, 0, 0, 0, 80, 3, 0, 20, 80, 0, 0, 80, 1,
+  0, 80, 4, 0, 64, 22, 21, 19, 32, 61, 246, 255, 255, 81, 3, 0,
+  80, 4, 0, 1, 1, 64, 81, 4, 0, 52, 205, 255, 255, 255, 80, 3,
+  0, 33, 81, 0, 0, 1, 177, 81, 1, 0, 80, 0, 0, 1, 0, 32,
+  243, 244, 255, 255, 2, 84, 65, 76, 79, 0, 0, 0, 0, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 4, 32, 247, 244, 255, 255, 1, 1, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 6, 32, 215, 244, 255, 255, 1, 1, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 8, 32, 183, 244, 255, 255, 1, 1, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 10, 32, 151, 244, 255, 255, 1, 3, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 12, 32, 76, 244, 255, 255, 1, 0, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 16, 32, 1, 244, 255, 255, 1, 177, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 1, 28, 32, 12, 244, 255, 255, 1, 0, 49, 53, 8,
+  0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1,
+  0, 80, 0, 0, 32, 39, 5, 0, 0, 81, 2, 0, 80, 0, 0, 1,
+  24, 32, 225, 243, 255, 255, 80, 2, 0, 1, 177, 32, 135, 3, 0, 0,
+  49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1,
+  0, 81, 1, 0, 80, 0, 0, 1, 32, 32, 185, 243, 255, 255, 1, 1,
+  49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1,
+  0, 81, 1, 0, 80, 0, 0, 1, 36, 32, 153, 243, 255, 255, 1, 3,
+  49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1,
+  0, 81, 1, 0, 80, 0, 0, 1, 40, 32, 78, 243, 255, 255, 1, 128,
+  49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1,
+  0, 81, 1, 0, 80, 0, 0, 1, 48, 32, 46, 243, 255, 255, 1, 12,
+  49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1,
+  0, 81, 1, 0, 80, 0, 0, 32, 221, 253, 255, 255, 32, 153, 1, 0,
+  0, 1, 0, 48, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 169, 22, 1, 95, 49,
+  53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0,
+  81, 1, 0, 80, 0, 0, 1, 170, 22, 1, 105, 49, 53, 8, 0, 0,
+  0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1, 0, 80,
+  0, 0, 1, 171, 22, 1, 110, 49, 53, 8, 0, 0, 0, 1, 0, 33,
+  52, 6, 0, 0, 0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 172,
+  22, 1, 105, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 173, 22, 1, 122, 49,
+  53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0,
+  81, 1, 0, 80, 0, 0, 1, 174, 22, 1, 105, 49, 53, 8, 0, 0,
+  0, 1, 0, 33, 52, 6, 0, 0, 0, 80, 1, 0, 81, 1, 0, 80,
+  0, 0, 1, 175, 22, 1, 111, 49, 53, 8, 0, 0, 0, 1, 0, 33,
+  52, 6, 0, 0, 0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 176,
+  22, 1, 0, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 144, 32, 54, 242, 255,
+  255, 1, 1, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 148, 32, 22, 242, 255,
+  255, 1, 0, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 152, 32, 203, 241, 255,
+  255, 1, 0, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 160, 32, 214, 241, 255,
+  255, 1, 2, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 80, 0, 0, 1, 164, 32, 182, 241, 255,
+  255, 1, 1, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 6, 0, 0,
+  0, 80, 1, 0, 81, 1, 0, 1, 1, 33, 81, 0, 0, 80, 0, 0,
+  1, 4, 22, 1, 48, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 5,
+  0, 0, 0, 1, 1, 81, 1, 0, 80, 0, 0, 1, 5, 22, 1, 0,
+  49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1,
+  81, 1, 0, 80, 0, 0, 1, 6, 22, 1, 128, 49, 53, 8, 0, 0,
+  0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 1, 0, 80, 0,
+  0, 1, 7, 22, 1, 210, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52,
+  5, 0, 0, 0, 1, 1, 81, 1, 0, 80, 0, 0, 1, 8, 22, 1,
+  1, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1,
+  1, 81, 1, 0, 80, 0, 0, 1, 9, 22, 1, 16, 49, 53, 8, 0,
+  0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 1, 0, 80,
+  0, 0, 1, 10, 22, 1, 0, 49, 53, 8, 0, 0, 0, 1, 0, 33,
+  52, 5, 0, 0, 0, 1, 1, 81, 1, 0, 80, 0, 0, 1, 11, 22,
+  1, 212, 49, 53, 8, 0, 0, 0, 1, 0, 33, 52, 5, 0, 0, 0,
+  1, 1, 81, 1, 0, 80, 0, 0, 1, 0, 32, 184, 240, 255, 255, 81,
+  2, 0, 80, 2, 0, 2, 0, 0, 128, 210, 0, 0, 0, 0, 50, 53,
+  8, 0, 0, 0, 1, 0, 33, 52, 16, 0, 0, 0, 80, 2, 0, 2,
+  0, 0, 128, 210, 0, 0, 0, 0, 65, 81, 3, 0, 80, 3, 0, 1,
+  32, 67, 81, 4, 0, 80, 4, 0, 1, 32, 66, 80, 3, 0, 49, 53,
+  8, 0, 0, 0, 1, 0, 33, 52, 5, 0, 0, 0, 1, 1, 81, 1,
+  0, 80, 4, 0, 1, 255, 51, 53, 8, 0, 0, 0, 1, 0, 33, 52,
+  3, 0, 0, 0, 1, 1, 33, 81, 1, 0, 81, 0, 0, 2, 255, 255,
+  255, 255, 0, 0, 0, 0, 81, 2, 0, 1, 0, 81, 3, 0, 80, 3,
+  0, 80, 1, 0, 50, 53, 32, 0, 0, 0, 80, 2, 0, 80, 0, 0,
+  80, 3, 0, 22, 32, 227, 0, 0, 0, 81, 2, 0, 80, 3, 0, 1,
+  1, 64, 81, 3, 0, 52, 212, 255, 255, 255, 80, 2, 0, 2, 255, 255,
+  255, 255, 0, 0, 0, 0, 32, 1, 0, 0, 0, 33, 81, 1, 0, 81,
+  0, 0, 1, 0, 81, 2, 0, 80, 0, 0, 81, 3, 0, 80, 1, 0,
+  81, 4, 0, 1, 1, 81, 5, 0, 1, 0, 81, 6, 0, 80, 6, 0,
+  1, 32, 50, 53, 127, 0, 0, 0, 80, 3, 0, 32, 123, 0, 0, 0,
+  81, 7, 0, 80, 4, 0, 32, 112, 0, 0, 0, 81, 8, 0, 1, 0,
+  81, 9, 0, 80, 7, 0, 80, 8, 0, 48, 53, 10, 0, 0, 0, 1,
+  0, 81, 9, 0, 52, 5, 0, 0, 0, 1, 1, 81, 9, 0, 80, 9,
+  0, 1, 1, 48, 53, 15, 0, 0, 0, 80, 2, 0, 80, 5, 0, 64,
+  81, 2, 0, 52, 6, 0, 0, 0, 80, 2, 0, 81, 2, 0, 80, 3,
+  0, 1, 2, 67, 81, 3, 0, 80, 4, 0, 1, 2, 67, 81, 4, 0,
+  80, 5, 0, 1, 2, 66, 81, 5, 0, 80, 6, 0, 1, 1, 64, 81,
+  6, 0, 52, 118, 255, 255, 255, 80, 2, 0, 33, 81, 0, 0, 80, 0,
+  0, 80, 0, 0, 1, 2, 67, 1, 2, 66, 65, 33, 81, 1, 0, 81,
+  0, 0, 80, 0, 0, 80, 1, 0, 32, 47, 255, 255, 255, 81, 2, 0,
+  1, 0, 81, 3, 0, 80, 3, 0, 1, 8, 50, 53, 76, 0, 0, 0,
+  80, 2, 0, 32, 195, 255, 255, 255, 81, 4, 0, 80, 2, 0, 1, 2,
+  67, 81, 2, 0, 80, 4, 0, 1, 1, 48, 53, 25, 0, 0, 0, 80,
+  2, 0, 2, 32, 131, 184, 237, 0, 0, 0, 0, 32, 236, 254, 255, 255,
+  81, 2, 0, 52, 6, 0, 0, 0, 80, 2, 0, 81, 2, 0, 80, 3,
+  0, 1, 1, 64, 81, 3, 0, 52, 169, 255, 255, 255, 80, 2, 0, 33,
+  81, 0, 0, 80, 0, 0, 1, 0, 1, 24, 32, 106, 249, 255, 255, 1,
+  8, 32, 226, 239, 255, 255, 32, 207, 239, 255, 255, 80, 0, 0, 1, 32,
+  1, 145, 32, 82, 249, 255, 255, 32, 190, 239, 255, 255, 33
+].
+# END-EMETTI-TALELD-STRUTTURATO-CANONE

@@ -1,0 +1,9 @@
+casi:
+  - file: scalare-a-vettore.tale
+    errore: TALE-E-TALEC-TIPO-ARGOMENTI-002
+  - file: vettore-a-scalare.tale
+    errore: TALE-E-TALEC-TIPO-ARGOMENTI-002
+  - file: risultato-vettore.tale
+    errore: TALE-E-TALEC-TIPO-RISULTATO-001
+  - file: firma-mista.tale
+    errore: TALE-E-TALEC-ABI-001

@@ -1,0 +1,3 @@
+sia x: Intero = 1.
+sia x: Intero = 2.
+restituisce x.

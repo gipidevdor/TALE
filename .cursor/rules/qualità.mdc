@@ -1,0 +1,18 @@
+---
+description: Qualità — metodo, decisioni, prove, completamento
+alwaysApply: true
+---
+
+# Qualità
+
+Fonte completa: [`AGENTS.md`](../../AGENTS.md) (§3, §5, §6, §8–§12, §16–§17).
+
+- Modifiche circoscritte, stile esistente, niente rifattorizzazioni estranee.
+- Priorità decisionali: correttezza → sicurezza → requisiti → coerenza →
+  semplicità → verificabilità → manutenibilità → determinismo → prestazioni →
+  meno dipendenze.
+- Ambiguità: soluzione conservativa, verificarla, proseguire. Attività residua
+  solo se non necessaria ai criteri di completamento (no «TODO e basta»).
+- Ogni modifica funzionale con verifiche adeguate; non indebolire prove.
+- Correggere errori in ciclo fino a risoluzione o impedimento reale.
+- Completare solo con criteri §16; resoconto onesto (§17).

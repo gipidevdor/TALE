@@ -1,0 +1,10 @@
+# Catalogo negativo — F3db (PNT-0122 Accettata).
+- file: f3db-ventiseiesimo-unbound.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: ventiseiesimo nome non bound
+- file: f3db-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow
+- file: f3db-senza-ventiseiesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: venticinque operandi

@@ -1,0 +1,5 @@
+casi:
+  - file: cessione-a-procedura.tale
+    errore: TALE-E-TALEC-PROPRIETA-001
+  - file: cinque-elementi.tale
+    errore: TALE-E-TALEC-SINTASSI-FUNZIONE-001

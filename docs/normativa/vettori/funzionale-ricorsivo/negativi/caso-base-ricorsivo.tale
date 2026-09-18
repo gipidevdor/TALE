@@ -1,0 +1,9 @@
+procedura ripeti(n: Intero) restituisce Intero.
+se n uguale 0 allora
+  restituisce ripeti(n meno 1).
+altrimenti
+  restituisce 0.
+fine.
+
+procedura principale() restituisce Intero.
+restituisce ripeti(0).

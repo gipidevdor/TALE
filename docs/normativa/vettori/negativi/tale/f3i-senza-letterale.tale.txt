@@ -1,0 +1,3 @@
+sia a: Intero = 40.
+sia b: Intero = 2.
+restituisce a più b.

@@ -1,0 +1,4 @@
+procedura ciclo() restituisce Intero.
+restituisce ciclo().
+procedura principale() restituisce Intero.
+restituisce ciclo().

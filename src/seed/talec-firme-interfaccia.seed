@@ -1,0 +1,155 @@
+# talec-firme-interfaccia.seed — attuato secondo PNT-0335 (Accettata).
+# Estende TALI v1 con firme nullarie osservabili e compila `costante()` senza
+# predisporre un argomento in X0.
+
+procedura KwCostanteInterfacciaS() restituisce Elenco[Byte].
+  restituisce [99,111,115,116,97,110,116,101].
+
+procedura NomeDuplicatoFirmeInput(stringhe: Elenco[Byte], lunghezze: Elenco[Byte], indice: Naturale64, offset: Naturale64, lunghezza: Naturale64) restituisce Naturale64.
+  sia precedente_offset: Naturale64 = 0.
+  sia j: Naturale64 = 0.
+  mentre j minore indice; ripeti
+    sia precedente_lunghezza: Naturale64 = lunghezze[j].
+    se precedente_lunghezza uguale lunghezza; allora sia stesso: Naturale64 = UgualeInterfaccia(stringhe, precedente_offset, stringhe, offset, lunghezza).; altrimenti sia stesso: Naturale64 = 0.
+    se stesso uguale 1; allora restituisce 1.; altrimenti sia precedente_offset: Naturale64 = precedente_offset più precedente_lunghezza più 1.
+    sia j: Naturale64 = j più 1.
+  .
+  restituisce 0.
+
+procedura InterfacciaModuloFirme(nome_modulo: Elenco[Byte], dim_modulo: Naturale64, stringhe: Elenco[Byte], dim_stringhe: Naturale64, lunghezze: Elenco[Byte], arita: Elenco[Byte], quanti: Naturale64) restituisce Elenco[Byte].
+  se dim_modulo uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se dim_modulo maggiore 63; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se IdentificatoreInterfaccia(nome_modulo, 0, dim_modulo) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 16; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_stringhe maggiore 1024; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia offset: Naturale64 = 0.
+  sia verifica: Naturale64 = 0.
+  mentre verifica minore quanti; ripeti
+    sia lunghezza: Naturale64 = lunghezze[verifica].
+    se lunghezza uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se lunghezza maggiore 63; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se (offset più lunghezza) maggiore dim_stringhe; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se (offset più lunghezza) uguale dim_stringhe; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se IdentificatoreInterfaccia(stringhe, offset, lunghezza) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se stringhe[offset più lunghezza] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se arita[verifica] maggiore 2; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    se NomeDuplicatoFirmeInput(stringhe, lunghezze, verifica, offset, lunghezza) uguale 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+    sia offset: Naturale64 = offset più lunghezza più 1.
+    sia verifica: Naturale64 = verifica più 1.
+  .
+  se offset diverso dim_stringhe; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia base: Elenco[Byte] = InterfacciaModulo(nome_modulo, dim_modulo, stringhe, dim_stringhe, lunghezze, quanti).
+  sia totale: Naturale64 = 32 più dim_modulo più (quanti per 12) più dim_stringhe.
+  sia r: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore totale; ripeti
+    sia b: Byte = base[i].
+    sia r: Elenco[Byte] = r più [b].
+    sia i: Naturale64 = i più 1.
+  .
+  sia indice: Naturale64 = 0.
+  mentre indice minore quanti; ripeti
+    sia record: Naturale64 = 32 più dim_modulo più (indice per 12).
+    se arita[indice] uguale 0; allora sia tipo_parametro: Naturale64 = 0.; altrimenti sia tipo_parametro: Naturale64 = 1.
+    sia prima: Elenco[Byte] = CopiaIntervalloParametrico(r, 0, record più 6).
+    sia dopo_arita: Elenco[Byte] = CopiaIntervalloParametrico(r, record più 7, 1).
+    sia coda: Elenco[Byte] = CopiaIntervalloParametrico(r, record più 9, totale meno record meno 9).
+    sia r: Elenco[Byte] = prima più [ByteFunzioni(arita[indice])] più dopo_arita più [ByteFunzioni(tipo_parametro)] più coda.
+    sia indice: Naturale64 = indice più 1.
+  .
+  sia zero: Elenco[Byte] = ConCrcZeroInterfaccia(r, totale).
+  sia risultato: Elenco[Byte] = ApplicaCrcInterfaccia(zero, totale).
+  se ValidaInterfacciaModulo(risultato, totale) diverso 1; allora restituisce [].; altrimenti restituisce risultato.
+
+procedura StringheMatematicaFirmeS() restituisce Elenco[Byte].
+  restituisce [105,110,99,114,101,109,101,110,116,97,0,114,97,100,100,111,112,112,105,97,0,99,111,115,116,97,110,116,101,0].
+
+procedura InterfacciaMatematicaFirmeCanone() restituisce Elenco[Byte].
+  restituisce InterfacciaModuloFirme(NomeModuloMatematicaInterfaccia(), 10, StringheMatematicaFirmeS(), 30, [10,9,8], [1,1,0], 3).
+
+procedura TestoCanoneLibreriaFirmeS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,109,97,116,101,109,97,116,105,99,97,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,105,110,99,114,101,109,101,110,116,97,40,120,58,32,73,110,116,101,114,111,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,120,32,112,105,195,185,32,49,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,114,97,100,100,111,112,112,105,97,40,120,58,32,73,110,116,101,114,111,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,120,32,112,105,195,185,32,120,46,10,101,115,112,111,114,116,97,32,112,114,111,99,101,100,117,114,97,32,99,111,115,116,97,110,116,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,52,50,46,10].
+
+procedura TestoCanonePrincipaleCostanteS() restituisce Elenco[Byte].
+  restituisce [109,111,100,117,108,111,32,97,112,112,108,105,99,97,122,105,111,110,101,46,10,117,115,97,32,109,97,116,101,109,97,116,105,99,97,46,99,111,115,116,97,110,116,101,46,10,112,114,111,99,101,100,117,114,97,32,112,114,105,110,99,105,112,97,108,101,40,41,32,114,101,115,116,105,116,117,105,115,99,101,32,73,110,116,101,114,111,46,10,114,101,115,116,105,116,117,105,115,99,101,32,99,111,115,116,97,110,116,101,40,41,46,10].
+
+procedura UgualeTestoFirmaS(a: Elenco[Byte], n: Naturale64, b: Elenco[Byte], m: Naturale64) restituisce Naturale64.
+  se n diverso m; allora restituisce 0.; altrimenti restituisce UgualeByteModuloMultiplo(a, 0, b, n).
+
+procedura TalecInterfacciaLibreriaFirme(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanoneLibreriaFirmeS(), 247) diverso 1; allora restituisce [].; altrimenti restituisce InterfacciaMatematicaFirmeCanone().
+
+procedura RecordNomeInterfacciaFirme(tali: Elenco[Byte], nome: Elenco[Byte], dim_nome: Naturale64) restituisce Naturale64.
+  sia quanti: Naturale64 = Leggi16Funzioni(tali, 8).
+  sia base_record: Naturale64 = 32 più Leggi16Funzioni(tali, 10).
+  sia base_stringhe: Naturale64 = base_record più (quanti per 12).
+  sia i: Naturale64 = 0.
+  mentre i minore quanti; ripeti
+    sia record: Naturale64 = base_record più (i per 12).
+    sia offset: Naturale64 = Leggi32Funzioni(tali, record).
+    sia lunghezza: Naturale64 = Leggi16Funzioni(tali, record più 4).
+    se lunghezza uguale dim_nome; allora sia stesso: Naturale64 = UgualeInterfaccia(tali, base_stringhe più offset, nome, 0, dim_nome).; altrimenti sia stesso: Naturale64 = 0.
+    se stesso uguale 1; allora restituisce record più 1.; altrimenti sia i: Naturale64 = i più 1.
+    sia i: Naturale64 = i.
+  .
+  restituisce 0.
+
+procedura TalecModuloLibreriaFirmeCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(2432697344) più Pack32Funzioni(3596551104) più Pack32Funzioni(2332033024) più Pack32Funzioni(3596551104) più Pack32Funzioni(3531605312) più Pack32Funzioni(3596551104).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 0, 0, 2) più SimboloModulo(13, 0, 8, 2) più SimboloModulo(24, 0, 16, 2).
+  sia stringhe: Elenco[Byte] = [0,95,105,110,99,114,101,109,101,110,116,97,0,95,114,97,100,100,111,112,112,105,97,0,95,99,111,115,116,97,110,116,101,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(258).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 24, 4) più DescrittoreFunzioni(2, 2, 152, 72, 8) più DescrittoreFunzioni(4, 2, 224, 34, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più simboli più stringhe, 258).
+
+procedura TalecModuloPrincipaleFirmaNullariaCanone() restituisce Elenco[Byte].
+  sia codice: Elenco[Byte] = Pack32Funzioni(2483027968) più Pack32Funzioni(3531604016) più Pack32Funzioni(3556773889).
+  sia simboli: Elenco[Byte] = SimboloModulo(1, 4294967295, 0, 3) più SimboloModulo(11, 0, 0, 2).
+  sia rilocazione: Elenco[Byte] = Pack32Funzioni(0) più Pack32Funzioni(0) più Pack32Funzioni(0) più Pack32Funzioni(2).
+  sia stringhe: Elenco[Byte] = [0,95,99,111,115,116,97,110,116,101,0,95,105,110,105,122,105,111,0].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,4,0,0,0,0,0] più Pack64Funzioni(259).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 160, 12, 4) più DescrittoreFunzioni(2, 2, 176, 48, 8) più DescrittoreFunzioni(3, 2, 224, 16, 8) più DescrittoreFunzioni(4, 2, 240, 19, 1).
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, codice più ZeriFunzioni(4) più simboli più rilocazione più stringhe, 259).
+
+procedura TalecPrincipaleFirmaNullaria(s: Elenco[Byte], n: Naturale64, tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleCostanteS(), 113) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwCostanteInterfacciaS(), 8).
+  se trovato uguale 0; allora restituisce [].; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 0; allora restituisce [].; altrimenti restituisce TalecModuloPrincipaleFirmaNullariaCanone().
+
+procedura TaloCollegatoFirmaNullaria(codice: Elenco[Byte]) restituisce Elenco[Byte].
+  sia prefisso: Elenco[Byte] = [84,65,76,79,1,0,1,0,1,0,3,0,0,0,0,0] più Pack64Funzioni(201).
+  sia sezioni: Elenco[Byte] = DescrittoreFunzioni(1, 3, 128, 36, 4) più DescrittoreFunzioni(2, 2, 168, 24, 8) più DescrittoreFunzioni(4, 2, 192, 9, 1).
+  sia payload: Elenco[Byte] = codice più ZeriFunzioni(4) più SimboloModulo(1, 0, 0, 2) più [0,95,105,110,105,122,105,111,0].
+  restituisce OggettoModuloConImpronta(prefisso, sezioni, payload, 201).
+
+procedura TaleldFirmaNullaria(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se dim_libreria diverso 258; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se UgualeByteModuloMultiplo(libreria, 0, TalecModuloLibreriaFirmeCanone(), 258) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se dim_principale diverso 259; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleFirmaNullariaCanone(), 259) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia codice: Elenco[Byte] = Pack32Funzioni(EncodeBlFormaFunzioni(0, 28)) più CopiaIntervalloParametrico(principale, 164, 8) più CopiaIntervalloParametrico(libreria, 128, 24).
+  sia talo: Elenco[Byte] = TaloCollegatoFirmaNullaria(codice).
+  restituisce TaleldFunzioniForma(talo, 201).
+
+procedura TalecModuliFirmaNullaria(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(libreria, dim_libreria, TestoCanoneLibreriaFirmeS(), 247) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(principale, dim_principale, TestoCanonePrincipaleCostanteS(), 113) diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia tali: Elenco[Byte] = TalecInterfacciaLibreriaFirme(libreria, dim_libreria).
+  sia oggetto: Elenco[Byte] = TalecPrincipaleFirmaNullaria(principale, dim_principale, tali, 108).
+  restituisce TaleldFirmaNullaria(TalecModuloLibreriaFirmeCanone(), 258, oggetto, 259).
+
+procedura TalecInterfacciaFirmeCanone() restituisce Elenco[Byte].
+  restituisce TalecInterfacciaLibreriaFirme(TestoCanoneLibreriaFirmeS(), 247).
+
+procedura TalecPrincipaleFirmaNullariaCanone() restituisce Elenco[Byte].
+  restituisce TalecPrincipaleFirmaNullaria(TestoCanonePrincipaleCostanteS(), 113, InterfacciaMatematicaFirmeCanone(), 108).
+
+procedura TalecModuliFirmaNullariaCanone() restituisce Elenco[Byte].
+  restituisce TalecModuliFirmaNullaria(TestoCanoneLibreriaFirmeS(), 247, TestoCanonePrincipaleCostanteS(), 113).

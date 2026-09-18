@@ -1,0 +1,3 @@
+# Rifiuto: manca '.' dopo restituisce espressione.
+procedura F() restituisce Naturale64.
+  restituisce 0

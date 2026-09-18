@@ -1,0 +1,4 @@
+funzione primo(a: Intero, b: Intero) restituisce Intero.
+restituisce a.
+funzione principale() restituisce Intero.
+restituisce primo(42, 1).

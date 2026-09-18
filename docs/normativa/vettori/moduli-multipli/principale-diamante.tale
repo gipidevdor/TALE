@@ -1,0 +1,5 @@
+modulo applicazione.
+usa matematica.duevolte.
+usa calcolo.trevolte.
+procedura principale() restituisce Intero.
+restituisce trevolte(duevolte(37)).

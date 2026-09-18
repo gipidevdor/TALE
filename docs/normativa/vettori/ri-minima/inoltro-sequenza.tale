@@ -1,0 +1,6 @@
+procedura misura(dati: SequenzaByte) restituisce Intero.
+restituisce lunghezza(dati) più elemento(dati, 0, 0).
+procedura inoltra(dati: SequenzaByte) restituisce Intero.
+restituisce misura(dati).
+procedura principale() restituisce Intero.
+restituisce inoltra(sequenza(19)) più inoltra(sequenza(20, 0)).

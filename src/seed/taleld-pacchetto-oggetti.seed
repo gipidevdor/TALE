@@ -1,0 +1,48 @@
+# taleld-pacchetto-oggetti.seed — attuato secondo PNT-0341 (Accettata).
+# Valida un pacchetto TALP v1 e collega i quattro TALO del diamante.
+
+procedura CopiaOggettoPacchetto(pacchetto: Elenco[Byte], inizio: Naturale64, dimensione: Naturale64) restituisce Elenco[Byte].
+  sia risultato: Elenco[Byte] = [].
+  sia i: Naturale64 = 0.
+  mentre i minore dimensione; ripeti
+    sia risultato: Elenco[Byte] = risultato più [pacchetto[inizio più i]].
+    sia i: Naturale64 = i più 1.
+  .
+  restituisce risultato.
+
+procedura TaleldPacchettoOggetti(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Elenco[Byte].
+  se dimensione minore 24; allora restituisce [].; altrimenti sia valido: Naturale64 = 1.
+  se pacchetto[0] diverso 84; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[1] diverso 65; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[2] diverso 76; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[3] diverso 80; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[4] diverso 1; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[5] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[6] diverso 4; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[7] diverso 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  se n0 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se n1 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se n2 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  se n3 uguale 0; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = 24.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia p3: Naturale64 = p2 più n2.
+  sia fine: Naturale64 = p3 più n3.
+  se fine diverso dimensione; allora restituisce [].; altrimenti sia valido: Naturale64 = valido.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  restituisce TaleldGrafoDiamanteSenzaOrdine(o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura PacchettoOggettiDiamanteCanone() restituisce Elenco[Byte].
+  sia intestazione: Elenco[Byte] = [84,65,76,80,1,0,4,0] più Pack32Funzioni(327) più Pack32Funzioni(317) più Pack32Funzioni(173) più Pack32Funzioni(303).
+  restituisce intestazione più TalecModuloCalcoloDiamanteCanone() più TalecModuloPrincipaleDiamanteCanone() più TalecModuloAlgebraTreCanone() più TalecModuloMatematicaTransitivaCanone().
+
+procedura TaleldPacchettoOggettiCanone() restituisce Elenco[Byte].
+  restituisce TaleldPacchettoOggetti(PacchettoOggettiDiamanteCanone(), 1144).

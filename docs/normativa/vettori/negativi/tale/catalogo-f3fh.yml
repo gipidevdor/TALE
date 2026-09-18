@@ -1,0 +1,10 @@
+# Catalogo negativo — sottoinsieme TALE F3fh (PNT-0180 Accettata).
+- file: f3fh-somma-overflow.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-001
+  nota: overflow al primo passo
+- file: f3fh-senza-quarantunesimo.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: oracolo F3fh richiede quarantuno operandi (quaranta = F3fd)
+- file: f3fh-quarantunesimo-nome.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: F3fh ammette solo letterali (nome = F3fi+)

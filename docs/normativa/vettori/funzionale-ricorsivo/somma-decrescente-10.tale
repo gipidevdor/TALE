@@ -1,0 +1,9 @@
+procedura sommadecrescente(n: Intero) restituisce Intero.
+se n uguale 0 allora
+  restituisce 0.
+altrimenti
+  restituisce n più sommadecrescente(n meno 1).
+fine.
+
+procedura principale() restituisce Intero.
+restituisce sommadecrescente(10).

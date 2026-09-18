@@ -1,0 +1,279 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docs:
+    name: Docs (Ubuntu)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Valida documentazione (include divieto ospite C)
+        run: |
+          chmod +x strumenti/valida-docs.sh
+          make docs-check
+
+      - name: Verifica vettori golden
+        run: make verifica-vettori
+
+      - name: Verifica decode/round-trip A64
+        run: make verifica-decode
+
+      - name: Verifica TALO v1 (golden + corpus negativo)
+        run: make verifica-talo
+      - name: Verifica corpus negativo
+        run: make verifica-negativi
+
+      - name: Verifica lessico Seed
+        run: make verifica-seed
+
+      - name: Verifica formato seedbc (header/opcode; non esegue VM)
+        run: make verifica-seedbc
+
+      - name: Verifica lower Seed (oracolo .seed ≡ golden seedbc; ≠ prodotto)
+        run: make verifica-seed-lower
+
+      - name: Verifica Onda C (Seed exit42 vs golden)
+        run: make verifica-onda-c
+
+      - name: Verifica Onda F host (talec emit + catena; ≠ VM)
+        run: make verifica-onda-f-host
+
+      - name: Verifica invocazione pubblica TALI/TALO/TALP v2 e piano topologico parametrico
+        run: make verifica-interfaccia-pubblica-tale
+
+      - name: Verifica nucleo semantico, TALE-0 e RI generale
+        run: make verifica-nucleo-semantico-tale
+
+      - name: Verifica TALE-0 semantica prodotta in Seed
+        run: make verifica-tale0-semantica-seed
+
+      - name: Verifica RI minima canonica RIM1
+        run: make verifica-ri-minima-tale
+
+      - name: Verifica RI generale prodotta, validata e abbassata in Seed
+        run: make verifica-rig1-seed
+
+      - name: Verifica abbassa host (E3; ≠ seed-vm)
+        run: make verifica-abbassa-host
+
+      - name: Agent-check
+        run: |
+          chmod +x strumenti/agent-check.sh
+          ./strumenti/agent-check.sh
+
+      - name: actionlint (workflow YAML)
+        continue-on-error: false
+        run: |
+          set -euo pipefail
+          VER=1.7.12
+          curl -sSfL \
+            "https://raw.githubusercontent.com/rhysd/actionlint/v${VER}/scripts/download-actionlint.bash" \
+            | bash -s -- "${VER}"
+          ./actionlint -color
+
+  macos-align:
+    name: Docs (macOS / target align)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Valida documentazione su macOS
+        run: make docs-check
+
+      - name: Verifica vettori golden su macOS
+        run: make verifica-vettori
+
+      - name: Verifica decode/round-trip A64 su macOS
+        run: make verifica-decode
+
+      - name: Verifica TALO v1 su macOS
+        run: make verifica-talo
+      - name: Verifica corpus negativo su macOS
+        run: make verifica-negativi
+
+      - name: Verifica lessico Seed su macOS
+        run: make verifica-seed
+
+      - name: Verifica formato seedbc su macOS
+        run: make verifica-seedbc
+
+      - name: Verifica lower Seed su macOS (oracolo .seed ≡ golden seedbc; ≠ prodotto)
+        run: make verifica-seed-lower
+
+      - name: Verifica Onda C su macOS
+        run: make verifica-onda-c
+
+      - name: Verifica Onda F host su macOS
+        run: make verifica-onda-f-host
+
+      - name: Verifica nucleo semantico e RI generale su macOS
+        run: make verifica-nucleo-semantico-tale
+
+      - name: Verifica TALE-0 semantica prodotta in Seed su macOS
+        run: make verifica-tale0-semantica-seed
+
+      - name: Verifica RI minima canonica RIM1 su macOS
+        run: make verifica-ri-minima-tale
+
+      - name: Verifica RI generale prodotta, validata e abbassata in Seed su macOS
+        run: make verifica-rig1-seed
+
+      - name: Verifica abbassa host su macOS
+        run: make verifica-abbassa-host
+
+      - name: Agent-check su macOS
+        run: |
+          chmod +x strumenti/agent-check.sh
+          ./strumenti/agent-check.sh
+
+      - name: Oracolo exit 42 (solo macOS arm64; ≠ taleld)
+        if: runner.arch == 'ARM64'
+        run: make exit42-ref
+
+      # Binario G: firma+run su Mach-O pre (golden). Non eseguibile su Linux
+      # (job docs Ubuntu non lo invoca). Skip chiaro anche nello script se non Darwin arm64.
+      - name: Prova exit42 firma+run (Mach-O pre, solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-exit42-run
+
+      - name: Prova nucleo semantico fino a Fibonacci 55
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-nucleo-semantico-run
+
+      - name: Prova produttore T0Z1 sulla macchina Seed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-talec-tale0-semantica-vm
+
+      - name: Prova catena RIM1 canonica sulla macchina Seed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-talec-ri-minima-vm
+
+      - name: Prova catena RIG1 completa sulla macchina Seed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-talec-rig1-vm
+
+      - name: Prova invocazione pubblica TALI/TALO/TALP v2 e piano topologico parametrico sulla macchina Seed
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make prova-talec-interfaccia-pubblica-vm
+
+      # C3e: smoke VM seedbc (target da C3c/C3d). Falliscono onesti finché assenti.
+      # TOOLCHAIN_READY creato dall'orchestratore C3 solo dopo smoke verdi (non in questo job).
+      - name: Smoke seed-run-taleas (VM + seedbc → TALO; solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make seed-run-taleas
+
+      - name: Smoke seed-run-taleld (VM + seedbc → Mach-O + exit 42; solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make seed-run-taleld
+
+      - name: Lower prodotto abbassa@VM (E4/E5; solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make verifica-seed-lower-prodotto
+
+      - name: Onda F seed-vm (talec/talo/taleld-strutturato + fixture + e2e; solo macOS arm64)
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
+        run: make verifica-onda-f-vm
+
+  changes:
+    name: Path filter
+    runs-on: ubuntu-latest
+    outputs:
+      prodotto: ${{ steps.filter.outputs.prodotto }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Detect paths
+        id: filter
+        uses: dorny/paths-filter@v4
+        with:
+          filters: |
+            prodotto:
+              - 'src/**'
+              - 'strumenti/compilatore/**'
+
+  prodotto:
+    name: Prodotto toolchain (TALE only)
+    needs: changes
+    if: needs.changes.outputs.prodotto == 'true'
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Vietato ospite C/Zig in src/; bootstrap/seed ammessi
+        run: |
+          set -euo pipefail
+          if find src -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \) 2>/dev/null | grep -q .; then
+            echo "::error::src/ non può contenere C/Zig/Rust (PNT-0005: strumenti in TALE)"
+            find src -type f \( -name '*.c' -o -name '*.h' -o -name '*.cpp' -o -name '*.rs' -o -name '*.zig' \)
+            exit 1
+          fi
+          # Ammessi senza TOOLCHAIN_READY: docs, bootstrap hex, seed (PNT-0005/0006).
+          # Non creare .github/TOOLCHAIN_READY in questa onda.
+          shopt -s nullglob
+          while IFS= read -r -d '' f; do
+            rel="${f#src/}"
+            case "$rel" in
+              README.md|LEGGIMI.md|.gitkeep) ;;
+              bootstrap/nucleo|bootstrap/nucleo/*)
+                case "${f##*.}" in
+                  hex|bin|md|txt) ;;
+                  *)
+                    echo "::error::src/bootstrap/nucleo ammette solo hex/bin/md/txt — trovato: $rel"
+                    exit 1
+                    ;;
+                esac
+                ;;
+              bootstrap|bootstrap/*)
+                case "${f##*.}" in
+                  md|txt|hex|bin|yml|yaml) ;;
+                  *)
+                    echo "::error::src/bootstrap ammette solo md/txt/hex/bin/yml — trovato: $rel"
+                    exit 1
+                    ;;
+                esac
+                ;;
+              seed|seed/*)
+                # .seed sorgente; .md note; *.seedbc.bin/*.seedbc.hex artefatti C2 (non prodotto TALE)
+                base="${f##*/}"
+                case "$base" in
+                  *.seed|*.md|*.seedbc.bin|*.seedbc.hex) ;;
+                  *)
+                    echo "::error::src/seed ammette solo *.seed / *.md / *.seedbc.bin / *.seedbc.hex — trovato: $rel"
+                    exit 1
+                    ;;
+                esac
+                ;;
+              *)
+                if [[ ! -f .github/TOOLCHAIN_READY ]]; then
+                  echo "::error::src/ contiene '$rel' senza .github/TOOLCHAIN_READY (ammessi: docs + bootstrap/ + seed/)"
+                  exit 1
+                fi
+                echo "Build prodotto TALE da cablare quando TOOLCHAIN_READY (file: $rel)."
+                exit 1
+                ;;
+            esac
+          done < <(find src -type f -print0)
+          echo "src/ conforme (docs/bootstrap/seed o TALE) — ok."

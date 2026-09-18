@@ -1,0 +1,454 @@
+# talec-interfaccia-pubblica.seed — candidate PNT-0428…PNT-0442 (Bozza).
+#
+# Adatta i prodotti Accettati PNT-0331/PNT-0332 al comando pubblico senza
+# fondere TALI e TALO in una rappresentazione nuova. Ogni stadio conserva il
+# proprio ingresso e produce una diagnostica TFD1 al posto dell'elenco vuoto.
+# PNT-0429 porta nello stesso comando il codegen e il collegamento per nome
+# PNT-0333, ammettendo i due ordini degli importi senza perdere quello sorgente.
+# PNT-0430 sostituisce le alternative chiuse con il piano iterato PNT-0334,
+# così lo stesso confine accetta uno o due importi e ne deriva il layout TALO.
+# PNT-0431 integra le firme PNT-0335: la TALI mista conserva l'arità zero e
+# `costante()` produce una chiamata senza predisporre un argomento in X0.
+# PNT-0432 integra la firma PNT-0336: `somma(20, 22)` conserva l'ordine dei
+# due argomenti e li dispone nei registri ABI X0 e X1.
+# PNT-0433 porta nello stesso comando le tre unità PNT-0337, preservando due
+# TALI e tre TALO autonomi prima del collegamento.
+# PNT-0434 fonde la catena transitiva PNT-0338: la libreria intermedia consuma
+# la TALI di algebra e il principale consuma soltanto quella di matematica.
+# PNT-0435 estende gli stessi stadi al diamante PNT-0339: matematica e calcolo
+# consumano la medesima TALI di algebra, poi il principale consuma le due TALI
+# derivate e il collegatore riceve quattro TALO ancora distinti.
+# PNT-0436 applica al collegatore pubblico PNT-0340: i quattro TALO sono
+# classificati per contenuto completo e normalizzati senza significato posizionale.
+# PNT-0437 serializza gli stessi TALO in TALP v1 dentro Seed e consegna al
+# collegatore pubblico una sola coppia pacchetto/dimensione.
+# PNT-0438 sostituisce quel confine nell'invocazione comune con TALP v2: lo
+# stesso produttore e lo stesso consumatore coprono gli insiemi Accettati a
+# due, tre e quattro TALO senza assimilare le altre famiglie modulari.
+# PNT-0439 applica al caso N=4 il grafo PNT-0343: i ruoli del diamante sono
+# derivati da SIMBOLI/STRINGHE prima della validazione integrale degli oggetti.
+# PNT-0440 sostituisce i ruoli iniziali N=4 con il piano PNT-0344: importi e
+# definizioni determinano l'ordine topologico prima dell'autenticazione chiusa.
+# PNT-0441 usa quindi il solo piano parametrico PNT-0345 per N=2…4; il
+# conteggio seleziona l'emettitore chiuso soltanto dopo la pianificazione.
+# PNT-0442 affida il confine TALP/piano al pacchetto topologico PNT-0346 e
+# l'uscita a un solo emettitore generale PNT-0347, dopo l'autenticazione chiusa.
+
+procedura CodiceInterfacciaPubblicaLibreria() restituisce Elenco[Byte].
+  restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,73,78,84,69,82,70,65,67,67,73,65,45,76,73,66,82,69,82,73,65,45,48,48,49].
+
+procedura CodiceInterfacciaPubblicaPrincipale() restituisce Elenco[Byte].
+  restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,73,78,84,69,82,70,65,67,67,73,65,45,80,82,73,78,67,73,80,65,76,69,45,48,48,49].
+
+procedura CodiceInterfacciaPubblicaTali() restituisce Elenco[Byte].
+  restituisce [84,65,76,69,45,69,45,84,65,76,69,67,45,73,78,84,69,82,70,65,67,67,73,65,45,84,65,76,73,45,48,48,49].
+
+procedura CodiceInterfacciaPubblicaOggetti() restituisce Elenco[Byte].
+  restituisce [84,65,76,69,45,69,45,84,65,76,69,76,68,45,73,78,84,69,82,70,65,67,67,73,65,45,79,71,71,69,84,84,73,45,48,48,49].
+
+procedura CodiceInterfacciaPubblicaPacchetto() restituisce Elenco[Byte].
+  restituisce [84,65,76,69,45,69,45,84,65,76,69,76,68,45,73,78,84,69,82,70,65,67,67,73,65,45,80,65,67,67,72,69,84,84,79,45,48,48,49].
+
+procedura DiagnosticaInterfacciaPubblica(codice: Elenco[Byte], dim: Naturale64) restituisce Elenco[Byte].
+  restituisce [84,70,68,49] più Pack16Interfaccia(dim) più codice più Pack32Funzioni(0) più Pack32Funzioni(1) più Pack32Funzioni(1).
+
+procedura TalecInterfacciaPubblica(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgenteLibreriaMultipla(s, n) uguale 1; allora restituisce TalecInterfacciaLibreria(s, n).; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(s, n, TestoCanoneLibreriaFirmeS(), 247) uguale 1; allora restituisce TalecInterfacciaLibreriaFirme(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneLibreriaFirmeBinarieS(), 335) uguale 1; allora restituisce TalecInterfacciaLibreriaFirmeBinarie(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneAlgebraTreS(), 98) uguale 1; allora restituisce TalecInterfacciaAlgebraTre(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTreS(), 107) uguale 1; allora restituisce TalecInterfacciaMatematicaTre(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTransitivaS(), 140) uguale 1; allora restituisce TalecInterfacciaMatematicaTransitiva(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneCalcoloDiamanteS(), 149) uguale 1; allora restituisce TalecInterfacciaCalcoloDiamante(s, n).; altrimenti restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaLibreria(), 37).
+
+procedura TalecInterfacciaModularePubblica(s: Elenco[Byte], n: Naturale64, ruolo: Naturale64) restituisce Elenco[Byte].
+  se ruolo uguale 0; allora sia algebra: Naturale64 = UgualeTestoFirmaS(s, n, TestoCanoneAlgebraTreS(), 98).; altrimenti sia algebra: Naturale64 = 0.
+  se algebra uguale 1; allora restituisce TalecInterfacciaAlgebraTre(s, n).; altrimenti sia valido: Naturale64 = 1.
+  se ruolo uguale 1; allora sia matematica: Naturale64 = UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTreS(), 107).; altrimenti sia matematica: Naturale64 = 0.
+  se matematica uguale 1; allora restituisce TalecInterfacciaMatematicaTre(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se ruolo uguale 1; allora sia transitiva: Naturale64 = UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTransitivaS(), 140).; altrimenti sia transitiva: Naturale64 = 0.
+  se transitiva uguale 1; allora restituisce TalecInterfacciaMatematicaTransitiva(s, n).; altrimenti sia valido: Naturale64 = valido.
+  se ruolo uguale 2; allora sia calcolo: Naturale64 = UgualeTestoFirmaS(s, n, TestoCanoneCalcoloDiamanteS(), 149).; altrimenti sia calcolo: Naturale64 = 0.
+  se calcolo uguale 1; allora restituisce TalecInterfacciaCalcoloDiamante(s, n).; altrimenti restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaLibreria(), 37).
+
+procedura TalecInterfacciaTrePubblica(s: Elenco[Byte], n: Naturale64, ruolo: Naturale64) restituisce Elenco[Byte].
+  restituisce TalecInterfacciaModularePubblica(s, n, ruolo).
+
+procedura TalecOggettoLibreriaInterfacciaPubblica(s: Elenco[Byte], n: Naturale64) restituisce Elenco[Byte].
+  se ValidaSorgenteLibreriaMultipla(s, n) uguale 1; allora restituisce TalecModuloLibreriaMultiplaSorgente(s, n).; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(s, n, TestoCanoneLibreriaFirmeS(), 247) uguale 1; allora restituisce TalecModuloLibreriaFirmeCanone().; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneLibreriaFirmeBinarieS(), 335) uguale 1; allora restituisce TalecModuloLibreriaFirmeBinarieCanone().; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneAlgebraTreS(), 98) uguale 1; allora restituisce TalecModuloAlgebraTreCanone().; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTreS(), 107) uguale 1; allora restituisce TalecModuloMatematicaTreCanone().; altrimenti restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaLibreria(), 37).
+
+procedura TalecOggettoLibreriaTrePubblico(s: Elenco[Byte], n: Naturale64, ruolo: Naturale64) restituisce Elenco[Byte].
+  se ruolo uguale 0; allora sia algebra: Naturale64 = UgualeTestoFirmaS(s, n, TestoCanoneAlgebraTreS(), 98).; altrimenti sia algebra: Naturale64 = 0.
+  se algebra uguale 1; allora restituisce TalecModuloAlgebraTreCanone().; altrimenti sia valido: Naturale64 = 1.
+  se ruolo uguale 1; allora sia matematica: Naturale64 = UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTreS(), 107).; altrimenti sia matematica: Naturale64 = 0.
+  se matematica uguale 1; allora restituisce TalecModuloMatematicaTreCanone().; altrimenti restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaLibreria(), 37).
+
+procedura ValidaInterfacciaAlgebraTrePubblica(tali: Elenco[Byte], dim_tali: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 7; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloAlgebraTreS(), 0, 7) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwIncrementaS(), 10).
+  se trovato uguale 0; allora restituisce 0.; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TalecOggettoMatematicaTrePubblico(s: Elenco[Byte], n: Naturale64, tali_algebra: Elenco[Byte], dim_algebra: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTreS(), 107) uguale 1; allora restituisce TalecModuloMatematicaTreCanone().; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTransitivaS(), 140) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaLibreria(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se ValidaInterfacciaAlgebraTrePubblica(tali_algebra, dim_algebra) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti restituisce TalecModuloMatematicaTransitivaCanone().
+
+procedura TalecOggettoRamoPubblico(s: Elenco[Byte], n: Naturale64, tali_algebra: Elenco[Byte], dim_algebra: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTreS(), 107) uguale 1; allora restituisce TalecModuloMatematicaTreCanone().; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(s, n, TestoCanoneMatematicaTransitivaS(), 140) uguale 1; allora sia matematica: Naturale64 = 1.; altrimenti sia matematica: Naturale64 = 0.
+  se UgualeTestoFirmaS(s, n, TestoCanoneCalcoloDiamanteS(), 149) uguale 1; allora sia calcolo: Naturale64 = 1.; altrimenti sia calcolo: Naturale64 = 0.
+  se matematica uguale 1; allora sia ramo: Naturale64 = 1.; altrimenti sia ramo: Naturale64 = calcolo.
+  se ramo diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaLibreria(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se ValidaInterfacciaAlgebraTrePubblica(tali_algebra, dim_algebra) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti sia valido: Naturale64 = valido.
+  se matematica uguale 1; allora restituisce TalecModuloMatematicaTransitivaCanone().; altrimenti restituisce TalecModuloCalcoloDiamanteCanone().
+
+procedura TalecOggettoPrincipaleParametricoPubblico(piano: Elenco[Byte], tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  se ValidaPianoInterfacciaParametrico(piano, tali, dim_tali) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti restituisce TalecOggettoImportiParametrici(piano).
+
+procedura ValidaInterfacciaFirmaNullariaPubblica(tali: Elenco[Byte], dim_tali: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwCostanteInterfacciaS(), 8).
+  se trovato uguale 0; allora restituisce 0.; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 0; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ValidaInterfacciaFirmaBinariaPubblica(tali: Elenco[Byte], dim_tali: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwSommaFirmeBinarieS(), 5).
+  se trovato uguale 0; allora restituisce 0.; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TalecOggettoPrincipaleInterfacciaPubblica(s: Elenco[Byte], n: Naturale64, tali: Elenco[Byte], dim_tali: Naturale64) restituisce Elenco[Byte].
+  sia piano: Elenco[Byte] = AnalizzaImportiParametrici(s, n).
+  se piano[0] diverso 0; allora restituisce TalecOggettoPrincipaleParametricoPubblico(piano, tali, dim_tali).; altrimenti sia valido: Naturale64 = 1.
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleCostanteS(), 113) uguale 1; allora sia firma_nullaria: Naturale64 = ValidaInterfacciaFirmaNullariaPubblica(tali, dim_tali).; altrimenti sia firma_nullaria: Naturale64 = 2.
+  se firma_nullaria uguale 0; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti sia valido: Naturale64 = valido.
+  se firma_nullaria uguale 1; allora restituisce TalecModuloPrincipaleFirmaNullariaCanone().; altrimenti sia valido: Naturale64 = valido.
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleSommaS(), 113) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPrincipale(), 39).; altrimenti sia valido: Naturale64 = valido.
+  se ValidaInterfacciaFirmaBinariaPubblica(tali, dim_tali) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti restituisce TalecModuloPrincipaleFirmaBinariaCanone().
+
+procedura ValidaInterfacceTrePubbliche(tali_algebra: Elenco[Byte], dim_algebra: Naturale64, tali_matematica: Elenco[Byte], dim_matematica: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaAlgebraTrePubblica(tali_algebra, dim_algebra) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaModulo(tali_matematica, dim_matematica) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se Leggi16Funzioni(tali_matematica, 10) diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali_matematica, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia rs: Naturale64 = RecordNomeInterfacciaFirme(tali_matematica, KwSommaFirmeBinarieS(), 5).
+  se rs uguale 0; allora restituisce 0.; altrimenti sia record_s: Naturale64 = rs meno 1.
+  se tali_matematica[record_s più 6] diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali_matematica[record_s più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali_matematica[record_s più 8] diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TalecOggettoPrincipaleTreInterfacciaPubblica(s: Elenco[Byte], n: Naturale64, tali_algebra: Elenco[Byte], dim_algebra: Naturale64, tali_matematica: Elenco[Byte], dim_matematica: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleTreS(), 149) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPrincipale(), 39).; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacceTrePubbliche(tali_algebra, dim_algebra, tali_matematica, dim_matematica) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti restituisce TalecModuloPrincipaleTreCanone().
+
+procedura ValidaInterfacciaMatematicaTransitivaPubblica(tali: Elenco[Byte], dim_tali: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloMatematicaInterfaccia(), 0, 10) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwDueVolteTransitivaS(), 8).
+  se trovato uguale 0; allora restituisce 0.; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TalecOggettoPrincipaleTransitivoInterfacciaPubblica(s: Elenco[Byte], n: Naturale64, tali_matematica: Elenco[Byte], dim_matematica: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleTransitivoS(), 115) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPrincipale(), 39).; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaMatematicaTransitivaPubblica(tali_matematica, dim_matematica) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti restituisce TalecModuloPrincipaleTransitivoCanone().
+
+procedura ValidaInterfacciaCalcoloDiamantePubblica(tali: Elenco[Byte], dim_tali: Naturale64) restituisce Naturale64.
+  se ValidaInterfacciaModulo(tali, dim_tali) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se Leggi16Funzioni(tali, 10) diverso 7; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se UgualeInterfaccia(tali, 32, NomeModuloCalcoloDiamanteS(), 0, 7) diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia trovato: Naturale64 = RecordNomeInterfacciaFirme(tali, KwTreVolteDiamanteS(), 8).
+  se trovato uguale 0; allora restituisce 0.; altrimenti sia record: Naturale64 = trovato meno 1.
+  se tali[record più 6] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 7] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se tali[record più 8] diverso 1; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TalecOggettoPrincipaleDiamanteInterfacciaPubblica(s: Elenco[Byte], n: Naturale64, tali_matematica: Elenco[Byte], dim_matematica: Naturale64, tali_calcolo: Elenco[Byte], dim_calcolo: Naturale64) restituisce Elenco[Byte].
+  se UgualeTestoFirmaS(s, n, TestoCanonePrincipaleDiamanteS(), 147) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPrincipale(), 39).; altrimenti sia valido: Naturale64 = 1.
+  se ValidaInterfacciaMatematicaTransitivaPubblica(tali_matematica, dim_matematica) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti sia valido: Naturale64 = valido.
+  se ValidaInterfacciaCalcoloDiamantePubblica(tali_calcolo, dim_calcolo) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaTali(), 33).; altrimenti restituisce TalecModuloPrincipaleDiamanteCanone().
+
+procedura TaleldInterfacciaPubblicaParametrica(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se ClassePrincipaleParametrico(principale, dim_principale) uguale 0; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti restituisce TaleldImportiParametrici(libreria, dim_libreria, principale, dim_principale).
+
+procedura TaleldInterfacciaPubblicaNullaria(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se dim_principale diverso 259; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = 1.
+  se UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleFirmaNullariaCanone(), 259) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti restituisce TaleldFirmaNullaria(libreria, dim_libreria, principale, dim_principale).
+
+procedura TaleldInterfacciaPubblica(libreria: Elenco[Byte], dim_libreria: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se ValidaModuloLibreriaMultipla(libreria, dim_libreria) uguale 1; allora restituisce TaleldInterfacciaPubblicaParametrica(libreria, dim_libreria, principale, dim_principale).; altrimenti sia valido: Naturale64 = 1.
+  se dim_libreria uguale 258; allora sia famiglia_nullaria: Naturale64 = UgualeByteModuloMultiplo(libreria, 0, TalecModuloLibreriaFirmeCanone(), 258).; altrimenti sia famiglia_nullaria: Naturale64 = 0.
+  se famiglia_nullaria uguale 1; allora restituisce TaleldInterfacciaPubblicaNullaria(libreria, dim_libreria, principale, dim_principale).; altrimenti sia valido: Naturale64 = valido.
+  se dim_libreria diverso 297; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(libreria, 0, TalecModuloLibreriaFirmeBinarieCanone(), 297) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se dim_principale diverso 264; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleFirmaBinariaCanone(), 264) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti restituisce TaleldFirmaBinaria(libreria, dim_libreria, principale, dim_principale).
+
+procedura TaleldTreInterfacciaPubblica(algebra: Elenco[Byte], dim_algebra: Naturale64, matematica: Elenco[Byte], dim_matematica: Naturale64, principale: Elenco[Byte], dim_principale: Naturale64) restituisce Elenco[Byte].
+  se dim_algebra diverso 173; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = 1.
+  se UgualeByteModuloMultiplo(algebra, 0, TalecModuloAlgebraTreCanone(), 173) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se dim_matematica uguale 168; allora sia indipendente: Naturale64 = UgualeByteModuloMultiplo(matematica, 0, TalecModuloMatematicaTreCanone(), 168).; altrimenti sia indipendente: Naturale64 = 0.
+  se indipendente uguale 1; allora sia principale_indipendente: Naturale64 = dim_principale.; altrimenti sia principale_indipendente: Naturale64 = 0.
+  se principale_indipendente uguale 316; allora sia oggetto_indipendente: Naturale64 = UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleTreCanone(), 316).; altrimenti sia oggetto_indipendente: Naturale64 = 0.
+  se oggetto_indipendente uguale 1; allora restituisce TaleldTreModuli(algebra, dim_algebra, matematica, dim_matematica, principale, dim_principale).; altrimenti sia valido: Naturale64 = valido.
+  se dim_matematica diverso 303; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(matematica, 0, TalecModuloMatematicaTransitivaCanone(), 303) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se dim_principale diverso 259; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se UgualeByteModuloMultiplo(principale, 0, TalecModuloPrincipaleTransitivoCanone(), 259) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti restituisce TaleldDipendenzaTransitiva(algebra, dim_algebra, matematica, dim_matematica, principale, dim_principale).
+
+procedura TaleldDiamanteInterfacciaPubblica(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  sia t0: Naturale64 = TipoOggettoDiamante(o0, n0).
+  sia t1: Naturale64 = TipoOggettoDiamante(o1, n1).
+  sia t2: Naturale64 = TipoOggettoDiamante(o2, n2).
+  sia t3: Naturale64 = TipoOggettoDiamante(o3, n3).
+  se t0 più t1 più t2 più t3 diverso 10; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = 1.
+  se t0 per t1 per t2 per t3 diverso 24; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti restituisce TaleldGrafoDiamanteSenzaOrdine(o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura TaleldCreaPacchettoInterfacciaPubblica(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  sia t0: Naturale64 = TipoOggettoDiamante(o0, n0).
+  sia t1: Naturale64 = TipoOggettoDiamante(o1, n1).
+  sia t2: Naturale64 = TipoOggettoDiamante(o2, n2).
+  sia t3: Naturale64 = TipoOggettoDiamante(o3, n3).
+  se t0 più t1 più t2 più t3 diverso 10; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = 1.
+  se t0 per t1 per t2 per t3 diverso 24; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia intestazione: Elenco[Byte] = [84,65,76,80,1,0,4,0] più Pack32Funzioni(n0) più Pack32Funzioni(n1) più Pack32Funzioni(n2) più Pack32Funzioni(n3).
+  restituisce intestazione più o0 più o1 più o2 più o3.
+
+procedura ValidaPacchettoInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Naturale64.
+  se dimensione minore 24; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se pacchetto[0] diverso 84; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[1] diverso 65; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[2] diverso 76; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[3] diverso 80; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[4] diverso 1; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[5] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[6] diverso 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[7] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  se n0 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se n1 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se n2 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se n3 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = 24.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia p3: Naturale64 = p2 più n2.
+  sia fine: Naturale64 = p3 più n3.
+  se fine diverso dimensione; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  sia t0: Naturale64 = TipoOggettoDiamante(o0, n0).
+  sia t1: Naturale64 = TipoOggettoDiamante(o1, n1).
+  sia t2: Naturale64 = TipoOggettoDiamante(o2, n2).
+  sia t3: Naturale64 = TipoOggettoDiamante(o3, n3).
+  se t0 più t1 più t2 più t3 diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se t0 per t1 per t2 per t3 diverso 24; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TaleldDaPacchettoInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Elenco[Byte].
+  se ValidaPacchettoInterfacciaPubblica(pacchetto, dimensione) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPacchetto(), 39).; altrimenti restituisce TaleldPacchettoOggetti(pacchetto, dimensione).
+
+procedura ValidaOggettiPacchettoParametricoInterfacciaPubblica(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Naturale64.
+  se quanti minore 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se quanti maggiore 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 2; allora sia t0: Naturale64 = TipoOggettoDuePacchetto(o0, n0).; altrimenti sia t0: Naturale64 = 0.
+  se quanti uguale 2; allora sia t1: Naturale64 = TipoOggettoDuePacchetto(o1, n1).; altrimenti sia t1: Naturale64 = 0.
+  se quanti uguale 2; allora sia somma: Naturale64 = t0 più t1.; altrimenti sia somma: Naturale64 = 0.
+  se quanti uguale 2; allora sia prodotto: Naturale64 = t0 per t1.; altrimenti sia prodotto: Naturale64 = 0.
+  se quanti uguale 2; allora sia valido_due: Naturale64 = somma.; altrimenti sia valido_due: Naturale64 = 0.
+  se valido_due uguale 3; allora sia valido_due: Naturale64 = prodotto.; altrimenti sia valido_due: Naturale64 = 0.
+  se valido_due uguale 2; allora restituisce 1.; altrimenti sia valido: Naturale64 = valido.
+  se quanti uguale 3; allora sia t0: Naturale64 = TipoOggettoTrePacchetto(o0, n0).; altrimenti sia t0: Naturale64 = 0.
+  se quanti uguale 3; allora sia t1: Naturale64 = TipoOggettoTrePacchetto(o1, n1).; altrimenti sia t1: Naturale64 = 0.
+  se quanti uguale 3; allora sia t2: Naturale64 = TipoOggettoTrePacchetto(o2, n2).; altrimenti sia t2: Naturale64 = 0.
+  se quanti uguale 3; allora sia somma: Naturale64 = t0 più t1 più t2.; altrimenti sia somma: Naturale64 = 0.
+  se quanti uguale 3; allora sia prodotto: Naturale64 = t0 per t1 per t2.; altrimenti sia prodotto: Naturale64 = 0.
+  se quanti uguale 3; allora sia valido_tre: Naturale64 = somma.; altrimenti sia valido_tre: Naturale64 = 0.
+  se valido_tre uguale 6; allora sia valido_tre: Naturale64 = prodotto.; altrimenti sia valido_tre: Naturale64 = 0.
+  se valido_tre uguale 6; allora restituisce 1.; altrimenti sia valido: Naturale64 = valido.
+  sia t0: Naturale64 = TipoOggettoDiamante(o0, n0).
+  sia t1: Naturale64 = TipoOggettoDiamante(o1, n1).
+  sia t2: Naturale64 = TipoOggettoDiamante(o2, n2).
+  sia t3: Naturale64 = TipoOggettoDiamante(o3, n3).
+  se t0 più t1 più t2 più t3 diverso 10; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se t0 per t1 per t2 per t3 diverso 24; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura TaleldCreaPacchettoParametricoInterfacciaPubblica(quanti: Naturale64, o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  sia piano: Elenco[Byte] = PianoTopologicoParametrico(quanti, o0, n0, o1, n1, o2, n2, o3, n3, [], 0).
+  se piano[0] diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = 1.
+  se piano[1] diverso quanti; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia valido: Naturale64 = valido.
+  se ValidaOggettiPacchettoParametricoInterfacciaPubblica(quanti, o0, n0, o1, n1, o2, n2, o3, n3) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaOggetti(), 37).; altrimenti sia intestazione: Elenco[Byte] = [84,65,76,80,2,0,ByteFunzioni(quanti),0] più Pack32Funzioni(n0) più Pack32Funzioni(n1).
+  se quanti uguale 2; allora restituisce intestazione più o0 più o1.; altrimenti sia intestazione: Elenco[Byte] = intestazione più Pack32Funzioni(n2).
+  se quanti uguale 3; allora restituisce intestazione più o0 più o1 più o2.; altrimenti sia intestazione: Elenco[Byte] = intestazione più Pack32Funzioni(n3).
+  restituisce intestazione più o0 più o1 più o2 più o3.
+
+procedura TaleldCreaPacchettoParametricoDueInterfacciaPubblica(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64) restituisce Elenco[Byte].
+  restituisce TaleldCreaPacchettoParametricoInterfacciaPubblica(2, o0, n0, o1, n1, [], 0, [], 0).
+
+procedura TaleldCreaPacchettoParametricoTreInterfacciaPubblica(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64) restituisce Elenco[Byte].
+  restituisce TaleldCreaPacchettoParametricoInterfacciaPubblica(3, o0, n0, o1, n1, o2, n2, [], 0).
+
+procedura TaleldCreaPacchettoParametricoQuattroInterfacciaPubblica(o0: Elenco[Byte], n0: Naturale64, o1: Elenco[Byte], n1: Naturale64, o2: Elenco[Byte], n2: Naturale64, o3: Elenco[Byte], n3: Naturale64) restituisce Elenco[Byte].
+  restituisce TaleldCreaPacchettoParametricoInterfacciaPubblica(4, o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura ValidaIntestazionePacchettoParametricoInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Naturale64.
+  se dimensione minore 16; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se pacchetto[0] diverso 84; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[1] diverso 65; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[2] diverso 76; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[3] diverso 80; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[4] diverso 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[5] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia quanti: Naturale64 = pacchetto[6].
+  se quanti minore 2; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se quanti maggiore 4; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se pacchetto[7] diverso 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia intestazione: Naturale64 = quanti per 4 più 8.
+  se dimensione minore intestazione; allora restituisce 0.; altrimenti restituisce 1.
+
+procedura ValidaPacchettoParametricoDueInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Naturale64.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  se n0 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se n1 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = 16.
+  sia p1: Naturale64 = p0 più n0.
+  sia fine: Naturale64 = p1 più n1.
+  se fine diverso dimensione; allora restituisce 0.; altrimenti sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  restituisce ValidaOggettiPacchettoParametricoInterfacciaPubblica(2, o0, n0, o1, n1, [], 0, [], 0).
+
+procedura ValidaPacchettoParametricoTreInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Naturale64.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  se n0 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se n1 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se n2 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = 20.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia fine: Naturale64 = p2 più n2.
+  se fine diverso dimensione; allora restituisce 0.; altrimenti sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  restituisce ValidaOggettiPacchettoParametricoInterfacciaPubblica(3, o0, n0, o1, n1, o2, n2, [], 0).
+
+procedura ValidaPacchettoParametricoQuattroInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Naturale64.
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  se n0 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = 1.
+  se n1 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se n2 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  se n3 uguale 0; allora restituisce 0.; altrimenti sia valido: Naturale64 = valido.
+  sia p0: Naturale64 = 24.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia p3: Naturale64 = p2 più n2.
+  sia fine: Naturale64 = p3 più n3.
+  se fine diverso dimensione; allora restituisce 0.; altrimenti sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  restituisce ValidaOggettiPacchettoParametricoInterfacciaPubblica(4, o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura ValidaPacchettoParametricoInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Naturale64.
+  se ValidaIntestazionePacchettoParametricoInterfacciaPubblica(pacchetto, dimensione) diverso 1; allora restituisce 0.; altrimenti sia quanti: Naturale64 = pacchetto[6].
+  se quanti uguale 2; allora restituisce ValidaPacchettoParametricoDueInterfacciaPubblica(pacchetto, dimensione).; altrimenti sia valido: Naturale64 = 1.
+  se quanti uguale 3; allora restituisce ValidaPacchettoParametricoTreInterfacciaPubblica(pacchetto, dimensione).; altrimenti restituisce ValidaPacchettoParametricoQuattroInterfacciaPubblica(pacchetto, dimensione).
+
+procedura TaleldQuattroDaPacchettoMetadatiInterfacciaPubblica(pacchetto: Elenco[Byte]) restituisce Elenco[Byte].
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  sia p0: Naturale64 = 24.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia p3: Naturale64 = p2 più n2.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  restituisce TaleldGrafoDaMetadati(o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura TaleldQuattroDaPacchettoTopologicoInterfacciaPubblica(pacchetto: Elenco[Byte]) restituisce Elenco[Byte].
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  sia p0: Naturale64 = 24.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia p3: Naturale64 = p2 più n2.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  restituisce TaleldGrafoTopologico(o0, n0, o1, n1, o2, n2, o3, n3).
+
+procedura TaleldDueDaPacchettoPianoParametricoInterfacciaPubblica(pacchetto: Elenco[Byte]) restituisce Elenco[Byte].
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia p0: Naturale64 = 16.
+  sia p1: Naturale64 = p0 più n0.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  restituisce TaleldDaPianoParametrico(2, o0, n0, o1, n1, [], 0, [], 0, [], 0).
+
+procedura TaleldTreDaPacchettoPianoParametricoInterfacciaPubblica(pacchetto: Elenco[Byte]) restituisce Elenco[Byte].
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia p0: Naturale64 = 20.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  restituisce TaleldDaPianoParametrico(3, o0, n0, o1, n1, o2, n2, [], 0, [], 0).
+
+procedura TaleldQuattroDaPacchettoPianoParametricoInterfacciaPubblica(pacchetto: Elenco[Byte]) restituisce Elenco[Byte].
+  sia n0: Naturale64 = Leggi32Funzioni(pacchetto, 8).
+  sia n1: Naturale64 = Leggi32Funzioni(pacchetto, 12).
+  sia n2: Naturale64 = Leggi32Funzioni(pacchetto, 16).
+  sia n3: Naturale64 = Leggi32Funzioni(pacchetto, 20).
+  sia p0: Naturale64 = 24.
+  sia p1: Naturale64 = p0 più n0.
+  sia p2: Naturale64 = p1 più n1.
+  sia p3: Naturale64 = p2 più n2.
+  sia o0: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p0, n0).
+  sia o1: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p1, n1).
+  sia o2: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p2, n2).
+  sia o3: Elenco[Byte] = CopiaOggettoPacchetto(pacchetto, p3, n3).
+  restituisce TaleldDaPianoParametrico(4, o0, n0, o1, n1, o2, n2, o3, n3, [], 0).
+
+procedura TaleldDaPacchettoParametricoInterfacciaPubblica(pacchetto: Elenco[Byte], dimensione: Naturale64) restituisce Elenco[Byte].
+  se dimensione minore 7; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPacchetto(), 39).; altrimenti sia valido: Naturale64 = 1.
+  se pacchetto[6] maggiore 4; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPacchetto(), 39).; altrimenti sia piano_topologico: Elenco[Byte] = PianoPacchettoTopologico(pacchetto, dimensione) più [255].
+  se piano_topologico[0] diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPacchetto(), 39).; altrimenti sia valido: Naturale64 = 1.
+  se ValidaPacchettoParametricoInterfacciaPubblica(pacchetto, dimensione) diverso 1; allora restituisce DiagnosticaInterfacciaPubblica(CodiceInterfacciaPubblicaPacchetto(), 39).; altrimenti restituisce TaleldPacchettoTopologico(pacchetto, dimensione).

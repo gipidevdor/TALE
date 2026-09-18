@@ -1,0 +1,58 @@
+name: Segnalazione bug
+description: Problema osservato nel progetto TALE (docs, tooling, futuro compilatore)
+title: "[bug] "
+labels: ["bug"]
+assignees:
+  - gpicchiarelli
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per la segnalazione. Per vulnerabilità di sicurezza usa [SECURITY.md](../SECURITY.md), non questo form.
+  - type: textarea
+    id: descrizione
+    attributes:
+      label: Descrizione
+      description: Cosa non funziona o cosa è inconsistente?
+    validations:
+      required: true
+  - type: textarea
+    id: passi
+    attributes:
+      label: Passi per riprodurre
+      description: Elenco numerato dei passi
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: atteso
+    attributes:
+      label: Comportamento atteso
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Documentazione
+        - CI / tooling
+        - Normativa (PNT)
+        - Compilatore (futuro)
+        - Altro
+    validations:
+      required: true
+  - type: input
+    id: ambiente
+    attributes:
+      label: Ambiente
+      description: OS, commit/branch
+      placeholder: "macOS 15, commit abc1234, branch main"
+  - type: textarea
+    id: note
+    attributes:
+      label: Note aggiuntive
+      description: Log, allegati, link a PNT correlate

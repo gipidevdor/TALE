@@ -1,0 +1,18 @@
+# Catalogo negativo — sottoinsieme TALE F3a (PNT-0017 Accettata).
+# Oracolo: verifica-f3a-tale. NON è talec prodotto (PNT-0005).
+
+- file: f3a-nome-mismatch.tale.txt
+  diagnosi: TALE-E-TALEC-SEMANTICA-002
+  nota: nome restituisce ≠ binding
+
+- file: f3a-tipo.tale.txt
+  diagnosi: TALE-E-TALEC-TIPO-001
+  nota: tipo ≠ Intero
+
+- file: f3a-solo-binding.tale.txt
+  diagnosi: TALE-E-TALEC-SINTASSI-002
+  nota: manca PeriodoNome
+
+- file: f3a-ident-cifra.tale.txt
+  diagnosi: TALE-E-TALEC-LESSICO-001
+  nota: cifra in identificatore F3a

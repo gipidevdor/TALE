@@ -1,0 +1,72 @@
+name: Proposta normativa (PNT)
+description: Nuova Proposta Normativa TALE o evoluzione del processo normativo
+title: "[pnt] "
+labels: ["normativa", "PNT"]
+assignees:
+  - gpicchiarelli
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Leggere [PNT-0000](https://github.com/gpicchiarelli/TALE/blob/main/docs/normativa/proposte/PNT-0000-processo.md)
+        e [INDICE.md](https://github.com/gpicchiarelli/TALE/blob/main/docs/normativa/INDICE.md) prima di aprire.
+  - type: textarea
+    id: sintesi
+    attributes:
+      label: Sintesi
+      description: Una frase — cosa si propone e perché
+    validations:
+      required: true
+  - type: input
+    id: numero
+    attributes:
+      label: Numero PNT previsto
+      description: Es. 0005 (o “da assegnare”)
+      placeholder: "0005"
+  - type: dropdown
+    id: tipo
+    attributes:
+      label: Tipo
+      options:
+        - Nuova PNT
+        - Revisione di PNT esistente
+        - Solo discussione pre-bozza
+    validations:
+      required: true
+  - type: textarea
+    id: motivazione
+    attributes:
+      label: Motivazione
+      description: Problema, lacuna o opportunità
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: Proposta
+      description: Soluzione. Collegare la bozza in docs/normativa/proposte/ quando pronta.
+    validations:
+      required: true
+  - type: textarea
+    id: impatto
+    attributes:
+      label: Impatto
+      description: Linguaggio, toolchain, documentazione, compatibilità con PNT accettate
+      value: |
+        - Linguaggio / sintassi / semantica:
+        - Toolchain (AArch64 / Mach-O):
+        - Documentazione / profili:
+        - Compatibilità con PNT accettate:
+    validations:
+      required: true
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Checklist
+      options:
+        - label: Ho letto PNT-0000 (processo)
+          required: true
+        - label: Ho controllato INDICE.md
+          required: true
+        - label: Non duplico contenuto di PNT-0001 fuori dal file ufficiale
+          required: true

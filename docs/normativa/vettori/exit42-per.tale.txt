@@ -1,0 +1,5 @@
+; exit42-per.tale.txt — programma canone F3e (PNT-0021 Accettata)
+; Due binding; restituisce a per b (21×2=42).
+sia a: Intero = 21.
+sia b: Intero = 2.
+restituisce a per b.
