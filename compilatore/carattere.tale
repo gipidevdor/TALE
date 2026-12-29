@@ -1,0 +1,21 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il byte appartiene al nome solo se la sua classe è ammessa alla distanza data.
+predicato lettera(n: Intero) {
+    (n >= 65 e n <= 90) o (n >= 97 e n <= 122) o (n >= 194 e n <= 244)
+}
+
+pubblica funzione carattere(codice: Intero, distanza: Intero) restituisce Intero
+    richiede { codice >= 0 e codice <= 255 e distanza >= 0 }
+    garantisce {
+        risultato == se lettera(codice) o
+            (distanza > 0 e (codice == 95 o (codice >= 128 e codice < 192)))
+            { 1 } altrimenti { 0 }
+    }
+{
+    // Spazio, fine riga e punteggiatura bassa chiudono quasi tutti i nomi.
+    se codice < 65 { 0 }
+    altrimenti se codice <= 90 o (codice >= 97 e codice <= 122) { 1 }
+    altrimenti se codice >= 194 e codice <= 244 { 1 }
+    altrimenti se distanza > 0 e (codice == 95 o (codice >= 128 e codice < 192)) { 1 }
+    altrimenti { 0 }
+}

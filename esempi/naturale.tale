@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+variante Naturale { Zero, Successore(Naturale) }
+
+pubblica funzione naturale(numero: Naturale, somma: Intero) restituisce Intero
+    richiede { somma <= 9223372036854775807 - lunghezza(numero) }
+    garantisce { risultato == somma + lunghezza(numero) }
+{
+    esamina numero {
+        caso Zero { somma }
+        caso Successore(precedente) { naturale(precedente, somma + 1) }
+    }
+}

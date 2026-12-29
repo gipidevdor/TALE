@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione fibonacci(n: Intero) restituisce Intero
+    richiede { n >= 0 e n <= 15 }
+    diminuisce { n }
+    garantisce { risultato >= 0 }
+    garantisce { (n <= 1) implica (risultato == n) }
+    garantisce {
+        sia lato = n + 1
+        sia quadrato = lato * lato
+        sia quarta = quadrato * quadrato
+        risultato <= quarta * quarta
+    }
+{
+    se n <= 1 { n }
+    altrimenti { fibonacci(n - 1) + fibonacci(n - 2) }
+}

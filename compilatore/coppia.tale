@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
+// Due byte ASCII danno un prefisso negativo o nullo, pronto per la cifra seguente.
+usa accumula
+
+pubblica funzione coppia(primo: Intero, secondo: Intero) restituisce Intero
+    richiede { primo >= 48 e primo <= 57 }
+    richiede { secondo >= 48 e secondo <= 57 }
+    garantisce { risultato == (48 - primo) * 10 + (48 - secondo) }
+    garantisce { risultato >= -99 e risultato <= 0 }
+{
+    accumula(accumula(0, primo - 48), secondo - 48)
+}

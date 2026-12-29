@@ -1,0 +1,12 @@
+pubblica funzione gradino(indice: Intero) restituisce Intero
+    richiede { indice >= 0 e indice <= 120 }
+    garantisce { risultato >= 0 e risultato <= 12 }
+    garantisce { indice >= 6 o risultato == 0 }
+    garantisce { indice < 6 o risultato > 0 }
+{
+    se indice < 6 {
+        0
+    } altrimenti {
+        se indice < 18 { 7 } altrimenti { 12 }
+    }
+}

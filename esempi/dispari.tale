@@ -1,0 +1,9 @@
+// La somma dei primi n dispari si ottiene aggiungendo l’ultimo al quadrato precedente.
+pubblica funzione dispari(n: Intero) restituisce Intero
+    richiede { n >= 1 e n <= 3037000499 }
+    garantisce { risultato == n * n }
+    dimostra { (n - 1) * (n - 1) == n * n - 2 * n + 1 }
+    dimostra { risultato - n * n == 0 }
+{
+    (n - 1) * (n - 1) + (2 * n - 1)
+}

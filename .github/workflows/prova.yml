@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Prove di TALE
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prova:
+    name: Verifica ed esecuzione su Apple Silicon
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Controlla la piattaforma e prepara Z3
+        run: |
+          test "$(uname -m)" = arm64
+          python3 --version
+          brew install z3
+          z3 --version
+
+      - name: Esegui tutte le prove
+        run: make prova

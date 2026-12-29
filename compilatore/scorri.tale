@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0
+// Un byte con segno indica la cifra e il limite da rispettare.
+// Il prefisso resta negativo o nullo. 1 segnala il superamento, 2 un byte estraneo.
+pubblica funzione scorri(dato: Intero, altro: Intero) restituisce Intero
+    richiede { dato <= 0 }
+    richiede { (altro >= -255 e altro <= 255) o altro == -512 o altro == 512 o
+               (dato == 0 e altro >= 256 e altro <= 511) }
+    garantisce { altro < -255 o altro > 255 o risultato <= 2 }
+    garantisce { se altro >= 256 e altro <= 511 {
+        risultato == se altro == 299 { 1 } altrimenti se altro == 301 { -1 }
+        altrimenti se altro >= 304 e altro <= 313 { 2 } altrimenti { 0 }
+    } altrimenti se altro == -512 { risultato == dato }
+    altrimenti se altro == 512 {
+        risultato == se dato == -9223372036854775808 { 1 } altrimenti { -dato }
+    } altrimenti {
+        se altro >= 48 e altro <= 57 {
+            risultato == se dato * 10 - (altro - 48) < -9223372036854775807 { 1 }
+            altrimenti { dato * 10 - (altro - 48) }
+        } altrimenti se altro >= -57 e altro <= -48 {
+            risultato == se dato * 10 + (altro + 48) < -9223372036854775808 { 1 }
+            altrimenti { dato * 10 + (altro + 48) }
+        } altrimenti { risultato == 2 }
+    } }
+{
+    sia codice = se altro < 0 { -altro } altrimenti { altro }
+    sia cifra = codice - 48
+    sia limite = se altro < 0 { 8 } altrimenti { 7 }
+    se altro == -512 { dato }
+    altrimenti se altro == 512 {
+        se dato == -9223372036854775808 { 1 } altrimenti { -dato }
+    } altrimenti se altro >= 256 {
+        se altro == 299 { 1 } altrimenti se altro == 301 { -1 }
+        altrimenti se altro >= 304 e altro <= 313 { 2 } altrimenti { 0 }
+    } altrimenti se cifra < 0 o cifra > 9 { 2 }
+    altrimenti se dato < -922337203685477580 o (dato == -922337203685477580 e cifra > limite) { 1 }
+    altrimenti { dato * 10 - cifra }
+}

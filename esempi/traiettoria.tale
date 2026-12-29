@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: Apache-2.0
+costante passi: Intero = 32
+
+predicato ammesso(valore: Intero) {
+    valore >= 0 e valore <= 1000
+}
+
+pubblica funzione traiettoria(semi: Sequenza di Intero) restituisce Sequenza di Intero
+{
+    per ogni (seme) in (semi) calcola avanza(seme)
+}
+
+funzione avanza(inizio: Intero) restituisce Intero
+    richiede { ammesso(inizio) }
+    garantisce { ammesso(risultato) }
+{
+    ripeti passi volte da inizio applica passo
+}
+
+funzione passo(n: Intero) restituisce Intero
+    richiede { ammesso(n) }
+    garantisce { ammesso(risultato) }
+    garantisce { n <= 500 implica risultato == 2 * n }
+    garantisce { n > 500 implica risultato == n - 501 }
+{
+    se n <= 500 { 2 * n } altrimenti { n - 501 }
+}

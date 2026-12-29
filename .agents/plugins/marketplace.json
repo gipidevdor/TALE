@@ -1,0 +1,15 @@
+{
+  "name": "tale",
+  "interface": {
+    "displayName": "TALE"
+  },
+  "plugins": [
+    {
+      "name": "sviluppo-tale",
+      "source": {
+        "source": "local",
+        "path": "./.agents"
+      }
+    }
+  ]
+}

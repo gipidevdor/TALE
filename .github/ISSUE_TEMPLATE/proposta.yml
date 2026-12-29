@@ -1,0 +1,19 @@
+name: Proponi una modifica
+description: Mostra un programma che vorresti scrivere o una proprietà da dimostrare.
+body:
+  - type: textarea
+    attributes:
+      label: Obiettivo
+      description: Quale calcolo o verifica ti serve? Dove ti fermi oggi?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Esempio
+      description: Indica il sorgente, un ingresso e il risultato atteso. Segnala le forme proposte.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Caso limite
+      description: Quale piccola variazione dovrebbe cambiare il risultato o fermare la verifica?

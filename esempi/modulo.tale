@@ -1,0 +1,7 @@
+pubblica funzione modulo(x: Intero) restituisce Intero
+    richiede { x > -9223372036854775808 }
+    garantisce { risultato >= 0 }
+    garantisce { risultato * risultato == x * x }
+{
+    se x < 0 { -x } altrimenti { x }
+}

@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+variante Lista[T] { Fine, Nodo(Passo[T]) }
+struttura Passo[T] { testa: T, coda: Lista[T] }
+
+pubblica funzione conta(dati: Lista[Intero], totale: Intero) restituisce Intero
+    richiede { totale <= 9223372036854775807 - lunghezza(dati) }
+    garantisce { risultato == totale + lunghezza(dati) }
+{
+    esamina dati {
+        caso Fine { totale }
+        caso Nodo(passo) { conta(passo.coda, totale + 1) }
+    }
+}

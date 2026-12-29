@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Conta le foglie positive di un albero di interi.
+variante Albero[T] { Foglia(T), Bivio(Figli[T]) }
+struttura Figli[T] { primo: Albero[T], secondo: Albero[T] }
+
+pubblica funzione positivi(dati: Albero[Intero]) restituisce Intero
+    diminuisce { nodi(dati) }
+    garantisce { risultato >= 0 e risultato <= nodi(dati) + 1 }
+{
+    esamina dati {
+        caso Foglia(valore) { se valore > 0 { 1 } altrimenti { 0 } }
+        caso Bivio(ramo) { positivi(ramo.primo) + positivi(ramo.secondo) }
+    }
+}

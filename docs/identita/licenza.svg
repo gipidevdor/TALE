@@ -1,0 +1,11 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="202" height="36" viewBox="0 0 202 36" role="img" aria-labelledby="titolo">
+  <title id="titolo">Licenza Apache 2.0</title>
+  <rect x=".5" y=".5" width="201" height="35" rx="6" fill="#FAF7EF" stroke="#C9C4B9"/>
+  <path fill="#244E3D" d="M81 0H196Q202 0 202 6V30Q202 36 196 36H81Z"/>
+  <path fill="#862F2C" d="M81 12L87 18L81 24L75 18Z"/>
+  <g font-family="Verdana, sans-serif" text-anchor="middle">
+    <text x="40" y="23" font-size="14" fill="#23211D">Licenza</text>
+    <text x="143" y="23" font-size="15" font-weight="bold" fill="#FAF7EF">Apache 2.0</text>
+  </g>
+</svg>

@@ -1,0 +1,27 @@
+name: Segnala un errore
+description: Riproduci un problema di verifica, compilazione o esecuzione.
+body:
+  - type: textarea
+    attributes:
+      label: Sorgente minimo
+      description: Includi eventuali funzioni importate e usa dati fittizi.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Comandi e risultato osservato
+      description: Copia la diagnosi e sostituisci i percorsi personali con percorsi relativi.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Risultato atteso
+      description: Quale ingresso o garanzia permette di riconoscere l’errore?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Ambiente
+      description: Indica sistema, architettura, versioni di Python e Z3 e revisione di TALE.

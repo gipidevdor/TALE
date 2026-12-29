@@ -1,0 +1,15 @@
+chiamata 1
+funzione quadrato lato
+testimone 0
+dominio 0 3037000499
+calcolo lato lato * : 0 9223372030926249001
+corpo lato lato *
+garanzia risultato = lato lato * : 0 0 1
+funzione area misura
+testimone 0
+dominio 0 100
+chiamata quadrato misura
+requisito 0 100 entro 0 3037000499
+contratto quadrato risultato misura misura * =
+ritorno 0 10000
+garanzia risultato 0 >= risultato 10000 <= e

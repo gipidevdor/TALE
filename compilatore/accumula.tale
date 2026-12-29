@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il prefisso resta negativo o nullo per poter raggiungere anche il minimo.
+// Al limite, l'ultima cifra può essere 8 col segno meno e 7 col segno più.
+pubblica funzione accumula(prefisso: Intero, cifra: Intero) restituisce Intero
+    richiede { prefisso <= 0 }
+    richiede { cifra >= 0 e cifra <= 9 }
+    richiede {
+        prefisso > -922337203685477580 o
+        (prefisso == -922337203685477580 e cifra <= 8)
+    }
+    garantisce { risultato == prefisso * 10 - cifra }
+    garantisce { risultato >= -9223372036854775808 e risultato <= 0 }
+{
+    prefisso * 10 - cifra
+}

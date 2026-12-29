@@ -1,0 +1,14 @@
+aritmetica 1
+funzione dispari n
+testimone 1
+dominio 1 3037000499
+calcolo n 1 - : 0 3037000498
+calcolo n 1 - : 0 3037000498
+calcolo n 1 - n 1 - * : 0 9223372024852248004
+calcolo 2 n * : 2 6074000998
+calcolo 2 n * 1 - : 1 6074000997
+calcolo n 1 - n 1 - * 2 n * 1 - + : 1 9223372030926249001
+corpo n 1 - n 1 - * 2 n * 1 - +
+lemma n 1 - n 1 - * = n n * 2 n * - 1 + : 1 -2 1
+lemma risultato n n * - = 0 : 0 0 0
+garanzia risultato = n n * : 0 0 1

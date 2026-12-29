@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+// Otto elementi e il caso finale occupano insieme 17 parole.
+variante Lista[T] fino a 8 { Fine, Nodo(Passo[T]) }
+struttura Passo[T] { testa: T, coda: Lista[T] }
+
+pubblica funzione lista(dati: Lista[Intero]) restituisce Intero
+    garantisce { esamina dati {
+        caso Fine { risultato == 0 }
+        caso Nodo(passo) { risultato == passo.testa }
+    } }
+{
+    esamina dati {
+        caso Fine { 0 }
+        caso Nodo(passo) { passo.testa }
+    }
+}

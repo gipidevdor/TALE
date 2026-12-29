@@ -1,0 +1,11 @@
+pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero
+    garantisce { risultato >= primo }
+    garantisce { risultato >= secondo }
+    garantisce { risultato == primo o risultato == secondo }
+{
+    se primo > secondo {
+        primo
+    } altrimenti {
+        secondo
+    }
+}

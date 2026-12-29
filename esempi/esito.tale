@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Un sensore spento non produce un valore. Uno acceso può misurare anche zero.
+struttura Misura { dato: Intero, acceso: Logico }
+variante Esito[T] { Valore(T), Assente }
+
+pubblica funzione esito(misura: Misura) restituisce Esito[Intero]
+    richiede { misura.dato >= -100 e misura.dato <= 100 }
+    garantisce { esamina risultato {
+        caso Valore(v) { misura.acceso e v == misura.dato }
+        caso Assente { non misura.acceso }
+    } }
+{
+    se misura.acceso { Esito[Intero].Valore(misura.dato) }
+    altrimenti { Esito[Intero].Assente }
+}

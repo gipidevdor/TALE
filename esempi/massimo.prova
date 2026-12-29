@@ -1,0 +1,15 @@
+ordine 1
+funzione massimo primo secondo
+testimone 0 0
+dominio Intero Intero
+confronto primo > secondo
+ramo vero primo > secondo
+corpo primo
+garanzia risultato primo >= : =
+garanzia risultato secondo >= : >
+garanzia risultato primo = risultato secondo = o : sinistra =
+ramo falso primo <= secondo
+corpo secondo
+garanzia risultato primo >= : >=
+garanzia risultato secondo >= : =
+garanzia risultato primo = risultato secondo = o : destra =

@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Lettura decimale ASCII. Una cifra vale da 0 a 9, un segno vale -2
+// e ogni altro carattere termina il numero con il codice -1.
+pubblica funzione cifre(codice: Intero) restituisce Intero
+    richiede { codice >= 0 e codice <= 127 }
+    garantisce { risultato >= -2 e risultato <= 9 }
+    garantisce { se codice == 43 o codice == 45 { risultato == -2 } altrimenti {
+        se codice >= 48 e codice <= 57 { risultato == codice - 48 }
+        altrimenti { risultato == -1 }
+    } }
+{
+    sia cifra = codice - 48
+    esamina codice {
+        caso 43 { -2 }
+        caso 45 { -2 }
+        altrimenti {
+            se cifra < 0 { -1 } altrimenti se cifra > 9 { -1 } altrimenti { cifra }
+        }
+    }
+}

@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il secondo argomento di ultimo è il predecessore di x.
+pubblica funzione scegli(x: Intero, y: Intero) restituisce Intero
+    richiede { x > 0 }
+    garantisce { risultato == x - 1 }
+{ ultimo(y, riduci(x)) }
+
+funzione ultimo(x: Intero, y: Intero) restituisce Intero
+    garantisce { risultato == y }
+{ y }
+
+funzione riduci(x: Intero) restituisce Intero
+    richiede { x > 0 }
+    garantisce { risultato == x - 1 }
+{ x - 1 }

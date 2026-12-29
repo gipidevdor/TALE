@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+// CSEL x0, xVero, xFalso, GT sceglie dopo un confronto con segno.
+// Il registro 18 è riservato alla piattaforma. Il 31 indica lo zero.
+pubblica funzione seleziona(vero: Intero, falso: Intero) restituisce Intero
+    richiede { vero >= 0 e vero <= 30 e vero != 18 }
+    richiede { falso >= 0 e falso <= 30 e falso != 18 }
+    garantisce { risultato == 2592129024 + falso * 65536 + vero * 32 }
+    garantisce { risultato >= 2592129024 e risultato <= 2594096064 }
+{
+    // Codice fisso 0x9A80, registro falso nei bit 20…16, condizione GT
+    // nei bit 15…12, registro vero nei bit 9…5 e destinazione x0.
+    (39552 + falso) * 65536 + 12 * 4096 + vero * 32
+}

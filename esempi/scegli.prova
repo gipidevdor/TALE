@@ -1,0 +1,28 @@
+chiamata 2
+funzione riduci x
+testimone 1
+dominio x 1 9223372036854775807
+calcolo x 1 - : 0 9223372036854775806
+corpo x 1 -
+garanzia risultato = x 1 -
+funzione ultimo x y
+testimone 0 0
+dominio x -9223372036854775808 9223372036854775807
+dominio y -9223372036854775808 9223372036854775807
+corpo y
+garanzia risultato = y
+funzione scegli x y
+testimone 1 0
+dominio x 1 9223372036854775807
+dominio y -9223372036854775808 9223372036854775807
+chiamata 1 riduci
+requisito x x : 1 9223372036854775807 entro 1 9223372036854775807
+contratto riduci risultato = x 1 -
+ritorno 1 : 0 9223372036854775806
+chiamata 2 ultimo
+requisito x y : -9223372036854775808 9223372036854775807 entro -9223372036854775808 9223372036854775807
+requisito y @1 : 0 9223372036854775806 entro -9223372036854775808 9223372036854775807
+contratto ultimo risultato = @1
+ritorno 2 : 0 9223372036854775806
+corpo @2
+garanzia risultato = x 1 -

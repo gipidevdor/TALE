@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
+// Somma dei primi n interi positivi, compresa la somma vuota.
+pubblica funzione somma(n: Intero) restituisce Intero
+    richiede { n >= 0 e n <= 4294967295 }
+    diminuisce { n }
+    garantisce { risultato >= 0 }
+    garantisce { risultato * 2 == n * (n + 1) }
+{
+    se n == 0 { 0 }
+    altrimenti { n + somma(n - 1) }
+}

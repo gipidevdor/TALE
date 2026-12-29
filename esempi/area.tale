@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione area(misura: Intero) restituisce Intero
+    richiede { misura >= 0 e misura <= 100 }
+    garantisce { risultato >= 0 e risultato <= 10000 }
+{
+    quadrato(misura)
+}
+
+funzione quadrato(lato: Intero) restituisce Intero
+    richiede { lato >= 0 e lato <= 3037000499 }
+    garantisce { risultato == lato * lato }
+{
+    lato * lato
+}

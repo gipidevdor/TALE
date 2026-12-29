@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+// Al prefisso negativo o nullo aggiungiamo due cifre, anche quando la prima è zero.
+pubblica funzione accoppia(prefisso: Intero, coppia: Intero) restituisce Intero
+    richiede { prefisso <= 0 }
+    richiede { coppia >= 0 e coppia <= 99 }
+    richiede {
+        prefisso > -92233720368547758 o
+        (prefisso == -92233720368547758 e coppia <= 8)
+    }
+    garantisce { risultato == prefisso * 100 - coppia }
+    garantisce { risultato >= -9223372036854775808 e risultato <= 0 }
+{
+    prefisso * 100 - coppia
+}

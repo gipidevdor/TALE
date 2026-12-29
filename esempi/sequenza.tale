@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione sequenza(segnali: Sequenza di Intero, fondi: Sequenza di Intero)
+    restituisce Sequenza di Intero
+{
+    per ogni (segnale, fondo) in (segnali, fondi) calcola intensità(segnale, fondo)
+}
+
+funzione intensità(segnale: Intero, fondo: Intero) restituisce Intero
+    richiede { segnale >= -500 e segnale <= 500 }
+    richiede { fondo >= -500 e fondo <= 500 }
+    garantisce { risultato >= 0 e risultato <= 1503 }
+    garantisce { risultato >= 2 * segnale - fondo + 3 }
+    garantisce { risultato == 0 o risultato == 2 * segnale - fondo + 3 }
+{
+    sia livello = 2 * segnale - fondo + 3
+    se livello > 0 { livello } altrimenti { 0 }
+}

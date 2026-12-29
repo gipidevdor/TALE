@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 448" role="img" aria-labelledby="titolo">
+  <title id="titolo">TALE · Iniziale</title>
+  <rect width="448" height="448" fill="#FAF7EF"/>
+  <g transform="translate(93 51)" fill="#23211D">
+    <path d="M22 24H240L244 94H240Q234 29 185 29H152V270H194V275H68V270H110V29H77Q28 29 22 94H18Z"/>
+  </g>
+  <path fill="#244E3D" d="M114 373H206V376H114Z"/>
+  <path fill="#23211D" d="M224 367L232 375L224 383L216 375Z"/>
+  <path fill="#862F2C" d="M242 373H334V376H242Z"/>
+</svg>

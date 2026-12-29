@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+costante limite: Intero = 100
+
+pubblica funzione soglia(misura: Intero) restituisce Intero
+    garantisce { risultato >= 0 e risultato <= limite }
+    garantisce { misura < 0 implica risultato == 0 }
+    garantisce { misura > limite implica risultato == limite }
+    garantisce { misura >= 0 e misura <= limite implica risultato == misura }
+{
+    se ammessa(misura) { misura }
+    altrimenti se misura < 0 { 0 }
+    altrimenti { limite }
+}
+
+funzione ammessa(dato: Intero) restituisce Logico
+    garantisce { risultato == (dato >= 0 e dato <= limite) }
+{
+    dato >= 0 e dato <= limite
+}

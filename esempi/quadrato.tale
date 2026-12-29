@@ -1,0 +1,7 @@
+pubblica funzione quadrato(lato: Intero) restituisce Intero
+    richiede { lato >= 0 e lato <= 3037000499 }
+    garantisce { risultato >= 0 }
+    garantisce { risultato == lato * lato }
+{
+    lato * lato
+}

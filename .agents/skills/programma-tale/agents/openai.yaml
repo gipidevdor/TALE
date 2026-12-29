@@ -1,0 +1,4 @@
+interface:
+  display_name: "Programmare in TALE"
+  short_description: "Scrivi e verifica programmi con contratti in italiano"
+  default_prompt: "Usa $programma-tale per scrivere una funzione in TALE e verificare il contratto con un caso limite."

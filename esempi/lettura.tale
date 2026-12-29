@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+// Dai codici delle cifre ASCII ai loro valori. Ogni altro codice dà −1.
+struttura Intervallo { minimo: Intero, massimo: Intero }
+
+variante Esito[T] { Valore(T), Vuoto }
+
+funzione identità[T](dato: T) restituisce T
+    garantisce { risultato == dato }
+{ dato }
+
+pubblica funzione lettura(codice: Intero) restituisce Intero
+    garantisce { risultato >= -1 e risultato <= 9 }
+    garantisce { se codice >= 48 e codice <= 57 { risultato == codice - 48 }
+                 altrimenti { risultato == -1 } }
+{
+    sia cifre = Intervallo { minimo: 48, massimo: 57 }
+    sia valida = codice >= cifre.minimo e codice <= cifre.massimo
+    sia esito = se valida { Esito[Intero].Valore(codice - cifre.minimo) } altrimenti { Esito[Intero].Vuoto }
+    esamina esito {
+        caso Valore(v) { identità[Intero](v) }
+        caso Vuoto { -1 }
+    }
+}

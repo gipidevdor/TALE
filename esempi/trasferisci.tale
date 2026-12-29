@@ -1,0 +1,10 @@
+// SPDX-License-Identifier: Apache-2.0
+// A ogni passo la somma di origine e destinazione resta costante.
+pubblica funzione trasferisci(origine: Intero, destinazione: Intero) restituisce Intero
+    richiede { origine >= 0 e destinazione <= 9223372036854775807 - origine }
+    diminuisce { origine }
+    garantisce { risultato == origine + destinazione }
+{
+    se origine == 0 { destinazione }
+    altrimenti { trasferisci(origine - 1, destinazione + 1) }
+}

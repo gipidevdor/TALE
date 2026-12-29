@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="32" viewBox="0 0 154 32" role="img" aria-labelledby="titolo">
+  <title id="titolo">Scritto in TALE</title>
+  <rect x=".5" y=".5" width="153" height="31" rx="6" fill="#FAF7EF" stroke="#C9C4B9"/>
+  <path fill="#244E3D" d="M37 0H148Q154 0 154 6V26Q154 32 148 32H37Z"/>
+  <g transform="translate(3 1) scale(.067)">
+  <g transform="translate(93 66) scale(1 0.94)" fill="#23211D">
+    <path d="M22 24H240L244 94H240Q234 29 185 29H152V270H194V275H68V270H110V29H77Q28 29 22 94H18Z"/>
+  </g>
+  <g transform="translate(0 0) scale(1)">
+    <path fill="#244E3D" d="M138 60V66C103 69 102 93 102 128V173C102 202 89 217 61 224C89 231 102 246 102 275V320C102 355 103 379 138 382V388C84 388 75 361 75 323V274C75 245 68 231 39 227V221C68 217 75 203 75 174V125C75 87 84 60 138 60Z"/>
+    <path fill="#862F2C" transform="translate(448 0) scale(-1 1)" d="M138 60V66C103 69 102 93 102 128V173C102 202 89 217 61 224C89 231 102 246 102 275V320C102 355 103 379 138 382V388C84 388 75 361 75 323V274C75 245 68 231 39 227V221C68 217 75 203 75 174V125C75 87 84 60 138 60Z"/>
+  </g>
+  <path fill="#23211D" d="M224 353L237 367L224 381L211 367Z"/>
+
+  </g>
+  <text x="95" y="21" fill="#FAF7EF" font-family="Verdana, sans-serif" font-size="13" text-anchor="middle">Scritto in <tspan font-weight="bold" letter-spacing="1">TALE</tspan></text>
+</svg>

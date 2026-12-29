@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: Apache-2.0
+variante Albero { Vuoto, Nodo(Ramo) }
+struttura Ramo { valore: Intero, sinistro: Albero, destro: Albero }
+
+pubblica funzione cardinalità(dati: Albero) restituisce Intero
+    diminuisce { nodi(dati) }
+    garantisce { risultato == nodi(dati) }
+{
+    esamina dati {
+        caso Vuoto { 0 }
+        caso Nodo(ramo) {
+            cardinalità(ramo.sinistro) + cardinalità(ramo.destro) + 1
+        }
+    }
+}

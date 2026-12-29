@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: Apache-2.0
+// Inserire in testa conserva la coda, anche quando il dato è zero.
+variante Lista[T] fino a 2 { Fine, Nodo(Passo[T]) }
+struttura Passo[T] { testa: T, coda: Lista[T] }
+
+pubblica funzione anteponi(coda: Lista[Intero], valore: Intero) restituisce Lista[Intero]
+    richiede { esamina coda {
+        caso Fine { vero }
+        caso Nodo(passo) { passo.coda == Lista[Intero].Fine }
+    } }
+    garantisce { esamina risultato {
+        caso Fine { falso }
+        caso Nodo(passo) { passo.testa == valore e passo.coda == coda }
+    } }
+{
+    Lista[Intero].Nodo(Passo[Intero] { testa: valore, coda: coda })
+}

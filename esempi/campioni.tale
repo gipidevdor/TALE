@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione campioni(segnale: Intero, fondo: Intero) restituisce Intero
+    richiede { segnale >= -500 e segnale <= 500 }
+    richiede { fondo >= -500 e fondo <= 500 }
+    garantisce { risultato >= 0 e risultato <= 1503 }
+    garantisce { risultato >= 2 * segnale - fondo + 3 }
+    garantisce { risultato == 0 o risultato == 2 * segnale - fondo + 3 }
+{
+    se 2 * segnale - fondo + 3 > 0 {
+        2 * segnale - fondo + 3
+    } altrimenti {
+        0
+    }
+}

@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: Apache-2.0
+"""Alterazioni mirate fra la chiusura dei salti e la firma del Mach-O."""
+
+import unittest
+from unittest.mock import patch
+
+from tale import nativo
+from tale.modello import leggi
+
+
+def sorgente(calcolo):
+    return leggi(f"""pubblica funzione scelta(x: Intero) restituisce Intero
+    richiede {{ x >= 0 e x <= 100 }}
+    garantisce {{ risultato >= 0 }}
+{{
+    {calcolo}
+}}
+""")
+
+
+class Riscontro(unittest.TestCase):
+    def altera(self, espressione, parola, sostituta):
+        # Si corrompe una parola nella sezione di testo del file già composto.
+        compone = nativo._macho
+
+        def modifica(codice):
+            dati = compone(codice)
+            originale = parola.to_bytes(4, "little")
+            posizione = dati.index(originale, nativo._PAGINA)
+            self.assertEqual(posizione % 4, 0)
+            return dati[:posizione] + sostituta.to_bytes(4, "little") + dati[posizione + 4:]
+
+        programma = sorgente(espressione)
+        nativo.immagine(programma)
+        with patch.object(nativo, "_macho", modifica):
+            with self.assertRaisesRegex(ValueError, "incoerente"):
+                nativo.immagine(programma)
+
+    def test_sottrazione_scambiata_per_somma(self):
+        self.altera("100 - x", 0xEB000020, 0xAB000020)
+
+    def test_salto_spostato_di_una_parola(self):
+        # B +2 deve oltrepassare la costante nel ramo alternativo.
+        self.altera("se x < 3 { 1 } altrimenti { 0 }", 0x14000002, 0x14000001)
+
+    def test_prodotto_con_meta_alta_errata(self):
+        self.altera("(x + 1) * x", 0x9B407C22, 0x9B407C02)
+
+    def test_costante_alterata(self):
+        self.altera("54321", 0xD2800000 | (54321 << 5), 0xD2800000 | (54320 << 5))
+
+    def test_confronto_con_segno_invertito(self):
+        self.altera("x", 0x9A9FB7E0, 0x9A9FA7E0)
