@@ -9,9 +9,9 @@ il file, segnala il problema e applica le regole qui sotto. Prima di chiudere
 un intervento di sviluppo, esegui il controllo di aggiornamento della skill.
 
 TALE è un linguaggio di sistema compilato. Chi programma scrive in italiano
-il calcolo e le propriindice che deve rispettare. La destinazione attuale è
+il calcolo e le proprietà che deve rispettare. La destinazione attuale è
 macOS su Apple Silicon. Una modifica è utile quando permette di scrivere
-più programmi, dimostrare più propriindice o ottenere prima una risposta affidabile.
+più programmi, dimostrare più proprietà o ottenere prima una risposta affidabile.
 
 **Requisito fondamentale.** Ottimizza il codice per Apple Silicon a
 ogni passo verso [l’autocompilazione](docs/autocompilazione.md). Applica il
@@ -48,7 +48,7 @@ firmato. L’obiettivo incrementale è meno di 100 ms al 95º percentile.
 2. Scegli un esempio piccolo che mostri il comportamento richiesto e una sua
    variante che debba fallire. Riproduci il problema con il comando pubblico.
    Per una correzione editoriale basta controllare i passi e i collegamenti interessati.
-3. Per il codice lavora su una propriindice alla volta. Se il cambiamento è ampio,
+3. Per il codice lavora su una proprietà alla volta. Se il cambiamento è ampio,
    concorda internamente le interfacce e distribuisci analisi, realizzazione e
    verifica indipendente su file distinti. Un solo responsabile integra e ripete le prove.
 
@@ -94,7 +94,7 @@ manca una prova pubblica di accettazione.
   errore atteso e conseguenza matematica. Aggiorna nello stesso intervento
   le regole interessate, il percorso nativo quando serve, una prova positiva
   e una di rifiuto. Lascia la scelta aperta se manca una decisione sulla semantica.
-- Scrivi prima la propriindice osservabile. Cerca una modifica del programma
+- Scrivi prima la proprietà osservabile. Cerca una modifica del programma
   che dovrebbe violarla. Se viene accettata, controlla la specifica prima
   di rafforzare il risolutore. Conserva il controesempio minimo tra le prove.
 - Una promessa, un passo suggerito da un agente o una risposta memorizzata

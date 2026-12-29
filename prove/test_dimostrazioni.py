@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Propriindice verificabili anche su macchine diverse dalla destinazione."""
+"""Proprietà verificabili anche su macchine diverse dalla destinazione."""
 
 from pathlib import Path
 import subprocess

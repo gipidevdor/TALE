@@ -16,7 +16,7 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
 ## Trova la prova che decide la modifica
 
 1. Leggi `git status -sb` e identifica le modifiche già presenti. In parallelo
-   cerca la propriindice in `docs/progetto.md`, nei sorgenti e nelle prove.
+   cerca la proprietà in `docs/progetto.md`, nei sorgenti e nelle prove.
    Per «continua», verifica il primo passo aperto sul codice attuale.
    Se l'esempio indicato è già accettato, prova il suo caso limite prima
    di scegliere il passo successivo.
@@ -111,7 +111,7 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   Per ottenere un binario in una cartella privata usa `-o` e avvialo solo
   dopo il successo della compilazione.
 - Se il lavoro è ampio, assegna a persone o agenti distinti il caso avverso,
-  la modifica e il riscontro indipendente. Concorda i file e la propriindice
+  la modifica e il riscontro indipendente. Concorda i file e la proprietà
   prima di scrivere. Chi integra ripete le prove sul risultato complessivo.
 - Per accelerare il ciclo modifica-firma, misura in isolamento lo stesso
   carico prima e dopo secondo `docs/prestazioni.md`. Individua la fase
