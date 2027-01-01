@@ -505,7 +505,6 @@ $$
 $$
 
 - Il **supporto** $|A|$ è l’insieme dei valori ammessi. Per un tipo chiuso
-  vale $|A|=S_A(\rho)$ in ogni ambiente $\rho$. Per un tipo chiuso
   vale $|A|=S_A(\rho)$ in ogni ambiente $\rho$.
 - La **relazione di equivalenza** $\approx_A$ stabilisce quando due valori
   sono uguali per quel tipo. Deve essere riflessiva, simmetrica e transitiva.
@@ -525,6 +524,12 @@ con denominatore positivo. Le coppie $(1,2)$ e $(2,4)$ sono distinte.
 Come numeri razionali sono equivalenti perché $1\cdot4=2\cdot2$. Leggere il numeratore
 grezzo darebbe 1 e 2. Per renderlo un’operazione sui razionali dovremmo prima
 scegliere una forma canonica, per esempio la frazione ridotta ai minimi termini.
+
+La [dichiarazione nominale](tipologia.md) fissa inoltre il nome a cui
+riferire il giudizio. Se due dichiarazioni presentano lo stesso insieme
+munito della stessa equivalenza, puoi costruire un isomorfismo fra i loro
+modelli. Per usare un termine della prima nella seconda devi ancora
+tradurre il dato con un costruttore e dimostrare i requisiti della seconda.
 
 La **specifica** di un tipo stabilisce come formarlo, come introdurre valori,
 come eliminarli per ricavarne informazioni e

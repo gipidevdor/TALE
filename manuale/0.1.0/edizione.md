@@ -91,6 +91,29 @@ grafia con una base diversa, confronta le firme dopo la traduzione. Per una
 parola che passa da 64 bit al dominio puro occorre l’inclusione. Per il
 verso opposto devi dimostrare la rappresentabilità a ogni chiamata.
 
+### Come tradurre strutture e varianti
+
+Nella 0.1.0 parti da `struttura Punto { x: Intero }`. Se il programma è
+scritto per `talec`, in R1 ottieni
+`tipologia Punto { struttura { x: Intero64 } }`. L’intervallo dei valori
+rimane quello di macchina. Il nome continua a distinguere ogni punto dagli
+altri dati con la stessa rappresentazione. Le espressioni `Punto { x: 7 }`
+e `p.x` conservano la loro grafia.
+
+Per `variante Presenza[T] { Assente, Presente(T) }` scrivi
+`tipologia Presenza[T] { variante { Assente, Presente(T) } }`. Mantieni i nomi,
+l’ordine dei casi e la capienza dichiarata. Controlla che l’ordine dei dati
+nel [formato esterno](esecuzione.md) sia ancora quello previsto.
+Per il programma R1 usa sempre [una sola rappresentazione](tipologia.md).
+Le vecchie forme esterne si leggono nel profilo di origine.
+
+Se in una bozza hai usato `tipo Byte = Intero64 da 0 a 255`, decidi come
+erano usati i dati. Per mantenere la conversione implicita nella stessa base,
+conserva l’alias e dagli un nome distinto, come `Ottetto64`. Per richiedere
+la nuova identità `Byte` segui la [costruzione del campo](tipi.md).
+Controlla i passaggi in entrambe le direzioni. Ricontrolla soprattutto
+la base di ogni operazione sul campo dopo la proiezione.
+
 ### Come tradurre un modulo
 
 Registra nel progetto il profilo di ogni file principale e di ogni dipendenza.

@@ -87,6 +87,31 @@ priva di traduzione e indicare quale passaggio manca. Per ciascuna delle forme a
 del modello entro le ipotesi dichiarate. Le prove su carta valgono per
 i frammenti indicati nei singoli enunciati.
 
+### Che cosa decide una dichiarazione in R1?
+
+Usa `tipologia` per ogni identità nominale nuova. Espandi `tipo` come
+abbreviazione trasparente. Le [regole della dichiarazione](tipologia.md)
+fissano la formazione delle istanze, l’uguaglianza, le regole dei
+costruttori e il contratto esterno. Le [leggi delle operazioni](algebra.md#l-algebra-di-una-tipologia)
+determinano le prove da conservare. Le [schede della libreria](libreria.md)
+specificano le istanze di riferimento. I nomi di quelle schede acquisiscono
+significato nel modulo quando vi trovi la dichiarazione corrispondente.
+
+Prendi `Byte` e una funzione che riceve `b: Byte`. Al confine di ingresso
+decodifica la rappresentazione e controlla che il campo sia fra 0 e 255.
+Nel corpo puoi ora usare entrambe le disuguaglianze. Per restituire un
+`Byte` a partire da `b.valore + 1` devi ricostruire il dato. A 255 la
+somma in `Intero` riesce e la costruzione fallisce. Se il corpo deve
+riuscire sempre, `richiede { b.valore < 255 }` elimina esattamente il caso
+che impedisce di provare il limite superiore.
+
+Mantieni nell’albero tipato l’identità della dichiarazione e l’istanza
+risolta anche quando scegli la stessa codifica per due tipi. Genera gli
+obblighi di costruzione prima di rendere disponibili le proprietà generali
+del dato. Per il formato esterno verifica separatamente che il canale
+ammetta quel tipo di firma. La [memoria per elementi](memoria.md) richiede
+inoltre una scelta esplicita dell’estensione `spazio[T]`.
+
 ### In che ordine si applicano i giudizi
 
 Per controllare un’espressione procedi dall’albero risolto agli obblighi.
@@ -154,7 +179,8 @@ base comune. Un nome conserva la base dichiarata anche a parità di supporto, co
    opposto, somma, differenza e prodotto. Una costante dichiarata ha già
    una base e conta come nome. Una chiamata e una conversione hanno un
    tipo di ritorno, anche quando il loro argomento è una costante.
-2. Ai confini espandi gli alias. Di un intervallo o di un raffinamento
+2. Ai confini espandi gli alias fino alla prima base o identità nominale.
+   Fermati su `Byte`. La proiezione `b.valore` espone la base del campo. Di un intervallo o di un raffinamento
    trasmetti soltanto la base. Il corpo riceve quella del risultato
    dichiarato. Per una chiamata generica sostituisci simultaneamente gli
    argomenti di tipo nella firma, poi assegna a ciascun argomento di valore
@@ -273,6 +299,7 @@ in una che il controllore deve respingere.
 | Testo, parole, numeri e nomi | [Lessico](lessico.md) e [produzioni lessicali](grammatica.md#parole-e-righe) |
 | Unità di compilazione e visibilità | [Funzioni](funzioni.md) e [dipendenze](grammatica.md#file-principale-e-dipendenze) |
 | Operatori, condizioni e valutazione | [Precedenze](espressioni.md#tipi-e-precedenze), [intermedi](espressioni.md#percorsi-e-limiti-degli-interi) e [rami](espressioni.md) |
+| Identità e operazioni di R1 | [Tipologia](tipologia.md), [leggi dell’algebra](algebra.md) e [libreria](libreria.md) |
 | Tipi e uguaglianza | [Scalari e strutture](tipi.md), [varianti](varianti.md) e [intervalli dipendenti](grammatica.md#intervalli-dipendenti) |
 | Dominio, misura, esito e lemmi | [Contratti](contratti.md), [ricorsione](ricorsione.md) e [liste e alberi](alberi.md) |
 | Proprietà, inizializzazione e durata | [Memoria locale](memoria.md), [viste](viste.md) e [letture e scritture](grammatica.md#spazi-e-prestiti-locali) |

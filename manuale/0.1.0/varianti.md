@@ -56,6 +56,27 @@ La seconda garanzia respinge proprio il sensore spento. Eliminando invece
 l’intero ramo il compilatore segnala che manca il caso `Spento` prima
 di verificare le garanzie.
 
+### Quanti casi si possono costruire?
+
+**Proposta R1.** Racchiudi la rappresentazione nella
+[dichiarazione nominale](tipologia.md). Prova a sostituire a `T` una
+tipologia priva di elementi nella seguente definizione.
+
+```text
+tipologia Vuoto { variante {} }
+tipologia Opzione[T] { variante { Nessuno, Qualcuno(T) } }
+```
+
+Le etichette di `Opzione[Vuoto]` sono due. Solo
+`Opzione[Vuoto].Nessuno` fornisce un elemento perché il secondo
+costruttore richiederebbe un dato di `Vuoto`. La copertura dell’esame
+conta entrambe le alternative dichiarate. Nel ramo di `Qualcuno` il
+dato legato avrebbe tipo `Vuoto`, quindi quel ramo è irraggiungibile.
+Su `Vuoto` manca perfino il primo ramo richiesto dalla [grammatica](grammatica.md).
+Per escludere un percorso che produrrebbe un dato di questo tipo, dimostrane
+l’impossibilità. Con `Opzione[Logico]` il secondo caso ammette due dati e il totale
+sale a tre. Confronta le [leggi della libreria](libreria.md).
+
 ## Leggere una riga di dati
 
 Conta i casi da zero nell’ordine della dichiarazione. Dopo l’indice

@@ -116,6 +116,17 @@ Per capire quali regole puoi già provare e quali richiedono ipotesi ulteriori,
 consulta le [note all’edizione](edizione.md). Nella [mappa delle regole](specifica.md#come-leggere-una-regola)
 puoi risalire da un esempio alla regola che lo giustifica.
 
+### Se vuoi definire i dati
+
+Come distingui il byte 42 dalla posizione 42 in un archivio di 42
+elementi? Parti da [una dichiarazione di R1](tipologia.md). Costruisci il
+byte, controlla il limite di un indice e osserva che cosa cambia quando
+riservi una cella ancora vuota. Per dare una specifica alle operazioni
+passa poi all’[algebra](algebra.md) e confronta le
+[schede della libreria](libreria.md). Per provare subito il compilatore
+segui gli esempi di [strutture](tipi.md) e [varianti](varianti.md)
+con l’indicazione «Sorgente per talec».
+
 ### Se vuoi scrivere un compilatore
 
 Quando hai finito con `massimo`, prova a contare quanti pezzi rimangono

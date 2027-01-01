@@ -438,24 +438,37 @@ precisare il calcolo.
 
 ## Raffinamenti componibili di R1
 
-**Proposta di revisione.** Nella [grammatica di R1](grammatica.md#grammatica-differenziale-di-r1)
-le produzioni `alias`, `tipo`, `base` e `intervallo` consentono di dichiarare
-una proprietà una volta e richiederla ovunque si costruisca un dato.
-Le righe seguenti sono proposte da leggere insieme.
+**Proposta R1.** Vuoi controllare che una quantità stia in un byte,
+oppure vuoi distinguere un byte da ogni altro dato di pari ampiezza?
+Nel primo caso basta un vincolo sull’intero. Nel secondo occorre anche
+l’identità introdotta da [`tipologia`](tipologia.md). Confronta le prime
+due righe e segui poi l’uso degli intervalli nei campi e nelle alternative.
+In questo esempio il modulo dichiara il proprio `Byte` secondo la
+[specifica della libreria](libreria.md).
 
 ```text
-tipo Byte = Intero64 da 0 a 255
-tipo Naturale = Intero dove x { x >= 0 }
-tipo Indice(n: Naturale) = Naturale dove i { i < n }
-tipo Taglio(n: Naturale) = Naturale dove p { p <= n }
-struttura Batteria { carica: Intero64 da 0 a 100, disponibile: Logico }
-variante Risposta[T] { Valore(T), Guasto(Intero64 da 1 a 9), Assente }
+tipo Ottetto64 = Intero64 da 0 a 255
+tipologia Byte { valore: Intero da 0 a 255 }
+tipo NonNegativo = Intero dove x { x >= 0 }
+tipo Posizione(n: NonNegativo) = NonNegativo dove i { i < n }
+tipo Confine(n: NonNegativo) = NonNegativo dove p { p <= n }
+tipologia Batteria {
+    struttura { carica: Intero64 da 0 a 100, disponibile: Logico }
+}
+tipologia Risposta[T] {
+    variante { Valore(T), Guasto(Intero64 da 1 a 9), Assente }
+}
 ```
 
 **Formazione.** Un alias ha un’unica definizione aciclica. Leggi i parametri
 interi in ordine, controlla il tipo di ogni indice effettivo e sostituiscilo
-evitando la cattura. L’espansione è trasparente. Una struttura con un solo
-campo introduce invece un nome distinto, come [Quota e Costo](#che-cosa-distingue-due-tipi-con-gli-stessi-campi).
+evitando la cattura. L’espansione è trasparente. Se `x` ha tipo `Ottetto64`,
+puoi usarlo come `Intero64`. Se `b` ha tipo `Byte`, scrivi `b.valore` per
+ottenere la componente di base `Intero`. Per costruire il byte da `x` scrivi
+`Byte { valore: estendi(x) }`. La prova dei limiti segue dall’intervallo
+di `x`. Scrivere direttamente `x` dove è atteso un `Byte` fallisce anche
+quando `x` vale 42, come per [Quota e Costo](#che-cosa-distingue-due-tipi-con-gli-stessi-campi).
+
 Un raffinamento conserva base e operazioni. Per una base intera $B$ già
 formata e un vincolo puro e totale $P$ ben formato sotto $x:B$, ottieni
 
@@ -473,20 +486,28 @@ separatamente la relazione con la vista effettiva. Un argomento di tipo
 raffinato mantiene il vincolo in ogni sostituzione. Le istanze composte
 restano invarianti nei propri argomenti, salvo conversione definizionale.
 
-Nella firma privata `leggi(n: Naturale, i: Indice(n))` il nome `n`
+Nella firma privata `leggi(n: NonNegativo, i: Posizione(n))` il nome `n`
 è visibile quando si forma il tipo di `i`. Scambiando i due parametri
 si ottiene un errore sul riferimento a `n` prima di cercare una prova.
-Con `n` pari a zero il tipo `Indice(n)` è ben formato e vuoto. Se
-`n` è invece libero, la coppia (1, 0) testimonia il dominio. La firma
-`leggi(n: Intero da 0 a 0, i: Indice(n))` fallisce invece alla verifica
+Con `n` pari a zero il tipo `Posizione(n)` è ben formato e vuoto. Se
+`n` è libero, la coppia (1, 0) testimonia il dominio. La firma
+`leggi(n: Intero da 0 a 0, i: Posizione(n))` fallisce alla verifica
 del dominio. Per l’estremo superiore di un parametro come `usati` in
 `residuo` è sufficiente il nome `totale` dichiarato alla sua sinistra.
 
+Le [famiglie nominali](dipendenti.md#indice-e-taglio) `Indice(n)` e
+`Taglio(n)` ammettono nel campo `valore` gli stessi interi di `Posizione(n)`
+e `Confine(n)` a parità di lunghezza. Nella versione nominale anche la
+lunghezza è un elemento di `Naturale`. Una funzione che riceve un indice
+richiede il dato costruito con il nome appropriato anche quando la verifica
+dei limiti si riduce alla stessa disuguaglianza.
+
 **Frammento iniziale.** Controlla dopo la risoluzione dei nomi. Nei predicati
-di tipo usa interi matematici con numerali, costanti, nomi interi, opposto,
-somma, sottrazione e prodotti con almeno un fattore costante. Componi
-confronti con le costanti logiche e i connettivi. Per gli argomenti di
-alias usa lo stesso frammento aritmetico di `indice`. Rifiuta con la
+dei raffinamenti con `dove` usa interi matematici con numerali, costanti,
+nomi interi, opposto, somma, sottrazione e prodotti con almeno un fattore
+costante. Componi confronti con le costanti logiche e i connettivi. Per
+gli argomenti di alias usa la [produzione `indice`](grammatica.md#spazi-e-prestiti-locali).
+Rifiuta con la
 posizione del primo nodo escluso prodotti fra variabili, chiamate anche
 ricorsive, letture, quantificatori espliciti e ogni altra operazione.
 Un prodotto fra due interi variabili resta lecito nel corpo sotto gli
@@ -505,9 +526,9 @@ l’origine della richiesta e la destinazione in caso di fallimento.
 
 | Dato R1 | Controllo alla costruzione e alla lettura esterna | Uso o variazione da respingere |
 | --- | --- | --- |
-| `Byte` | 255 appartiene a $I_{64}$ e soddisfa entrambi i limiti | 256 eccede il massimo. La somma di due byte può richiedere un risultato più ampio. |
-| `Naturale` | 0 soddisfa il predicato | −1 lo viola. Il canale deve poter rappresentare interi di precisione arbitraria o dichiarare il proprio limite. |
-| `Indice(n)`, `Taglio(n)` | Sostituisci 0 a $n$. Il taglio 0 soddisfa $0\leq 0$ | L’indice 0 richiederebbe $0<0$. Con $n=1$ è ammesso. |
+| `Ottetto64` | 255 appartiene a $I_{64}$ e soddisfa entrambi i limiti | 256 eccede il massimo. La somma di due byte può richiedere un risultato più ampio. |
+| `NonNegativo` | 0 soddisfa il predicato | −1 lo viola. Il canale deve poter rappresentare interi di precisione arbitraria o dichiarare il proprio limite. |
+| `Posizione(n)`, `Confine(n)` | Sostituisci 0 a $n$. Il confine 0 soddisfa $0\leq 0$ | La posizione 0 richiederebbe $0<0$. Con $n=1$ è ammessa. |
 | `Batteria` | Verifica carica 100 e disponibilità vera, codificata con 1 | Rifiuta 101 anche a batteria indisponibile. Un requisito locale di carica positiva vale solo nella funzione che lo dichiara. |
 | `Risposta[Intero64]` | `Risposta[Intero64].Guasto(1)` produce le parole `1 0 1` | `1 0 0` viola l’intervallo attivo. `2 0 0` rappresenta `Assente`. Rifiuta `2 0 1` per riempimento invalido. |
 
@@ -545,7 +566,7 @@ controllo di sicurezza quando la base è limitata. In R1 `additivo` include
 controlla corpo e contratto con le sole ipotesi dichiarate.
 
 ```text
-struttura Coppia[T, U] { primo: T, secondo: U }
+tipologia Coppia[T, U] { struttura { primo: T, secondo: U } }
 
 funzione scambia[T: confrontabile, U: confrontabile](p: Coppia[T, U]) restituisce Coppia[U, T]
     garantisce { risultato.primo == p.secondo }

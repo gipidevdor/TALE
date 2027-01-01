@@ -74,6 +74,14 @@ li tratta sempre come letterali. In un file da tradurre cambia per esempio
 `vero: Intero` in `segnale: Intero64` e sostituisci i riferimenti a quel
 parametro. Mantieni `vero` nei punti in cui indicava il valore logico.
 
+Nella stessa revisione `tipologia` è riservata. In
+`tipologia Byte { valore: Intero da 0 a 255 }` il lettore riconosce
+la parola di dichiarazione, poi il nome `Byte` e il campo `valore`.
+Anche `Naturale` e `Indice` sono nomi della [libreria](libreria.md).
+Si risolvono fra le dichiarazioni visibili. Nella
+[nuova forma](tipologia.md) `struttura` e `variante` specificano la
+rappresentazione fra le graffe di `tipologia`.
+
 ## Numeri e costanti
 
 Scrivi le cifre decimali di seguito, senza separatori. Il compilatore accetta

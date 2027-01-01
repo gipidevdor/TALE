@@ -65,6 +65,33 @@ che ogni scrittura produce un intero tra 0 e 255, anche se la scrittura
 successiva lo sostituisce senza averlo letto. Alza il massimo del requisito
 a 256 per vedere quale ingresso rende impossibile la prima scrittura.
 
+### Che cosa conta la capienza
+
+**Estensione proposta per R1.** Confronta `spazio(1)` con
+`spazio[Byte](1)`. Il primo conta byte. Il secondo riserva una posizione
+per un elemento della [tipologia](tipologia.md) `Byte`. Il numero di byte
+fisici dipende dalla rappresentazione scelta per la destinazione.
+
+```text
+sia dati = spazio[Byte](1)
+scrivi dati[0] = Byte { valore: 42 }
+dati[0]
+```
+
+La prima riga riserva un posto per un elemento della tipologia `Byte`.
+La seconda costruisce l’elemento e inizializza la posizione. La terza legge
+un `Byte`. Se ometti la scrittura manca l’inizializzazione. Se scrivi 256
+fallisce la costruzione del dato. Se leggi `dati[1]` violi il limite.
+Le tre verifiche riguardano rispettivamente lo stato, il contratto della
+tipologia e la capacità del blocco. Un legame come `sia b = dati[0]`
+denomina il valore letto e lascia al compilatore la scelta di dove tenerlo.
+
+Per `spazio[T](n)` occorre una rappresentazione memorizzabile di `T` con
+dimensione e allineamento definiti. Anche quando si conoscono entrambi,
+riservare un posto non fornisce alcun testimone per il tipo. Con `Vuoto`
+manca ogni possibile dato iniziale. Il [diritto di accesso](permessi.md)
+e la validità dell’elemento rimangono obblighi distinti.
+
 ## Copiare un valore o trasferire la proprietà
 
 `sia copia = dati[0]` conserva il valore visibile in quel momento.

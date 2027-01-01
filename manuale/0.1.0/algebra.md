@@ -15,6 +15,120 @@ Seguiremo questa stessa somma nelle [tre firme](#tre-firme-per-il-successivo).
 Vedremo quali ipotesi servono in ciascuna firma e come cambia la dimostrazione
 quando si restringono gli ingressi oppure il risultato.
 
+## L’algebra di una tipologia
+
+Riprendi i sei ripiani [numerati dal 3 all’8](tipologia.md).
+Per descriverli bastano due interi in ordine crescente o uguali. Per
+contarli restituisci un naturale. La firma dell’operazione collega quindi
+due supporti che il compilatore deve distinguere.
+
+**Definizione.** Fissa un insieme $S$ di tipi. Una **firma algebrica**
+assegna a ciascun simbolo di operazione una lista finita di tipi d’ingresso
+e un tipo d’uscita, tutti in $S$. Scriviamo $\omega:(A_1,\ldots,A_k)\to B$.
+L’interpretazione associa a ciascun tipo $A$ il supporto $|A|$ e a ogni
+simbolo puro una funzione
+
+$$
+\omega^{\mathcal A}:D_\omega\longrightarrow |B|,\qquad
+D_\omega\subseteq |A_1|\times\cdots\times |A_k|.
+$$
+
+L’operazione è totale quando il dominio coincide con il prodotto. Altrimenti
+è parziale. Se $k=0$ il prodotto contiene la sola tupla vuota. Una costante
+totale di tipo $B$ seleziona perciò un elemento di $|B|$. Un’espressione
+`Unità {}` fa proprio questa scelta. Per `Vuoto` manca ogni scelta possibile.
+
+**Proposta R1.** La [tipologia](tipologia.md) fornisce l’identità e la
+descrizione dei dati. Il costruttore introduce un elemento, la proiezione
+o l’esame lo osserva, la funzione associata ne calcola un altro. Il contratto
+distingue gli argomenti sui quali deve funzionare e ciò che puoi pretendere
+dal risultato. Un predicato totale di arità $k$ si interpreta come una
+relazione sul prodotto dei loro supporti, oppure come la sua funzione
+caratteristica a valori logici.
+
+Nel caso di `Intervallo`, chiama $I$ l’insieme delle coppie di interi $(a,b)$
+con $a\le b$. Identifica ogni istanza con il proprio modello e usa
+$a$ per il minimo e $b$ per il massimo. Le due operazioni della
+[dichiarazione completa](tipologia.md) danno
+
+$$
+\begin{aligned}
+c &: I\to\mathbb N, & c(a,b)&=b-a+1,\\
+D_s &= \{((a,b),m)\in I\times\mathbb Z\mid m\le b\},&
+s((a,b),m)&=(m,b).
+\end{aligned}
+$$
+
+Qui $c$ è totale su $I$. Per $s$ la coppia restituita appartiene a $I$
+esattamente quando $m\le b$. Per $m,n\le b$ valgono le due leggi
+
+$$
+s(s((a,b),m),n)=s((a,b),n),\qquad
+c(s((a,b),m))=c(a,b)+a-m.
+$$
+
+**Dimostrazione.** Il primo spostamento conserva $b$, dunque la seconda
+chiamata richiede proprio $n\le b$. Entrambi i membri costruiscono $(n,b)$.
+Per la seconda legge, $b-m+1=(b-a+1)+a-m$. L’uguaglianza si calcola in
+$\mathbb Z$ dopo aver proiettato il campo `valore`. Se imponi un risultato naturale alla sottrazione
+prima di sommare $a$, la sola ipotesi $m\le b$ non basta. Con $a=b=m=3$ avresti
+$1-3$ come primo risultato. L’ordine in cui usi una legge cambia gli
+obblighi della sua traduzione.
+
+### Compatibilità delle operazioni
+
+Supponi di poter rappresentare lo stesso elemento in più modi.
+Chiama $\sim$ l’equivalenza componente per componente sugli ingressi e
+$\approx_B$ quella sui risultati. Per pubblicare un’operazione pura $f$
+sulle classi devi provare entrambe le condizioni
+
+$$
+\begin{aligned}
+x\sim y &\ \Longrightarrow\ (x\in D_f\iff y\in D_f),\\
+x\sim y\ \land\ x\in D_f &\ \Longrightarrow\ f(x)\approx_B f(y).
+\end{aligned}
+$$
+
+**Teorema.** Queste condizioni sono necessarie e sufficienti perché esista
+un’unica operazione parziale sulle classi con dominio esattamente l’immagine
+di $D_f$, che su ogni rappresentante abbia lo stesso dominio di definizione
+e il risultato $[f(x)]$ quando definita.
+
+**Dimostrazione.** Per necessità, $x$ e $y$ indicano la stessa classe.
+L’appartenenza al dominio e l’unico risultato dipendono da questa classe.
+Per sufficienza, considera una classe che incontra $D_f$. La prima
+condizione porta tutti i suoi rappresentanti nel dominio. Per la seconda
+l’insieme delle classi dei risultati ha un solo elemento. Associa questo
+elemento alla classe d’ingresso. La definizione assegna a ogni ingresso
+ammesso l’unica uscita richiesta. Non serve scegliere simultaneamente
+un rappresentante per tutte le classi.
+
+Prova prima con l’inverso dei [razionali](libreria.md#razionale). Le coppie
+$(1,2)$ e $(2,4)$ ammettono entrambe l’inverso e producono rispettivamente
+$(2,1)$ e $(4,2)$. Ora cambia soltanto la condizione d’ingresso imponendo
+che il numeratore sia dispari. Il primo rappresentante passa e il secondo
+fallisce. Il requisito ha già perso il suo significato sui razionali,
+anche se la formula del risultato è rimasta la stessa.
+
+### Come verificare una legge in un programma
+
+Fissa le ipotesi $H$ e chiama $D_e$ il dominio di definizione del termine
+$e$, inclusi i calcoli intermedi effettivamente richiesti. Per sostituire
+un termine puro $e$ con $u$ su tutti gli ingressi ammessi dal contratto
+prova che entrambi sono definiti sotto $H$ e che i due risultati sono
+uguali nel tipo di arrivo. Per un’identità di funzioni parziali confronta
+prima i domini sotto $H$, poi i risultati sul dominio comune.
+L’accordo sul solo insieme in cui entrambe le formule riescono lascia
+aperta la possibilità che una delle due permetta più ingressi dell’altra.
+
+Prendi `Byte`. La proiezione nel campo intero seguita dalla ricostruzione
+restituisce il byte iniziale per l’uguaglianza dei campi. Nell’altro verso
+parti da un intero. La costruzione seguita dalla proiezione restituisce
+lo stesso intero sul dominio $0\le x\le255$. Con $x=256$ solo l’identità
+intera resta definita. Questa differenza interessa chi vuole eliminare
+un controllo nel compilatore e chi progetta la
+[conversione di libreria](libreria.md#bit-e-byte).
+
 ## Il tipo puro Intero
 
 Chiamiamo **supporto** di un tipo l’insieme dei suoi valori. Il supporto di

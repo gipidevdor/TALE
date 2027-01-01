@@ -499,6 +499,7 @@ funzione_con_vista parametro_locale condizione_vista corpo_locale uscita_vista
 chiamata_con_vista argomento_locale fonte_vista
 esame_variante uso_predicato semplice alternativa
 tipo_locale contratto nome_parametro caso
+struttura variante membro opzione
 ```
 
 **Lessico R1.** Decodifica UTF-8, riconduci CRLF a LF, normalizza ogni
@@ -507,11 +508,14 @@ Segnala entrambe le posizioni originali di due dichiarazioni coincidenti.
 Il commento `//` termina prima di LF. Aggiungi un LF virtuale alla riga
 finale incompleta. Consuma il fine riga nelle produzioni che lo richiedono,
 altrove trattalo come spazio. Alla [lista di base](lessico.md) aggiungi
-`Intero64`, `tipo`, `dove`, `estendi`, `restringi`, `confrontabile` e
+`Intero64`, `tipo`, `tipologia`, `dove`, `estendi`, `restringi`, `confrontabile` e
 `additivo`. Se un vecchio programma usa una di queste parole come nome,
 rinomina la dichiarazione e tutte le sue occorrenze prima di tradurlo.
 Le parole contestuali valgono come terminali solo nella posizione prevista.
-Riserva `Vista` e `Sequenza` come nomi di tipi predefiniti.
+Riserva `Vista` e `Sequenza` come nomi di tipi predefiniti. Nella posizione
+della rappresentazione, `struttura` e `variante` seguite da due punti
+sono nomi di campo. Seguite da graffe, o da `fino a` nel caso della
+variante, introducono la forma composta.
 
 Leggi a ogni passo l’unità lessicale più lunga. Dunque `confrontabile2`
 forma un unico nome e `<=` è un solo confronto. Conserva il fine riga dopo una direttiva,
@@ -528,7 +532,7 @@ isolato dopo NFC dà errore nella sua posizione originale.
 programma = { direttiva } { costante } { predicato } [ scansione ]
             { dichiarazione } "pubblica" ( funzione | mappa ) { dichiarazione }
 dichiarazione = dichiarazione_tipo | funzione
-dichiarazione_tipo = alias | struttura | variante
+dichiarazione_tipo = alias | dichiarazione_tipologia
 alias = "tipo" nome [ "(" parametro { "," parametro } ")" ] "=" tipo fine_riga
 funzione = "funzione" nome [ variabili ] "(" formale { "," formale } ")"
            "restituisce" destinazione contratto_con_uscita blocco_locale
@@ -539,13 +543,84 @@ blocco_locale = "{" { riga_locale } uscita_locale "}"
 variabili = "[" astratto [ "," astratto ] "]"
 astratto = nome [ ":" ( "confrontabile" | "additivo" ) ]
 tipo = base [ intervallo | "dove" nome "{" espressione "}" ]
-base = tipo_intero | "Logico" | nome [ tipi | "(" indice { "," indice } ")" ]
+base = tipo_intero | "Logico" | applicazione
 estremo = numero_con_segno | nome
 ```
 
+### Come si legge una tipologia
+
+**Proposta R1.** In `tipologia Byte { valore: Intero da 0 a 255 }` i
+due punti introducono il tipo del campo. Sostituisci tutto il campo
+con `struttura {}` e ottieni un prodotto senza campi. Con `variante {}`
+ottieni una somma senza alternative. Togli ora la rappresentazione.
+La dichiarazione che resta, `tipologia Byte {}`, manca della rappresentazione.
+
+```text
+dichiarazione_tipologia = "tipologia" nome [ generici ] [ indici_formali ]
+                          "{" rappresentazione { costante } { predicato }
+                          contratto_esterno { operazione } "}"
+generici = "[" nome [ "," nome ] "]"
+indici_formali = "(" parametro { "," parametro } ")"
+parametro = nome ":" riferimento
+rappresentazione = campo | prodotto_nominale | somma_nominale
+campo = nome ":" riferimento
+prodotto_nominale = "struttura" "{" [ campo { "," campo } ] "}"
+somma_nominale = "variante" [ "fino" "a" numero ] "{" [ alternativa { "," alternativa } ] "}"
+alternativa = nome [ "(" riferimento ")" ]
+riferimento = tipo_intero [ intervallo ] | "Logico" | applicazione
+applicazione = nome [ argomenti ] [ indici_effettivi ]
+argomenti = "[" riferimento [ "," riferimento ] "]"
+indici_effettivi = "(" indice_effettivo { "," indice_effettivo } ")"
+indice_effettivo = indice | "+" numero
+contratto_esterno = { requisito } { garanzia } { passo_di_prova }
+operazione = "funzione" nome [ generici ] "(" parametro { "," parametro } ")"
+             "restituisce" riferimento contratto_con_uscita blocco
+```
+
+Per ogni nuova [tipologia](tipologia.md) usa un solo nome esterno.
+Partendo dalla specifica 0.1.0, per `struttura Punto { x: Intero, y: Intero }` scrivi
+`tipologia Punto { struttura { x: Intero, y: Intero } }`. Sposta gli
+eventuali parametri generici dopo il nome e conserva la capienza subito
+dopo `variante`. Una variante vuota esclude la capienza. Le virgole
+separano i campi o le alternative. Un contratto segue la rappresentazione
+senza virgola, anche se comincia sulla stessa riga. Una costante interna
+conserva il proprio fine riga. I tre scalari primitivi si leggono prima
+dei nomi liberi. Un [alias](tipi.md#raffinamenti-componibili-di-r1) con
+`tipo` abbrevia un tipo esistente e conserva la sua identità.
+
+In `Vettore[Byte](3)` risolvi prima la famiglia, poi il tipo `Byte`
+e infine la lunghezza 3. Confronta le due arità separatamente. Una lista
+di lunghezza zero si omette. Un parametro di tipo si usa senza argomenti.
+Dopo aver risolto il nome scegli il dominio sintattico degli indici.
+
+- Per una famiglia nominale restringi ogni `indice_effettivo` alla produzione
+  `estremo`. Ammetti un numerale con segno facoltativo, una costante o un
+  parametro di valore già visibile. Per esempio `Indice(+3)` è ben formato,
+  `Indice(1 + 2)` richiede prima di dare un nome alla lunghezza.
+- Per un [alias indicizzato](tipi.md#raffinamenti-componibili-di-r1)
+  esigi invece la produzione `indice`, con i vincoli del suo frammento
+  aritmetico. In questa posizione `1 + 2` è lecito e `+3` è escluso.
+
+Per gli indici formali ammetti interi, loro raffinamenti e tipologie con
+il solo campo intero `valore`, eventualmente vincolato. Se il parametro
+è `n: Naturale`, in `Indice(3)` costruisci l’indice formale con
+`Naturale { valore: 3 }`. Lo stesso vale per una costante intera nella
+posizione dell’indice. Verifica prima tutti i vincoli, poi sostituisci.
+Nel corpo `n.valore` proietta la componente intera. Un parametro effettivo
+già nominale deve avere l’identità richiesta. La costruzione implicita è
+limitata ai numerali e alle costanti usati come indici.
+
+Per specificare in un campo un vincolo `dove` usa un alias. La forma
+diretta di `riferimento` consente un intervallo soltanto dopo una base
+intera.
+
+### Firme di modulo e operazioni associate
+
 La produzione `dipendenza` eredita la nuova `funzione`. Per ogni firma
-ordinaria senza intervallo di ritorno, dopo l’espansione degli alias,
-esigi almeno una garanzia esplicita. Un intervallo genera la sua garanzia.
+ordinaria di modulo senza intervallo di ritorno dopo l’espansione degli
+alias esigi almeno una garanzia esplicita. Per `operazione` esigi la
+garanzia salvo che il risultato riporti direttamente l’intervallo dopo
+la base intera. Un intervallo genera la sua garanzia.
 Un raffinamento `dove` si controlla sempre e da solo richiede ancora una
 garanzia esplicita. Le private con viste possono omettere le clausole,
 ammettono solo requisiti e garanzie e usano basi intere eventualmente
@@ -568,14 +643,24 @@ una chiamata che la restituisce oppure un prestito diretto. Per esempio
 primario = numero | nome | "risultato" | "vero" | "falso"
          | "(" espressione ")" | "-" atomo | "non" relazione
          | scelta | esame | ripetizione | costruzione | chiamata | lettura
-         | conversione | caso_tipato
+         | conversione | caso_qualificato | chiamata_associata
 conversione = ( "estendi" | "restringi" ) "(" espressione ")"
-caso_tipato = nome [ tipi ] "." nome "(" espressione ")" | nome tipi "." nome
+costruzione = applicazione "{" [ dato { "," dato } ] "}"
+caso_qualificato = applicazione "." nome [ "(" espressione ")" ]
+chiamata_associata = applicazione "." nome [ argomenti ]
+                     "(" espressione { "," espressione } ")"
 esame = "esamina" espressione "{" ramo { ramo } [ "altrimenti" blocco ] "}"
 ramo = "caso" ( "-" numero | numero | nome [ "(" nome ")" ] ) blocco
-origine_locale = "spazio" "(" quantita ")" | "sposta" nome | prestito
+origine_locale = "spazio" "(" quantita ")" | spazio_indicizzato | "sposta" nome | prestito
+spazio_indicizzato = "spazio" "[" riferimento "]" "(" quantita ")"
 scelta = "se" espressione blocco_locale "altrimenti" ( blocco_locale | scelta )
 ```
+
+La produzione `spazio_indicizzato` appartiene alla proposta separata
+sulla [memoria per elementi](tipologia.md). Se il profilo la esclude,
+rimuovi quel ramo da `origine_locale` e la sua produzione. Per esempio
+`spazio[Byte](1)` riserva una posizione, `spazio(1)` riserva un byte.
+In entrambe le forme occorre inizializzare la posizione prima di leggerla.
 
 **Risoluzione dei conflitti.** In R1 classifica ciascun uso una volta.
 Al primo passaggio raccogli i nomi delle dichiarazioni di modulo e il
@@ -597,7 +682,8 @@ spento, prima della dimostrazione dei vincoli.
    argomenti semplici della [regola originale](#espressioni-e-precedenze)),
    privata con vista e funzione ordinaria. Un legame con chiamata riceve
    il tipo dell’uscita.
-   Per `sia x = spazio(3)` riserva `spazio` alla risorsa in questa posizione.
+   Dopo `sia x =` riserva `spazio` seguito da tonde o quadre alla risorsa.
+   Una quadra con l’estensione disattivata dà errore in quella posizione.
    `osserva` e `modifica` seguiti da un nome iniziano un prestito, `sposta`
    introduce il trasferimento. Classifica il valore finale con le stesse
    regole. Per `sia x = f(d)` crea un legame anche se `f` restituisce una
@@ -608,17 +694,31 @@ spento, prima della dimostrazione dei vincoli.
 2. Risolvi il nome iniziale prima di consumare il suffisso. Una vista
    o un proprietario seguiti da `[i]` richiedono un indice. Una funzione
    generica seguita da `[T]` richiede tipi e poi la chiamata.
-   `T.c` con testa variante denota
-   il costruttore privo di dato, rappresentato dalla stessa produzione
-   `atomo` con proiezione e risolto come costruttore. Per `T[A].c` serve
-   la seconda forma di `caso_tipato`. Con un dato usa la prima forma, vietando
-   le parentesi vuote. Dopo un valore il punto seleziona sempre un campo.
-   Le graffe dopo un nome di struttura aprono la costruzione. Dopo una
-   guardia o il soggetto di un esame aprono invece il blocco se il nome
-   denota un valore. Evita collisioni fra nomi di tipi e di valori.
+   Con testa di famiglia, le quadre forniscono gli argomenti di tipo e le
+   tonde gli indici. In `Indice(3) { valore: 2 }` il 3 appartiene al tipo.
+   Le graffe aprono la costruzione con tutti e soli i campi dichiarati,
+   ciascuno una volta. Con zero campi scrivi ancora le graffe.
+   Per `T.c` cerca `c` nella dichiarazione di `T`. Se è un’alternativa,
+   esigi le tonde con un’espressione esattamente quando il caso porta
+   un dato. Se è una funzione, esigi la chiamata e controlla gli argomenti
+   espliciti. Un’operazione e un’alternativa della stessa tipologia
+   devono avere nomi diversi.
+   In `Opzione[Byte].Nessuno` usa quindi `caso_qualificato`. In
+   `Intervallo.cardinalità(i)` usa `chiamata_associata`. Invece in
+   `f(i).valore`, con `f` funzione, seleziona un campo del risultato
+   della chiamata. Il punto dopo un valore proietta sempre un campo.
+   Dopo la guardia o il soggetto di un esame le graffe aprono il blocco
+   se il nome denota un valore. Quando il nome denota una tipologia,
+   consuma prima la costruzione intera. Per esempio, leggi
+   `se Byte { valore: 1 }.valore == 1 {`. La coppia di graffe delimita
+   il dato. La graffa successiva apre il ramo.
+   Rifiuta le collisioni fra nomi di tipi e di valori.
 3. Il tipo del soggetto seleziona i casi. Su interi esigi costanti distinte
    e `altrimenti`. Su varianti esigi tutti i casi una volta, con il dato
    previsto e senza `altrimenti`. In entrambi i casi controlla tutti i rami.
+   Occorre almeno un ramo. Per una variante vuota prova l’impossibilità
+   del percorso. La scrittura `esamina v {}` è esclusa anche se conosci
+   il tipo atteso del risultato.
 4. Applica la priorità più alta alla proiezione, poi al meno prefisso,
    al prodotto, alla somma, ai confronti, a `non`, `e`, `o`, `implica`.
    Dopo `-` consuma il solo atomo con tutte le proiezioni. Dopo `non`
@@ -652,18 +752,44 @@ e si risolvono in base al tipo del proprietario. In `caso Guasto(c)`
 la variante dichiara `Guasto` e il ramo introduce `c`. In `caso scarto`
 con soggetto intero, `scarto` deve essere una costante del file.
 
-**Moduli.** Una sola funzione pubblica concreta per file. Le firme private
+**Nomi interni.** Leggi i parametri della tipologia da sinistra a
+destra, poi la rappresentazione. Rifiuta ripetizioni nello stesso gruppo
+di campi o di alternative. Nella variante riserva `valore` all’elemento
+completo durante il contratto esterno. Rifiuta collisioni con un parametro
+di famiglia o un nome visibile nello stesso contratto. In un prodotto
+`valore` resta un possibile nome di campo. Costanti e predicati interni diventano visibili
+alle dichiarazioni successive del corpo. Un predicato interno vede anche
+i parametri della famiglia
+e lega esplicitamente i propri argomenti. Il contratto esterno vede i campi, oppure `valore`
+per la variante completa. In una funzione associata accedi agli elementi
+tramite parametri espliciti. I nomi dei campi restano proiezioni.
+Limita `risultato` alle garanzie e alle prove della singola funzione e
+`diminuisce` al suo contratto. Raccogli insieme le firme delle operazioni
+prima di controllarne i corpi. Per la validità dei contratti e le prove
+vedi [la dichiarazione di una tipologia](tipologia.md).
+
+Con `Famiglia[A](n).f[B](x)` controlla separatamente i parametri
+di `Famiglia` e quelli di `f`. Fornisci tutti gli argomenti di tipo di
+ciascun gruppo dichiarato. Per `f` con un parametro di tipo rifiuta
+`Famiglia[A](n).f(x)` anche se il tipo di `x` determina un’unica soluzione.
+Se l’operazione è priva di parametri generici ometti le sue quadre.
+Un’alternativa priva di dato si scrive senza tonde, una funzione associata
+richiede almeno un argomento.
+
+**Moduli.** Una sola funzione pubblica concreta per file. Le operazioni
+associate appartengono alla rispettiva tipologia. Completa il programma
+con un ingresso pubblico, come nella [funzione `conta`](tipologia.md). Le firme private
 sono visibili nell’intero file, compresi gruppi ricorsivi provati insieme.
-Un parametro diventa visibile dopo la formazione del proprio tipo, fino
-alla fine della funzione. I parametri di tipo valgono per la dichiarazione
+Un parametro di funzione diventa visibile dopo la formazione del proprio
+tipo, fino alla fine della funzione. I parametri di tipo valgono per la dichiarazione
 che li introduce. Gli alias possono richiamare altri alias purché il grafo
-delle espansioni sia aciclico. Un predicato può usare solo costanti, i
-propri parametri, legami locali e predicati precedenti nello stesso file.
+delle espansioni sia aciclico. Un predicato di modulo può usare solo
+costanti, i propri parametri, legami locali e predicati precedenti nello stesso file.
 Un legame entra nel contesto dopo il fine riga e termina alla chiusura del
 blocco. Il nome di ramo resta locale. `risultato` è visibile nelle garanzie
-e nei passi di prova. Costanti e predicati precedono le dichiarazioni.
-Una costante deve appartenere alla sua base. Il predicato esprime una
-condizione logica pura senza ricorsione. Una dipendenza esporta la sola
+e nei passi di prova. Costanti e predicati di modulo precedono le dichiarazioni.
+Una costante deve appartenere alla sua base. Il predicato è puro, logico
+e privo di ricorsione. Una dipendenza esporta la sola
 funzione omonima con firma scalare chiusa e contratto completo. Sono esclusi
 tipi dichiarati, alias, firme generiche, viste e ulteriori importazioni
 nella dipendenza. Valgono i [limiti di caricamento](funzioni.md) correnti.
@@ -681,11 +807,12 @@ richiede invece di verificare di nuovo i suoi chiamanti.
 `funzione identita(x: Intero64) restituisce Intero64 garantisce { risultato == x } { x }`
 ammette sia `funzione_scalare` sia `funzione_tipata` nella 0.1.0. In R1
 segue solo `funzione` e il corpo è il riferimento al parametro intero.
-Aggiungi in testa `struttura Punto { ascissa: Intero64 }`. L’unico nome
+Aggiungi in testa `tipologia Punto { struttura { ascissa: Intero64 } }`. L’unico nome
 nuovo non ricorre nella funzione, quindi risoluzione, tipi e obblighi della
 funzione coincidono. Invece in `talec` la presenza del composto seleziona
 un altro lettore per tutto il modulo. Per osservare la differenza usa
-`Intero` e aggiungi `da 0 a 9` al parametro prima di inserire la struttura.
+`Intero` e aggiungi `da 0 a 9` al parametro. Nella 0.1.0 ometti l’involucro
+`tipologia Punto { … }` e scrivi il nome dopo `struttura`.
 
 **Comportamento osservato.** In una cartella temporanea salva il sorgente
 seguente in `identita.tale`. Esegui dalla radice `./talec PERCORSO/identita.tale --verifica`
@@ -710,8 +837,8 @@ il comando verifica entrambe le versioni. Il limite viene dal
 i nomi letti a destra delle produzioni già raggiunte. I terminali e le
 descrizioni lessicali sono foglie. Il controllo dei riferimenti conclude
 quando l’insieme smette di crescere. Il controllo eseguito sulle dipendenze
-delle regole raggiunge tutte le 105 produzioni originarie e tutte le 92
-produzioni di R1. Una produzione mancante o irraggiungibile
+delle regole raggiunge le 105 produzioni originarie, le 104 di R1 e
+le 105 di R1 con memoria per elementi. Una produzione mancante o irraggiungibile
 invalida la composizione. Il controllo dei conflitti sopra riguarda le forme
 elencate. Rimane da provare l’unicità per tutte le combinazioni di profili
 mediante un lettore R1 e il confronto degli alberi risolti.
@@ -757,11 +884,25 @@ regole = produzioni(re.findall(r"```ebnf\n(.*?)\n```", base, re.S))
 print(visita(regole))
 for nome in blocchi[0].split():
     del regole[nome]
-regole.update(produzioni([b for b in blocchi[1:] if "=" in b]))
+modifiche = produzioni(blocchi[1:])
+sostituite = {
+    "programma", "dichiarazione", "dichiarazione_tipo", "funzione",
+    "blocco_locale", "variabili", "parametro", "tipo", "estremo", "primario",
+    "costruzione", "esame", "ramo", "origine_locale", "scelta",
+}
+assert modifiche.keys() & regole.keys() == sostituite
+regole.update(modifiche)
+senza_spazi_tipati = regole.copy()
+del senza_spazi_tipati["spazio_indicizzato"]
+senza_spazi_tipati["origine_locale"] = regole["origine_locale"] - {"spazio_indicizzato"}
+print(visita(senza_spazi_tipati))
 print(visita(regole))
 ```
 
-Le righe attese sono `105` e `92`. Per mettere alla prova il controllo
+Le tre righe attese sono `105`, `104` e `105`. Il programma controlla anche
+che una nuova produzione per una tipologia non sostituisca per sbaglio una
+regola delle espressioni. Per esempio, chiamare `somma` la produzione
+`somma_nominale` cancellerebbe l’addizione. Per mettere alla prova il controllo
 cambia `conversione` in `conversone` soltanto dove la regola di
 `primario` la richiama. Lavora su una copia della grammatica e indica
 il suo percorso all’inizio del programma. La visita cerca

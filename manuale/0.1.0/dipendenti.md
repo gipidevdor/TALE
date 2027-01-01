@@ -55,6 +55,17 @@ intero precedente. I due vincoli hanno anche effetti diversi sul dominio.
 Quando la firma ammette come lunghezza solo zero, il taglio 0 è ammesso. Aggiungendo
 la richiesta di lettura non resta alcuna coppia.
 
+**Proposta R1.** In [una famiglia nominale](tipologia.md) la lunghezza
+`n` ha tipo `Naturale`. I vincoli usano quindi `n.valore` come estremo.
+Confronta `Indice(3) { valore: 2 }` e `Taglio(3) { valore: 2 }`.
+Entrambe le costruzioni soddisfano i rispettivi vincoli. Per passare da
+un indice `i` al taglio corrispondente scrivi `Taglio(3) { valore: i.valore }`
+sotto l’ipotesi `i: Indice(3)`. Ponendo $k$ uguale a `i.valore`,
+la prova segue da $0\le k<3$, che implica $0\le k\le 3$.
+Nel verso opposto serve escludere l’estremo finale. Il taglio 3 confuta la
+conversione incondizionata. Confronta lo stesso calcolo sugli
+[alias trasparenti](tipi.md#raffinamenti-componibili-di-r1).
+
 ## Tre regole per i raffinamenti disponibili
 
 Fissa la [base numerica della firma](specifica.md#valori-e-rappresentazioni-nella-0-1-0).

@@ -207,12 +207,12 @@ requisiti. La seconda si chiama nel corpo e deve mantenere la sua promessa.
 
 ### Forme proposte per i prossimi programmi
 
-Le righe della tabella sono ipotesi per edizioni successive. R1 propone
-una sintassi precisa per [`Indice(n)`](tipi.md#raffinamenti-componibili-di-r1)
-e per [due vincoli sui parametri generici](tipi.md#generici-di-r1).
+La tabella raccoglie proposte per edizioni successive. R1 precisa già
+la sintassi di [`Indice(n)`](tipologia.md)
+e di [due vincoli sui parametri generici](tipi.md#generici-di-r1).
 Tratti, cicli e concorrenza rimangono temi aperti.
 La [grammatica dell’edizione](grammatica.md) definisce che cosa puoi già
-scrivere. Per esempio, confronta l’ipotesi `Indice(n)` con gli
+scrivere. Per esempio, confronta la famiglia nominale `Indice(n)` con gli
 [intervalli dipendenti](grammatica.md#intervalli-dipendenti) già disponibili
 e i prestiti di testo con le [viste sui byte](viste.md).
 
@@ -220,7 +220,7 @@ e i prestiti di testo con le [viste sui byte](viste.md).
 | --- | --- | --- |
 | Nomi qualificati | `modulo Lettura` e `usa Lettura.cifra` | Distinguere due funzioni omonime in moduli diversi. |
 | Tratti | `tratto Ordinabile { funzione precede(a: Sé, b: Sé) restituisce Logico }` | Richiedere un’implementazione univoca per ogni tipo usato con il vincolo `T: Ordinabile`. |
-| Tipi dipendenti | `funzione leggi(n: Naturale, i: Indice(n)) restituisce Intero` | Ammettere il valore 2 per `n == 3` ed escluderlo per `n == 2`. |
+| Tipi dipendenti | `funzione leggi(n: Naturale, i: Indice(n)) restituisce Intero` | Costruire `Indice(3) { valore: 2 }` e respingere `Indice(2) { valore: 2 }`. |
 | Prestiti | `testo: prestito di Testo` e `testo: prestito esclusivo di Testo` | Ammettere più lettori e impedire una scrittura durante la lettura. |
 | Cicli | `mentre i < n conserva { i >= 0 e i <= n } diminuisce { n - i } { i = i + 1 }` | Verificare l’invariante all’ingresso e dopo ogni passo, e la discesa della misura naturale. |
 | Prove nominate | `lemma passo(n: Intero) dimostra { n < n + 1 }` | Ammettere il riuso solo dopo avere controllato la derivazione sugli interi matematici. |

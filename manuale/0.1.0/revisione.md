@@ -36,7 +36,7 @@ notazione.
 | $\Downarrow,\to$ | Valutazione fino all’esito e singolo passo del calcolo. |
 
 Le regole del linguaggio fanno parte del manuale. Per ricostruire R1
-parti dalla [specifica](specifica.md) e
+parti dalla [specifica](specifica.md), forma le [tipologie](tipologia.md) e
 applica le [modifiche alla grammatica](grammatica.md#grammatica-differenziale-di-r1)
 con le [regole delle basi](algebra.md#conversioni-esplicite-in-r1) e dei
 [raffinamenti](tipi.md#raffinamenti-componibili-di-r1). Per giustificare la formazione dei termini, segui
@@ -291,7 +291,7 @@ sul profilo di `talec` dalle previsioni per R1.
 | --- | --- | --- | --- |
 | A · [Nomi](grammatica.md#intervalli-dipendenti) | `usati` dopo `totale`, poi inverti le dichiarazioni conservando il vincolo | L’estremo deve essere in $\Gamma$. | Osservato con `--verifica` nel [caso anticipa](specifica.md#dalla-firma-ai-dati). Il lettore respinge l’uso anticipato del nome. |
 | B · [Aritmetica](algebra.md#conversioni-esplicite-in-r1) | $x=2^{63}-1$, estendi prima o dopo la somma | Ogni operazione deve essere definita sulla propria base. | In R1 si attende $2^{63}$ o il rifiuto. [Due versioni di ritorno](edizione.md#come-migrare-i-sorgenti) distinguono i contesti. |
-| C · [Grammatica](grammatica.md#grammatica-differenziale-di-r1) | Identità con e senza `struttura Punto { ascissa: Intero }` | Un solo albero tipato a parità di nomi liberi. | Osservata l’accettazione in entrambi i casi. R1 richiede anche il confronto degli alberi. |
+| C · [Grammatica](grammatica.md#grammatica-differenziale-di-r1) | Identità con e senza `struttura Punto { ascissa: Intero }` | Un solo albero tipato a parità di nomi liberi. | Osservata l’accettazione in entrambi i casi. In R1 [traduci anche le firme](grammatica.md) e confronta gli alberi con e senza `tipologia Punto { struttura { ascissa: Intero64 } }`. |
 | D · [Scelta](specifica.md#controllare-anche-il-ramo-escluso) | Nel ramo escluso somma uno al massimo. Poi cambia la guardia. Infine ripristinala e sostituisci la somma con `falso`. | Entrambi i rami hanno lo stesso tipo. Solo quello scelto deve calcolare la somma. | Osservati nell’ordine successo, superamento del limite, errore di tipo. |
 | E · [Intervalli](dipendenti.md) | $0\le i<n$ con $n=0$, poi $0\le i\le n$ | Il primo insieme è vuoto, il secondo contiene 0. | In [residuo](../../esempi/residuo.tale) porta il minimo di `usati` a 101. Osservato il rifiuto per dominio vuoto. |
 | F · [Nomi dei tipi](tipi.md) | Costruisci un `Costo` dal campo di una `Quota`, poi restituisci direttamente `q` | La dichiarazione determina l’identità nominale. | [Esempi dei tipi](tipi.md#che-cosa-distingue-due-tipi-con-gli-stessi-campi) e [controlli](../../prove/test_tipi.py). |
@@ -302,6 +302,97 @@ sul profilo di `talec` dalle previsioni per R1.
 | M · [Nucleo](prove.md) | [Prova di residuo](../../esempi/residuo.prova), peso azzerato, `esempi/esito.tale` | Il profilo stabilisce quali passi il nucleo può ricostruire. | La prova integra passa. Il peso alterato lascia un termine libero. La variante esce dal profilo. |
 | N · [Ricorsione](ricorsione.md) | [Trasferisci](../../esempi/trasferisci.tale) su `2 7`, poi misura costante | L’origine scende da 2 a 1 a 0. Una misura costante impedisce di giustificare la chiamata. | Osservati 9 e il rifiuto della misura costante. [Prova della misura](../../prove/test_ricorsione.py). |
 | O · [Traduzione](catena.md) | `5 2`, poi aggiungi `5 6` | L’osservazione comprende anche l’assenza di risultati parziali. | [Confronto eseguito](#dal-sorgente-al-processo) e [istruzioni alterate](../../prove/test_riscontro.py). |
+
+### Dalla tipologia alle operazioni
+
+**Criteri di conformità R1.** Scegli una riga e prepara un modulo
+con le [dichiarazioni](tipologia.md) necessarie. Conserva l’albero,
+i nomi risolti, il dominio e gli obblighi residui. Se il lettore
+scarta tutte le istanze sulla prima parola, registra l’assenza del costrutto
+nel profilo provato. Per verificare una regola successiva serve una lettura
+riuscita sino a quella regola.
+
+| Fase | Caso ammesso | Variazione ed esito atteso |
+| --- | --- | --- |
+| Lettura | `tipologia Unità { struttura {} }` | Togli `struttura {}`. Manca la rappresentazione. |
+| Identità | Costruisci un `Byte` con il campo intero di un altro prodotto. | Passa direttamente il prodotto. Il tipo nominale è diverso. |
+| Formazione | `Indice(0)` è ben formato. | `Indice(-1)` viola il dominio del parametro. |
+| Costruzione | `Taglio(0) { valore: 0 }` | La costruzione `Indice(0) { valore: 0 }` richiede $0<0$. |
+| Generalità | Dall’ordine degli estremi deduci che la differenza è non negativa. | Sostituisci `>=` con `>` nella garanzia esterna. La coppia (3,3) la confuta. |
+| Chiamata | Su $[3,8]$ puoi spostare il minimo a 8. | A 9 fallisce la precondizione della funzione. |
+| Ritorno | Per $[3,3]$ la cardinalità è uno. | Ometti `+ 1` nel corpo. Il naturale zero è valido e viola la garanzia. |
+| Memoria per elementi | Leggi 42 dopo la scrittura in `spazio[Byte](1)`. | Togli la scrittura. La posizione è viva e priva di elemento. |
+
+Esegui il seguente modello Python dalla radice con gli `assert` attivi.
+Per gli intervalli esplora una finestra intorno allo zero e poi il confine
+della parola con segno. Per [`Opzione[Byte]`](tipologia.md) prova tutti
+i codici di nove bit. La codifica del modello usa 0 per l’assenza e
+$x+1$ per il byte $x$. L’assenza si decodifica in `None`.
+
+```python
+def cardinalità(a, b):
+    assert a <= b
+    return b - a + 1
+
+def sposta(estremi, minimo):
+    a, b = estremi
+    assert a <= b and minimo <= b
+    return minimo, b
+
+def indice(i, n):
+    return 0 <= i < n
+
+def taglio(i, n):
+    return 0 <= i <= n
+
+def byte(x):
+    return 0 <= x <= 255
+
+def decodifica(codice):
+    if codice == 0:
+        return None
+    if byte(codice - 1):
+        return codice - 1
+    raise ValueError(codice)
+
+assert [x for x in range(-1, 257) if byte(x)] == list(range(256))
+codici = {0} | {1 + x for x in range(256)}
+assert decodifica(0) is None
+for x in range(256):
+    assert decodifica(x + 1) == x
+for codice in range(257, 512):
+    try:
+        decodifica(codice)
+    except ValueError as errore:
+        assert errore.args == (codice,)
+    else:
+        raise AssertionError(codice)
+assert len(codici) == 257 and max(codici).bit_length() == 9
+for n in range(11):
+    posizioni = range(-1, n + 2)
+    assert sum(indice(i, n) for i in posizioni) == n
+    assert sum(taglio(i, n) for i in posizioni) == n + 1
+    assert taglio(n, n) and not indice(n, n)
+
+casi = 0
+for b in range(-4, 5):
+    for a in range(-4, b + 1):
+        assert cardinalità(a, b) == len(range(a, b + 1))
+        for m in range(-4, b + 1):
+            nuovo = sposta((a, b), m)
+            assert cardinalità(*nuovo) == cardinalità(a, b) + a - m
+            for n in range(-4, b + 1):
+                assert sposta(nuovo, n) == sposta((a, b), n)
+                casi += 1
+assert casi == 2025
+assert cardinalità(0, 2**63 - 1) == 2**63
+```
+
+Il totale di 2 025 confronti fra composizioni si ottiene sommando i cubi da 1 a 9. Per ciascun massimo
+hai lo stesso numero di scelte indipendenti per il minimo e per i due
+spostamenti. Se sostituisci `<=` con `<` nel requisito del taglio,
+già il caso zero smentisce il conteggio. Se togli l’unità nel calcolo
+della cardinalità, il primo intervallo ha un solo elemento e dà zero.
 
 ### Come cambiare una sola premessa
 

@@ -74,6 +74,17 @@ La **base** $B$ fissa il supporto $S_B$ e le operazioni con i rispettivi
 domini. Per i tipi nominali si conserva anche l’identità della dichiarazione.
 Per le viste si controllano inoltre effetti, permessi e durate.
 
+Una [tipologia](tipologia.md) introduce un tipo nominale o una famiglia
+di tipi nominali. Un **elemento** è un valore di un’istanza ben formata.
+Fissata un’istanza
+$T$, siano $R_T$ i dati validi e $\approx_T$ l’equivalenza fra questi dati.
+Il supporto astratto si identifica con $R_T/{\approx_T}$, mantenendo
+l’identità di $T$. Un’operazione pura sui rappresentanti induce una funzione
+parziale sugli elementi se, per ingressi equivalenti, è definita su entrambi
+o su nessuno e nel primo caso produce risultati equivalenti. Infatti, la
+prima condizione rende il dominio indipendente dalla scelta del rappresentante
+e la seconda rende unica la classe del risultato.
+
 Una **rappresentazione** per una piattaforma o un canale sceglie un insieme
 di codici validi $V$, una codifica totale sui valori rappresentabili e
 una decodifica definita esattamente su $V$. Chiediamo
@@ -180,7 +191,11 @@ anche che ogni esecuzione termini con un valore ammesso.
 gli alias trasparenti aciclici, rinomina coerentemente i nomi legati e
 valuta le somme, le differenze e i prodotti fra interi che compaiono
 negli estremi e che non contengono variabili libere. Usa gli interi
-matematici. Le due forme ottenute devono coincidere in ogni nodo, inclusi
+matematici. Per una famiglia [elabora gli indici](tipologia.md) prima
+del confronto. Sostituisci le costanti, costruisci i parametri nominali
+dai numerali e dalle costanti intere ammesse, poi confronta i valori
+così ottenuti. Un indice libero conserva il proprio legame.
+Le due forme ottenute devono coincidere in ogni nodo, inclusi
 i riferimenti alle dichiarazioni nominali. In questo frammento la procedura
 termina perché il grafo delle espansioni è finito e aciclico e ogni calcolo
 elimina un nodo di operazione.
