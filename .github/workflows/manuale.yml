@@ -1,0 +1,51 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Manuale di TALE
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'manuale/**'
+      - '.github/workflows/manuale.yml'
+      - 'docs/identita/logo.svg'
+      - 'docs/identita/favicon.svg'
+      - 'LICENSE'
+      - 'NOTICE'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manuale-pages
+  cancel-in-progress: false
+
+jobs:
+  genera:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: manuale/requirements.txt
+      - run: python -m pip install -r manuale/requirements.txt
+      - run: python -B manuale/genera.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/manuale
+  pubblica:
+    needs: genera
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pagine.outputs.page_url }}
+    steps:
+      - name: Pubblica su GitHub Pages
+        id: pagine
+        uses: actions/deploy-pages@v4

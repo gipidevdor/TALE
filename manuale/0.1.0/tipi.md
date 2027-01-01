@@ -1,0 +1,155 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Tipi, strutture e generici
+
+Un sensore spento e un sensore che misura zero inviano lo stesso numero.
+Per interpretarli serve anche una risposta alla domanda «è acceso?».
+Una struttura conserva insieme le due informazioni e permette di nominarle
+nel contratto.
+
+## Intero e Logico
+
+`Intero` contiene i numeri da −9 223 372 036 854 775 808 a
+9 223 372 036 854 775 807. Il segno occupa parte dei 64 bit. Anche un
+risultato intermedio deve rientrare nei limiti. Se scrivi `(x + 1) - 1`
+e ammetti il massimo, la somma fallisce prima che la sottrazione possa
+ripristinare `x`. Nei requisiti il controllo vale su tutti gli ingressi,
+nel corpo su quelli ammessi lungo il percorso eseguito. Le garanzie e i
+passi di prova usano invece gli interi matematici.
+
+`Logico` ha due valori, `vero` e `falso`. Un confronto come `dato > 0`
+produce un logico. Una condizione richiede proprio questo tipo. Per testare
+un intero diverso da zero scrivi `dato != 0`. Per ottenere un intero da un
+logico scegli esplicitamente i due risultati con `se acceso { 1 } altrimenti { 0 }`.
+
+Nella firma pubblica di un calcolo singolo usa interi o tipi composti
+concreti. Per esporre un logico racchiudilo in un campo o nel dato di una
+[variante](varianti.md). Una funzione privata può ricevere e restituire
+direttamente un `Logico`.
+
+## Dichiarare e costruire una struttura
+
+Salva il programma in `lettura.tale`. Dichiara i tipi prima delle funzioni.
+Ogni campo ha un nome distinto, seguito dai due punti e dal tipo.
+
+```tale
+struttura Misura { dato: Intero, acceso: Logico }
+
+pubblica funzione lettura(m: Misura) restituisce Intero
+    richiede { 0 <= m.dato e m.dato <= 100 }
+    garantisce { m.acceso implica risultato == m.dato }
+    garantisce { non m.acceso implica risultato == -1 }
+{
+    se m.acceso { m.dato } altrimenti { -1 }
+}
+```
+
+La selezione `m.dato` legge il campo intero. Il requisito limita il dato
+anche a sensore spento. Serve a distinguere ogni lettura valida dal segnale
+di assenza scelto qui, −1. Se ti servono anche misure negative puoi
+[distinguere i due casi nel risultato](varianti.md).
+
+```sh
+printf '0 1\n0 0\n23 1\n' | ./talec lettura.tale
+```
+
+Ottieni 0, −1 e 23 su righe diverse. Sostituisci `0 0` con `0 2` per
+provare un campo logico invalido. Il comando respinge l’intero lotto
+e lascia vuota l’uscita ordinaria.
+
+## Usare due parametri di tipo
+
+`Coppia[T, U]` descrive due campi i cui tipi si scelgono al momento
+dell’uso. In questo esempio `T` diventa `Intero` e `U` diventa `Logico`.
+Le stesse parentesi quadre dopo il nome di una funzione indicano i tipi
+con cui la chiami.
+
+```tale
+struttura Coppia[T, U] { primo: T, secondo: U }
+
+funzione scambia[T, U](p: Coppia[T, U]) restituisce Coppia[U, T]
+    garantisce { risultato.primo == p.secondo }
+    garantisce { risultato.secondo == p.primo }
+{
+    Coppia[U, T] { primo: p.secondo, secondo: p.primo }
+}
+
+pubblica funzione classifica(n: Intero) restituisce Coppia[Logico, Intero]
+    garantisce { risultato.primo == (n >= 0) }
+    garantisce { risultato.secondo == n }
+{
+    sia dato = Coppia[Intero, Logico] { primo: n, secondo: n >= 0 }
+    scambia[Intero, Logico](dato)
+}
+```
+
+Per 0 escono le parole `1 0`, per −3 escono `0 -3`. Cambia `n >= 0`
+in `n > 0` nella sola costruzione e la prima garanzia pubblica fallisce
+per 0. Togliendo il secondo campo il compilatore si ferma già alla
+costruzione. Devi fornire ogni campo esattamente una volta. Si valutano
+solo i dati necessari sul percorso eseguito.
+
+Un tipo o una funzione generica ammette uno o due parametri di tipo.
+Scrivili nell’ordine dichiarato. Il compilatore prepara una versione
+della funzione per ogni combinazione concreta usata e respinge una
+funzione generica priva di usi concreti. La firma pubblica deve già
+specificare tutti i tipi. Puoi usare `==` e `!=` tra valori dello stesso
+tipo composto. L’uguaglianza di due strutture confronta tutti i campi,
+anche quelli ignorati dal calcolo successivo.
+
+## Contare le parole di una firma
+
+Una parola contiene 64 bit. Un `Intero` ne usa una, come un `Logico`
+rappresentato da 0 o 1. Nella riga di ingresso segui i parametri della
+firma e, per ogni struttura, i campi nell’ordine di dichiarazione.
+Applica la regola anche ai campi annidati. Una coppia di punti con due
+coordinate intere ciascuno richiede quattro parole.
+
+| Limite per i dati a dimensione fissa | Massimo |
+| --- | ---: |
+| Tipi dichiarati nel modulo | 16 |
+| Campi o alternative per dichiarazione | 128 |
+| Tipi concreti dopo la sostituzione dei parametri | 256 |
+| Parole per un tipo, compreso il risultato | 128 |
+| Parole complessive dei parametri in ingresso | 256 |
+
+Per una [variante](varianti.md) conta anche l’indice del caso e i posti
+riservati ai dati inattivi. Per un insieme di byte locali con accessi in
+scrittura usa uno [spazio](memoria.md).
+
+## Applicare una funzione a una o due sequenze
+
+`Sequenza di Intero` permette di eseguire lo stesso calcolo per ogni
+posizione. Con due ingressi, la prima colonna contiene i valori della
+prima sequenza e la seconda quelli della seconda. Salva in `scarto.tale`.
+
+```tale
+pubblica funzione scarto(misure: Sequenza di Intero, basi: Sequenza di Intero)
+    restituisce Sequenza di Intero
+{
+    per ogni (misura, base) in (misure, basi) calcola differenza(misura, base)
+}
+
+funzione differenza(x: Intero, y: Intero) restituisce Intero
+    richiede { 0 <= x e x <= 100 }
+    richiede { 0 <= y e y <= 100 }
+    garantisce { risultato + y == x }
+{
+    x - y
+}
+```
+
+```sh
+printf '12 7\n7 12\n8 8\n' | ./talec scarto.tale
+```
+
+Ottieni 5, −5 e 0. Con `101 7` il primo requisito fallisce. Con un solo
+ingresso scrivi per esempio `per ogni (x) in (dati) calcola doppio(x)`
+e fornisci un intero per riga.
+
+La funzione pubblica contiene solo questa regola. Gli elenchi indicano
+nell’ordine i nomi locali, le sequenze della firma e gli argomenti della
+chiamata. Ripeti i nomi locali nello stesso ordine anche se la funzione
+privata usa altri nomi. Scrivi i requisiti e le garanzie sulla privata,
+che riceve un intero per colonna e produce un intero. La verifica riguarda
+una posizione alla volta. Il risultato conserva lunghezza e ordine.

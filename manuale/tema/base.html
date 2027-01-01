@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titolo %}Manuale di TALE{% endblock %} · {{ ed.titolo }}</title>
+  <meta name="description" content="{{ cap.titolo ~ ' — ' if cap is defined else '' }}Manuale del linguaggio TALE. Programmare in italiano con contratti verificabili. {{ ed.titolo }}.">
+  <meta name="theme-color" content="#faf7ef">
+  <link rel="icon" href="{{ radice }}tema/favicon.svg">
+  <link rel="preload" href="{{ radice }}tema/font/bodoni-moda-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ radice }}tema/libro.css">
+  <script defer src="{{ radice }}tema/libro.js"></script>
+</head>
+<body data-base="{{ radice }}" data-edizione="{{ ed.codice }}">
+{% set casa = radice ~ ed.codice ~ '/' %}
+{% set indice = '#indice' if copertina is defined else casa ~ '#indice' %}
+<a class="salta" href="#testo">Vai al testo</a>
+<header><nav aria-label="Navigazione principale">
+  <a class="marchio" href="{{ casa }}"><img alt="TALE" src="{{ radice }}tema/logo.svg"></a>
+  <a href="{{ indice }}">Indice</a>
+  <a class="ampio" href="{{ casa }}esempi/">Esempi</a>
+  <a class="ampio" href="{{ radice }}edizioni/">Edizioni</a>
+  <button id="cerca" aria-label="Cerca nel manuale"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>Cerca</span><kbd>/</kbd></button>
+  <a class="git" href="{{ repository }}" aria-label="TALE su GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .7a11.5 11.5 0 0 0-3.64 22.4c.58.1.79-.25.79-.56v-2.2c-3.2.7-3.88-1.36-3.88-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.35.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.3-.52-1.47.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.76 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.4-5.26 5.69.42.36.78 1.06.78 2.14v3.2c0 .31.21.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+</nav></header>
+<main id="testo">{% block corpo %}{% endblock %}</main>
+<footer><span>© TALE Contributors</span><a href="{{ radice }}edizioni/">{{ ed.titolo }}</a><a href="{{ radice }}LICENSE.txt">Apache 2.0</a><a href="{{ radice }}NOTICE.txt">Crediti</a></footer>
+<dialog aria-label="Cerca nel manuale">
+  <form method="dialog"><input type="search" aria-label="Termine da cercare" placeholder="Cerca nel manuale…" autofocus><button aria-label="Chiudi">×</button></form>
+  <div id="risultati" aria-live="polite"></div>
+</dialog>
+</body>
+</html>

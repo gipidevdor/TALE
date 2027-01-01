@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block titolo %}Edizioni · Manuale di TALE{% endblock %}
+{% block corpo %}
+<article class="archivio">
+  <div class="rubrica">Manuale di TALE</div>
+  <h1>Edizioni</h1>
+  <p>Ogni edizione raccoglie le regole del linguaggio, gli esempi e i limiti del compilatore in un unico testo. Per citare un passaggio copia il collegamento al titolo della sezione.</p>
+  {% for codice, libro in edizioni.items() | reverse %}
+  <h2><a href="{{ radice }}{{ codice }}/">{{ libro.titolo }}</a></h2>
+  <p>{{ libro.capitoli | length }} capitoli · {% if codice == ultima %}Edizione corrente{% else %}Edizione precedente{% endif %}</p>
+  <p><a href="{{ radice }}{{ codice }}/#indice">Indice dei capitoli</a> · <a href="{{ radice }}{{ codice }}/edizione/">Note all’edizione</a> · <a href="{{ radice }}{{ codice }}/grammatica/">Grammatica</a> · <a href="{{ radice }}{{ codice }}/indice/">Indice analitico</a></p>
+  {% endfor %}
+  <h2>Dalla descrizione alla specifica</h2>
+  <p>L’edizione 0.1.0 documenta il comportamento osservato. Per proporre una regola, indica l’edizione e la sezione, presenta un programma che la distingue da quella precedente e un caso che deve fallire. Le nuove regole entrano nel testo di riferimento quando le prove pubbliche ne confermano il comportamento.</p>
+</article>
+{% endblock %}

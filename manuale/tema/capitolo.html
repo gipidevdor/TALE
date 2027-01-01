@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titolo %}{{ cap.titolo }} · Manuale di TALE{% endblock %}
+{% block corpo %}
+<div class="lettura">
+  <aside><details open>
+    <summary>Indice del manuale</summary>
+    {% for c in ed.capitoli %}
+    {% if loop.changed(c.parte) %}<h2>{{ c.parte }}</h2>{% endif %}
+    <a href="{{ radice }}{{ c.url }}"{% if c == cap %} aria-current="page"{% endif %}><small>{{ c.numero }}</small>{{ c.titolo }}</a>
+    {% endfor %}
+  </details></aside>
+  <article>
+    <div class="rubrica">{{ cap.parte }} <b>◆</b> Capitolo {{ cap.numero }}</div>
+    <h1>{{ cap.titolo }}</h1>
+    {{ cap.corpo | safe }}
+    <nav class="cambio" aria-label="Cambia capitolo">
+    {% if posizione > 0 %}{% set prima = ed.capitoli[posizione - 1] %}
+    <a href="{{ radice }}{{ prima.url }}">← {{ prima.titolo }}</a>{% endif %}
+    {% if posizione + 1 < ed.capitoli | length %}{% set dopo = ed.capitoli[posizione + 1] %}
+    <a href="{{ radice }}{{ dopo.url }}">{{ dopo.titolo }} →</a>{% endif %}
+    </nav>
+  </article>
+  <nav class="sezioni" aria-label="In questo capitolo">
+    <h2>In questo capitolo</h2>
+    {% for id, titolo in cap.sezioni %}<a href="#{{ id }}">{{ titolo }}</a>{% endfor %}
+    <a class="stampa" href="#testo">↑ Inizio capitolo</a>
+  </nav>
+</div>
+{% endblock %}
