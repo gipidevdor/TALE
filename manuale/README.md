@@ -26,20 +26,23 @@ come origine delle Pages. Il collegamento a GitHub segue `GITHUB_REPOSITORY`.
 
 ## Preparare un’edizione successiva
 
-1. Copia `manuale/2026` in `manuale/2027` e cambia il titolo in `2027/indice.json`.
-   Lascia i capitoli del 2026 nei loro percorsi. Conserva i nomi dei capitoli
+Ogni edizione usa tre numeri separati da punti. Per esempio, per passare
+da `0.1.0` a `0.2.0` segui questi passi.
+
+1. Copia `manuale/0.1.0` in `manuale/0.2.0` e cambia il titolo in `0.2.0/indice.json`.
+   Lascia i capitoli della versione 0.1.0 nei loro percorsi. Conserva i nomi dei capitoli
    corrispondenti e usa collegamenti Markdown relativi fra capitoli.
-2. Scrivi in `2027/edizione.md` le differenze, con un programma minimo ammesso,
+2. Scrivi in `0.2.0/edizione.md` le differenze, con un programma minimo ammesso,
    la variazione respinta, la diagnosi attesa e il riferimento alla prova.
    Distingui le regole della lingua dai limiti del compilatore. Indica per
    ogni modifica se un programma precedente cambia valore o richiede una migrazione.
-3. Aggiungi `"2027"` in coda a [edizioni.json](edizioni.json). L’ultima voce
+3. Aggiungi `"0.2.0"` in coda a [edizioni.json](edizioni.json). L’ultima voce
    determina il frontespizio alla radice. Ogni edizione ha indice, ricerca
    e collegamenti con il proprio prefisso. Controlla entrambe le copertine,
    l’archivio e la ricerca prima di pubblicare.
 
-Il vecchio prefisso `/01/` conserva i collegamenti alla prima edizione,
-compresi i frammenti di sezione. Per le nuove citazioni usa `/2026/`.
+I prefissi `/01/` e `/2026/` conservano i collegamenti alla versione 0.1.0,
+compresi i frammenti di sezione. Per le nuove citazioni usa `/0.1.0/`.
 
 Markdown-it-py legge il testo e le tabelle, Pygments distingue le parole
 di TALE e i comandi di shell, Jinja2 compone i modelli e Beautiful Soup

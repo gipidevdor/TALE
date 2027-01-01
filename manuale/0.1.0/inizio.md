@@ -69,6 +69,6 @@ Se cambi invece `>` in `>=`, la verifica riesce. Il solo caso in cui cambia il r
 
 ## Come leggere questa edizione
 
-L’edizione 2026 della specifica descrive il linguaggio riconosciuto da `talec` al momento della redazione. Per ogni regola distingui la forma ammessa, il valore prodotto e gli obblighi che il compilatore deve dimostrare. Le restrizioni quantitative e i profili nativi riguardano questa implementazione. La [grammatica](grammatica.md) riunisce le produzioni e l’[indice analitico](indice.md) conduce alle regole di dettaglio.
+L’edizione 0.1.0 della specifica descrive il linguaggio riconosciuto da `talec` al momento della redazione. Per ogni regola distingui la forma ammessa, il valore prodotto e gli obblighi che il compilatore deve dimostrare. Le restrizioni quantitative e i profili nativi riguardano questa implementazione. La [grammatica](grammatica.md) riunisce le produzioni e l’[indice analitico](indice.md) conduce alle regole di dettaglio.
 
 Per mettere alla prova un’altra ipotesi apri la [sessione](sessione.md). Per precisare quali risultati ammettere passa ai [contratti](contratti.md).

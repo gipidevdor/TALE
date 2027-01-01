@@ -116,7 +116,7 @@ def genera():
         "GITHUB_REPOSITORY", "gipidevdor/TALE")
     edizioni = {}
     for codice in json.loads((BASE / "edizioni.json").read_text()):
-        if not re.fullmatch(r"[0-9]{4}", codice) or codice in edizioni:
+        if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:[.](?:0|[1-9][0-9]*)){2}", codice) or codice in edizioni:
             raise ValueError(f"Edizione non valida o ripetuta: {codice}")
         dati = json.loads((BASE / codice / "indice.json").read_text(encoding="utf-8"))
         capitoli = []
@@ -156,9 +156,10 @@ def genera():
                                 voce.get_text() if voce else "", blocco.get_text(" ", strip=True)])
         (USCITA / prefisso / "ricerca.json").write_text(
             json.dumps(ricerca, ensure_ascii=False), encoding="utf-8")
-        # Conserva i segnalibri del 2026 anche dopo la pubblicazione di altre edizioni.
-        if codice == "2026":
-            shutil.copytree(USCITA / codice, USCITA / "01")
+        # Entrambi i prefissi storici identificano la stessa specifica.
+        if codice == "0.1.0":
+            for alias in ("01", "2026"):
+                shutil.copytree(USCITA / codice, USCITA / alias)
     controlla()
 
 
