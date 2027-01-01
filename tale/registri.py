@@ -349,8 +349,15 @@ _LOTTO = """; Lotto binario, base relativa a SP, area disponibile di 16 KiB.
 (define-fun x25 () Parola (bvmul indice passo_in))
 (define-fun x20 () Parola x25)
 (define-fun x26 () Parola (bvadd inizio_uscite (bvmul indice passo_out)))
-(define-fun dato () Parola (bvadd x20 (byte i)))
-(define-fun esito () Parola (bvadd x26 (byte j)))
+; Basta provare i campi per due basi arbitrarie nel blocco, anche disallineate.
+; L'estensione precede ogni operazione. La conclusione prova separatamente
+; che le basi effettive appartengono a questo intervallo e sono allineate.
+(declare-const posizione_in (_ BitVec 14))
+(declare-const posizione_out (_ BitVec 14))
+(define-fun campi ((x20 Parola) (x26 Parola)) Bool
+  (let ((dato (bvadd x20 (byte i))) (esito (bvadd x26 (byte j))))
+    (and (bvuge dato x20) (bvule (bvadd dato (_ bv8 64)) (bvadd x20 passo_in))
+         (bvuge esito x26) (bvule (bvadd esito (_ bv8 64)) (bvadd x26 passo_out)))))
 (define-fun letti () Parola (bvmul righe passo_in))
 (define-fun scritti () Parola (bvmul righe passo_out))
 (define-fun fine () Parola (bvadd inizio_uscite scritti))
@@ -364,8 +371,9 @@ _LOTTO = """; Lotto binario, base relativa a SP, area disponibile di 16 KiB.
   (bvugt (bvmul (bvadd capacita (_ bv1 64)) passo) (_ bv16384 64))
   (bvult (bvsub residue righe) residue)
   (= ((_ extract 2 0) x20) #b000) (= ((_ extract 2 0) x26) #b000)
-  (bvuge dato x25) (bvule (bvadd dato (_ bv8 64)) (bvadd x25 passo_in))
-  (bvuge esito x26) (bvule (bvadd esito (_ bv8 64)) (bvadd x26 passo_out))
+  (= x20 x25)
+  (bvult x20 (_ bv16384 64)) (bvult x26 (_ bv16384 64))
+  (campi ((_ zero_extend 50) posizione_in) ((_ zero_extend 50) posizione_out))
   (= (bvadd x25 passo_in) (bvmul successivo passo_in))
   (= (bvadd x26 passo_out) (bvadd inizio_uscite (bvmul successivo passo_out)))
   (bvule (bvadd x25 passo_in) letti) (= letti inizio_uscite)
@@ -387,3 +395,160 @@ def verifica_lotto(ingressi, uscite):
     if esito != "unsat":
         raise ErroreProva(f"Prova del lotto inconclusa, risposta di z3: {esito!r}")
     return modello
+
+
+_PAROLE = """; Parole chiave ARM64. ADR x2 punta alla tabella di 65536 byte.
+; Il riscontro legge ogni cella e controlla che la coda appartenga a __TEXT.
+; Il caricatore rende indirizzabile l'intero intervallo, compreso l'ultimo byte.
+; ADD cambia x2, LDRB azzera i bit alti di x28. x21 resta intatto.
+(set-logic QF_BV)
+(declare-const x2 (_ BitVec 64))
+(declare-const stato (_ BitVec 8))
+(declare-const dato (_ BitVec 8))
+(assert (bvule x2 #xffffffffffff0000))
+(define-fun x28 () (_ BitVec 64) ((_ zero_extend 56) stato))
+(define-fun x21 () (_ BitVec 64) ((_ zero_extend 56) dato))
+(define-fun riga () (_ BitVec 64) (bvadd x2 (bvshl x28 (_ bv8 64))))
+(define-fun indirizzo () (_ BitVec 64) (bvadd riga x21))
+
+; CMP e B.HS separano le ultime 64 basi. STR W2 scrive i 32 bit bassi.
+; Nel ramo delle parole x1 vale 3 e x28 è un codice terminale.
+(declare-const x20 (_ BitVec 64))
+(assert (bvule x20 (_ bv65535 64)))
+(define-fun w20 () (_ BitVec 32) ((_ extract 31 0) x20))
+(define-fun w28 () (_ BitVec 32) ((_ extract 31 0) x28))
+(define-fun breve () (_ BitVec 32)
+  (concat ((_ extract 15 0) w20) ((_ extract 15 0) (bvnot w28))))
+(define-fun distanza () (_ BitVec 64) (bvsub (_ bv65535 64) x20))
+(define-fun coda () (_ BitVec 64)
+  (bvadd x28 (bvshl distanza (_ bv6 64)) (_ bv1 64)))
+(define-fun lunga () (_ BitVec 32)
+  (bvor (bvshl ((_ extract 31 0) coda) (_ bv16 32)) #x0000ffff))
+(define-fun attesa () (_ BitVec 64)
+  (ite (bvult x20 (_ bv65472 64))
+       (bvadd (bvmul x20 (_ bv65536 64)) (bvsub (_ bv65535 64) x28))
+       (bvadd (bvmul (bvadd (bvmul distanza (_ bv64 64)) x28 (_ bv1 64)) (_ bv65536 64))
+              (_ bv65535 64))))
+; Stato 4. MOVZ e BFI W2,W0,#16,#16, poi STR W2 e STR dell'intervallo.
+; La base resta in x20, l'indice esclusivo in x26. Il riscontro impone
+; il salto oltre il valore decimale dopo le due scritture.
+(declare-const primo (_ BitVec 8))
+(declare-const doppio Bool)
+(define-fun x0 () (_ BitVec 64)
+  (bvadd (_ bv8192 64) ((_ zero_extend 56) primo) (ite doppio (_ bv256 64) (_ bv0 64))))
+(define-fun x26 () (_ BitVec 64) (bvadd x20 (ite doppio (_ bv2 64) (_ bv1 64))))
+(assert (bvule x26 (_ bv65536 64)))
+(define-fun marcatore () (_ BitVec 32) (concat ((_ extract 15 0) x0) #xffff))
+(define-fun ultimo () (_ BitVec 64) (bvsub x26 (_ bv1 64)))
+(define-fun estremi () (_ BitVec 64) (bvor x20 (bvshl ultimo (_ bv16 64))))
+(assert (not (and
+  (bvuge indirizzo x2) (bvule indirizzo (bvadd x2 (_ bv65535 64)))
+  (= (bvsub indirizzo x2) ((_ zero_extend 48) (concat stato dato)))
+  (=> (and (bvuge x28 (_ bv1 64)) (bvule x28 (_ bv63 64)))
+      (and (= ((_ zero_extend 32) (ite (bvuge x20 (_ bv65472 64)) lunga breve)) attesa)
+           (=> (= ((_ extract 15 0) attesa) #xffff)
+               (bvule ((_ extract 31 16) attesa) (_ bv4096 16)))))
+  (bvugt ((_ extract 15 0) marcatore) ((_ extract 31 16) marcatore))
+  (= ((_ extract 15 0) marcatore) #xffff)
+  (= ((_ extract 31 25) marcatore) #b0010000)
+  (= ((_ extract 24 24) marcatore) (ite doppio #b1 #b0))
+  (= ((_ extract 23 16) marcatore) primo)
+  (= ((_ zero_extend 48) ((_ extract 15 0) estremi)) x20)
+  (= ((_ zero_extend 48) ((_ extract 31 16) estremi)) ultimo))))
+(check-sat)
+"""
+
+
+def verifica_parole() -> str:
+    """Prova l'indice dell'automa e i campi di parole chiave e segni."""
+    esito = _risolvi(_PAROLE)
+    if esito == "sat":
+        raise ErroreProva("Il lettore delle parole chiave può cambiare indirizzo o risposta.")
+    if esito != "unsat":
+        raise ErroreProva(f"Prova delle parole chiave inconclusa, risposta di z3: {esito!r}")
+    return _PAROLE
+
+
+_COORDINATE = """; Posizioni nella scansione ARM64. Indirizzi relativi a SP.
+; La vista parte dopo 32 byte di controllo, la risposta dopo la vista.
+; Si assume pila disponibile e SP ripristinato dopo ogni espressione.
+(set-logic QF_BV)
+(define-sort Parola () (_ BitVec 64))
+(declare-const x20 Parola)
+(declare-const x23 Parola)
+(declare-const x26 Parola)
+(declare-const scritti Parola)
+(declare-const record Parola)
+(assert (and (bvult x20 x26) (bvule x26 x23) (bvule x23 (_ bv65536 64))))
+(assert (and (bvule scritti (bvmul x20 (_ bv20 64))) (bvule record (_ bv16 64))))
+(define-fun riserva () Parola (bvadd (_ bv65536 64) (_ bv1310720 64) (_ bv48 64)))
+(define-fun vista () Parola (_ bv32 64))
+(define-fun conteggio () Parola (bvadd vista (_ bv65536 64)))
+(define-fun inizio () Parola (bvadd conteggio (_ bv4 64)))
+(define-fun prima () Parola (bvadd inizio scritti))
+(define-fun x22 () Parola (bvadd prima record))
+(declare-const x1 Parola)
+(declare-const primo (_ BitVec 8))
+(define-fun x27 () Parola ((_ zero_extend 56) primo))
+(define-fun cifra () Bool
+  (and (distinct x22 prima) (bvule x1 (_ bv1 64))
+       (or (= x27 (_ bv43 64)) (= x27 (_ bv45 64)))
+       (bvugt x26 (bvadd x20 (_ bv1 64)))))
+(define-fun extra () Parola
+  (ite (= x22 prima) (_ bv0 64) (ite cifra (_ bv8 64) (_ bv4 64))))
+(define-fun dopo () Parola (bvadd x22 extra))
+; Un solo byte consente al massimo 20 byte. I 24 byte del caso maggiore
+; richiedono almeno due byte di ingresso. L'induzione sui passi è in dimostra.
+(define-fun limite_passo () Parola
+  (ite (= x26 (bvadd x20 (_ bv1 64))) (_ bv20 64) (_ bv24 64)))
+; STP W19,W21,[X22],#8 scala per quattro l'immediato con segno.
+(define-fun stp () (_ BitVec 32) #x288156d3)
+(define-fun passo () Parola ((_ sign_extend 55) (concat ((_ extract 21 15) stp) #b00)))
+(define-fun fine () Parola (bvadd dopo passo))
+
+; Il record usa coordinate a base zero. La coppia finale resta a base uno,
+; perché una riga di 65536 byte può finire in colonna 65537.
+(declare-const riga Parola)
+(declare-const colonna Parola)
+(declare-const riga_fine Parola)
+(declare-const colonna_fine Parola)
+(define-fun posizione ((x Parola) (i Parola)) Bool
+  (and (bvugt x (_ bv0 64)) (bvule x (bvadd i (_ bv1 64)))))
+(assert (and (posizione riga x20) (posizione colonna x20)
+             (posizione riga_fine x26) (posizione colonna_fine x26)))
+(define-fun x2 () Parola (bvsub riga (_ bv1 64)))
+(define-fun x3 () Parola (bvsub colonna (_ bv1 64)))
+(define-fun coppia () (_ BitVec 32) ((_ extract 31 0) (bvor x2 (bvshl x3 (_ bv16 64)))))
+; ADD W2,W2,#16,LSL #12 agisce sui 32 bit della parola già emessa.
+; Con almeno due byte a disposizione la colonna iniziale non supera 65535.
+(define-fun successiva () (_ BitVec 32) (bvadd coppia (bvshl (_ bv16 32) (_ bv12 32))))
+(define-fun riprendi ((campo (_ BitVec 16))) Parola (bvadd ((_ zero_extend 48) campo) (_ bv1 64)))
+(define-fun coda () Parola (concat ((_ extract 31 0) colonna_fine) ((_ extract 31 0) riga_fine)))
+(assert (not (and
+  (bvule (bvadd vista x23) conteggio) (bvuge prima inizio) (bvuge x22 prima)
+  (bvuge dopo x22) (bvule (bvadd record extra) limite_passo)
+  (= (bvsub fine dopo) (_ bv8 64)) (bvule fine riserva)
+  (= (riprendi ((_ extract 15 0) coppia)) riga)
+  (= (riprendi ((_ extract 31 16) coppia)) colonna)
+  (= cifra (and (distinct record (_ bv0 64))
+                (or (= x1 (_ bv0 64)) (= x1 (_ bv1 64)))
+                (or (= primo #x2b) (= primo #x2d))
+                (bvuge x26 (bvadd x20 (_ bv2 64)))))
+  (=> cifra (and
+    (= extra (_ bv8 64))
+    (= (riprendi ((_ extract 15 0) successiva)) riga)
+    (= (riprendi ((_ extract 31 16) successiva)) (bvadd colonna (_ bv1 64)))))
+  (= ((_ zero_extend 32) ((_ extract 31 0) coda)) riga_fine)
+  (= ((_ zero_extend 32) ((_ extract 63 32) coda)) colonna_fine))))
+(check-sat)
+"""
+
+
+def verifica_coordinate() -> str:
+    """Esclude perdite di posizione o scritture oltre l'area riservata."""
+    esito = _risolvi(_COORDINATE)
+    if esito == "sat":
+        raise ErroreProva("La scansione può troncare una coordinata o superare la risposta.")
+    if esito != "unsat":
+        raise ErroreProva(f"Prova delle coordinate inconclusa, risposta di z3: {esito!r}")
+    return _COORDINATE

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+// Somma gli interi compresi fra i due estremi, inclusi.
+pubblica funzione intervallo(inizio: Intero, fine: Intero) restituisce Intero
+    richiede { 1 <= inizio e inizio <= fine e fine <= 1000000 }
+    garantisce { 2 * risultato == (fine - inizio + 1) * (inizio + fine) }
+{
+    somma(fine - inizio + 1, inizio - 1)
+}
+
+funzione somma(n: Intero, precedente: Intero) restituisce Intero
+    richiede { n >= 0 e precedente >= 0 e precedente <= 1000000 - n }
+    diminuisce { n }
+    garantisce { 2 * risultato == n * (2 * precedente + n + 1) }
+    garantisce { risultato >= 0 e risultato <= n * 1000000 }
+{
+    se n == 0 { 0 }
+    altrimenti { somma(n - 1, precedente + 1) + precedente + 1 }
+}

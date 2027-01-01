@@ -53,7 +53,7 @@ class Ricorsione(unittest.TestCase):
             ("diminuisce { origine }", "diminuisce { risultato }", "risultato"),
             ("diminuisce { origine }", f"diminuisce {{ {PASSO} }}", "solo nel corpo"),
             (PASSO, "origine", "richiede una chiamata ricorsiva"),
-            (PASSO, "1 - " + PASSO, "in coda"),
+            (PASSO, "1 - trasferisci(origine - 1, trasferisci(origine - 1, destinazione))", "solo una chiamata"),
             (PASSO, f"trasferisci({PASSO}, destinazione)", "solo una chiamata"),
             (PASSO, "trasferisci(origine)", "due argomenti"),
         ]:

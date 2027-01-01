@@ -24,6 +24,53 @@ programma distingui i risultati dedotti da quelli osservati.
   ammetterebbero 100 per 3 e 7. La terza garanzia esclude questa risposta.
   Controlla anche i calcoli intermedi ai limiti di Intero.
 
+Per la ricorsione reciproca parti da `esempi/andata.tale`. Dichiara
+`diminuisce` sul parametro di ogni funzione e controlla anche il contratto
+della privata. Per più chiamate nello stesso passo vedi `esempi/tribonacci.tale`.
+Riduci di uno la soglia del caso base e verifica che la terza chiamata
+produca un controesempio a n = 2.
+
+Per una guardia ricorsiva usa il [caso con due misure](../../../docs/lingua.md#come-richiamo-una-funzione-nella-guardia-o-nel-caso-base).
+Controlla 0, 1 e 2. Inverti gli operandi di `o` per esporre la chiamata
+fuori dominio a zero. Anche nel caso base dimostra la discesa.
+
+Per una delega calcolata usa `esempi/distanza.tale` o `esempi/intervallo.tale`.
+Controlla prima il calcolo a 64 bit di ciascun argomento. Togliendo
+`inizio >= 0 e` da distanza devi osservare il superamento dei 64 bit.
+Per tre o quattro interi parti da `esempi/segmento.tale` o `esempi/cammino.tale`.
+Scegli una misura non negativa che cali su ogni arco. In segmento cambia
+`inizio + 1, fine, somma + 1` in `inizio, fine, somma`. La verifica deve
+mostrare una misura invariata. L’originale con 1, 5 e 2 restituisce 10.
+
+Per alternare cinque parametri e due esegui
+`printf '5 100 8 2 1\n' | ./talec esempi/bilancio.tale --compila --lotto -`.
+Il risultato è 125. Su una copia cambia `bilancio(restanti - 1, 0, importo, 0, 0)`
+in `bilancio(restanti, 0, importo, 0, 0)`. Verifica il rifiuto per misura
+ricorsiva non decrescente.
+
+Per alternare una struttura e una variante usa `esempi/consegna.tale`.
+Con `printf '42 2\n' | ./talec esempi/consegna.tale --compila --lotto -`
+attendi `0 42 0 0`. Su una copia sostituisci `dato.passi - 1` con `dato.passi`
+solo dentro la chiamata a `consegna`. La prova deve respingere il ritorno
+a parità di misura anche quando il contratto conserva il codice.
+
+Per combinare più risultati composti esegui
+`printf '7\n' | ./talec esempi/turni.tale --compila --lotto -`. Attendi `7 49`.
+Su una copia cambia soltanto `turni(giorni - 2)` in `turni(giorni)`.
+Controlla la misura del terzo richiamo. Leggere due campi di `ieri` conserva
+una visita, mentre scrivere due chiamate distinte ne richiede due.
+
+Per decidere il secondo richiamo dal primo prova
+`printf '1\n7\n' | ./talec esempi/gradini.tale --compila --lotto -`.
+Attendi `1 2` e `7 14`. Su una copia cambia soltanto `prima.livello == 0` in
+`prima.livello != 0`. La prova deve segnalare la precondizione a `n = 1`.
+Con `prima.livello + 1` al posto di `prima.livello - 1` deve fallire la discesa.
+
+Su Apple Silicon copia `esempi/gradino.tale` in una cartella temporanea.
+Dalla radice esegui `./talec copia.tale --continuo` indicando il percorso della copia.
+Salva una modifica e premi Invio. Una garanzia falsa deve lasciare
+intatto il programma firmato in precedenza. Ctrl+D chiude il compilatore.
+
 ## Prova il contratto
 
 Esegui `./talec esempi/gradino.tale --verifica` sostituendo il percorso

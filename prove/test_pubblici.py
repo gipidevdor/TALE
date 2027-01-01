@@ -102,12 +102,12 @@ pubblica funzione passa(dato: Punto) restituisce Punto
         dimostra(leggi(specchio(16).replace(": Intero", ": Logico")))
 
     def test_firma_concreta(self):
+        dimostra(leggi(ESITO.replace("misura: Misura", "misura: Misura, x: Intero, y: Intero")))
         for testo in (
             ESITO.replace("funzione esito(", "funzione esito[T]("),
             ESITO.replace("Esito[Intero]", "Esito"),
             ESITO.replace("Esito[Intero]", "Esito[Inesistente]"),
             ESITO.replace("misura: Misura", "misura: T"),
-            ESITO.replace("misura: Misura", "misura: Misura, x: Intero, y: Intero"),
             ESITO.replace("misura: Misura", "misura: Logico"),
             ESITO.replace("Esito[Intero]", "Esito[Intero, Intero]"),
         ):

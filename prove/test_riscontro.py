@@ -36,6 +36,28 @@ class Riscontro(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "incoerente"):
                 nativo.immagine(programma)
 
+    def test_due_corpi_condividono_solo_la_formula_letta(self):
+        from tale import macchina
+        from tale.dimostra import ErroreProva
+
+        testo = """pubblica funzione scegli(a: Intero, b: Intero) restituisce Intero
+    garantisce { risultato == a o risultato == b }
+{ se a < b { a } altrimenti { b } }
+funzione copia(a: Intero, b: Intero) restituisce Intero
+    garantisce { risultato == a o risultato == b }
+{ se a < b { a } altrimenti { b } }
+"""
+        with patch.object(macchina, "_risolvi", wraps=macchina._risolvi) as invia:
+            _, _, piano = nativo._prepara(leggi(testo))
+            self.assertEqual(piano.count("· CMP CSEL"), 2)
+            self.assertEqual(invia.call_count, 1)
+        # Cambia il predicato di un solo corpo. L'altro resta valido.
+        diverso = testo.replace("a < b", "a > b", 1)
+        with patch.object(macchina, "_risolvi", side_effect=["unsat", "unknown"]) as invia:
+            with self.assertRaisesRegex(ErroreProva, "inconclusa"):
+                nativo.immagine(leggi(diverso))
+            self.assertEqual(invia.call_count, 2)
+
     def test_sottrazione_scambiata_per_somma(self):
         self.altera("100 - x", 0xEB000020, 0xAB000020)
 

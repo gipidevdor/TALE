@@ -8,6 +8,8 @@ composto trasmette tutte e sole le parole dichiarate in ingresso e in uscita.
 Ogni riga attraversa la precondizione nativa.
 """
 
+from struct import iter_unpack
+
 from .modello import Programma
 from .nativo import (_Codice, _PAGINA, _calcolo, _dimensioni, _espressione, _leggi, _macho,
                      _EQ, _NE, _HS, _LO, _HI, _LE)
@@ -103,6 +105,95 @@ def _lotti(c, ingressi, uscite):
     c.salta("richiesta")
 
 
+def _tabella_parole(c, ciclo):
+    """Ogni riga è indicizzata dal byte intero, comprese le continuazioni UTF-8."""
+    stati = ciclo.stati()
+    tabella = bytearray(256 * 256)
+    for prefisso, arrivo in stati.items():
+        if prefisso:
+            origine = stati[prefisso[:-1]]
+            tabella[origine * 256 + prefisso[-1]] = arrivo
+    # ADR ha uno spostamento in byte. La tabella comincia su una parola.
+    indice = c.etichette["indirizzo_parole"]
+    distanza = len(c.parole) - indice
+    if distanza >= 1 << 18:
+        raise ValueError("Tabella delle parole fuori portata.")
+    c.parole[indice] = 0x10000002 | distanza << 5
+    c.parole.extend(valore for valore, in iter_unpack("<I", tabella))
+
+
+def _scrivi_parola(c, quante):
+    # Un prefisso proprio, un numero e un nome libero mantengono il loro formato.
+    c.emetti(0xF1000C3F)  # cmp x1, 3
+    c.salta("ordinario", _NE)
+    c.emetti(0xF100039F | quante << 10)  # cmp x28, quante
+    c.salta("ordinario", _HI)
+    c.emetti(0xF100039F)  # cmp x28, 0
+    c.salta("ordinario", _EQ)
+    # L'estremo minore nel campo alto distingue i codici dagli intervalli.
+    c.costante(2, 65472)
+    c.emetti(0xEB02029F)  # cmp x20, x2
+    c.salta("coda_parola", _HS)
+    c.emetti(0x2A3C03E2)  # mvn w2, w28
+    c.emetti(0x33103E82)  # bfi w2, w20, 16, 16
+    c.salta("invia_parola")
+    c.marca("coda_parola")
+    # Gli ultimi 64 inizi condividono il marcatore 65535 con le costanti.
+    c.costante(2, 65535)
+    c.emetti(0xCB140042)  # sub x2, x2, x20
+    c.emetti(0x8B021B82)  # add x2, x28, x2, lsl 6
+    c.emetti(0x91000442)  # add x2, x2, 1
+    c.emetti(0x53103C42)  # lsl w2, w2, 16
+    c.emetti(0x32003C42)  # orr w2, w2, 65535
+    c.marca("invia_parola")
+    c.emetti(0xB80046C2)  # str w2, [x22], 4
+    c.salta("prosegui")
+    c.marca("ordinario")
+
+
+def _avanza_coordinate(c, ciclo):
+    """I byte fino alla fine esclusiva comprendono anche gli spazi e i commenti."""
+    c.emetti(0xB94003E2)  # ldr w2, [sp]: intestazione della richiesta
+    c.emetti(0xF141005F)  # cmp x2, 64, lsl 12
+    c.salta("fine_coordinate", _HI ^ 1)
+    c.emetti(0xA940D7F3)  # ldp x19, x21, [sp, 8]
+    c.emetti(0xEB0302DF)  # cmp x22, x3
+    c.salta("passo_coordinate", _EQ)
+    # Prima di ogni unità consumata i due contatori non superano 65536.
+    c.emetti(0xD1000662)  # sub x2, x19, 1
+    c.emetti(0xD10006A3)  # sub x3, x21, 1
+    c.emetti(0xAA034042)  # orr x2, x2, x3, lsl 16
+    c.emetti(0xB80046C2)  # str w2, [x22], 4
+    if ciclo.parole:
+        # Un record decimale con segno adiacente dà due unità sintattiche.
+        # Lo stato 1 (superamento) conserva anch'esso la posizione della cifra.
+        c.emetti(0xF100043F)  # cmp x1, 1
+        c.salta("passo_coordinate", _HI)
+        c.emetti(0xF100AF7F)  # cmp x27, 43
+        c.salta("cifra_coordinate", _EQ)
+        c.emetti(0xF100B77F)  # cmp x27, 45
+        c.salta("passo_coordinate", _NE)
+        c.marca("cifra_coordinate")
+        c.emetti(0x91000683)  # add x3, x20, 1
+        c.emetti(0xEB03035F)  # cmp x26, x3
+        c.salta("passo_coordinate", _HI ^ 1)
+        c.emetti(0x11404042)  # add w2, w2, 16, lsl 12
+        c.emetti(0xB80046C2)  # str w2, [x22], 4
+    c.marca("passo_coordinate")
+    c.emetti(0x38746B38)  # ldrb w24, [x25, x20]
+    precedenti = c.registri
+    for nome, registro, campo in zip(("riga", "colonna"), (19, 21), ciclo.coordinate):
+        c.registri = {nome: registro, "byte": 24}
+        _espressione(c, campo)
+        c.emetti(0xAA0003E0 | registro)  # mov contatore, x0
+    c.registri = precedenti
+    c.emetti(0x91000694)  # add x20, x20, 1
+    c.emetti(0xEB1A029F)  # cmp x20, x26
+    c.salta("passo_coordinate", _LO)
+    c.emetti(0xA900D7F3)  # stp x19, x21, [sp, 8]
+    c.marca("fine_coordinate")
+
+
 def _scansioni(c, programma):
     ciclo = programma.ciclo
     # Il canale fornisce una vista non vuota. La scansione e le condizioni
@@ -113,7 +204,9 @@ def _scansioni(c, programma):
     if vista:
         # Ogni risposta usa al massimo 16 byte per passo esterno. Anche un
         # ciclo personalizzato può consumare un solo byte con stato zero.
-        c.emetti(0xD14403FF)  # sub sp, sp, 256, lsl 12
+        # Altri quattro byte per passo se il profilo espone le coordinate.
+        pagine = 320 if ciclo.coordinate else 256
+        c.emetti(0xD14003FF | pagine << 10)  # sub sp, sp, pagine, lsl 12
         c.emetti(0xD100C3FF)  # sub sp, sp, 48: 32 di controllo e 16 per il conteggio
         c.emetti(0xF9000FFF)  # str xzr, [sp, 24]
     c.marca("richiesta")
@@ -138,6 +231,11 @@ def _scansioni(c, programma):
         # 196608+n conserva il documento e risponde con intervalli ordinati.
         c.emetti(0xCB180357)  # sub x23, x26, x24
         c.emetti(0xEB1802FF)  # cmp x23, x24
+        if ciclo.coordinate:
+            # 262144+n aggiunge le coordinate agli intervalli.
+            c.salta("carica", _HI ^ 1)
+            c.emetti(0xCB1802F7)  # sub x23, x23, x24
+            c.emetti(0xEB1802FF)  # cmp x23, x24
         c.salta("errore", _HI)
         c.marca("carica")
         c.emetti(0x910083F4)  # add x20, sp, 32
@@ -150,6 +248,9 @@ def _scansioni(c, programma):
         c.emetti(0x910083F9)  # add x25, sp, 32
         c.emetti(0x91404336)  # add x22, x25, 16, lsl 12
         c.emetti(0x910012D6)  # add x22, x22, 4: salta la lunghezza
+        if ciclo.coordinate:
+            c.costante(2, 1)
+            c.emetti(0xA9008BE2)  # stp x2, x2, [sp, 8]
         c.salta("iniziale")
         c.marca("vista")
         c.emetti(0xD100075A)  # sub x26, x26, 1
@@ -188,7 +289,7 @@ def _scansioni(c, programma):
 
     c.marca("iniziale")
     # x25 punta alla vista immutabile. Le chiamate private salvano x19 e
-    # x21 e lasciano intatti x22…x27. x28 conserva il ritorno pubblico.
+    # x21 e lasciano intatti x22…x28. Il ritorno pubblico è già avvenuto.
     c.registri = {"lunghezza": 23, "primo": 27, "direzione": 24,
                   "prefisso": 19, "indice": 26, "byte": 21}
     if vista:
@@ -198,6 +299,9 @@ def _scansioni(c, programma):
         c.emetti(0x3940033B)  # ldrb w27, [x25]
     _espressione(c, ciclo.direzione)
     c.emetti(0xAA0003F8)  # mov x24, x0
+    if ciclo.parole:
+        # Dopo il ritorno pubblico x28 è libero fino alla prossima richiesta.
+        c.costante(28, 255)
     _espressione(c, ciclo.inizio)
     c.emetti(0xAA0003FA)  # mov x26, x0
     _espressione(c, ciclo.iniziale)
@@ -212,6 +316,13 @@ def _scansioni(c, programma):
         _espressione(c, ciclo.accetta)
         c.emetti(0xF100001F)  # cmp x0, 0
         c.salta("fine_ciclo", _EQ)
+    if ciclo.parole:
+        # Il separatore non attraversa la transizione. Indirizzo e stato
+        # usano x2 e x28, il byte accettato è ancora in x21.
+        c.marca("indirizzo_parole")
+        c.emetti(0)  # adr x2, tabella
+        c.emetti(0x8B1C2042)  # add x2, x2, x28, lsl 8
+        c.emetti(0x3875685C)  # ldrb w28, [x2, x21]
     _espressione(c, ciclo.passo)
     c.emetti(0xAA0003F3)  # mov x19, x0
     c.emetti(0x9100075A)  # add x26, x26, 1
@@ -228,12 +339,32 @@ def _scansioni(c, programma):
         # Le letture singole arrivano con x22 azzerato dal trasferimento.
         c.emetti(0xF10002DF)  # cmp x22, 0
         c.salta("singola", _EQ)
+        if ciclo.coordinate:
+            c.emetti(0xAA1603E3)  # mov x3, x22: posizione prima del deposito
         # Se il primo byte è respinto, si avanza senza emettere nulla.
         c.emetti(0xEB14035F)  # cmp x26, x20
         c.salta("errore", _LO)
         c.salta("avanza_byte", _EQ)
         c.emetti(0xEB17035F)  # cmp x26, x23
         c.salta("errore", _HI)
+        if ciclo.parole:
+            # Lo stato 4 accompagna l'intervallo con il codice TALE del segno.
+            c.emetti(0xF100103F)  # cmp x1, 4
+            c.salta("prova_superamento", _NE)
+            c.costante(2, 65535)
+            c.emetti(0x33103C02)  # bfi w2, w0, 16, 16
+            c.emetti(0xB80046C2)  # str w2, [x22], 4
+            c.salta("intervallo")
+            # Una costante non rappresentabile conserva la propria posizione.
+            c.marca("prova_superamento")
+            c.emetti(0xF100043F)  # cmp x1, 1
+            c.salta("non_segno", _NE)
+            c.costante(2, 65535)
+            c.emetti(0xF2A00022)  # movk x2, 1, lsl 16
+            c.emetti(0xB80046C2)  # str w2, [x22], 4
+            c.salta("intervallo")
+            c.marca("non_segno")
+            _scrivi_parola(c, len(ciclo.parole))
         c.emetti(0xF1000C3F)  # cmp x1, 3
         c.salta("intervallo", _EQ)
         c.emetti(0xF100003F)  # cmp x1, 0
@@ -245,16 +376,28 @@ def _scansioni(c, programma):
         c.emetti(0xD1000742)  # sub x2, x26, 1
         c.emetti(0xAA024282)  # orr x2, x20, x2, lsl 16
         c.emetti(0xB80046C2)  # str w2, [x22], 4
-        c.emetti(0xF1000C3F)  # cmp x1, 3
-        c.salta("prosegui", _EQ)
+        if ciclo.parole:
+            c.emetti(0xF100003F)  # cmp x1, 0
+            c.salta("prosegui", _NE)
+        else:
+            c.emetti(0xF1000C3F)  # cmp x1, 3
+            c.salta("prosegui", _EQ)
         c.emetti(0xF80086C0)  # str x0, [x22], 8
         c.salta("prosegui")
         c.marca("avanza_byte")
         c.emetti(0x9100075A)  # add x26, x26, 1
         c.marca("prosegui")
+        if ciclo.coordinate:
+            _avanza_coordinate(c, ciclo)
         c.emetti(0xAA1A03F4)  # mov x20, x26
         c.emetti(0xEB17029F)  # cmp x20, x23
         c.salta("iniziale", _LO)
+        if ciclo.coordinate:
+            c.emetti(0xB94003E2)  # ldr w2, [sp]
+            c.emetti(0xF141005F)  # cmp x2, 64, lsl 12
+            c.salta("senza_coordinate", _HI ^ 1)
+            c.emetti(0x288156D3)  # stp w19, w21, [x22], 8
+            c.marca("senza_coordinate")
         c.emetti(0x91404334)  # add x20, x25, 16, lsl 12
         c.emetti(0xCB1402D6)  # sub x22, x22, x20
         c.emetti(0xD10012D6)  # sub x22, x22, 4
@@ -287,7 +430,7 @@ def _termina(c):
     c.emetti(0xD4001001)
 
 
-def _immagine_persistente(programma, seleziona, *, avvio):
+def _immagine_persistente(programma, seleziona, *, avvio, nastro=False):
     c = _Codice(seleziona)
     # Il riscontro ordinario attende il prologo degli ingressi. Lo scavalchiamo
     # all’avvio e chiamiamo soltanto il calcolo, con i parametri in x19 e x21.
@@ -304,19 +447,38 @@ def _immagine_persistente(programma, seleziona, *, avvio):
     _calcolo(c, programma, lotto=bool(uscite))
     fine = len(c.parole)
     c.emetti(0xD65F0380)  # ret x28
-    if avvio:
+    if nastro:
+        from .nastro import emetti_nastro
+        emetti_nastro(c, ingressi - 5, _trasferisci)
+    elif avvio:
         _scansioni(c, programma)
     else:
         _lotti(c, ingressi, uscite)
     _termina(c)
+    if avvio and programma.ciclo.parole:
+        _tabella_parole(c, programma.ciclo)
     codice = c.completa()
     dati = _macho(codice)
     testo = testo_immagine(dati)
     if testo != codice:
         raise ValueError("Testo Mach-O incoerente con le istruzioni emesse.")
     piano = controlla(testo, programma, inizio, fine, c.etichette["requisito"], c.etichette["limite"],
-                      profilo="avvio" if avvio else "lotto")
+                      profilo="nastro" if nastro else "avvio" if avvio else "lotto")
     return dati, piano
+
+
+def prepara_nastro(programma: Programma, seleziona=None) -> tuple[bytes, str]:
+    """Itera il passo pubblico. Le ultime cinque parole sono cella e lunghezza."""
+    ingressi, uscite = _dimensioni(programma)
+    if (not programma.aggregati or programma.sospese or programma.catena or programma.ciclo
+            or not 6 <= ingressi <= 127 or uscite != ingressi + 1
+            or any(t != "Intero" for t in programma.tipi_uscita)):
+        raise ValueError("Il nastro richiede memoria, cella, lunghezza e un passaggio coerente.")
+    return _immagine_persistente(programma, seleziona, avvio=False, nastro=True)
+
+
+def immagine_nastro(programma: Programma, seleziona=None) -> bytes:
+    return prepara_nastro(programma, seleziona)[0]
 
 
 def prepara_lotto(programma: Programma, seleziona=None) -> tuple[bytes, str]:

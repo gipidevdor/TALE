@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il giorno n richiede un’ora di lavoro al mattino e 2n − 1 ore di squadra la sera.
+// Le ultime due sere sommano 4 × (n − 1) ore.
+struttura Turni { mattina: Intero, sera: Intero }
+variante Presenza { Riposo, Servizio(Intero) }
+
+pubblica funzione turni(giorni: Intero) restituisce Turni
+    richiede { giorni >= 0 e giorni <= 20 }
+    diminuisce { giorni }
+    garantisce { risultato.mattina == giorni e risultato.sera == giorni * giorni }
+{
+    se giorni < 2 { Turni { mattina: giorni, sera: giorni } }
+    altrimenti {
+        sia ieri = turni(giorni - 1)
+        sia oggi = presenza(giorni - 1, 4)
+        sia prima = turni(giorni - 2)
+        sia ore = esamina oggi { caso Riposo { 0 } caso Servizio(n) { n } }
+        Turni { mattina: ieri.mattina + 1, sera: prima.sera + ore }
+    }
+}
+
+funzione presenza(restanti: Intero, ore: Intero) restituisce Presenza
+    richiede { restanti >= 0 e restanti <= 20 e ore >= 0 e ore <= 8 }
+    diminuisce { restanti }
+    garantisce { risultato == se restanti == 0 { Presenza.Riposo }
+                 altrimenti { Presenza.Servizio(ore * restanti) } }
+{
+    se restanti == 0 { Presenza.Riposo }
+    altrimenti {
+        sia ieri = turni(restanti - 1)
+        Presenza.Servizio(ore * (ieri.mattina + 1))
+    }
+}

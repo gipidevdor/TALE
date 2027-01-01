@@ -126,7 +126,21 @@ tale> se indice < 6 { 0 } altrimenti { 7 }
 tale> :esci
 ```
 
-Usa **↑** e **↓** per richiamare le istruzioni e **Tab** per completare un nome.
+Per chiamare le funzioni di un file, caricalo dalla sessione. Ad esempio,
+dalla radice del progetto puoi provare entrambe le funzioni di
+[`area.tale`](esempi/area.tale).
+
+```text
+tale> :carica esempi/area.tale
+Puoi chiamare area(misura), quadrato(lato).
+tale> area(4)
+16
+tale> quadrato(12)
+144
+```
+
+Con **↑** e **↓** richiami le istruzioni anche dopo aver riaperto `./talec`.
+Con **Tab** completi un nome. La cronologia resta in `~/.talec_cronologia`.
 Usa `:aiuto` per vedere i comandi e `:azzera` per ripartire con una
 [sessione](docs/lingua.md#sessione-interattiva) vuota. Puoi uscire anche con Ctrl+D.
 
@@ -166,6 +180,18 @@ L’eseguibile ARM64 è autonomo. Con `121` termina con codice 65.
 | [Cardinalità](esempi/cardinalità.tale) | Contare i nodi interni di un albero binario senza dichiararne la profondità |
 | [Positivi](esempi/positivi.tale) | Contare le foglie con valore positivo |
 | [Somma](esempi/somma.tale) | Trasformare una chiamata fuori coda in un ciclo con accumulatore |
+| [Segmento](esempi/segmento.tale) | Aumentare due dei tre parametri mentre diminuisce la distanza fra gli estremi |
+| [Guardie ricorsive](docs/lingua.md#come-richiamo-una-funzione-nella-guardia-o-nel-caso-base) | Decidere con un richiamo e delegare il caso base a una funzione con misura minore |
+| [Gradini](esempi/gradini.tale) | Decidere dal primo risultato se fare un secondo richiamo e quale argomento passargli |
+| [Turni](esempi/turni.tale) | Combinare due strutture e una variante nello stesso passo ricorsivo e verificare le ore dei turni |
+| [Consegna](esempi/consegna.tale) | Passare un pacco fra due funzioni e verificare che lo stato finale conservi il codice |
+| [Bilancio](esempi/bilancio.tale) | Alternare cinque parametri e due dimostrando che a ogni chiamata resta un periodo in meno |
+| [Cammino](esempi/cammino.tale) | Passare quattro dati a una privata che sceglie quanto avanzare |
+| [Intervallo](esempi/intervallo.tale) | Calcolare due argomenti e sommare gli interi fra gli estremi inclusi |
+| [Distanza](esempi/distanza.tale) | Usare la differenza di due ingressi come misura di una ricorsione reciproca |
+| [Percorso](esempi/percorso.tale) | Definire un contratto pubblico per due funzioni private ricorsive |
+| [Andata](esempi/andata.tale) | Dimostrare insieme i contratti di due funzioni che si richiamano |
+| [Tribonacci](esempi/tribonacci.tale) | Sommare i risultati di tre chiamate per passo |
 | [Fibonacci](esempi/fibonacci.tale) | Conservare il primo risultato durante la seconda chiamata |
 | [Cifre](esempi/cifre.tale) | Distinguere una cifra da un segno con `sia` ed `esamina` |
 | [Area](esempi/area.tale) | Verificare i requisiti di una funzione alla chiamata |
@@ -196,6 +222,11 @@ eseguibile temporaneo e invia le misure sul flusso di errore.
 
 Per creare un eseguibile accanto al sorgente usa `./talec esempi/massimo.tale --compila`.
 Con `-o build/massimo` scegli la destinazione.
+
+Per lavorare sullo stesso sorgente esegui `./talec esempi/massimo.tale --continuo`.
+Il compilatore genera subito il programma. Dopo ogni salvataggio premi Invio
+nel terminale per ricompilare. Un errore lascia disponibile l’ultimo eseguibile
+firmato. Ctrl+D chiude la sessione. Vedi i [tempi dalla modifica alla firma](docs/prestazioni.md).
 
 </details>
 

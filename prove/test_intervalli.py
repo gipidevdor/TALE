@@ -24,6 +24,10 @@ def intervallo(inizio, fine):
     return pack("<HH", inizio, fine - 1)
 
 
+def segno(inizio, forma):
+    return pack("<HH", 65535, 8192 + ord(forma)) + intervallo(inizio, inizio + 1)
+
+
 def numero(inizio, fine, valore):
     return pack("<I", 65535) + intervallo(inizio, fine) + pack("<q", valore)
 
@@ -48,9 +52,11 @@ class Intervalli(unittest.TestCase):
             with Canale(binario) as canale:
                 # La risposta vuota deve lasciare allineata l'intestazione successiva.
                 for dati, atteso in (
-                    (b" ;\n+,-", b""),
-                    (b"a12=+34", intervallo(0, 3) + numero(4, 7, 34)),
-                    (b"9223372036854775808:x", intervallo(20, 21)),
+                    (b" \t\n// +,-", b""),
+                    (b" ;\n+,-", segno(1, ";") + segno(3, "+") + segno(4, ",") + segno(5, "-")),
+                    (b"a12=+34", intervallo(0, 3) + segno(3, "=") + numero(4, 7, 34)),
+                    (b"9223372036854775808:x", pack("<HH", 65535, 1) + intervallo(0, 19)
+                     + segno(19, ":") + intervallo(20, 21)),
                     (b"-9223372036854775808", numero(0, 20, -(1 << 63))),
                     (b"x" * 65536, intervallo(0, 65536)),
                     (b" " * 65535 + b"z", intervallo(65535, 65536)),
@@ -65,13 +71,14 @@ class Intervalli(unittest.TestCase):
 
     def test_richiesta_unica_e_riuso_del_documento(self):
         dati = "unità_2 = -007; totale+42".encode()
-        vista = comando._classi_utf8(dati)
+        vista = dati.replace("à".encode(), b"\xc2\x80")
         scambi = []
         richiesta = Canale.richiesta
 
         def osserva(canale, dati, attesi, numero=None, variabile=False):
             corpo = richiesta(canale, dati, attesi, numero=numero, variabile=variabile)
-            scambi.append((dati, attesi, numero, variabile, len(corpo)))
+            if canale.percorso.name == "avvio":
+                scambi.append((dati, attesi, numero, variabile, len(corpo)))
             return corpo
 
         with comando.strumenti() as (scansiona, _), patch.object(Canale, "richiesta", osserva):
@@ -82,8 +89,9 @@ class Intervalli(unittest.TestCase):
                     self.assertEqual(leggi.identificatore(dati.index(b"totale")),
                                      (dati.index(b"totale"), dati.index(b"+")))
                     self.assertEqual(leggi(dati.index(b"+")), (42, len(dati)))
-        # Due nomi di quattro byte e due numeri di sedici byte.
-        self.assertEqual(scambi, [(vista, 16 * len(dati), 196608 + len(dati), True, 40)])
+        # Due nomi da quattro byte, due numeri da sedici e due segni da otto.
+        # Otto posizioni inclusi i segni adiacenti e otto byte di coda.
+        self.assertEqual(scambi, [(vista, 20 * len(dati) + 8, 262144 + len(dati), True, 96)])
 
     def test_ogni_posizione_anche_interna(self):
         dati = b"a12_3Z?+45//6, _0b -9223372036854775808;9223372036854775808 x"

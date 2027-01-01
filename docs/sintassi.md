@@ -22,9 +22,16 @@ pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero
 
 La [grammatica](lingua.md) specifica l’ordine dei blocchi. La firma usa
 `restituisce` una sola volta. Il corpo è un’espressione e il ramo scelto
-fornisce il risultato. Il programma riceve uno o due valori. Per esempio,
+fornisce il risultato. La firma ammette uno o più parametri fino a 256 parole
+complessive dopo la separazione dei campi. Per esempio,
 in [esito](../esempi/esito.tale) i due campi della misura formano un solo parametro.
 Solo la funzione pubblica può operare su [sequenze](lingua.md#un-calcolo-per-ogni-elemento).
+
+In [consegna](../esempi/consegna.tale), `dato.passi` misura la discesa su
+una struttura. Nel verso opposto, `esamina stato` assegna misura zero al
+pacco arrivato e legge i passi dal pacco in viaggio. Le [firme ricorsive
+composte](lingua.md#come-passo-e-restituisco-un-valore-composto-nella-ricorsione)
+usano la stessa sintassi delle funzioni ordinarie.
 
 ## Come leggere un contratto
 

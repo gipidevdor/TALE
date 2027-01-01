@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il lettore invia solo operatori interi del vocabolario moderno.
+// Il secondo codice è zero per un segno singolo. «im» distingue «implica».
+struttura Legame { livello: Intero, destra: Intero }
+
+pubblica funzione precedenza(primo: Intero, secondo: Intero) restituisce Legame
+    richiede { primo >= 0 e primo <= 1114111 e secondo >= 0 e secondo <= 1114111 }
+    garantisce { risultato.livello >= -1 e risultato.livello <= 5 }
+    garantisce { risultato.livello ==
+        se primo == 105 e secondo == 109 { 0 }
+        altrimenti se primo == 111 e secondo == 0 { 1 }
+        altrimenti se primo == 101 e secondo == 0 { 2 }
+        altrimenti se (primo == 60 o primo == 62) e (secondo == 0 o secondo == 61)
+            o (primo == 33 o primo == 61) e secondo == 61 { 3 }
+        altrimenti se (primo == 43 o primo == 45) e secondo == 0 { 4 }
+        altrimenti se primo == 42 e secondo == 0 { 5 }
+        altrimenti { -1 }
+    }
+    garantisce { risultato.destra ==
+        se risultato.livello == -1 { -1 }
+        altrimenti se primo == 105 e secondo == 109 { risultato.livello }
+        altrimenti { risultato.livello + 1 }
+    }
+{
+    esamina secondo {
+        caso 0 {
+            esamina primo {
+                caso 42 { Legame { livello: 5, destra: 6 } }
+                caso 43 { Legame { livello: 4, destra: 5 } }
+                caso 45 { Legame { livello: 4, destra: 5 } }
+                caso 60 { Legame { livello: 3, destra: 4 } }
+                caso 62 { Legame { livello: 3, destra: 4 } }
+                caso 101 { Legame { livello: 2, destra: 3 } }
+                caso 111 { Legame { livello: 1, destra: 2 } }
+                altrimenti { Legame { livello: -1, destra: -1 } }
+            }
+        }
+        caso 61 { se primo == 33 o (primo >= 60 e primo <= 62) { Legame { livello: 3, destra: 4 } } altrimenti { Legame { livello: -1, destra: -1 } } }
+        caso 109 { se primo == 105 { Legame { livello: 0, destra: 0 } } altrimenti { Legame { livello: -1, destra: -1 } } }
+        altrimenti { Legame { livello: -1, destra: -1 } }
+    }
+}

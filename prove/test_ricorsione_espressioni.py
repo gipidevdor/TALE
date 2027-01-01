@@ -94,9 +94,13 @@ pubblica funzione oscilla(n: Intero) restituisce Intero
                 with self.assertRaisesRegex(ErroreProva, "Garanzia violata|64 bit"):
                     dimostra(programma)
 
+    def test_la_prova_controlla_anche_i_richiami_non_lineari(self):
+        for passo in ("n - somma(n - 1) + somma(n - 2) + somma(n)", "n - somma(n - n)"):
+            with self.subTest(passo=passo), self.assertRaises(ErroreProva):
+                dimostra(leggi(SOMMA.replace(PASSO, passo)))
+
     def test_forme_senza_abbassamento(self):
-        for passo in ("n - somma(n - 1) + somma(n - 2) + somma(n - 3)",
-                      "somma(somma(n - 1)) + 1", "n - somma(n - n)"):
+        for passo in ("somma(somma(n - 1)) + 1", "se n == 1 { somma(n - 1) } altrimenti { 1 } + somma(n - 1)"):
             with self.subTest(passo=passo), self.assertRaises(Errore):
                 leggi(SOMMA.replace(PASSO, passo))
 

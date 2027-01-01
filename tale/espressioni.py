@@ -19,7 +19,7 @@ class Espressioni(_Lettore):
                 caso = self.nome()
                 dati = []
                 if self.accetta("("):
-                    dati.append(self.espressione(1, livello + 1))
+                    dati.append(self.espressione(livello=livello + 1))
                     self.esigi(")")
                 return self.nodo(origine, "variante", *dati, valore=(valore, caso))
 
@@ -33,7 +33,7 @@ class Espressioni(_Lettore):
                     _errore(parola, f"il campo «{campo}» è già presente.")
                 self.esigi(":")
                 campi.append(campo)
-                valori.append(self.espressione(1, livello + 1))
+                valori.append(self.espressione(livello=livello + 1))
                 if not self.accetta(","):
                     break
             self.esigi("}")
@@ -47,9 +47,9 @@ class Espressioni(_Lettore):
                 tipi.append(tipo(self))
             self.esigi("]")
             self.esigi("(")
-            dati = [self.espressione(1, livello + 1)]
-            if self.accetta(","):
-                dati.append(self.espressione(1, livello + 1))
+            dati = [self.espressione(livello=livello + 1)]
+            while self.accetta(","):
+                dati.append(self.espressione(livello=livello + 1))
             self.esigi(")")
             return self.nodo(origine, "istanza", *dati, valore=(nome, tuple(tipi)))
         return super().atomo(livello)

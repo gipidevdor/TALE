@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: Apache-2.0
+// Avanza di due unità finché restano almeno due passi.
+pubblica funzione cammino(inizio: Intero, fine: Intero, fondo: Intero, premio: Intero) restituisce Intero
+    richiede { 0 <= inizio e inizio <= fine e fine <= 1000000 }
+    richiede { 0 <= fondo e fondo <= 1000000 e 0 <= premio e premio <= 100 }
+    garantisce { risultato == fondo + premio * (fine - inizio) }
+{
+    avanza(inizio, fine, premio, fondo)
+}
+
+funzione avanza(posizione: Intero, meta: Intero, costo: Intero, credito: Intero) restituisce Intero
+    richiede { 0 <= posizione e posizione <= meta e meta <= 1000000 }
+    richiede { 0 <= costo e costo <= 100 e 0 <= credito e credito <= 1000000 }
+    diminuisce { meta - posizione }
+    garantisce { risultato == credito + costo * (meta - posizione) }
+    garantisce { 0 <= risultato e risultato <= 101000000 }
+{
+    se posizione == meta { credito }
+    altrimenti {
+        sia salto = se meta - posizione >= 2 { 2 } altrimenti { 1 }
+        costo * salto + avanza(posizione + salto, meta, costo, credito)
+    }
+}

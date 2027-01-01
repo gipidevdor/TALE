@@ -8,7 +8,7 @@ pubblica funzione carattere(codice: Intero, distanza: Intero) restituisce Intero
     richiede { codice >= 0 e codice <= 255 e distanza >= 0 }
     garantisce {
         risultato == se lettera(codice) o
-            (distanza > 0 e (codice == 95 o (codice >= 128 e codice < 192)))
+            (distanza > 0 e (codice == 95 o codice == 245 o (codice >= 128 e codice < 192)))
             { 1 } altrimenti { 0 }
     }
 {
@@ -16,6 +16,6 @@ pubblica funzione carattere(codice: Intero, distanza: Intero) restituisce Intero
     se codice < 65 { 0 }
     altrimenti se codice <= 90 o (codice >= 97 e codice <= 122) { 1 }
     altrimenti se codice >= 194 e codice <= 244 { 1 }
-    altrimenti se distanza > 0 e (codice == 95 o (codice >= 128 e codice < 192)) { 1 }
+    altrimenti se distanza > 0 e (codice == 95 o codice == 245 o (codice >= 128 e codice < 192)) { 1 }
     altrimenti { 0 }
 }

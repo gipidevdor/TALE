@@ -19,7 +19,10 @@ def modifiche():
 
 def importazioni(albero):
     for nodo in ast.walk(albero):
-        if isinstance(nodo, ast.Import):
+        # I processi esterni usano il punto di ingresso senza importarlo.
+        if isinstance(nodo, ast.Constant) and nodo.value in ("talec", "./talec"):
+            yield "tale.comando"
+        elif isinstance(nodo, ast.Import):
             for voce in nodo.names:
                 yield voce.name
         elif isinstance(nodo, ast.ImportFrom):

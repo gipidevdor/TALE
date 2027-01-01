@@ -45,14 +45,49 @@ Puoi anche dichiarare una `costante` come in un file. Prova `precedente(-1)`:
 TALE segnala la violazione del requisito. Puoi ripetere `precedente(numero)`
 e ottenere ancora 1. I nomi già accettati restano disponibili dopo un errore.
 
-Con **↑** e **↓** scorri le istruzioni della sessione. Puoi modificare una
-frase richiamata prima di premere Invio. La cronologia raggruppa le righe
-dello stesso blocco. Con **Tab** completi i nomi dei legami, delle costanti
+Con **↑** e **↓** scorri anche le istruzioni delle sessioni precedenti.
+Puoi modificare una frase richiamata prima di premere Invio. Ogni blocco
+su più righe occupa una sola voce. Il terminale aggiunge le istruzioni a
+`~/.talec_cronologia`, un file personale creato con permessi `0600`.
+Alla riapertura TALE carica il testo e attende Invio per eseguirlo.
+Per ritrovare un legame, richiama la sua dichiarazione e premi Invio.
+I dati passati con un tubo o da un file restano fuori dalla cronologia.
+
+Con **Tab** completi i nomi dei legami, delle costanti
 e delle funzioni già accettati. Per esempio, dopo `sia numero = 2` scrivi
 `num`, premi Tab e aggiungi ` + 1` per ottenere 3.
 
 Con `:aiuto` leggi i comandi, con `:azzera` cancelli le definizioni della
 sessione e con `:esci` o Ctrl+D la chiudi.
+
+### Caricare un file nella sessione
+
+Scrivi `:carica` seguito dal percorso del sorgente. Puoi usare un percorso
+relativo alla cartella di avvio, un percorso assoluto o `~/`. Se il nome
+contiene spazi, puoi racchiuderlo tra virgolette.
+
+```text
+tale> :carica esempi/area.tale
+Puoi chiamare area(misura), quadrato(lato).
+tale> sia lato = 5
+5
+tale> area(lato)
+25
+tale> quadrato(lato) + 1
+26
+```
+
+TALE verifica i contratti dell’intero modulo prima di aggiungere i nomi.
+Puoi chiamare sia la funzione pubblica sia le private scalari dichiarate
+nel file. Le dipendenze indicate con `usa` si risolvono accanto al sorgente
+e restano locali al modulo. Il prompt accetta espressioni scalari. Per i
+dati composti e le sequenze usa il [comando con il sorgente](../README.md).
+
+Puoi caricare più file e usare le funzioni in nuove definizioni.
+Se un nome è occupato o una prova fallisce, la sessione conserva tutti
+i nomi precedenti e scarta l’intero caricamento. Prova `area(101)` e poi
+`area(5)`. La prima chiamata viola la precondizione, la seconda restituisce 25.
+Per rileggere il file dopo una modifica, usa `:azzera` e ripeti `:carica`.
 
 ## Una costante per tutto il file
 
@@ -98,7 +133,7 @@ il raggruppamento prima di adottarla.
 
 ## Come si scrivono le parole
 
-Il sorgente è in UTF-8. Il lettore normalizza il testo in forma NFC e
+Il sorgente è in UTF-8. Il [lettore](autocompilazione.md#chi-prepara-il-testo-nfc) normalizza il testo in forma NFC e
 distingue maiuscole e minuscole. `metà` e `Metà` sono nomi distinti. Un nome
 inizia con una lettera e prosegue con lettere, cifre o trattini bassi,
 come in `indice_2`. Spazi e a capo separano le parole. Il commento
@@ -107,8 +142,9 @@ come in `indice_2`. Spazi e a capo separano le parole. Il commento
 Nel [lettore di avvio](autocompilazione.md#dove-finisce-un-identificatore)
 gli intervalli indicano byte del documento originale. In `x unità_2)` il
 nome `unità_2` inizia a 2 e finisce a 10, appena prima della parentesi.
-Anche le parole riservate passano da questa scansione. La loro funzione
-dipende dal punto in cui compaiono.
+Il [dizionario di avvio](../compilatore/avvio.tale) distingue un nome
+completo come `se` da `se2`, `se_` e `Se`. Riconosce anche le parole di
+contesto. Ad esempio `vero` può ancora indicare un parametro.
 
 Le parole riservate sono
 
@@ -140,7 +176,7 @@ programma = { "usa" nome fine_riga } { costante } { dichiarazione_tipo } { predi
             [ scansione ] { funzione } "pubblica" ( funzione | mappa ) { funzione }
 costante  = "costante" nome ":" "Intero" "=" [ "+" | "-" ] numero fine_riga
 predicato = "predicato" nome "(" parametro [ "," parametro ] ")" blocco
-funzione  = "funzione" nome [ variabili ] "(" parametro [ "," parametro ] ")"
+funzione  = "funzione" nome [ variabili ] "(" parametro { "," parametro } ")"
             "restituisce" tipo
             { "richiede" blocco }
             [ "diminuisce" blocco ]
@@ -153,8 +189,11 @@ blocco    = "{" { "sia" nome "=" espressione fine_riga } espressione "}"
 
 La regola [`mappa`](#un-calcolo-per-ogni-elemento) descrive l’ingresso
 su sequenze. Per un singolo calcolo puoi scrivere nella firma pubblica
-uno o due parametri e un risultato. Puoi scegliere `Intero` oppure un
+uno o più parametri e un risultato. Ogni ingresso può essere un `Intero` o un
 [tipo composto](#campi-alternative-e-parametri-di-tipo) concreto.
+Gli ingressi possono occupare insieme fino a 256 parole da 64 bit dopo la
+separazione dei campi. Il risultato può occuparne fino a 128.
+Un intero occupa una parola.
 Un campo può avere tipo `Logico`. La firma pubblica deve determinare tutti
 i tipi prima di leggere i dati. Per esempio, puoi restituire `Esito[Intero]`.
 Con `Esito[T]` la scelta di `T` resterebbe aperta.
@@ -217,7 +256,7 @@ la dimostrazione di assenza di traboccamento.
 espressione = disgiunzione [ "implica" espressione ]
 disgiunzione = congiunzione { "o" congiunzione }
 congiunzione = relazione { "e" relazione }
-relazione = somma [ confronto somma ]
+relazione = somma { confronto somma }
 confronto = "==" | "!=" | "<" | ">" | "<=" | ">="
 somma     = prodotto { ( "+" | "-" ) prodotto }
 prodotto  = atomo { "*" atomo }
@@ -246,9 +285,10 @@ il prodotto `*`, la somma e la differenza, i confronti, `non`, `e`, `o`.
 A parità di precedenza le operazioni binarie, salvo `implica`, si raggruppano da sinistra.
 Per esempio `10 - 3 - 2` vale 5 e `non x < 0` equivale a `non (x < 0)`.
 I confronti prendono due interi. `==` e `!=` accettano anche due valori
-logici. Per delimitare un intervallo scrivi
-`indice >= 0 e indice <= 120`. Il lettore respinge `0 <= indice <= 120` perché
-il primo confronto produce un valore logico.
+logici. Per esempio, `0 < indice == vero` equivale a `(0 < indice) == vero`.
+Per delimitare un intervallo scrivi `indice >= 0 e indice <= 120`.
+Il lettore respinge `0 <= indice <= 120` perché il secondo `<=` riceve
+il valore logico del primo confronto e l’intero 120.
 
 La scelta `se` è un'espressione. Le graffe delimitano i due rami.
 Con `x` uguale a 3, `se x >= 0 { x } altrimenti { -x } + 1` vale 4,
@@ -317,8 +357,10 @@ e distinto dai parametri, dalle funzioni e dagli altri legami visibili.
 Due rami separati possono usare lo stesso nome locale. Un legame definito
 in una garanzia termina alla sua graffa di chiusura. Per riusare quel nome
 nel corpo devi dichiararlo di nuovo.
-Se l'espressione contiene una chiamata, anche tramite un'altra abbreviazione,
-il nome può comparire una sola volta per evitare di duplicare la chiamata.
+Nel passo ricorsivo composto puoi usare più volte lo stesso nome per leggere
+i campi dell’esito di una visita. Negli altri profili, se l'espressione contiene
+una chiamata, anche tramite un'altra abbreviazione, il nome può comparire una
+sola volta per evitare di duplicare la chiamata.
 
 ## Campi, alternative e parametri di tipo
 
@@ -391,8 +433,8 @@ Per esempio, se la funzione promette di copiare un punto, scambiare le due
 coordinate viola la promessa quando sono diverse.
 
 Nel modulo puoi dichiarare fino a 16 tipi, ciascuno con al massimo 128 campi
-o alternative. Un tipo a capienza fissa occupa fino a **128 parole da 64 bit**. I due
-parametri di una funzione possono quindi occupare insieme fino a 256 parole.
+o alternative. Un tipo a capienza fissa occupa fino a **128 parole da 64 bit**. Gli
+ingressi di una funzione possono occupare insieme fino a 256 parole.
 Conta le parole dopo aver sostituito i parametri di tipo. Una struttura somma
 le dimensioni dei suoi campi. Una variante aggiunge una parola per l’indice
 alla somma delle dimensioni dei dati di tutte le alternative.
@@ -596,10 +638,10 @@ dipende dal numero di rami. Il tipo non richiede un massimo per la profondità.
 
 ## Chiamate
 
-Il corpo può chiamare funzioni private, anche dentro un argomento o un ramo.
+Fuori dai gruppi ricorsivi il corpo può chiamare funzioni private, anche dentro un argomento o un ramo.
 Ogni chiamata fornisce un valore del tipo richiesto per ciascun parametro
 nell’ordine della firma e produce il valore del tipo dichiarato. Gli argomenti si valutano da sinistra a destra.
-Una funzione su uno o due interi con risultato intero può richiamarsi.
+Una funzione con parametri e risultato di tipo `Intero` può richiamarsi.
 In [trasferisci](../esempi/trasferisci.tale), dopo i requisiti e prima delle
 garanzie, `diminuisce { origine }` indica la misura. Il compilatore dimostra
 che è non negativa e cala strettamente a ogni richiamo. Il richiamo in coda
@@ -621,13 +663,210 @@ se n <= 1 { n }
 altrimenti { fibonacci(n - 1) + fibonacci(n - 2) }
 ```
 
-Per lasciare un calcolo in sospeso usa una funzione pubblica autonoma,
-un parametro intero e `diminuisce { n }` sul parametro stesso. Serve un
-`se` con un ramo terminale. L’altro ramo può contenere una o due chiamate
-del tipo `f(n - k)`, con `k` costante letterale positiva. Devono essere
-eseguite su tutto il ramo. TALE conserva l’ordine dei risultati anche
-in espressioni come `f(n - 1) - f(n - 2)`. La ricorsione reciproca fra
-funzioni e le chiamate dentro il contratto restano escluse.
+### Come si richiamano più funzioni?
+
+In [andata](../esempi/andata.tale) la funzione pubblica `andata`
+chiama `ritorno`, che a sua volta può chiamare `andata`. Ogni membro del
+gruppo deve poter raggiungere tutti gli altri seguendo le chiamate.
+L’ordine delle dichiarazioni è libero.
+
+Puoi anche riservare la funzione pubblica al contratto d’ingresso.
+In [percorso](../esempi/percorso.tale) la pubblica limita il numero di passi,
+mentre `andata` e `ritorno` lavorano su tutti gli interi non negativi.
+
+```tale
+pubblica funzione percorso(passi: Intero) restituisce Intero
+    richiede { passi >= 0 e passi <= 1000000 }
+    garantisce { risultato == passi }
+{
+    andata(passi)
+}
+
+funzione andata(n: Intero) restituisce Intero
+    richiede { n >= 0 }
+    diminuisce { n }
+    garantisce { risultato == n }
+{
+    se n == 0 { 0 }
+    altrimenti { 1 - ritorno(n - 1) }
+}
+
+funzione ritorno(m: Intero) restituisce Intero
+    richiede { m >= 0 }
+    diminuisce { m }
+    garantisce { risultato == -m }
+{
+    se m == 0 { 0 }
+    altrimenti { -andata(m - 1) - 1 }
+}
+```
+
+Con soli interi la pubblica riceve da uno a 256 parametri. Per delegare il calcolo usa
+come corpo la chiamata alla prima privata. Il numero di argomenti deve
+corrispondere alla firma della privata e può differire dal numero degli
+ingressi pubblici. Ogni espressione legge i parametri della pubblica, anche
+con `se`. Gli argomenti non possono contenere altre chiamate. La pubblica
+non dichiara `diminuisce` perché nessun richiamo torna a essa. Il modulo
+comprende la pubblica e il gruppo privato, che può anche consistere in
+una sola funzione con chiamate sospese.
+
+In [distanza](../esempi/distanza.tale) i due estremi diventano una sola
+misura, `fine - inizio`. In [intervallo](../esempi/intervallo.tale) la somma
+include entrambi gli estremi. Per sommare da 2 a 5 il primo passo è
+`somma(4, 1)`. I quattro termini sono 2, 3, 4 e 5 e il risultato è 14.
+
+```tale
+somma(fine - inizio + 1, inizio - 1)
+```
+
+Nelle firme su soli interi ogni membro del gruppo riceve da uno a 256 interi e restituisce un `Intero`.
+In [bilancio](../esempi/bilancio.tale) `bilancio` riceve cinque parametri
+e chiama `residuo(periodi - 1, netto)`. A sua volta `residuo` riparte da
+`bilancio(restanti - 1, 0, importo, 0, 0)`. Scrivi gli argomenti nell’ordine
+della firma di destinazione. Quando la guardia è locale e un ramo chiude
+il calcolo, il passo su interi calcola gli argomenti sui valori originali
+del padre. In [cammino](../esempi/cammino.tale) i quattro dati permettono di scegliere
+un salto di due unità oppure di una sola per raggiungere la meta.
+
+### Come passo e restituisco un valore composto nella ricorsione?
+
+In [consegna](../esempi/consegna.tale) un pacco contiene il codice e il numero
+di passaggi rimasti. Lo stato distingue il pacco in viaggio da quello arrivato.
+
+```tale
+struttura Pacco { codice: Intero, passi: Intero }
+variante Stato { Arrivato(Intero), InViaggio(Pacco) }
+```
+
+La pubblica `consegna` riceve un `Pacco` e restituisce uno `Stato`. La privata
+`inoltra` riceve uno `Stato` e restituisce un `Pacco`. Ogni funzione dichiara
+`diminuisce` sui propri dati. Puoi usare un campo intero o scegliere la misura
+con `esamina`. Nel passo puoi leggere più campi dello stesso richiamo con
+`sia`, distinguere i casi del risultato e costruire un valore di altro tipo.
+
+Per i tipi a capienza fissa usa un «se» esterno comune a tutti i campi.
+La guardia e ciascun ramo possono contenere richiami. Puoi scegliere le
+visite interne con «se» o «esamina». Puoi richiamare la funzione stessa
+e altre funzioni del gruppo. La pubblica
+può anche restituire direttamente l’esito completo della prima privata ricorsiva.
+Il gruppo occupa il modulo. Restano i limiti di 256 parole per i parametri
+complessivi e di 128 per un valore. La misura limita le visite simultanee
+e può essere molto maggiore del numero di campi.
+
+Con `printf '42 2\n' | ./talec esempi/consegna.tale --compila --lotto -`
+ottieni `0 42 0 0`. La prima parola sceglie `Arrivato`, la seconda conserva
+il codice e le ultime due azzerano i campi di `InViaggio`.
+
+### Come scelgo la misura di terminazione?
+
+Scrivi in `diminuisce` un’espressione intera dei parametri. Puoi combinare
+differenze, somme, prodotti e condizioni. Un parametro può crescere se la
+misura scende. In [segmento](../esempi/segmento.tale) crescono sia `inizio`
+sia `somma`. La distanza residua cala di uno.
+
+```tale
+pubblica funzione segmento(inizio: Intero, fine: Intero, somma: Intero) restituisce Intero
+    richiede { 0 <= inizio e inizio <= fine e fine <= 1000000 e somma >= 0 e somma <= 1000000 + inizio }
+    diminuisce { fine - inizio }
+    garantisce { risultato == somma + 2 * (fine - inizio) }
+{
+    se inizio == fine { somma }
+    altrimenti { 1 + segmento(inizio + 1, fine, somma + 1) }
+}
+```
+
+Per `segmento(1, 5, 2)` la misura iniziale è 4. Il primo richiamo riceve
+`(2, 5, 3)` e la misura diventa 3. Con `segmento(inizio, fine, somma)`
+la misura resterebbe 4 e il compilatore darebbe un controesempio.
+
+In una ricorsione reciproca ogni membro dichiara la propria espressione.
+Per ogni chiamata TALE verifica la precondizione e confronta la misura del
+destinatario sui nuovi dati con quella del padre sui dati originali.
+La [prova di terminazione](verifica.md) richiede che entrambe siano intere
+e non negative e che la prima sia strettamente minore della seconda.
+
+### Quante chiamate può contenere il passo?
+
+In [tribonacci](../esempi/tribonacci.tale) il ramo ricorsivo somma tre risultati.
+
+```tale
+se n <= 2 { n }
+altrimenti { tribonacci(n - 1) + tribonacci(n - 2) + tribonacci(n - 3) }
+```
+
+In [turni](../esempi/turni.tale) la prima e la terza chiamata restituiscono
+la struttura `Turni`. Quella centrale restituisce la variante `Presenza`.
+La privata `presenza` può richiamare a sua volta la pubblica.
+
+```tale
+sia ieri = turni(giorni - 1)
+sia oggi = presenza(giorni - 1, 4)
+sia prima = turni(giorni - 2)
+sia ore = esamina oggi { caso Riposo { 0 } caso Servizio(n) { n } }
+Turni { mattina: ieri.mattina + 1, sera: prima.sera + ore }
+```
+
+Ogni chiamata scritta in un punto distinto conta una volta, anche a parità
+di nome e di argomenti. Leggere più volte `ieri` riusa lo stesso risultato.
+Puoi leggere i campi in un ordine diverso da quello delle chiamate.
+Nelle firme composte puoi passare a un figlio i dati del padre e gli esiti
+delle visite già concluse. Gli argomenti di una chiamata annidata si calcolano
+a partire dalla chiamata più interna.
+
+In 7 giorni le mattine sommano 7 ore. I turni serali richiedono alla squadra
+1, 3, 5, 7, 9, 11 e 13 ore di lavoro, in tutto 49. Prova con
+`printf '7\n' | ./talec esempi/turni.tale --compila --lotto -`.
+
+La [cornice](memoria.md) contiene i parametri del padre e gli esiti
+completi delle visite, comprese le alternative inattive delle varianti.
+Può superare 509 parole. Restano i limiti delle espressioni del sorgente
+e della dimensione del codice nativo. In `tribonacci`,
+rendere raggiungibile il terzo richiamo a `n == 2` fa fallire la prova del
+dominio perché il terzo argomento vale −1.
+
+### Come scelgo il richiamo successivo in base al primo risultato?
+
+In [gradini](../esempi/gradini.tale) il primo richiamo produce una struttura.
+La funzione legge un campo per scegliere il ramo e lo usa di nuovo per
+calcolare il dato della seconda chiamata.
+
+```tale
+sia prima = gradini(n - 1)
+se prima.livello == 0 { Quota { livello: 1, doppio: 2 } }
+altrimenti {
+    sia seconda = gradini(prima.livello - 1)
+    Quota { livello: seconda.livello + 2, doppio: prima.doppio + 2 }
+}
+```
+
+Con `n == 1` il primo livello vale zero. La seconda chiamata e la sottrazione
+che la prepara si saltano insieme. Con `n == 3` il primo livello vale due e
+il secondo richiamo riceve uno. Il risultato contiene 3 e 6.
+
+Con `se` si esegue il ramo scelto. Con `esamina` vale il caso attivo.
+Il secondo operando di `e` si valuta quando il primo è vero e quello di
+`o` quando il primo è falso. Puoi usare la sintassi
+`gradini(gradini(n - 1).livello - 1)` nel ramo che prova `n >= 2`.
+Il richiamo interno precede quello esterno. Fra richiami indipendenti
+si segue la posizione nel testo. Il compilatore respinge un ciclo nelle
+dipendenze delle guardie. I contratti restano privi di chiamate.
+
+### Come richiamo una funzione nella guardia o nel caso base?
+
+Anche con soli interi la decisione può attendere un risultato. Nelle
+[prove sulle guardie](../prove/test_induzione_guardie.py) la pubblica
+`conta` usa questa espressione.
+
+```tale
+se n == 0 o conta(n - 1) == 0 { prepara(n) }
+altrimenti { conta(n - 2) + 2 }
+```
+
+A zero il primo confronto basta. A uno il richiamo nella guardia restituisce
+zero. In entrambi i casi `prepara(n)` riceve lo stesso numero del padre,
+ma la sua misura è `2 * n` e quella di `conta` è `2 * n + 1`. Da due in
+poi il contratto di `conta(n - 1)` autorizza il passo con `n - 2`.
+La visita termina quando il percorso scelto esaurisce i richiami.
 
 Il [piano di memoria](memoria.md) distingue lo spazio fisso dai dati
 in attesa di un ritorno. Le chiamate su interi si eseguono sulla CPU ARM64.
@@ -691,16 +930,37 @@ restituisce un intero. Con `--compila --scansione` il suo ingresso scalare affia
 un ingresso persistente per sequenze non vuote da 1 a 65 536 byte.
 L’esecuzione ordinaria conserva l’interfaccia scalare.
 
-Il sorgente segue questa forma. Ogni blocco contiene un’espressione TALE.
+Il sorgente segue questa forma. Ogni `blocco` contiene un’espressione TALE.
 
 ```ebnf
 scansione = "scansione" "{"
+            [ "parole" "{" grafia { "," grafia } "}" ]
+            [ "coordinate" "{" "riga" blocco "colonna" blocco "}" ]
             "direzione" blocco "inizio" blocco "iniziale" blocco
             "conserva" blocco "diminuisce" blocco "mentre" blocco
             [ "accetta" blocco ]
             "passo" blocco { "dimostra" blocco }
             "valore" blocco "stato" blocco "garantisce" blocco "}"
 ```
+
+Ciascun campo della scansione ammette fino a 256 nodi. La guardia e
+`accetta` condividono il conteggio, così come `passo` e le sue dimostrazioni.
+
+Il blocco facoltativo `parole` richiede `accetta`. Contiene da una a 63
+grafie distinte di sole lettere ASCII, comprese le parole riservate.
+Ammette al massimo 254 prefissi distinti non vuoti contando anche le
+grafie complete. L'ordine assegna codici da 1 in avanti. La scansione li
+usa nella [risposta per intervalli](#risposta-per-intervalli) con stato 3.
+La prova richiede che in questo caso la lettura parta da `base`.
+
+Con `accetta` si può aggiungere `coordinate`. I due blocchi producono un
+`Intero`. Il primo può leggere `riga` e `byte`, il secondo `colonna` e `byte`.
+Entrambi i contatori partono da 1. La scansione applica i blocchi in ordine
+a ciascun byte superato dal lettore, comprese le parti fra le parole.
+Si verifica anche il [contratto del passo](verifica.md#come-si-contano-righe-e-colonne).
+Cambiare il ritorno a capo da 10 a 13 soltanto in `riga` viola l'invariante.
+Per esempio, dopo `à` seguita da LF la prossima lettera ha posizione (2, 1).
+Un cambio di riga riconosciuto solo al byte 13 la lascerebbe sulla prima riga.
 
 Questa scansione somma i byte. Con i due caratteri ASCII `12` restituisce
 49 + 50, cioè 99. Il [lettore decimale](../compilatore/avvio.tale) usa
@@ -763,6 +1023,24 @@ la stessa vista da `0 <= base < lunghezza`. Una richiesta ordinaria la
 sostituisce. Le [prove della vista](../prove/test_vista_decimale.py) usano
 anche il byte di indice 65 535 e l’uscita a 65 536.
 
+### Risposta con coordinate
+
+Con il campo [`coordinate`](../compilatore/avvio.tale) il comando moderno
+invia `262144 + lunghezza` insieme alla vista UTF-8. Il conteggio iniziale
+di quattro byte include l’intero corpo della risposta. Dopo ogni record
+del [profilo a intervalli](#risposta-per-intervalli) seguono due campi senza
+segno di sedici bit, nell'ordine `riga - 1` e `colonna - 1`. I record decimali
+con segno adiacente, anche in caso di superamento, hanno una seconda coppia
+per la prima cifra. La risposta termina sempre con `riga`, `colonna` della
+fine esclusiva a partire da uno, su 32 bit ciascuna. Per esempio 65 536 LF
+danno solo la coda (65 537, 1). Resta disponibile il profilo privo di posizioni.
+
+Una colonna misura uno scalare nella forma NFC del testo. La tabulazione
+e CR valgono uno ciascuno, LF apre la riga successiva alla colonna 1.
+Le due grafie `città` e `citta` seguita da U+0300 occupano sei e sette byte.
+In entrambe il segno successivo è alla colonna 6. Le [prove delle diagnosi](../prove/test_coordinate.py)
+confrontano anche l'ultima riga vuota e i nomi dei file importati.
+
 ### Risposta per intervalli
 
 La richiesta `196608 + lunghezza` introduce il documento e conserva la vista.
@@ -772,14 +1050,38 @@ significativo.
 
 | Esito della [scansione di avvio](../compilatore/avvio.tale) | Contenuto della risposta |
 | --- | --- |
-| Nome, stato 3 | Due interi senza segno su 16 bit, `base` e `indice - 1` |
+| Parola completa, stato 3, `base < 65472` | `65535 - codice`, `base` |
+| Parola completa, stato 3, `base >= 65472` | `65535`, `1 + 64 × (65535 - base) + codice` |
+| Altro nome, stato 3 | Due interi senza segno su 16 bit, `base` e `indice - 1` |
 | Costante, stato 0 | Marcatore `65535, 0` su due campi di 16 bit, intervallo come sopra e valore con segno su 64 bit |
+| Superamento, stato 1 con `parole` | Marcatore `65535, 1` e intervallo senza valore |
+| Segno, stato 4 con `parole` | Marcatore `65535, risultato` e intervallo del segno |
 | Nessun byte consumato o altro stato | Nessun intervallo |
 
 La fine inclusa permette di indicare anche il nome di un solo byte in
 posizione 65 535. Il lettore aggiunge uno al secondo campo per recuperare la
 fine esclusiva 65 536. Il marcatore decimale avrebbe la fine inclusa prima
 della base, impossibile per un intervallo valido.
+
+Con `parole`, un segno di un byte ha valore `8192 + primo`. Un confronto
+di due byte ha valore `8448 + primo`. I codici da 8 192 a 8 703 sono separati
+da quelli delle parole nella coda, che arrivano a 4 096. Il profilo di
+[avvio](../compilatore/avvio.tale) salta i byte da 9 a 13 e da 28 a 32
+e la classe 193 delle spaziature Unicode. Il salto di riga è LF. La scansione
+unisce solo `==`, `!=`, `<=` e `>=`.
+Per esempio `x>=7` confronta due interi e dà un valore logico. In `x> =7`
+i segni restano distinti e manca l’espressione a destra di `>`.
+Una barra isolata arriva alla diagnosi. Due barre aprono un commento
+che finisce prima di LF o alla fine della vista. Gli spazi e i commenti
+lasciano vuota la risposta. Un numero con segno adiacente occupa un solo
+record. Il lettore espone alla grammatica anche il segno, così `a-2` conserva
+la sottrazione e il limite inferiore resta rappresentabile.
+
+Per una parola il primo campo supera il secondo. La lunghezza si ricava
+dal dizionario. Nelle ultime 64 posizioni, tolto uno dal secondo campo,
+il quoziente per 64 è la distanza dall’ultimo byte e il resto è il codice.
+Per esempio `se` seguito da uno spazio dà il codice di `se`. Se lo spazio è
+sostituito da `2`, il nucleo emette l’intervallo di `se2` come nome libero.
 
 Dopo una lettura il ciclo riparte dalla fine. Se il primo byte è respinto
 avanza di uno. La [prova del blocco](verifica.md#quanto-spazio-può-occupare-la-risposta)
@@ -788,6 +1090,20 @@ disponibile per una richiesta puntuale. Ad esempio, in `a2_b` la posizione 1
 è una cifra interna. Il nucleo la respinge come inizio del nome e sa leggerla
 come costante. Le [prove del canale](../prove/test_intervalli.py) confrontano
 gli esiti in blocco e quelli puntuali.
+
+## Un passo sul nastro
+
+Con `--nastro` la funzione pubblica riceve nell’ordine lo stato, una cella
+di quattro interi e la lunghezza in celle. Il risultato contiene il nuovo
+stato, l’indice da leggere, quello da scrivere e la cella da depositare.
+Gli indici partono da zero. Il ciclo parte dalla prima cella con lo stato
+azzerato. Per esempio, con lettura −1 e scrittura 0 aggiorna la prima cella
+e termina. Con lettura 0 e scrittura −1 la rilegge senza modificarla.
+
+Il profilo si sceglie con `--compila`, `-o` o `--piano`. Il
+[protocollo](catena.md#come-si-controlla-un-nastro) precisa limiti e ordine
+dei byte. Il [lettore UTF-8](../compilatore/utf8.tale) usa una cella per
+posizione in byte e avanza della larghezza dello scalare.
 
 ## Un calcolo per ogni elemento
 
@@ -874,7 +1190,9 @@ l’unità di calcolo e TALE verifica la risposta su ogni nuovo ingresso. Vedi l
   matematici.
 - `talec` legge al massimo 65 536 byte contando anche i sorgenti indicati da `usa`. L’unità di compilazione
   può contenere fino a 16 funzioni compresa quella pubblica. Ogni funzione
-  ammette 256 nodi complessivi fra tutte le sue espressioni. Per i tipi composti
+  ammette 256 nodi di calcolo. Per passare argomenti alle funzioni si contano
+  a parte fino a 256 radici di espressioni in totale. I calcoli interni agli
+  argomenti consumano il bilancio ordinario. Per i tipi composti
   si contano i nodi del sorgente prima della separazione dei campi. Ogni singola
   espressione scalare ottenuta deve a sua volta rientrare nei 256 nodi.
   Ogni requisito dopo il primo aggiunge un nodo

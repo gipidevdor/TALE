@@ -7,12 +7,15 @@ espressione lascia il valore in x0 e ripristina la pila.
 Un salto verso un gestore d'errore è un'uscita senza ritorno.
 """
 
+from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache, partial
 from struct import calcsize, unpack_from
 
-from .macchina import verifica
-from .modello import Programma
+from .dimostra import processi_disponibili
+from . import macchina
+from .modello import Programma, _PAROLE_SOSPESE
 from .registri import (verifica_accumulazione, verifica_blocco, verifica_chiamate, verifica_coda,
-                       verifica_firma_pubblica, verifica_lotto)
+                       verifica_coordinate, verifica_firma_pubblica, verifica_lotto, verifica_parole)
 from .unita import piano_unita
 
 
@@ -69,20 +72,44 @@ def testo_immagine(dati, firmata=False):
     return dati[ingresso:fine]
 
 
-def controlla_salti(testo, *, messaggi):
+def _meta_diretta(origine, parola):
+    """Un salto B o BL usa come PC l'indirizzo della propria istruzione."""
+    return origine + (parola & 0x1FFFFFF) - (parola & 0x2000000)
+
+
+def _richiede_estensione(origine, meta):
+    # Togliendo la B aggiunta, un bersaglio in avanti arretra di una
+    # parola. Il campo immediato con segno è [-262144, 262143].
+    distanza = meta - origine
+    return distanza < -262144 or distanza > 262144
+
+
+def controlla_salti(testo, *, messaggi, parole_chiave=False):
     """Delimita il codice e i testi delle diagnosi a partire dai byte letti."""
     parole = memoryview(testo).cast("I")
     destinazioni = set()
+    interne = set()
     dati = set()
     i = 0
     gestori = []
     while i < len(parole):
         parola = parole[i]
         if parola & 0x7C000000 == 0x14000000:  # B e BL, in parole con segno
-            destinazioni.add(i + (parola & 0x1FFFFFF) - (parola & 0x2000000))
+            destinazioni.add(_meta_diretta(i, parola))
         elif parola >> 24 == 0x54:  # B.cond
+            if parola & 16 or (parola & 15) >= 14:
+                raise ValueError("Condizione di salto Mach-O non prevista.")
             destinazioni.add(i + ((parola >> 5) & 0x3FFFF) - ((parola >> 5) & 0x40000))
-        elif parola & 0x9F000000 == 0x10000000:  # ADR x1 nei gestori di errore
+            if (parola & 0xFFFFFFF0 == 0x54000040 and i + 1 < len(parole)
+                    and parole[i + 1] >> 26 == 5):
+                destinazione = _meta_diretta(i + 1, parole[i + 1])
+                if _richiede_estensione(i, destinazione):
+                    # Nessun ingresso laterale alla seconda parola, neppure
+                    # da una BL o da un altro ramo esteso.
+                    interne.add(i + 1)
+        elif parola & 0x9F000000 == 0x10000000 and not parole_chiave:
+            # Nel profilo con parole l'unico ADR viene controllato nella
+            # scansione. Qui ADR x1 introduce invece un testo in linea.
             # write(2, indirizzo, lunghezza) seguito da exit(65).
             # La lunghezza è l’unico immediato variabile della sequenza.
             if (not messaggi or parola != 0x100000E1 or i < 1 or i + 7 >= len(parole)
@@ -107,6 +134,8 @@ def controlla_salti(testo, *, messaggi):
         raise ValueError("Numero di diagnosi Mach-O incoerente.")
     if any(meta < 0 or meta >= len(parole) or meta in dati for meta in destinazioni):
         raise ValueError("Salto Mach-O incoerente: la destinazione è fuori dal codice.")
+    if not destinazioni.isdisjoint(interne):
+        raise ValueError("Salto Mach-O incoerente: la destinazione entra in un salto esteso.")
     return gestori
 
 
@@ -115,19 +144,22 @@ _CONDIZIONI = {0: "=", 1: "!=", 10: ">=", 11: "<", 12: ">", 13: "<="}
 
 
 class _Lettura:
-    def __init__(self, testo, inizio, fine, limite, parametri):
+    def __init__(self, testo, inizio, fine, limite, parametri, *, estendi=False):
         self.testo = testo
         self.indice = inizio
         self.fine = fine
         self.limite = limite
+        self.estendi = estendi
         self.parametri(parametri)
         self.coppie = []
         self.funzioni = {}
         self.occupata = 0
         self.massimo = 0
 
-    def parametri(self, nomi, aggregati=False):
-        self.esigi(1 <= len(nomi) <= 256 and len(set(nomi)) == len(nomi))
+    def parametri(self, nomi, aggregati=False, *, sospese=False):
+        # La ripresa legge anche gli esiti interni, entro le parole della cornice.
+        limite = _PAROLE_SOSPESE if sospese and aggregati else 256
+        self.esigi(1 <= len(nomi) <= limite and len(set(nomi)) == len(nomi))
         self.estesi = aggregati or len(nomi) > 2
         self.registri = {} if self.estesi else dict(zip(nomi, (19, 21)))
         self.posizioni = {nome: indice for indice, nome in enumerate(nomi)}
@@ -160,14 +192,19 @@ class _Lettura:
         parola = self.leggi()
         if condizione is None:
             self.esigi(parola >> 26 == 5)  # B
-            ampiezza = 26
-            campo = parola
-        else:
-            self.esigi(parola & 0xFF00001F == 0x54000000 | condizione)
-            ampiezza = 19
-            campo = parola >> 5
-        segno = 1 << (ampiezza - 1)
-        return origine + (campo % (2 * segno) ^ segno) - segno
+            return _meta_diretta(origine, parola)
+        self.esigi(0 <= condizione < 14)
+        if parola & 0xFF00001F == 0x54000000 | condizione:
+            immediato = parola >> 5
+            return origine + (immediato & 0x3FFFF) - (immediato & 0x40000)
+        # Con la condizione complementare si riprende a PC+8. Nel caso
+        # vero si esegue B dal secondo PC, senza scrivere x30 o NZCV.
+        self.esigi(self.estendi and parola == 0x54000040 | (condizione ^ 1))
+        seconda = self.leggi()
+        self.esigi(seconda >> 26 == 5)
+        meta = _meta_diretta(origine + 1, seconda)
+        self.esigi(_richiede_estensione(origine, meta))
+        return meta
 
     def collegamento(self, ingresso):
         # BL modifica x30. La continuazione è la parola immediatamente successiva.
@@ -384,6 +421,61 @@ class _Lettura:
         self.esigi(self.salto(1) == blocco)
         self.esigi(self.salto() == richiesta)
 
+    def tabella_parole(self, parole):
+        # Ricava l'unico arco entrante di ogni prefisso dalla sua grafia.
+        # Tutte le altre celle, incluse le righe inutilizzate, devono dare zero.
+        prefissi = {nome[:i] for nome in parole for i in range(1, len(nome))}
+        nomi = [*parole, *sorted(prefissi.difference(parole))]
+        self.esigi(1 <= len(parole) <= 63 and len(nomi) <= 254)
+        stati = {nome: i for i, nome in enumerate(nomi, 1)}
+        stati[""] = 255
+        tabella = self.testo[4 * self.fine:]
+        self.esigi(len(tabella) == 65536 and tabella.count(0) == 65536 - len(nomi))
+        for nome in nomi:
+            self.esigi(tabella[256 * stati[nome[:-1]] + ord(nome[-1])] == stati[nome])
+
+    def coordinate(self, ciclo):
+        # Le richieste fino a 262144 mantengono il protocollo ordinario.
+        self.attendi(0xB94003E2, 0xF141005F)  # LDR w2,[sp] e CMP x2,#64,LSL #12
+        esci = self.salto(9)
+        self.attendi(0xA940D7F3, 0xEB0302DF)  # LDP x19,x21,[sp,#8] e CMP x22,x3
+        passo = self.salto(0)
+        # Se x22 è avanzato si depositano gli indici a base zero dell'unità.
+        self.attendi(0xD1000662, 0xD10006A3, 0xAA034042, 0xB80046C2)
+        if ciclo.parole:
+            # Soltanto un decimale o un superamento (x1 <= 1) con segno
+            # iniziale consuma un secondo campo. Il segno isolato non basta.
+            self.attendi(0xF100043F)  # CMP x1,1
+            self.esigi(self.salto(8) == passo)
+            self.attendi(0xF100AF7F)  # CMP x27,'+'
+            cifra = self.salto(0)
+            self.attendi(0xF100B77F)  # CMP x27,'-'
+            self.esigi(self.salto(1) == passo)
+            self.esigi(self.indice == cifra)
+            self.attendi(0x91000683, 0xEB03035F)  # ADD x3,x20,1 e CMP x26,x3
+            self.esigi(self.salto(9) == passo)
+            self.attendi(0x11404042, 0xB80046C2)  # ADD w2,w2,#16,LSL #12 e STR w2,[x22],4
+        self.esigi(self.indice == passo)
+        self.attendi(0x38746B38)  # LDRB w24,[x25,x20]
+        # Le due espressioni ricevono un solo contatore ciascuna. Le coppie
+        # dirette hanno un proprio piano perché qui x19 e x21 cambiano ruolo.
+        registri, coppie = self.registri, self.coppie
+        self.campi_coordinate = []
+        self.esigi(len(ciclo.coordinate) == 2)
+        for nome, registro, nodo in zip(("riga", "colonna"), (19, 21), ciclo.coordinate):
+            self.registri = {nome: registro, "byte": 24}
+            self.coppie = []
+            inizio = self.indice
+            self.espressione(nodo)
+            self.esigi(self.occupata == 0)
+            self.campi_coordinate.append((self.registri, self.coppie, self.indice - inizio))
+            self.attendi(0xAA0003E0 | registro)  # MOV contatore,x0
+        self.registri, self.coppie = registri, coppie
+        self.attendi(0x91000694, 0xEB1A029F)  # ADD x20,x20,1 e CMP x20,x26
+        self.esigi(self.salto(3) == passo)
+        self.attendi(0xA900D7F3)
+        self.esigi(self.indice == esci)
+
     def scansione(self, ingresso, errore, richiesta, ciclo):
         # I due protocolli condividono la risposta. Solo la selezione di
         # un registro entra dalla BL pubblica. Il resto segue l’albero TALE.
@@ -400,8 +492,13 @@ class _Lettura:
             self.attendi(0xCB1802FA, 0xEB18035F)
             vista = self.salto(9)
             self.attendi(0xCB180357, 0xEB1802FF)
+            if ciclo.coordinate:
+                senza_coordinate = self.salto(9)
+                self.attendi(0xCB1802F7, 0xEB1802FF)
             self.esigi(self.salto(8) == errore)
             self.esigi(self.indice == carica)
+            if ciclo.coordinate:
+                self.esigi(senza_coordinate == carica)
             # La lunghezza salvata diventa disponibile alla fine del trasferimento.
             self.attendi(0x910083F4, 0xAA1703F6)
             self.trasferimento("sorgente", errore)
@@ -409,6 +506,8 @@ class _Lettura:
             self.esigi(self.salto(0) == richiesta)
             # x22 scorre la risposta dopo la vista e l'intestazione di 4 byte.
             self.attendi(0xD2800014, 0x910083F9, 0x91404336, 0x910012D6)
+            if ciclo.coordinate:
+                self.attendi(0xD2800022, 0xA9008BE2)  # STP x2,x2,[sp,#8] : (1,1)
             dal_documento = self.salto()
             self.esigi(self.indice == vista)
             self.attendi(0xD100075A, 0xF9400FF7, 0xEB17035F)
@@ -448,6 +547,9 @@ class _Lettura:
             self.attendi(0x3940033B)
         self.espressione(ciclo.direzione)
         self.attendi(0xAA0003F8)
+        if ciclo.parole:
+            self.tabella_parole(ciclo.parole)
+            self.attendi(0xD2801FFC)  # MOVZ x28, 255 dopo il ritorno pubblico
         self.espressione(ciclo.inizio)
         self.attendi(0xAA0003FA)
         self.espressione(ciclo.iniziale)
@@ -462,6 +564,12 @@ class _Lettura:
             self.espressione(ciclo.accetta)
             self.attendi(0xF100001F)
             self.esigi(self.salto(0) == fine)
+        if ciclo.parole:
+            # Il byte rifiutato ha già saltato il cambio di stato.
+            # ADR punta alla tabella con una distanza positiva in parole.
+            self.esigi(0 < self.fine - self.indice < (1 << 18))
+            self.attendi(0x10000002 | (self.fine - self.indice) << 5)
+            self.attendi(0x8B1C2042, 0x3875685C)  # ADD x2,x2,x28,LSL #8 e LDRB w28,[x2,x21]
         self.espressione(ciclo.passo)
         self.attendi(0xAA0003F3, 0x9100075A)
         self.esigi(self.salto() == prova)
@@ -473,12 +581,44 @@ class _Lettura:
         if con_vista:
             self.attendi(0xF10002DF)
             singola = self.salto(0)
+            if ciclo.coordinate:
+                self.attendi(0xAA1603E3)  # x3 conserva il cursore prima dell'eventuale record
             # Un rifiuto immediato avanza di un byte senza produrre intervalli.
             self.attendi(0xEB14035F)
             self.esigi(self.salto(3) == errore)
             avanza_byte = self.salto(0)
             self.attendi(0xEB17035F)
             self.esigi(self.salto(8) == errore)
+            if ciclo.parole:
+                # Lo stato 4 premette il codice del segno agli estremi.
+                # Il salto riusa soltanto il deposito dell'intervallo.
+                self.attendi(0xF100103F)  # CMP x1,4
+                prova_superamento = self.salto(1)
+                self.attendi(0xD29FFFE2, 0x33103C02, 0xB80046C2)  # BFI w2,w0,#16,#16
+                estremi_segno = self.salto()
+                self.esigi(self.indice == prova_superamento)
+                # Lo stato 1 distingue il superamento (65535,1) dalla costante (65535,0).
+                self.attendi(0xF100043F)  # CMP x1,1
+                non_segno = self.salto(1)
+                self.attendi(0xD29FFFE2, 0xF2A00022, 0xB80046C2)
+                estremi_superamento = self.salto()
+                self.esigi(self.indice == non_segno)
+                self.attendi(0xF1000C3F)
+                ordinario = self.salto(1)
+                self.attendi(0xF100039F | len(ciclo.parole) << 10)
+                self.esigi(self.salto(8) == ordinario)
+                self.attendi(0xF100039F)
+                self.esigi(self.salto(0) == ordinario)
+                self.attendi(0xD29FF802, 0xEB02029F)  # x20 >= 65472
+                coda = self.salto(2)
+                self.attendi(0x2A3C03E2, 0x33103E82)  # MVN w2,w28 e BFI w2,w20,#16,#16
+                invia_parola = self.salto()
+                self.esigi(self.indice == coda)
+                self.attendi(0xD29FFFE2, 0xCB140042, 0x8B021B82, 0x91000442, 0x53103C42, 0x32003C42)
+                self.esigi(self.indice == invia_parola)
+                self.attendi(0xB80046C2)
+                dopo_parola = self.salto()
+                self.esigi(self.indice == ordinario)
             # Lo stato 3 scrive soltanto gli estremi inclusivi. Lo stato 0
             # li precede con 65535 e li segue con l'intero a 64 bit.
             self.attendi(0xF1000C3F)
@@ -487,15 +627,32 @@ class _Lettura:
             prosegui = self.salto(1)
             self.attendi(0xD29FFFE2, 0xB80046C2)
             self.esigi(self.indice == intervallo)
-            self.attendi(0xD1000742, 0xAA024282, 0xB80046C2, 0xF1000C3F)
-            self.esigi(self.salto(0) == prosegui)
+            if ciclo.parole:
+                self.esigi(estremi_segno == estremi_superamento == intervallo)
+            self.attendi(0xD1000742, 0xAA024282, 0xB80046C2)
+            # Con i segni solo lo stato zero ha un valore a 64 bit da inviare.
+            if ciclo.parole:
+                self.attendi(0xF100003F)
+                self.esigi(self.salto(1) == prosegui)
+            else:
+                self.attendi(0xF1000C3F)
+                self.esigi(self.salto(0) == prosegui)
             self.attendi(0xF80086C0)
             self.esigi(self.salto() == prosegui)
             self.esigi(self.indice == avanza_byte)
             self.attendi(0x9100075A)
             self.esigi(self.indice == prosegui)
+            if ciclo.parole:
+                self.esigi(dopo_parola == prosegui)
+            if ciclo.coordinate:
+                self.coordinate(ciclo)
             self.attendi(0xAA1A03F4, 0xEB17029F)
             self.esigi(self.salto(3) == iniziale)
+            if ciclo.coordinate:
+                self.attendi(0xB94003E2, 0xF141005F)
+                senza_coda = self.salto(9)
+                self.attendi(0x288156D3)  # STP w19,w21,[x22],#8 conserva anche 65537
+                self.esigi(self.indice == senza_coda)
             # Il conteggio esclude i propri quattro byte. La scrittura li include.
             self.attendi(0x91404334, 0xCB1402D6, 0xD10012D6, 0xB9000296, 0x910012D6)
             tabella = self.salto()
@@ -512,22 +669,26 @@ class _Lettura:
         self.trasferimento("scrittura", errore)
         self.esigi(self.salto() == richiesta)
 
-    def persistente(self, avvio, rifiuto, ciclo, scansione, ingresso, uscite):
+    def persistente(self, avvio, rifiuto, ciclo, scansione, ingresso, uscite, *, nastro=False):
         # Nessun ingresso laterale al corpo. Ogni BL del ciclo raggiunge
         # il salvataggio di x30 in x28 e ogni uscita normale passa da RET x28.
         self.attendi(0xD65F0380)  # RET x28
         self.esigi(self.indice == ciclo)
         self.attendi(0xD14043FF if avvio else 0xD14013FF)
+        if nastro:
+            self.attendi(0xD15003FF)
         if avvio and scansione is not None and scansione.accetta is not None:
-            # Ogni intervallo consuma almeno un byte e produce al massimo 16.
-            # Agli estremi servono 16 × 65536 byte oltre alla vista, ai
-            # 32 byte di controllo e al conteggio arrotondato a 16 byte.
-            self.attendi(0xD14403FF, 0xD100C3FF, 0xF9000FFF)
+            # Al massimo 16 o 20 byte per passo esterno, oltre alla vista.
+            # I 48 byte coprono i controlli, il conteggio e l'eventuale coda.
+            self.attendi(0xD14503FF if scansione.coordinate else 0xD14403FF, 0xD100C3FF, 0xF9000FFF)
         richiesta = self.indice
         self.attendi(0x910003F4, 0xD2800096)
         termine = self.trasferimento("conteggio", self.limite)
         self.attendi(0xB94003F7)
-        if avvio:
+        if nastro:
+            from .riscontro_nastro import riscontra_nastro
+            riscontra_nastro(self, ingresso, self.limite, richiesta, uscite)
+        elif avvio:
             self.scansione(ingresso, self.limite, richiesta, scansione)
         else:
             self.lotto(ingresso, self.limite, richiesta, uscite)
@@ -730,7 +891,12 @@ class _Lettura:
         if op == "nome":
             if self.estesi:
                 self.esigi(nodo.valore in self.posizioni)
-                self.attendi(0xF9400280 | self.posizioni[nodo.valore] << 10)
+                parola = self.posizioni[nodo.valore]
+                if parola < 4096:
+                    self.attendi(0xF9400280 | parola << 10)
+                else:
+                    self.numero(8 * parola)
+                    self.attendi(0xF8606A80)  # LDR x0, [x20, x0]
             else:
                 self.attendi(0xAA0003E0 | self.registro(nodo) << 16)
             return
@@ -792,10 +958,14 @@ class _Lettura:
 def controlla(testo: bytes, programma: Programma, inizio: int, fine: int,
               rifiuto: int, limite: int, *, profilo="decimale"):
     """Gli indirizzi sono indici di parole a partire dall'inizio di __text."""
-    if not 0 <= inizio < fine < rifiuto < limite < len(testo) // 4:
+    persistente = profilo in ("lotto", "avvio", "nastro")
+    parole = profilo == "avvio" and programma.ciclo is not None and bool(programma.ciclo.parole)
+    # La coda in sola lettura non contiene istruzioni e nessun salto può
+    # raggiungerla. L'indice di fine resta indipendente dal generatore.
+    codice = testo[:-65536] if parole else testo
+    if not 0 <= inizio < fine < rifiuto < limite < len(codice) // 4:
         raise ValueError("Estremi del codice nativo incoerenti.")
-    persistente = profilo in ("lotto", "avvio")
-    gestori = controlla_salti(testo, messaggi=not persistente)
+    gestori = controlla_salti(codice, messaggi=not persistente, parole_chiave=parole)
     lettura = _Lettura(testo, 0, fine, limite, programma.parametri)
     if persistente:
         ciclo = lettura.salto()
@@ -845,19 +1015,20 @@ def controlla(testo: bytes, programma: Programma, inizio: int, fine: int,
     lettura.esigi(lettura.occupata == 0)
     blocchi.append((programma, lettura.coppie, inizio_corpo, fine))
     lettura.coppie = []
-    lettura.fine = len(testo) // 4
+    lettura.fine = len(codice) // 4
     if persistente:
         lettura.esigi(ingresso == limite)
         # Il protocollo trasporta i soli parametri pubblici. L'accumulatore
         # è interno al corpo e non occupa una colonna aggiuntiva nel lotto.
         lettura.parametri(programma.parametri, programma.aggregati)
-        lettura.persistente(profilo == "avvio", rifiuto, ciclo, programma.ciclo, ingresso_pubblico, uscite)
+        lettura.persistente(profilo == "avvio", rifiuto, ciclo, programma.ciclo, ingresso_pubblico, uscite, nastro=profilo == "nastro")
     else:
         uscita = lettura.stampa(profilo == "ripeti", uscite, posizione)
         lettura.esigi(lettura.indice == ingresso)
         lettura.esigi(gestori == [ingresso, rifiuto, limite, uscita])
     pila = f"; Pila massima: {lettura.massimo} byte\n"
     parti = []
+    risolvi = lru_cache(maxsize=32)(macchina._risolvi)
     for funzione, coppie, corpo, termine in blocchi:
         titolo = f"; Funzione {funzione.nome}\n" if programma.funzioni else ""
         dati = testo[corpo * 4:termine * 4]
@@ -866,20 +1037,38 @@ def controlla(testo: bytes, programma: Programma, inizio: int, fine: int,
         parametri = funzione.parametri
         if accumulo:
             parametri = dict(zip(accumulo.parametri, (19, 21, 22)))
-        parti.append(titolo + piano + verifica(parametri, coppie, termine - corpo))
+        parti.append(titolo + piano + macchina.verifica(parametri, coppie, termine - corpo, risolvi=risolvi))
+    controlli = []
     if profilo == "avvio":
         lunghezza = lettura.fine_ciclo - lettura.inizio_ciclo
-        parti.append("; Scansione dei byte\n" + verifica(lettura.registri, lettura.coppie, lunghezza))
+        parti.append("; Scansione dei byte\n" + macchina.verifica(lettura.registri, lettura.coppie, lunghezza))
+        if programma.ciclo.coordinate:
+            for registri, coppie, istruzioni in lettura.campi_coordinate:
+                parti.append(macchina.verifica(registri, coppie, istruzioni))
+            controlli.append(verifica_coordinate)
+        if parole:
+            controlli.append(verifica_parole)
     if any(f.misura is not None for f in (*programma.funzioni, programma)):
-        parti.append(verifica_coda())
+        controlli.append(verifica_coda)
     if any(f.accumulazione is not None for f in (*programma.funzioni, programma)):
-        parti.append(verifica_accumulazione())
+        controlli.append(verifica_accumulazione)
     if any(len(f.parametri) <= 2 for f in programma.funzioni):
-        parti.append(verifica_chiamate())
+        controlli.append(verifica_chiamate)
     if any(len(f.parametri) > 2 for f in programma.funzioni):
-        parti.append(verifica_blocco())
-    if uscite and persistente:
-        parti.append(verifica_lotto(len(programma.parametri), uscite))
+        controlli.append(verifica_blocco)
+    if profilo == "nastro":
+        from .riscontro_nastro import verifica_nastro
+        controlli.append(partial(verifica_nastro, len(programma.parametri) - 5))
+    elif uscite and persistente:
+        controlli.append(partial(verifica_lotto, len(programma.parametri), uscite))
     elif uscite:
-        parti.append(verifica_firma_pubblica())
+        controlli.append(verifica_firma_pubblica)
+    # Le proprietà del canale, della scansione e delle chiamate usano
+    # modelli indipendenti. Il piano le riporta sempre in ordine di lettura.
+    if len(controlli) > 1:
+        with ThreadPoolExecutor(max_workers=min(len(controlli), processi_disponibili())) as gruppo:
+            esiti = [gruppo.submit(controllo) for controllo in controlli]
+            parti.extend(esito.result() for esito in esiti)
+    elif controlli:
+        parti.append(controlli[0]())
     return pila + "(reset)\n".join(parti)

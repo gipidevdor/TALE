@@ -1,0 +1,39 @@
+// SPDX-License-Identifier: Apache-2.0
+struttura Pacco { codice: Intero, passi: Intero }
+variante Stato { Arrivato(Intero), InViaggio(Pacco) }
+
+pubblica funzione consegna(dato: Pacco) restituisce Stato
+    richiede { dato.passi >= 0 }
+    diminuisce { dato.passi }
+    garantisce { risultato == Stato.Arrivato(dato.codice) }
+{
+    se dato.passi == 0 { Stato.Arrivato(dato.codice) }
+    altrimenti {
+        sia prossimo = Pacco { codice: dato.codice, passi: dato.passi - 1 }
+        Stato.Arrivato(inoltra(Stato.InViaggio(prossimo)).codice)
+    }
+}
+
+funzione inoltra(stato: Stato) restituisce Pacco
+    richiede { esamina stato {
+        caso Arrivato(c) { vero }
+        caso InViaggio(p) { p.passi >= 0 }
+    } }
+    diminuisce { esamina stato {
+        caso Arrivato(c) { 0 }
+        caso InViaggio(p) { p.passi }
+    } }
+    garantisce { esamina stato {
+        caso Arrivato(c) { risultato.codice == c }
+        caso InViaggio(p) { risultato.codice == p.codice }
+    } }
+{
+    sia dato = esamina stato { caso Arrivato(c) { Pacco { codice: c, passi: 0 } } caso InViaggio(p) { p } }
+    se dato.passi == 0 { dato }
+    altrimenti {
+        esamina consegna(Pacco { codice: dato.codice, passi: dato.passi - 1 }) {
+            caso Arrivato(c) { Pacco { codice: c, passi: 0 } }
+            caso InViaggio(p) { p }
+        }
+    }
+}

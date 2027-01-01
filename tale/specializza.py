@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 
-from .modello import Nodo, Programma, _dimensione, _errore
+from .modello import Nodo, Programma, _dimensione, _errore, _PAROLE_INGRESSO
 
 
 def _nodo(dove, op, *figli, valore=None):
@@ -51,6 +51,8 @@ def _ingressi(istanza):
     condizioni = []
     dati = {}
     for nome, tipo in istanza.parametri.items():
+        if len(parametri) + len(modulo.foglie(tipo)) > _PAROLE_INGRESSO:
+            _errore(origine, f"la firma supera le {_PAROLE_INGRESSO} parole del canale di ingresso.")
         parti = []
         for registro, foglia in zip(modulo.percorsi(tipo, nome), modulo.foglie(tipo)):
             parametri.append(registro)
@@ -70,9 +72,18 @@ def _ingressi(istanza):
 def _controlla(programma):
     # Il limite del sorgente resta separato dal costo dei controlli
     # generati per 256 parole. Verifica ciascuna radice dopo l'espansione.
+    if programma.misura is not None:
+        _dimensione(programma.misura, limite=4096)
     for nodo in (programma.corpo, *programma.componenti, programma.richiede,
                  *programma.garantisce, *programma.passi):
         _dimensione(nodo, limite=4096)
+
+
+def _nomi(istanza):
+    nome = istanza.firma.nome.testo
+    if istanza.firma.generico:
+        nome += f"${istanza.indice}"
+    return [f"{nome}${i}" if i else nome for i in range(len(istanza.modulo.foglie(istanza.ritorno)))]
 
 
 def genera(istanza):
@@ -103,6 +114,15 @@ def genera(istanza):
     condizioni.extend(logica(clausola) for clausola in firma.richiede)
     raccogli("requisito")
     requisito = _unisci(origine, condizioni)
+    misura = None
+    if firma.misura:
+        # Il richiamo può incontrare la firma mentre il corpo è ancora aperto.
+        istanza.nomi = _nomi(istanza)
+        radice = istanza.albero(firma.misura)
+        if not _dimensione(radice)[1]:
+            _errore(radice, "la misura non può contenere chiamate.")
+        misura = istanza.valuta(radice, dati).singolo(radice, "Intero")
+        raccogli("requisito")
     albero = istanza.albero(firma.corpo)
     corpo = istanza.valuta(albero, dati).esigi(albero, istanza.ritorno)
     raccogli("corpo")
@@ -118,20 +138,21 @@ def genera(istanza):
     raccogli("contratto")
     aggregati = any(modulo.catalogo.forma(t) != "scalare"
                     for t in (*istanza.parametri.values(), istanza.ritorno))
-    nome = origine.testo
-    if firma.generico:
-        nome += f"${len(modulo.istanze)}"
-    # Mantieni un solo contratto di funzione. Il codice privato espone una
-    # proiezione per registro di ritorno, il pubblico calcola tutte le uscite.
-    istanza.nomi = [nome] if firma.pubblica else [
-        f"{nome}${i}" if i else nome for i in range(len(foglie))]
-    for indice, n in enumerate(istanza.nomi):
+    # Il prompt chiama le funzioni scalari con i tipi della firma sorgente.
+    logici = tuple(i for i, tipo in enumerate(istanza.parametri.values()) if tipo == "Logico")
+    # Nel gruppo ricorsivo tutte le parole tornano insieme dalla stessa visita.
+    if not misura:
+        istanza.nomi = _nomi(istanza)
+        if firma.pubblica:
+            istanza.nomi = istanza.nomi[:1]
+    nomi = istanza.nomi[:1] if misura else istanza.nomi
+    for indice, n in enumerate(nomi):
         programma = Programma(
             n, parametri, requisito, garanzie, corpo.parti[indice], passi,
-            ritorno=foglie[indice], aggregati=aggregati,
-            componenti=corpo.parti[1:] if firma.pubblica else (),
-            tipi_uscita=foglie, capienza=tuple(capienza),
-            proiezioni=tuple(istanza.nomi) if len(istanza.nomi) > 1 else (),
+            ritorno=foglie[indice], aggregati=aggregati or bool(misura), misura=misura,
+            componenti=corpo.parti[1:] if firma.pubblica or misura else (),
+            tipi_uscita=foglie, capienza=tuple(capienza), parametri_logici=logici,
+            proiezioni=tuple(istanza.nomi) if misura or len(istanza.nomi) > 1 else (),
         )
         _controlla(programma)
         modulo.programmi.append((firma.pubblica, origine, programma))

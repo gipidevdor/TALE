@@ -1,0 +1,16 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione tribonacci(n: Intero) restituisce Intero
+    richiede { n >= 0 e n <= 10 }
+    diminuisce { n }
+    garantisce { risultato >= 0 }
+    garantisce { (n <= 2) implica (risultato == n) }
+    garantisce {
+        sia lato = n + 1
+        sia quadrato = lato * lato
+        sia quarta = quadrato * quadrato
+        risultato <= quarta * quarta
+    }
+{
+    se n <= 2 { n }
+    altrimenti { tribonacci(n - 1) + tribonacci(n - 2) + tribonacci(n - 3) }
+}

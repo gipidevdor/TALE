@@ -133,7 +133,6 @@ Restituisce x.
     def test_errori_localizzati(self):
         for prima, dopo, diagnosi in [
             ("secondo: Intero", "primo: Intero", "già dichiarato"),
-            ("secondo: Intero", "secondo: Intero, terzo: Intero", "al massimo due"),
             ("primo: Intero", "primo Intero", "«:»"),
             ("primo: Intero", "primo: Numero", "«Intero»"),
             ("primo > secondo", "primo > terzo", "«terzo»"),

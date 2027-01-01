@@ -14,7 +14,7 @@ from tale import comando
 from tale.dimostra import ErroreProva, dimostra
 from tale.modello import leggi
 from tale.moduli import leggi_modulo
-from tale.lotto_nativo import immagine_avvio
+from tale.lotto_nativo import immagine_avvio, immagine_lotto
 from tale.nativo import immagine
 
 
@@ -60,9 +60,10 @@ class Avvio(unittest.TestCase):
         testo = testo.replace("    garantisce", "    richiede { primo >= -123 }\n    garantisce", 1)
         richieste = []
         nomi = []
+        nodi = []
         avvia = comando.strumenti
         pubblica = comando.pubblica
-        immagini = []
+        immagini = {}
 
         @contextmanager
         def osserva():
@@ -86,7 +87,15 @@ class Avvio(unittest.TestCase):
                 def numero(testo):
                     self.fail(f"Costante inviata fuori dalla vista: {testo}")
 
+                def registra_nodi(primo, secondo, sinistro, destro):
+                    risposta = scansiona.nodi(primo, secondo, sinistro, destro)
+                    self.assertEqual(len(risposta), 6)
+                    nodi.append((primo, secondo))
+                    return risposta
+
                 numero.sorgente = sorgente
+                numero.operatori = scansiona.operatori
+                numero.nodi = registra_nodi
 
                 def scelta(a, b):
                     richieste.append(("seleziona", a, b))
@@ -95,7 +104,7 @@ class Avvio(unittest.TestCase):
                 yield numero, scelta
 
         def registra(destinazione, dati, eseguibile=False):
-            immagini.append(dati)
+            immagini[destinazione.name] = dati
             pubblica(destinazione, dati, eseguibile)
 
         with tempfile.TemporaryDirectory() as cartella:
@@ -106,12 +115,33 @@ class Avvio(unittest.TestCase):
                     comando.compila(comando.opzioni())
             self.assertIn(b"massimo", nomi)
             self.assertIn(b"primo", nomi)
-            self.assertEqual(len(immagini), 2)
-            self.assertEqual(immagini[-1], immagine(leggi(testo)))
+            self.assertIn((ord(">"), ord("=")), nodi)
+            self.assertIn((ord("o"), 0), nodi)
+            self.assertIn((ord(">"), 0), nodi)
+            self.assertEqual(set(immagini), {"avvio", "precedenza", "nodi", "prova"})
+            for nome in ("precedenza", "nodi"):
+                with self.subTest(nucleo=nome):
+                    sorgente = FONTE.with_name(nome + ".tale")
+                    iniziale = leggi(sorgente.read_text(encoding="utf-8"))
+                    self.assertEqual(immagini[nome], immagine_lotto(iniziale))
+            self.assertEqual(immagini["prova"], immagine(leggi(testo)))
             self.assertEqual(richieste, [("scansiona", b"-123"),
                                          ("seleziona", 19, 21)])
             programma = fonte.with_suffix("")
             self.assertEqual(subprocess.check_output([programma, "-123", "-124"]), b"-123\n")
+
+    @unittest.skipUnless(NATIVO, "richiede macOS su Apple Silicon")
+    def test_rilettura_di_precedenza_e_nodi(self):
+        with comando.strumenti() as (scansiona, seleziona):
+            for nome in ("precedenza", "nodi"):
+                with self.subTest(nucleo=nome):
+                    testo = FONTE.with_name(nome + ".tale").read_text(encoding="utf-8")
+                    iniziale = leggi(testo)
+                    successivo = leggi(testo, scansiona=scansiona)
+                    self.assertEqual(iniziale, successivo)
+                    self.assertEqual(dimostra(iniziale), dimostra(successivo))
+                    self.assertEqual(immagine_lotto(iniziale),
+                                     immagine_lotto(successivo, seleziona=seleziona))
 
     @unittest.skipUnless(NATIVO, "richiede macOS su Apple Silicon")
     def test_il_nucleo_rilegge_i_propri_sorgenti(self):

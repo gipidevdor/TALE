@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: Apache-2.0
+// L'intestazione (n, base, 0, 0) precede n ingressi, la riserva e la mappa
+// da base in poi. Ogni ingresso porta codice, rimando e origine in byte.
+// La mappa contiene due coppie codice/rimando. Zero termina un rimando.
+// Una cella di uscita conserva codice atomico e origine nei campi a e c.
+struttura Coppia { codice: Intero, rimando: Intero }
+struttura Pila { prima: Coppia, seconda: Coppia, terza: Coppia, quarta: Coppia }
+struttura Memoria {
+    fase: Intero, indice: Intero, totale: Intero, base: Intero,
+    scritti: Intero, origine: Intero, pila: Pila
+}
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+
+// Inizialmente tutta la memoria è zero. La fase identifica la prossima
+// lettura: 1 ingresso, 2 mappa, 3 ripresa della pila, 4 fine del documento.
+pubblica funzione espandi(memoria: Memoria, cella: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { lunghezza >= 1 e lunghezza <= 131072 e memoria.fase >= 0 e memoria.fase <= 4 }
+    richiede { memoria.fase == 0 implica cella.a >= 0 e cella.a <= 65536 e cella.a < cella.b e cella.b <= lunghezza }
+    richiede { memoria.fase > 0 implica memoria.totale >= 0 e memoria.totale < memoria.base e memoria.base <= lunghezza }
+    richiede { memoria.fase > 0 implica memoria.indice >= 0 e memoria.indice <= memoria.totale e
+        memoria.scritti >= 0 e memoria.scritti < memoria.base - memoria.totale }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < lunghezza }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < lunghezza }
+    garantisce { risultato.leggi == -1 implica risultato.scrivi == 0 }
+    garantisce { risultato.scrivi > 0 implica risultato.scrivi > memoria.totale e risultato.scrivi < memoria.base }
+    garantisce { memoria.fase == 4 implica risultato.leggi == -1 e risultato.nuova.a == memoria.scritti e risultato.nuova.b == memoria.base }
+    garantisce { memoria.fase == 0 implica risultato.leggi == se cella.a == 0 { 0 } altrimenti { 1 } }
+    garantisce { memoria.fase != 0 e risultato.scrivi == 0 implica risultato.nuova.b == memoria.base }
+{
+    se memoria.fase == 0 { inizia(cella, memoria.pila, lunghezza) }
+    altrimenti se memoria.fase == 4 { termina(memoria, memoria.scritti) }
+    altrimenti { visita(memoria, cella, lunghezza) }
+}
+
+funzione inizia(dato: Cella, pila: Pila, limite: Intero) restituisce Passaggio
+    richiede { dato.a >= 0 e dato.a <= 65536 e dato.a < dato.b e dato.b <= limite }
+    garantisce { risultato.scrivi == -1 e risultato.leggi >= 0 e risultato.leggi < limite }
+    garantisce { risultato.memoria.totale == dato.a e risultato.memoria.base == dato.b e risultato.memoria.scritti == 0 }
+    garantisce { risultato.memoria.indice == risultato.leggi }
+    garantisce { risultato.leggi == se dato.a == 0 { 0 } altrimenti { 1 } }
+    garantisce { risultato.memoria.fase == se dato.a == 0 { 4 } altrimenti { 1 } }
+{
+    sia vuoto = dato.a == 0
+    sia primo = se vuoto { 0 } altrimenti { 1 }
+    Passaggio {
+        memoria: Memoria {
+            fase: se vuoto { 4 } altrimenti { 1 },
+            indice: primo, totale: dato.a, base: dato.b, scritti: 0, origine: 0, pila: pila
+        },
+        leggi: primo, scrivi: -1, nuova: dato
+    }
+}
+
+// Il codice -1 nella testata distingue l'esaurimento della riserva o della pila.
+funzione termina(m: Memoria, numero: Intero) restituisce Passaggio
+    garantisce { risultato.leggi == -1 e risultato.scrivi == 0 }
+    garantisce { risultato.nuova.a == numero e risultato.nuova.b == m.base }
+{
+    Passaggio { memoria: m, leggi: -1, scrivi: 0, nuova: Cella { a: numero, b: m.base, c: 0, d: 0 } }
+}
+
+funzione visita(m: Memoria, dato: Cella, limite: Intero) restituisce Passaggio
+    richiede { m.fase >= 1 e m.fase <= 3 }
+    richiede { limite >= 1 e limite <= 131072 e m.totale >= 0 e m.totale < m.base e m.base <= limite }
+    richiede { m.indice >= 0 e m.indice <= m.totale e m.scritti >= 0 e m.scritti < m.base - m.totale }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < limite }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < limite }
+    garantisce { risultato.leggi == -1 implica risultato.scrivi == 0 }
+    garantisce { risultato.scrivi > 0 implica risultato.scrivi > m.totale e risultato.scrivi < m.base }
+    garantisce { risultato.scrivi == 0 implica risultato.nuova.b == m.base e risultato.nuova.a == -1 }
+    garantisce { risultato.scrivi > 0 implica risultato.nuova.c == se m.fase == 1 { dato.c } altrimenti { m.origine } }
+    garantisce { risultato.scrivi > 0 implica risultato.nuova.a == se m.fase == 3 { m.pila.prima.codice } altrimenti { dato.a } }
+{
+    se m.fase == 2 e dato.c != 0 e m.pila.quarta.codice != 0 { termina(m, -1) }
+    altrimenti {
+        sia origine = se m.fase == 1 { dato.c } altrimenti { m.origine }
+        sia sinistra = se m.fase == 3 { m.pila.prima } altrimenti { Coppia { codice: dato.a, rimando: dato.b } }
+        sia destra = Coppia { codice: dato.c, rimando: dato.d }
+        discendi(m, sinistra, origine, riordina(m.fase, m.pila, destra), limite)
+    }
+}
+
+funzione riordina(fase: Intero, pila: Pila, destra: Coppia) restituisce Pila
+    garantisce { fase == 3 implica risultato.prima == pila.seconda e risultato.seconda == pila.terza e
+        risultato.terza == pila.quarta e risultato.quarta.codice == 0 }
+    garantisce { fase == 2 e destra.codice != 0 implica risultato.prima == destra e risultato.seconda == pila.prima e
+        risultato.terza == pila.seconda e risultato.quarta == pila.terza }
+    garantisce { fase != 3 e (fase != 2 o destra.codice == 0) implica risultato == pila }
+{
+    se fase == 3 {
+        Pila { prima: pila.seconda, seconda: pila.terza, terza: pila.quarta, quarta: Coppia { codice: 0, rimando: 0 } }
+    } altrimenti se fase == 2 e destra.codice != 0 {
+        Pila { prima: destra, seconda: pila.prima, terza: pila.seconda, quarta: pila.terza }
+    } altrimenti { pila }
+}
+
+funzione discendi(m: Memoria, dato: Coppia, origine: Intero, pila: Pila, limite: Intero) restituisce Passaggio
+    richiede { limite >= 1 e limite <= 131072 e m.totale >= 0 e m.totale < m.base e m.base <= limite }
+    richiede { m.indice >= 0 e m.indice <= m.totale e m.scritti >= 0 e m.scritti < m.base - m.totale }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < limite }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < limite }
+    garantisce { risultato.leggi == -1 implica risultato.scrivi == 0 }
+    garantisce { risultato.scrivi > 0 implica risultato.scrivi > m.totale e risultato.scrivi < m.base }
+    garantisce { risultato.scrivi == 0 implica risultato.nuova.b == m.base e risultato.nuova.a == -1 }
+    garantisce { risultato.scrivi > 0 implica risultato.nuova.a == dato.codice e risultato.nuova.c == origine }
+    garantisce { dato.rimando >= m.base e dato.rimando < limite implica risultato.leggi == dato.rimando e risultato.scrivi == -1 }
+{
+    se dato.rimando == 0 { emetti(m, dato.codice, origine, pila, limite) }
+    altrimenti se dato.rimando < m.base o dato.rimando >= limite { termina(m, -1) }
+    altrimenti {
+        Passaggio {
+            memoria: Memoria {
+                fase: 2, indice: m.indice, totale: m.totale, base: m.base,
+                scritti: m.scritti, origine: origine, pila: pila
+            },
+            leggi: dato.rimando, scrivi: -1, nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+        }
+    }
+}
+
+funzione emetti(m: Memoria, codice: Intero, origine: Intero, pila: Pila, limite: Intero) restituisce Passaggio
+    richiede { limite <= 131072 e m.totale >= 0 e m.totale < m.base e m.base <= limite }
+    richiede { m.indice >= 0 e m.indice <= m.totale e m.scritti >= 0 e m.scritti < m.base - m.totale }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < limite }
+    garantisce { risultato.scrivi >= 0 }
+    garantisce { risultato.leggi == -1 implica risultato.scrivi == 0 }
+    garantisce { risultato.scrivi == 0 implica risultato.nuova.b == m.base e risultato.nuova.a == -1 }
+    garantisce { risultato.scrivi > 0 implica risultato.nuova.a == codice e risultato.nuova.c == origine }
+    garantisce { (risultato.scrivi > 0) == (m.totale + m.scritti + 1 < m.base) }
+    garantisce { risultato.scrivi > 0 implica risultato.memoria.scritti == m.scritti + 1 e risultato.scrivi == m.totale + m.scritti + 1 }
+{
+    sia posto = m.totale + m.scritti + 1
+    se posto >= m.base { termina(m, -1) }
+    altrimenti {
+        sia attesa = pila.prima.codice != 0
+        sia avanti = non attesa e m.indice < m.totale
+        Passaggio {
+            memoria: Memoria {
+                fase: se attesa { 3 } altrimenti se avanti { 1 } altrimenti { 4 },
+                indice: se avanti { m.indice + 1 } altrimenti { m.indice },
+                totale: m.totale, base: m.base, scritti: m.scritti + 1, origine: origine, pila: pila
+            },
+            leggi: se avanti { m.indice + 1 } altrimenti { 0 },
+            scrivi: posto, nuova: Cella { a: codice, b: 0, c: origine, d: 0 }
+        }
+    }
+}

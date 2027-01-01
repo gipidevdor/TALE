@@ -16,42 +16,71 @@ _LIMITE = 65536
 _MASSIMO = 15
 
 
+def _direttive_avvio(testo):
+    for numero, riga in enumerate(testo.split("\n"), 1):
+        frase = riga.partition("//")[0].strip()
+        if not frase:
+            continue
+        if not re.match(r"usa\b", frase):
+            break
+        nome = normalize("NFC", frase[3:].strip())
+        yield numero, nome if re.fullmatch(r"[^\W\d_]\w*", nome) else ""
+
+
+def _direttive_tale(dati, leggi):
+    # Intervalli e coordinate appartengono alla stessa risposta. Rimane
+    # da leggere nei byte originali soltanto la grafia di un nome libero.
+    # Una seconda apertura dello stesso documento deve ritrovare anche «usa».
+    apertura = getattr(leggi, "apertura", leggi.unita)
+    voci = iter(apertura().items())
+    coordinate = leggi.coordinate()
+    voce = next(voci, None)
+    while voce and voce[1][1] == "usa":
+        numero = coordinate[voce[0]][0]
+        candidato = next(voci, None)
+        voce = next(voci, None)
+        if (candidato is None or coordinate[candidato[0]][0] != numero
+                or (voce and coordinate[voce[0]][0] == numero)):
+            yield numero, ""
+            return
+        inizio, (termine, forma) = candidato
+        if forma is None:
+            grafia = getattr(leggi, "forma_nfc", None)
+            forma = grafia(inizio, termine) if grafia else normalize("NFC", dati[inizio:termine].decode())
+        yield numero, forma
+
+
 def _apertura(dati, scansiona=None):
-    testo = dati.decode("utf-8")
-    righe = testo.split("\n")
+    prepara = getattr(scansiona, "__dict__", {}).get("unicode")
+    testo = prepara(dati)[0] if callable(prepara) else dati.decode("utf-8")
     sorgente = _sorgente(scansiona)
     # Il file completo conserva le stesse coordinate nella firma e nel corpo.
     with sorgente(dati) if dati and sorgente else nullcontext(None) as leggi:
-        nome_tale = getattr(leggi, "identificatore", None)
-        base = 0
+        nativo = hasattr(leggi, "unita") and hasattr(leggi, "coordinate")
+        direttive = _direttive_tale(dati, leggi) if nativo else _direttive_avvio(testo)
         nomi = {}
-        for numero, riga in enumerate(righe, 1):
-            frase = riga.partition("//")[0].strip()
-            if frase and not re.match(r"usa\b", frase):
-                break
-            if frase:
-                testo_nome = frase[3:].strip()
-                nome = normalize("NFC", testo_nome)
-                if nome_tale and testo_nome:
-                    colonna = riga.index(testo_nome, riga.index("usa") + 3)
-                    inizio = base + len(riga[:colonna].encode())
-                    try:
-                        _, fine = nome_tale(inizio)
-                    except ValueError:
-                        fine = inizio
-                    semplice = fine == inizio + len(testo_nome.encode())
-                else:
-                    semplice = bool(re.fullmatch(r"[^\W\d_]\w*", nome))
-                if not semplice or not nome.isidentifier():
-                    raise Errore(f"Riga {numero}: dopo «usa» serve un solo nome semplice.")
-                if nome in nomi:
-                    raise Errore(f"Riga {numero}: «{nome}» è già richiesto alla riga {nomi[nome]}.")
-                if len(nomi) >= _MASSIMO:
-                    raise Errore(f"Riga {numero}: si possono usare al massimo {_MASSIMO} funzioni esterne.")
-                nomi[nome] = numero
-                righe[numero - 1] = ""  # Conserva i numeri di riga delle dichiarazioni.
-            base += len(riga.encode()) + 1
-    return "\n".join(righe), nomi
+        for numero, nome in direttive:
+            if not isinstance(nome, str) or not nome.isidentifier() or nome.startswith("_"):
+                raise Errore(f"Riga {numero}: dopo «usa» serve un solo nome semplice.")
+            if nome in nomi:
+                raise Errore(f"Riga {numero}: «{nome}» è già richiesto alla riga {nomi[nome]}.")
+            if len(nomi) >= _MASSIMO:
+                raise Errore(f"Riga {numero}: si possono usare al massimo {_MASSIMO} funzioni esterne.")
+            nomi[nome] = numero
+        escludi = getattr(leggi, "escludi", None)
+        if nomi and escludi:
+            escludi(nomi.values())
+            # La scelta della grammatica storica avviene prima del lessico.
+            # «La» e i commenti con punto e virgola devono restare in testa.
+            primo = next(iter(leggi.unita()), len(dati))
+            if not dati[primo:primo + 2].lower().startswith((b"la", b";")):
+                return testo, nomi
+    if nomi:
+        righe = testo.split("\n")
+        for numero in nomi.values():
+            righe[numero - 1] = ""  # Conserva i numeri di riga delle dichiarazioni.
+        testo = "\n".join(righe)
+    return testo, nomi
 
 
 def _leggi_privata(percorso, residui):
@@ -72,11 +101,26 @@ def _leggi_privata(percorso, residui):
 
 def leggi_modulo(sorgente: Path, dati: bytes, scansiona=None) -> tuple[Programma, bytes]:
     """Restituisce il programma e i byte da includere nell’impronta delle prove."""
+    programma, materiale, _ = _leggi_modulo(sorgente, dati, scansiona)
+    return programma, materiale
+
+
+def carica_modulo(sorgente: Path):
+    """I nomi ottenuti con «usa» appartengono solo al modulo che li richiede."""
+    if sorgente.suffix != ".tale" or not sorgente.is_file():
+        raise Errore("serve un file .tale leggibile.")
+    with sorgente.open("rb") as ingresso:
+        dati = ingresso.read(_LIMITE + 1)
+    programma, _, importate = _leggi_modulo(sorgente, dati, None)
+    return programma, importate
+
+
+def _leggi_modulo(sorgente, dati, scansiona):
     if len(dati) > _LIMITE:
         raise Errore(f"il sorgente supera {_LIMITE} byte.")
     testo, nomi = _apertura(dati, scansiona)
     if not nomi:
-        return leggi_unita((testo,), scansiona=scansiona), dati
+        return leggi_unita((testo,), scansiona=scansiona, originali=(dati,)), dati, nomi
 
     testi = [testo]
     originali = [dati]
@@ -108,4 +152,4 @@ def leggi_modulo(sorgente: Path, dati: bytes, scansiona=None) -> tuple[Programma
     programma = leggi_unita(tuple(testi), scansiona=scansiona, originali=originali)
     # Il byte iniziale FF è impossibile in un sorgente UTF-8 isolato.
     materiale = b"\xffTALE\x01" + b"".join(pack(">I", len(f)) + f for f in originali)
-    return programma, materiale
+    return programma, materiale, nomi

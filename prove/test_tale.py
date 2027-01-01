@@ -73,6 +73,39 @@ class Tale(unittest.TestCase):
                     self.assertEqual(self.uscita.read_bytes(), b"precedente")
                     self.assertFalse(list(self.base.glob(".talec-*")))
 
+    @unittest.skipUnless(NATIVO, "richiede macOS su Apple Silicon")
+    def test_continuo_rilegge_la_misura_e_preserva_la_firma(self):
+        from prove.test_induzione_guardie import INTERI
+        import select
+
+        self.fonte.write_text(INTERI, encoding="utf-8")
+        with subprocess.Popen([RADICE / "talec", self.fonte, "--continuo"], cwd=self.base,
+                              stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              stderr=subprocess.STDOUT, encoding="utf-8") as processo:
+            def risposta():
+                self.assertTrue(select.select([processo.stdout], [], [], 30)[0])
+                return processo.stdout.readline()
+
+            try:
+                self.assertIn("Eseguibile creato", risposta())
+                precedente = self.uscita.read_bytes()
+                self.fonte.write_text(INTERI.replace("conta(n - 1)", "conta(n)"), encoding="utf-8")
+                processo.stdin.write("\n")
+                processo.stdin.flush()
+                self.assertIn("Misura ricorsiva non decrescente", risposta())
+                self.assertEqual(self.uscita.read_bytes(), precedente)
+                self.fonte.write_text(INTERI.replace("n <= 10", "n <= 9"), encoding="utf-8")
+                processo.stdin.write("\n")
+                processo.stdin.flush()
+                self.assertIn("Eseguibile creato", risposta())
+                self.assertNotEqual(self.uscita.read_bytes(), precedente)
+                self.esegui(9, 9)
+                self.esegui(10, errore="precondizione")
+            finally:
+                processo.stdin.close()
+                processo.wait(timeout=10)
+            self.assertEqual(processo.returncode, 0)
+
     def test_destinazione_protetta(self):
         originale = self.fonte.read_bytes()
         collegamento = self.base / "alias"

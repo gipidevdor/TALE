@@ -14,6 +14,105 @@ ESEMPI = Path(__file__).resolve().parents[1] / "esempi"
 
 
 class Dimostrazioni(unittest.TestCase):
+    def test_nuclei_con_domande_isolate_e_stesso_piano(self):
+        from tale.moduli import leggi_modulo
+
+        for nome in ("avvio", "utf8", "unicode", "ordina", "espandi", "componi"):
+            with self.subTest(nome=nome):
+                fonte = ESEMPI.parent / "compilatore" / (nome + ".tale")
+                programma, _ = leggi_modulo(fonte, fonte.read_bytes())
+                self.assertEqual(dimostra(programma, nucleo=True), dimostra(programma))
+
+    def test_precedenza_usa_una_sessione_dal_dominio_alla_tesi(self):
+        fonte = ESEMPI.parent / "compilatore/precedenza.tale"
+        programma = leggi(fonte.read_text(encoding="utf-8"))
+        piano = dimostra(programma)
+        self.assertEqual(dimostra(programma, nucleo=True), piano)
+
+        risposte = ["unsat"] * piano.count("(check-sat)")
+        risposte[-1] = "unknown"
+        with patch("tale.dimostra._sessione_z3") as sessione:
+            invia = sessione.return_value.__enter__.return_value
+            invia.side_effect = ["sat", "sat ((dato 0) (dato2 0))", "\n".join(risposte)]
+            with self.assertRaisesRegex(ErroreProva, "inconclusa.*unknown"):
+                dimostra(programma, nucleo=True)
+            sessione.assert_called_once_with()
+            self.assertEqual(invia.call_count, 3)
+
+    def test_la_sessione_nativa_conserva_obblighi_e_rifiuti(self):
+        testo = (ESEMPI / "quadrato.tale").read_text(encoding="utf-8")
+        programma = leggi(testo)
+        piano = dimostra(programma)
+        self.assertEqual(dimostra(programma, eseguibile=True), piano)
+        with patch("tale.dimostra._sessione_z3") as sessione:
+            invia = sessione.return_value.__enter__.return_value
+            esiti = ["unsat"] * piano.count("(check-sat)")
+            esiti[-1] = "unknown"
+            invia.side_effect = ["sat", "sat ((dato 0))", "\n".join(esiti)]
+            with self.assertRaisesRegex(ErroreProva, "inconclusa.*unknown"):
+                dimostra(programma, eseguibile=True)
+            sessione.assert_called_once_with(per_domanda=True)
+        for condizione, diagnosi in [
+            ("lato < 0", "Nessun valore"),
+            ("lato <= 3037000500", "64 bit"),
+        ]:
+            errato = leggi(testo.replace("lato <= 3037000499", condizione))
+            for nativo in (False, True):
+                with self.subTest(condizione=condizione, nativo=nativo):
+                    with self.assertRaisesRegex(ErroreProva, diagnosi):
+                        dimostra(errato, eseguibile=nativo)
+
+    def test_contesto_vuoto_dopo_un_rifiuto_e_risposta_inconclusa(self):
+        from tale.dimostra import _sessione_z3
+
+        with _sessione_z3() as invia:
+            self.assertEqual(invia("(assert false)\n(check-sat)"), "unsat")
+            self.assertEqual(invia("(check-sat)"), "sat")
+        programma = leggi((ESEMPI.parent / "compilatore/utf8.tale").read_text(encoding="utf-8"))
+        with patch("tale.dimostra._sessione_z3") as sessione:
+            sessione.return_value.__enter__.return_value = lambda testo: "unknown"
+            with self.assertRaisesRegex(ErroreProva, "inconclusa"):
+                dimostra(programma, nucleo=True)
+
+    def test_domande_identiche_nella_sola_dimostrazione_corrente(self):
+        from tale.dimostra import _domande_comuni
+
+        with patch("tale.dimostra._risolvi", side_effect=["unsat", "sat", "unknown"]) as invia:
+            risolvi = _domande_comuni()
+            chiusa = "(assert false)\n(check-sat)"
+            self.assertEqual(risolvi(chiusa), "unsat")
+            self.assertEqual(risolvi(chiusa), "unsat")
+            self.assertEqual(risolvi("(assert true)\n(check-sat)"), "sat")
+            self.assertEqual(_domande_comuni()(chiusa), "unknown")
+            self.assertEqual(invia.call_count, 3)
+
+    def test_incrementale_separa_le_ipotesi_e_scarta_esiti_inconclusi(self):
+        from tale.dimostra import prove_incrementali
+
+        chiusa = "(assert false)\n(check-sat)"
+        aperta = "(assert true)\n(check-sat)"
+        with patch("tale.dimostra._esegui_z3", side_effect=["unsat", "unknown", "sat", "unsat"]) as invia:
+            with prove_incrementali():
+                self.assertEqual(_risolvi(chiusa), "unsat")
+                self.assertEqual(_risolvi(chiusa), "unsat")
+                self.assertEqual(_risolvi(aperta), "unknown")
+                self.assertEqual(_risolvi(aperta), "sat")
+            self.assertEqual(_risolvi(chiusa), "unsat")
+            self.assertEqual(invia.call_count, 4)
+
+    def test_incrementale_ripete_la_memoria_quando_cambia_la_cornice(self):
+        from tale.dimostra import _esegui_z3, prove_incrementali
+        from tale.memoria_sospese import verifica_memoria
+
+        with prove_incrementali(), patch("tale.dimostra._esegui_z3", wraps=_esegui_z3) as invia:
+            piano = verifica_memoria(32)
+            domande = invia.call_count
+            self.assertGreater(domande, 0)
+            self.assertEqual(verifica_memoria(32), piano)
+            self.assertEqual(invia.call_count, domande)
+            self.assertNotEqual(verifica_memoria(32, 48, (4,)), piano)
+            self.assertGreater(invia.call_count, domande)
+
     def test_verifica_in_un_solo_invio_dopo_il_testimone(self):
         programma = leggi((ESEMPI / "quadrato.tale").read_text(encoding="utf-8"))
         with patch("tale.dimostra._risolvi", wraps=_risolvi) as risolvi:

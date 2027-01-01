@@ -19,9 +19,9 @@ quando il programma parte. Il programma prodotto non avvia il risolutore.
 
 Su macOS arm64, quando richiedi la compilazione con `--compila` o `-o`, il comando
 legge insieme [avvio](../compilatore/avvio.tale), [scorri](../compilatore/scorri.tale),
-[carattere](../compilatore/carattere.tale) e [seleziona](../compilatore/seleziona.tale). Verifica il nucleo, lo compila
+[carattere](../compilatore/carattere.tale), [separa](../compilatore/separa.tale) e [seleziona](../compilatore/seleziona.tale). Verifica il nucleo, lo compila
 in una cartella temporanea, lo firma e avvia un processo per la durata della
-compilazione. Il lettore gli invia il sorgente per ottenere gli intervalli dei nomi e le costanti.
+compilazione. Il lettore gli invia il sorgente per ottenere gli intervalli dei nomi, i codici di parole e segni e le costanti.
 Il generatore gli chiede la codifica della scelta con segno `>` per due
 alternative già nei registri. La richiesta di scelta passa dalla funzione pubblica.
 Per le cifre, il riscontro legge anche la guardia e il passo della scansione
@@ -118,11 +118,40 @@ raggiunga il secondo, anche se il generatore ha scambiato le proprie etichette.
 | Argomenti e ingresso ordinario | La fine del numero raggiunge il controllo delle cifre. Ogni altro dato riparte dalla preparazione del lettore. |
 | Stampa | La divisione riprende dalla cifra successiva finché il quoziente è diverso da zero. Nel modo ripetuto il programma restituisce alla pila i 32 byte di lavoro e gli eventuali blocchi dei dati prima di ripartire. |
 | Lotto binario | Una lettura incompleta riprende il trasferimento. La chiamata di ogni coppia raggiunge il salvataggio del ritorno. |
+| Nastro | Ogni ritorno al passo attraversa il controllo del contatore. La scrittura precede la scelta della prossima lettura. |
 | Avvio | Il passo incrementa l’indice e torna alla guardia prima di leggere un altro byte. La scelta fra due registri passa direttamente alla risposta. |
+
+### Come raggiungo una ripresa oltre un MiB?
+
+Un salto condizionato ARM64 raggiunge da −262 144 a 262 143 istruzioni
+rispetto alla propria posizione. Nella ricorsione con chiamate sospese,
+se la destinazione supera questo intervallo, TALE emette la condizione
+opposta con uno spostamento di otto byte, poi un salto diretto `B`.
+Quando la condizione originale vale, il secondo salto parte dal proprio
+indirizzo. Altrimenti la prima istruzione lo scavalca. Il salto diretto
+ammette ovunque da −33 554 432 a 33 554 431 parole di quattro byte.
+Una destinazione ancora fuori portata blocca la generazione.
+
+Ogni parola inserita può allontanare altre destinazioni. Il generatore
+ricalcola le distanze finché l’insieme dei salti da estendere resta uguale.
+Nessuna distanza diminuisce in valore assoluto. Ogni giro che cambia il
+piano aggiunge almeno un salto all’insieme finito dei rami condizionati.
+Questo dimostra che il calcolo delle posizioni termina anche in
+[cascata](../prove/test_salti_estesi.py).
+
+Il lettore risale dai byte alla condizione del sorgente e a entrambe le
+uscite. Rifiuta qualunque ingresso nella seconda parola della coppia.
+La coppia preserva i registri, i flag NZCV, la memoria e il puntatore di pila.
+Il percorso più lungo esegue un’istruzione in più e raggiunge lo stesso
+blocco. Ogni arco conserva quindi la misura di terminazione e le regioni
+di memoria provate per il blocco originale. Le [prove sui salti](../prove/test_riscontro_salti_estesi.py)
+esaminano 14 condizioni per ciascuna delle 16 combinazioni di flag.
+La selezione delle visite resta sulla CPU. L’estensione usa il controllo
+di flusso diretto senza occupare un registro per l’indirizzo.
 
 ### Da dove viene l’indirizzo di ritorno?
 
-Nel lotto e nell’avvio il primo salto scavalca il calcolo e raggiunge la
+Nel lotto, nel nastro e nell’avvio il primo salto scavalca il calcolo e raggiunge la
 riserva di pila del ciclo. La chiamata pubblica con `BL` scrive in `x30`
 l’indirizzo dell’istruzione successiva. Il destinatario lo copia in `x28`
 prima di eseguire il calcolo, così una chiamata privata può riusare `x30`.
@@ -130,9 +159,49 @@ Il lettore pretende `RET x28` alla fine del corpo pubblico e `RET x30` dopo
 il ripristino della cornice privata. Respinge anche un `BR x28` che raggiungerebbe
 lo stesso indirizzo con una diversa istruzione.
 
+Nella [scansione con parole](../compilatore/avvio.tale) il ritorno pubblico
+è già avvenuto quando `x28` riceve lo stato iniziale 255. Per ciascun byte
+accettato in `x21`, `ADR` carica in `x2` la base della tabella, `ADD` aggiunge
+lo stato spostato di otto bit e `LDRB` carica il nuovo stato in `w28`.
+L'indice copre 0…65 535. Il caricamento azzera i bit alti. Le chiamate
+private preservano `x28`. Dopo il controllo di stato 3, `x2` compone i due
+campi e `x22` avanza di quattro. Il riscontro separa la tabella in coda
+al codice e respinge i salti verso i dati. [Z3](../tale/registri.py)
+verifica l'indirizzo e la corrispondenza delle due codifiche a 32 bit.
+
+Lo [stato 4](../tale/lotto_nativo.py) lascia in `x0` il codice del segno.
+`x1` contiene lo stato. `MOVZ` inizializza `x2` a 65 535, poi `BFI` copia
+i 16 bit bassi di `w0` nella metà alta di `w2`. Per lo stato 1 `MOVK` inserisce
+invece 1. `STR` scrive la cella, avanza `x22` di quattro e il salto raggiunge
+il deposito degli estremi in `x20` e `x26`. Solo lo stato zero scrive il valore
+su otto byte. La [prova sui registri](../tale/registri.py) confronta i campi
+con i marcatori matematici. Il [riscontro](../prove/test_riscontro_scansione.py)
+rifiuta la perdita del secondo campo e il salto che aggiunge un valore.
+
+### Dove restano le coordinate fra due unità?
+
+Nella [vista con coordinate](../tale/lotto_nativo.py) la pila aggiunge 64
+pagine da 4 KiB al blocco della risposta. `x25` punta alla vista, `x23`
+conserva la lunghezza, `x26` la fine esclusiva e `x22` la posizione di scrittura.
+`x3` ricorda il puntatore prima del record. Se il puntatore non cambia, anche
+lo spazio o il commento partecipa al conteggio. Dopo il calcolo dello stato,
+`LDP` riprende la riga in `x19` e la colonna in `x21` da `sp+8`. `x20` attraversa
+il tratto consumato e `LDRB` carica la classe in `w24`. Le due espressioni
+TALE restituiscono a turno il nuovo contatore in `x0`. La pila resta allineata
+e `STP` conserva la coppia per la prossima unità. Il byte rifiutato si legge
+soltanto nel passo seguente. Il piano riporta la pila delle chiamate a parte.
+
+`x2` e `x3` riuniscono i due campi ridotti di uno. La scrittura di `w2`
+avanza `x22` di quattro. Per lo stato decimale 0 o 1 in `x1`, con un segno in
+`x27` e almeno due byte consumati, l'aggiunta di 65 536 in `w2` aggiorna
+solo la colonna. La coda usa `STP w19, w21, [x22], 8`. Il [riscontro](../prove/test_riscontro_scansione.py)
+rifiuta anche un postindice zero, che perderebbe gli otto byte finali.
+I registri del documento e dell’automa mantengono gli stessi ruoli. Non
+servono `x18`, una nuova chiamata privata o registri vettoriali.
+
 Il ciclo riserva 16 KiB per il lotto e 64 KiB per il sorgente di avvio.
 Con una vista aggiunge 32 byte di controllo, 16 byte allineati per il
-conteggio e 1 MiB per il caso estremo di 65 536 costanti isolate. Nel
+conteggio e una risposta da 1 MiB nel profilo ordinario per il caso estremo di 65 536 costanti isolate. Nel
 nucleo il salto per lo stato 3 scavalca il marcatore e il deposito del
 valore decimale. Un rifiuto iniziale salta tutte le scritture e avanza
 di un byte. Il [riscontro](../prove/test_riscontro_scansione.py) riconosce
@@ -315,6 +384,12 @@ la riga dopo l’ultima. Un numero errato di argomenti, una cifra non valida o
 un valore fuori intervallo causano l’uscita con codice 65. In modalità ripetuta
 ogni gruppo completo di ingressi produce una riga di risposta.
 
+Per [consegna](../esempi/consegna.tale) il processo legge due parole e ne
+stampa quattro. Le visite condividono un blocco per i parametri e uno per
+l’esito. Ogni ripresa salva i campi del figlio nella [cornice del padre](memoria.md)
+prima di riusare il blocco degli esiti. Il lotto ricorsivo avvia lo stesso
+eseguibile decimale per ciascuna riga.
+
 Il processo riserva sulla pila 32 byte per la conversione, poi un blocco per
 gli ingressi e uno per i risultati, allineati separatamente a 16 byte.
 Durante la lettura `x22` avanza fra gli argomenti, `x21` conta le parole
@@ -423,6 +498,53 @@ coppie. Il canale sorveglia insieme ingresso, risultati e diagnosi. Un errore
 di trasporto o una scadenza di 30 secondi durante uno scambio chiude il
 processo. Le [prove del canale](../prove/test_canale.py) simulano scritture
 concorrenti, risposte incomplete e diagnosi continue.
+
+Per il [lotto composto](../tale/registri.py) il riscontro separa il calcolo
+delle basi dalla selezione di una colonna. Z3 dimostra su parole da 64 bit
+che `x20 = x25` e che `x20` e `x26` sono allineati e inferiori a 16 384.
+Per ogni coppia di scostamenti di 14 bit estesi con zeri a 64, dimostra
+che l’accesso a una colonna ammessa resta nella sua riga. La sostituzione
+delle basi reali è quindi lecita. Restano nel modello il passo fra righe,
+la separazione dei due intervalli, la capienza del blocco e la diminuzione
+del numero di righe residue. La [prova del limite](../prove/test_lotto.py)
+esclude di abbassare l’estremo fino a perdere l’ultima parola utilizzabile.
+
+## Come si controlla un nastro?
+
+Con `./talec compilatore/utf8.tale --nastro --piano` si ottengono gli obblighi
+sulle istruzioni. Con `-o` al posto di `--piano` e un percorso di uscita si
+genera il canale. Il lettore usa questo [profilo binario](../tale/nastro.py)
+per applicare una funzione TALE a celle di quattro interi con segno da 64 bit.
+Il primo campo della richiesta è il numero di celle `n` su 32 bit senza segno.
+Seguono `32 × n` byte. Ogni numero comincia dal byte meno significativo.
+Con zero il processo attende una nuova richiesta. Con 1 ≤ `n` ≤ 131 072
+restituisce tutte le celle aggiornate nello stesso ordine, senza prefisso.
+
+Lo stato iniziale comprende da 1 a 122 parole azzerate. Il primo passo legge
+la cella zero. Ogni chiamata riceve stato, cella e lunghezza. Restituisce
+lo stato successivo, gli indici `leggi` e `scrivi` e la nuova cella.
+Un indice `scrivi` negativo lascia intatto il nastro. Dopo l’eventuale
+scrittura, un `leggi` negativo termina la richiesta. L’ultimo passo può
+quindi ancora scrivere. Prima di ogni accesso il ciclo pretende un indice
+minore di `n`. Una richiesta troncata, una lunghezza eccessiva, un indice
+fuori limite o il tentativo di superare 2²⁸ passi causano l’uscita 65.
+
+La pila riserva 16 KiB più 4 MiB. Fra le chiamate `x23` conserva la lunghezza,
+`x24` punta alla prima cella a `SP + 4096`, `x25` ai parametri a `SP` e
+`x26` ai risultati a `SP + 2048`. I due blocchi contengono al massimo 127
+e 128 parole. `x27` scala di uno prima di ogni lettura, compresa la prima.
+`x20` passa dall’indirizzo della cella `x24 + 32 × indice` a `x25` prima
+di `BL`. Nei trasferimenti parziali `x20` avanza dei byte trasferiti e
+`x22` conta quelli residui.
+
+Il [riscontro indipendente](../tale/riscontro_nastro.py) rilegge istruzioni,
+campi, salti e destinazione della chiamata. Assumendo pila disponibile e
+ripristinata al ritorno, Z3 controlla su parole di 64 bit la separazione
+dei blocchi, gli indirizzi delle celle, i trasferimenti parziali e il
+decremento del contatore. Le [prove di alterazione](../prove/test_riscontro_nastro.py)
+controllano anche lo scarto di un salto che eluda la guardia.
+Il limite di passi protegge il processo. La terminazione del calcolo richiede
+una [misura per ogni fase](verifica.md#come-si-collega-la-vista-unicode-al-testo-nfc).
 
 ## Obiettivo di preservazione semantica
 

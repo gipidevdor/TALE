@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+// 193 rappresenta una spaziatura Unicode nella vista dei byte.
+predicato spazio(codice: Intero) {
+    (codice >= 9 e codice <= 13) o (codice >= 28 e codice <= 32) o codice == 193 o codice == 128
+}
+
+// 3 apre spazi, 4 un confronto, 5 una possibile coppia di barre.
+// 6 delimita un solo byte. Anche un segno illecito deve arrivare alla diagnosi.
+pubblica funzione separa(primo: Intero, classe: Intero) restituisce Intero
+    richiede { primo >= 0 e primo <= 255 e classe >= -1 e classe <= 2 }
+    garantisce { risultato >= -1 e risultato <= 6 }
+    garantisce { risultato == se classe != 0 { classe }
+        altrimenti se spazio(primo) { 3 }
+        altrimenti se primo == 33 o (primo >= 60 e primo <= 62) { 4 }
+        altrimenti se primo == 47 { 5 }
+        altrimenti se (primo >= 65 e primo <= 90) o (primo >= 97 e primo <= 122) o
+            (primo >= 194 e primo <= 244) { 0 }
+        altrimenti { 6 }
+    }
+{
+    se classe != 0 { classe }
+    altrimenti se primo < 33 { se spazio(primo) { 3 } altrimenti { 6 } }
+    altrimenti se primo == 47 { 5 }
+    altrimenti se primo == 33 o (primo >= 60 e primo <= 62) { 4 }
+    altrimenti se primo == 193 o primo == 128 { 3 }
+    altrimenti se primo >= 65 e primo <= 90 o primo >= 97 e primo <= 122 o
+        primo >= 194 e primo <= 244 { 0 }
+    altrimenti { 6 }
+}

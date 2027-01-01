@@ -7,6 +7,379 @@ e il momento in cui può eseguire il programma aggiornato. In TALE quel tempo
 comprende le dimostrazioni necessarie, il controllo dei byte e la firma locale.
 Una diagnosi veloce è utile anche quando la dimostrazione completa richiede più tempo.
 
+## Quando si scende sotto 100 ms dalla modifica alla firma?
+
+Su Apple M4, macOS 27.3.1, Python 3.9.6 e Z3 5.5.0, apri un processo
+con `./talec fonte.tale --continuo`. Il primo avvio prepara e firma anche
+i nuclei di lettura. La prima risposta arriva dopo 390 ms per la guardia e
+429 ms per la tavola. Dopo ogni salvataggio un Invio chiede una nuova firma.
+Il processo conserva i canali dei nuclei e le [risposte alle formule identiche](verifica.md#quando-due-controlli-possono-condividere-una-risposta).
+La sessione finisce quando chiudi l’ingresso ordinario.
+
+Prima della modifica, riaprendo il processo per ogni commento, il p95 era
+318,1 ms sulla guardia e 349,8 ms sulla tavola. Con i soli canali aperti,
+per la tavola una lettura richiedeva circa 6 ms, le prove del sorgente
+42–53 ms, la produzione con riscontro 28–29 ms e la pubblicazione circa
+18 ms. Il profilo continuo riutilizza le risposte sugli obblighi rimasti
+uguali. La CPU confronta le formule esatte e distribuisce le nuove domande
+su un massimo di quattro processi Z3. Ogni eseguibile passa dal riscontro
+dei salti, dalla verifica della memoria e dalla firma locale.
+
+| Modifica | Guardia, mediana / p95 | Cornice da 4112 byte, mediana / p95 |
+| --- | ---: | ---: |
+| Commento | 30,8 / 31,5 ms | 44,6 / 46,1 ms |
+| Calcolo equivalente | 37,1 / 38,1 ms | 60,9 / 61,6 ms |
+| Risultato diverso | 37,6 / 37,9 ms | 60,8 / 63,3 ms |
+
+Per ripetere la misura usa [INTERI](../prove/test_induzione_guardie.py) con
+argomento 10 e [larga(128)](../prove/test_ricorsione_composta.py) con
+profondità 1 e campi da 0 a 127. Per ciascun programma esegui le tre serie
+in tabella nello stesso processo. In ogni serie varia i da 0 a 22 aggiungendo
+un commento con il numero di revisione. Nella seconda serie aggiungi
+`+ i - i` al calcolo di `conta(n - 2) + 2` o al valore di `c127`.
+Nella terza, per la guardia, aggiungi i al contratto sul risultato di
+`conta` e al valore ricevuto da `prepara(n)`, confronta il figlio con i
+e sottrai i da `conta(k - 1)` nel corpo della privata. Il risultato atteso
+è 10 + i. Per la tavola scrivi direttamente 127 + i nell’ultimo campo.
+Sostituisci sempre i con la cifra o le cifre corrispondenti.
+
+Cronometra da prima della scrittura fino alla lettura della conferma di
+pubblicazione. Fuori dal tempo controlla ogni eseguibile con
+`codesign --verify --strict` e confronta tutte le parole prodotte.
+Scarta i primi tre tempi di ciascuna serie e prendi il diciannovesimo
+dei venti ordinati per il p95. Una seconda serie con altre prove sul Mac
+ha dato un p95 di 54,4 e 80,1 ms per la modifica del risultato.
+
+Il [gruppo di 16 funzioni](../prove/test_salti_estesi.py) supera il bersaglio.
+Cambiare la prima sottrazione di 52 in una sottrazione di 53 seguita
+da una somma di 1 ha richiesto 2420 ms in una singola ricompilazione.
+Su due revisioni profilate la lettura a canali pronti impiega 160 ms,
+la prova del sorgente 612 ms e la generazione con riscontro 1607 ms.
+Per queste dimensioni la ricostruzione dell’intera immagine domina il costo.
+
+## Quanto costa firmare una guardia ricorsiva o una cornice estesa?
+
+Su Apple Silicon abbiamo cambiato un commento, avviato `./talec fonte.tale -o eseguibile`
+e fermato il cronometro al ritorno del comando. Dopo una prima esecuzione
+di avvio, per ciascun sorgente abbiamo ordinato venti tempi. Il p95 è il
+diciannovesimo. Dopo ogni misura abbiamo verificato la firma ed eseguito
+il programma. Altre prove giravano sullo stesso Mac durante la serie.
+
+| Sorgente | Mediana | p95 | Immagine firmata |
+| --- | ---: | ---: | ---: |
+| [Interi con guardia e delega](../prove/test_induzione_guardie.py), ingresso 10 | 362,4 ms | 423,4 ms | 33 104 byte |
+| [Tre risultati da 128 parole](../prove/test_ricorsione_composta.py), profondità iniziale 1 | 384,9 ms | 438,6 ms | 33 104 byte |
+
+In queste misure con avvio separato la CPU esegue le visite
+in ordine perché ciascuna decisione può leggere gli esiti precedenti.
+Per la [cornice estesa](memoria.md) il caricamento del passo in `x26`
+avviene una sola volta. I confronti e gli spostamenti conservano una
+istruzione ciascuno. Oltre l’indice 4095 ogni accesso richiede anche
+una o due istruzioni per costruire lo spostamento in byte.
+
+## Quanto costa preparare le precedenze?
+
+Con [quadrato](../esempi/quadrato.tale) abbiamo misurato la preparazione
+del [lotto degli operatori](../compilatore/precedenza.tale). In sei avvii
+strumentati, la mediana della costruzione dell’immagine con riscontro era
+1,29 ms. La dimostrazione richiedeva 45,64 ms in parallelo. La pubblicazione
+con firma e controllo richiedeva 48,91 ms. L’apertura del canale durava
+2,83 ms e lo scambio fino alla prima risposta completa altri 33,78 ms.
+Queste durate si sovrappongono a quelle del lettore di avvio.
+
+Ora il compilatore esegue il lotto appena ha verificato e firmato `precedenza`,
+mentre prepara il lettore. La lettura del modulo attende la tabella completa.
+Anche i nuclei con una sola funzione usano [un processo Z3 con contesti
+separati](verifica.md#quando-due-controlli-possono-condividere-una-risposta).
+La stessa scelta vale per la compilazione nativa di una funzione isolata.
+Il comando carica l’interprete e gli strumenti di confronto dei lotti solo
+quando l’operazione li richiede.
+
+Su Apple M4 arm64, macOS 27.3.1 e Python 3.9.6 abbiamo confrontato due copie
+isolate che differiscono solo in `comando.py` e `dimostra.py`. Entrambe calcolano
+in TALE la precedenza e il livello minimo a destra. A ogni scrittura il corpo
+alterna `lato * lato` e `lato * lato + 0` con lo stesso contratto. Il tempo
+comprende la scrittura e termina alla pubblicazione firmata. Per ogni serie
+abbiamo scartato cinque coppie e alternato l’ordine per 30 coppie misurate.
+Il p95 è il ventinovesimo valore in ordine crescente.
+
+| Serie | Mediana processo nuovo (ms) | p95 processo nuovo (ms) | Mediana canali pronti (ms) | p95 canali pronti (ms) |
+|---|---:|---:|---:|---:|
+| 1 | 441,49 → 391,07 | 721,00 → 669,53 | 62,89 → 53,27 | 92,66 → 72,95 |
+| 2 | 360,27 → 327,57 | 426,66 → 397,99 | 54,99 → 43,42 | 106,85 → 87,98 |
+| 3 | 347,22 → 328,94 | 387,17 → 374,82 | 56,30 → 40,21 | 74,89 → 80,08 |
+
+Con processo nuovo ogni comando ricostruisce anche i nuclei. A canali pronti
+ogni processo mantiene aperto `strumenti()` e ripete lettura, prova, generazione,
+riscontro e firma. Fuori dal tempo misurato abbiamo controllato ogni firma
+con `codesign --verify --strict` e il risultato 361 per il lato 19. I file
+firmati coincidono byte per byte per ogni coppia. Abbiamo confrontato anche
+gli alberi e gli obblighi dei moduli del compilatore e delle due versioni di
+`quadrato`. Coincidono anche le immagini prima della firma per `quadrato` e
+`precedenza`. Le modifiche riguardano il comando e la verifica. Il generatore
+usa lo stesso percorso ARM64 e le stesse istruzioni per la stessa variante.
+
+Nella terza serie a canali pronti il p95 aumenta di 5,19 ms. Il peggiore
+dei tre p95 scende da 106,85 a 87,98 ms. Il risultato riguarda questa
+funzione su una macchina locale. La dispersione fra le serie richiede altre
+misure per valutare carichi più ampi e l’obiettivo generale di 100 ms.
+
+## Quanto si risparmia alla prima compilazione Unicode?
+
+Abbiamo ripetuto il [carico di otto funzioni](#quanto-costa-il-ciclo-nfc-fino-alla-firma)
+sullo stesso Apple M4 con 20 coppie alternate per grafia e modalità, dopo
+una coppia di riscaldamento. Il cronometro include la scrittura del sorgente
+e termina alla pubblicazione firmata. Il p95 è il diciannovesimo valore
+in ordine crescente. Per ogni avvio nuovo il comando
+`./talec scegli.tale -o scegli` ricostruisce, dimostra, riscontra e firma
+i nuclei richiesti in una cartella temporanea vuota. La seconda serie tiene
+aperti i canali in `strumenti(anticipa_unicode=True)` per tutta la sessione.
+
+| Avvio | Grafia | Mediana prima → dopo (ms) | Guadagno | p95 prima → dopo (ms) | Guadagno |
+|---|---|---:|---:|---:|---:|
+| Nuovo | ASCII | 630,85 → 415,69 | 34,11% | 699,25 → 468,61 | 32,98% |
+| Nuovo | NFC | 937,04 → 591,18 | 36,91% | 1 179,92 → 656,44 | 44,37% |
+| Nuovo | NFD | 1 241,95 → 583,92 | 52,98% | 1 373,90 → 641,79 | 53,29% |
+| Già avviato | ASCII | 290,52 → 109,47 | 62,32% | 375,13 → 166,72 | 55,56% |
+| Già avviato | NFC | 283,01 → 104,13 | 63,21% | 324,78 → 125,11 | 61,48% |
+| Già avviato | NFD | 279,00 → 107,26 | 61,55% | 304,94 → 123,44 | 59,52% |
+
+Le copie partono dalla stessa revisione con il ciclo NFC già attivo.
+Il confronto isola i cambi a `comando`, `unicode`, `dimostra`, `registri`,
+`macchina` e `riscontro` dalle modifiche concorrenti alla lingua. Il carico
+ripete sia tratti Unicode sia formule di confronto. L’ASCII misura quanto
+incidono le ottimizzazioni comuni. Con processo nuovo la distanza fra NFD e
+NFC scende da 304,91 ms a −7,26 ms. Le misure sono troppo disperse per
+ordinare con sicurezza le due grafie dopo la modifica. Il p95 incrementale
+rimane sopra la soglia di 100 ms.
+
+Il lettore invia al [nastro UTF-8](../tale/unicode.py) una volta ciascun
+tratto multibyte distinto. In NFD, la base e l’accento grave senza ulteriori
+segni passano direttamente per il contratto di `unicode`. Un gruppo con
+più segni, una base che richiede espansione o un ordine da correggere può
+richiedere altre immagini. Le [prove differenziali](../prove/test_equivalenza_unicode.py)
+controllano anche il percorso generale. Su questo carico le celle di quattro
+interi occupano 32 byte ciascuna. Ridurre il loro numero elimina trasferimenti
+e istruzioni ARM64. Il ciclo dipende dalla posizione appena letta. La CPU
+gestisce direttamente le decisioni e i canali, senza trasferire i dati a GPU
+o Neural Engine.
+
+La preparazione dei nuclei riutilizza il processo Z3 con contesti indipendenti.
+La prova dei campi del lotto Unicode con 17 ingressi e nove uscite richiede
+una mediana di 61,3 ms contro 175,3 ms in dieci coppie a processi alternati.
+Sul programma di prova si condividono anche le
+[domande identiche](verifica.md#quando-due-controlli-possono-condividere-una-risposta)
+fra funzioni. Ogni obbligo rimane nel piano. La nuova lettura, la dimostrazione,
+l’emissione dell’immagine, il riscontro e la firma finale si ripetono per
+ogni modifica.
+
+A cronometro fermo abbiamo verificato le firme e confrontato tutti i byte
+degli eseguibili per la stessa scelta fra versioni e grafie. In tutte le 126
+coppie, comprese quelle di riscaldamento, con gli argomenti 7 e 3 i due
+confronti hanno restituito rispettivamente 7 e 3. Con compilatore avviato
+coincidono anche alberi, piani di prova e immagini prima della firma. I valori
+delle serie storiche seguenti provengono da esecuzioni distinte.
+
+## Quanto costa il ciclo NFC fino alla firma?
+
+Su Apple M4, macOS 27.3.1, Python 3.9.6 e Z3 5.5.0 abbiamo confrontato la
+vista Unicode precedente con il [decodificatore](../compilatore/utf8.tale)
+e i tre passi di normalizzazione sul nastro. Le due copie isolate differiscono
+solo nei sorgenti di questi passi, nel profilo nativo e nella loro integrazione.
+Per ogni grafia e modalità abbiamo scartato una coppia di riscaldamento e
+alternato l’ordine delle due versioni per 20 coppie. Il p95 è il diciannovesimo
+tempo in ordine crescente.
+
+Il sorgente contiene otto funzioni con 24 assegnazioni ciascuna. A ogni giro
+cambiano il numero nei commenti e il confronto fra due interi (`>=` o `<`).
+In ASCII occupa 36 105 o 35 913 byte. Le 1 176 occorrenze di `à` aggiungono
+1 176 byte in NFC e 2 352 in NFD rispetto alla variante con `a`.
+
+| Avvio | Grafia | Mediana prima → dopo (ms) | Variazione | p95 prima → dopo (ms) | Variazione |
+|---|---|---:|---:|---:|---:|
+| Nuovo | ASCII | 494,39 → 502,86 | +1,71% | 505,60 → 550,39 | +8,86% |
+| Nuovo | NFC | 594,34 → 719,37 | +21,04% | 611,87 → 774,89 | +26,64% |
+| Nuovo | NFD | 590,93 → 981,35 | +66,07% | 615,66 → 1 021,44 | +65,91% |
+| Già avviato | ASCII | 232,07 → 230,12 | −0,84% | 239,80 → 255,54 | +6,56% |
+| Già avviato | NFC | 241,18 → 235,66 | −2,29% | 244,52 → 264,90 | +8,33% |
+| Già avviato | NFD | 242,90 → 239,05 | −1,58% | 245,33 → 263,89 | +7,56% |
+
+Il cronometro parte dalla scrittura del sorgente e termina dopo la firma.
+Ogni processo nuovo esegue `./talec scegli.tale -o scegli`, inclusi i controlli
+e le firme dei nuclei necessari. La seconda misura tiene aperti i canali di
+`strumenti(anticipa_unicode=True)` in ciascuna versione. Ripete lettura,
+dimostrazione, generazione, riscontro e pubblicazione a ogni modifica.
+Abbiamo confrontato anche alberi, obblighi e immagini prima della firma in
+questa modalità. A cronometro fermo abbiamo controllato le firme, l’identità
+dei binari per la stessa scelta fra versioni e grafie e i risultati 7 e 3
+con gli argomenti 7 e 3.
+
+Con i nuclei già pronti il risparmio mediano è di 5,52 ms su NFC e 3,85 ms
+su NFD. L’aumento del p95 in tutte le serie lascia aperto l’obiettivo di
+100 ms. Con un processo nuovo la grafia decomposta richiede anche il nucleo
+di composizione. Il costo iniziale si ripete a ogni comando.
+
+## Quanto cambia il tempo fino alla firma con la vista Unicode in TALE?
+
+Su Apple M4, macOS 27.3.1, Python 3.9.6 e Z3 5.5.0 abbiamo isolato due
+copie del compilatore. Entrambe partono dalla stessa versione del lettore
+con coordinate. La seconda usa il [passo Unicode](../compilatore/unicode.tale)
+e sovrappone i controlli indipendenti. Le modifiche concorrenti alle firme
+miste e alla ricorsione restano fuori dalle due copie.
+
+Per ogni grafia abbiamo scartato una coppia di riscaldamento e alternato
+l’ordine dei comandi per 20 coppie. Il tempo inizia con la scrittura del
+sorgente e termina al ritorno di `./talec scegli.tale -o scegli` in un processo
+nuovo. Comprende dimostrazioni, riscontro ARM64, firme dei nuclei necessari
+e firma del programma. Dopo ogni coppia abbiamo verificato le firme con
+`codesign --verify`, confrontato i byte e provato gli argomenti 7 e 3.
+Le due varianti restituiscono rispettivamente 7 e 3. La stessa scelta produce
+il medesimo eseguibile firmato in entrambe le versioni e nelle tre grafie.
+
+Otto funzioni con 24 legami ciascuna confrontano `quantità >= limite` oppure
+`quantità < limite`. Ogni legame ha un commento. Con `>=` le dimensioni sono
+36 105 byte in ASCII, 37 281 in NFC e 38 457 in NFD. Con `<` si risparmiano
+192 byte. Per ASCII sostituiamo `à` con `a`. Il p95 è il secondo valore più alto.
+
+| Sorgente | Mediana prima → dopo (ms) | Variazione | p95 prima → dopo (ms) | Variazione |
+| --- | ---: | ---: | ---: | ---: |
+| ASCII | 551,74 → 464,53 | −15,81% | 559,90 → 500,56 | −10,60% |
+| NFC | 553,05 → 541,47 | −2,10% | 565,91 → 556,54 | −1,65% |
+| NFD | 551,98 → 542,57 | −1,70% | 561,96 → 561,93 | −0,01% |
+
+Il percorso ASCII evita il nuovo canale, quindi il suo risparmio viene
+dalla sovrapposizione delle prove e del riscontro. Su Unicode il secondo
+nucleo richiede anche costruzione, firma e trasferimenti. Il beneficio
+mediano residuo è di 11,58 ms in NFC e 9,41 ms in NFD. Al p95 in NFD la
+differenza di 0,03 ms è trascurabile. L’obiettivo di 100 ms al p95 resta aperto.
+Il riscontro dei blocchi, delle chiamate e del lotto usa processi Z3
+indipendenti. Il piano conserva l’ordine delle formule. Un esito inconcluso o falso
+impedisce la firma.
+
+## Quanto costa calcolare le coordinate in TALE?
+
+Abbiamo confrontato il lettore a intervalli con lo stesso lettore che riceve
+anche [riga e colonna](verifica.md#come-si-contano-righe-e-colonne). Su Apple M4
+abbiamo isolato le modifiche alla scansione in due copie del compilatore.
+Per ciascun carico abbiamo alternato l'ordine per 20 coppie dopo il riscaldamento.
+Otto funzioni con 24 legami ciascuna confrontano `quantità >= limite` oppure
+`quantità < limite`. Ogni legame ha un commento. Variamo la grafia di `à`
+fra composta (NFC), separata (NFD) e semplice `a` (ASCII). Con `>=` i file
+occupano rispettivamente 37 281, 38 457 e 36 105 byte.
+
+La lettura parte dai byte e termina con l'albero tipato a compilatore pronto.
+La misura fino alla firma comprende la scrittura, un nuovo processo
+`./talec scegli.tale -o scegli`, le dimostrazioni, il riscontro e la firma.
+Per ciascuna variante le due versioni hanno prodotto eseguibili firmati
+identici. Con gli argomenti 7 e 3 abbiamo verificato anche i risultati 7 e 3.
+
+| Percorso | Grafia | Mediana prima → dopo (ms) | Variazione | 95º percentile prima → dopo (ms) |
+| --- | --- | ---: | ---: | ---: |
+| Lettura | NFC | 19,23 → 12,88 | −33,03% | 19,88 → 16,42 |
+| Lettura | NFD | 19,80 → 14,26 | −27,98% | 21,01 → 21,60 |
+| Lettura | ASCII | 10,58 → 11,33 | +7,07% | 10,98 → 15,62 |
+| Modifica fino alla firma | NFC | 504,26 → 556,15 | +10,29% | 561,16 → 598,74 |
+| Modifica fino alla firma | NFD | 495,98 → 551,21 | +11,14% | 555,59 → 560,52 |
+| Modifica fino alla firma | ASCII | 506,05 → 551,75 | +9,03% | 606,67 → 644,71 |
+
+La singola richiesta per 3 665 unità riceve 35 060 byte contro 20 392.
+Riutilizzando la risposta, la mediana del solo lessico scende da 8,34 a
+1,20 ms in NFC, da 8,45 a 1,28 ms in NFD e da 1,28 a 1,10 ms in ASCII.
+Sul testo ASCII il risparmio di 0,18 ms non copre il lavoro aggiuntivo della
+scansione e del trasferimento. A ogni nuovo processo si verificano anche le
+formule per i contatori e la scrittura dei campi ARM64. Su tutti e tre i
+carichi il tempo fino alla firma cresce.
+
+## Quanto si guadagna leggendo spazi, commenti e operatori in TALE?
+
+Su Apple M4 abbiamo isolato due copie del compilatore. La prima usa il
+lettore a intervalli con parole chiave e la seconda la [scansione con
+separatori](../compilatore/avvio.tale). Le modifiche concorrenti alla
+ricorsione sono escluse da entrambe. Il carico contiene otto funzioni
+con 24 legami ciascuna. In una variante ciascuno dei 192 legami usa
+`se testa >= coda e testa != coda`, nell’altra sostituiamo `>=` con `<`.
+Confrontiamo il sorgente senza commenti e lo stesso testo con un commento
+finale per legame. Per esempio `// Ramo 3 nel modulo: se coda <= testa o testa == coda, controlla il prefisso.`
+
+Dopo una coppia di riscaldamento abbiamo alternato l'ordine per 20 coppie
+per carico. Il lettore pronto va dai byte all'albero tipato. La modifica fino
+alla firma comprende la scrittura, l'avvio di un nuovo `talec`, le dimostrazioni,
+la generazione, il riscontro e la firma. I valori sono **mediana / p95 in
+millisecondi**. Il p95 è il secondo tempo più alto. L'albero, i byte prima
+della firma e i programmi firmati coincidono. Con gli argomenti `7 3`
+otteniamo 7 oppure 3 su entrambe le versioni.
+
+| Misura | Intervalli e parole | Separazione TALE | Mediana | p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Lettura con commenti | 9,570 / 9,740 | 9,056 / 9,440 | −5,37% | −3,08% |
+| Lettura senza commenti | 9,447 / 9,829 | 9,109 / 9,503 | −3,57% | −3,32% |
+| Modifica fino alla firma con commenti | 541,923 / 595,238 | 553,382 / 609,500 | +2,11% | +2,40% |
+| Modifica fino alla firma senza commenti | 545,626 / 578,755 | 543,448 / 588,712 | −0,40% | +1,72% |
+
+Il nucleo pronto risparmia fra 0,34 e 0,51 ms sul passaggio all'albero.
+Il p95 fino alla firma aumenta su entrambi i carichi e supera l'obiettivo
+di 100 ms. La variante con `>=` riceve ora 20 392 byte in una sola risposta
+per entrambi i carichi, compresa l'intestazione. Prima ne riceveva 21 224
+con commenti e 8 936 senza. Anche i segni occupano spazio nel canale.
+Le due varianti con `>=` inviano rispettivamente 31 969 e 16 497 byte
+di sorgente, oltre ai quattro byte di intestazione.
+
+Il [passo](../compilatore/separa.tale) usa registri interi della CPU.
+Il primo confronto decide se leggere un altro byte. Un salto evita la
+lettura oltre la fine e il ramo dei commenti valuta solo il confine LF.
+La coppia di confronto è lunga al massimo due byte. NEON richiederebbe una
+coda scalare e il recupero del primo separatore. Il passo successivo dipende
+dal byte rifiutato, quindi distribuire blocchi fra thread, GPU o Neural Engine
+richiederebbe ricomporre i commenti, le coppie e i nomi a cavallo dei confini.
+La prova dei quattro moduli privati può invece procedere su CPU in parallelo.
+
+## Quanto costa riconoscere una parola durante la lettura del nome?
+
+Su Apple M4 abbiamo confrontato due copie isolate della stessa versione del
+compilatore con e senza il [dizionario di TALE](../compilatore/avvio.tale).
+Le modifiche contemporanee alla ricorsione sono escluse da entrambe le copie.
+Ogni variante legge lo stesso programma in otto funzioni. Nel primo carico
+ciascuna funzione contiene 32 legami del tipo
+`sia dato1 = se testa >= coda { dato0 } altrimenti { coda }`. Nel secondo
+ciascuna contiene 128 legami fra nomi e una sola scelta finale. A ogni coppia
+cambiamo `>=` in `<` o viceversa e invertiamo l'ordine dei compilatori.
+
+Dopo il riscaldamento misuriamo 20 coppie per carico su macOS 27.3.1,
+Python 3.9.6 e Z3 5.5.0. La lettura va dai byte del documento all'albero
+tipato con il nucleo pronto. La misura fino alla firma parte dalla scrittura
+del sorgente, apre un nuovo `talec`, dimostra i contratti, rilegge l'immagine
+e firma. A parte controlliamo gli alberi, il testo macchina prima della firma,
+l'identità degli eseguibili firmati e i risultati 7 e 3 con gli argomenti
+`7 3`. La tabella riporta la mediana e il secondo tempo più alto in millisecondi.
+
+| Carico | Intervalli | Codici TALE | Mediana | p95 |
+| --- | ---: | ---: | ---: | ---: |
+| Lettura di 256 scelte | 9,816 / 10,642 | 8,761 / 9,258 | −10,75% | −13,00% |
+| Lettura di 1 024 legami | 6,119 / 6,256 | 5,131 / 5,346 | −16,14% | −14,55% |
+| Modifica fino alla firma, 256 scelte | 497,091 / 543,742 | 541,640 / 559,363 | +8,96% | +2,87% |
+| Modifica fino alla firma, 1 024 legami | 460,782 / 502,986 | 494,509 / 503,995 | +7,32% | +0,20% |
+
+Il nucleo già avviato risparmia circa un millisecondo per documento.
+Con un nuovo processo il costo delle prove e della costruzione del nucleo
+si ripete per ogni compilazione. Il tempo fino alla firma cresce in entrambi
+i casi. Il p95 rimane sopra l'obiettivo di 100 ms.
+
+Per i due carichi restano una richiesta e rispettivamente 8 680 e 12 936
+byte di risposta, intestazione compresa. Un codice con posizione occupa
+quanto i due estremi del nome. Nel lettore ASCII il codice evita di copiare
+la grafia e di ricercarla fra le riservate. Il nuovo lettore usa anche
+l'indice per byte e consuma direttamente i segni adiacenti ai nomi.
+Il confronto misura insieme queste modifiche al lessico.
+
+L'immagine di avvio prima della firma cresce da 32 a 96 KiB. I 64 KiB
+aggiuntivi permettono una sola lettura indicizzata per byte consumato.
+La riga successiva dipende dalla precedente. Su questo carico scalare una
+tabella residente e uno stato in registro evitano il confronto parallelo con
+47 grafie di lunghezza diversa. Il separatore decide quando emettere il
+codice. Un confronto vettoriale su più byte richiederebbe protezioni di fine
+vista e una seconda gestione del separatore. CPU e nucleo comunicano una
+sola volta per file, senza trasferire la tabella a GPU o Neural Engine.
+
 ## Quanto si guadagna inviando solo gli intervalli?
 
 Sul modulo da 1 024 legami la risposta di [avvio](../compilatore/avvio.tale)
@@ -341,6 +714,16 @@ Con `--compila --lotto -` basta una funzione ricorsiva anche privata per usare i
 percorso scalare ARM64. Le selezioni vettoriali valutano entrambi i rami
 e continuerebbero a calcolare il passo ricorsivo anche nel caso base.
 
+In [turni](../esempi/turni.tale) i tre richiami si eseguono in ordine sulla
+CPU ARM64. Il padre copia prima due parole, poi l’indice e il dato della
+variante e infine altre due parole. Per ogni parola la copia usa una lettura
+e una scrittura a spostamento costante. Il codice evita un ciclo sui campi
+e un salto per parola. Il [riscontro](../tale/riscontro_sospese.py) ricava
+gli spostamenti dalle firme. La fase successiva dipende da quella corrente
+e il numero di visite varia con i dati. Il calcolo del lotto resta sulla CPU
+scalare. La pila occupa spazio proporzionale alla profondità, mentre il numero
+di visite può crescere molto più rapidamente.
+
 In [somma](../esempi/somma.tale) il sorgente contiene un’addizione dopo
 la chiamata ricorsiva. La [trasformazione con accumulatore](catena.md#dove-si-conserva-il-calcolo-ancora-da-completare)
 usa `x21` per la somma parziale. Con `./talec esempi/somma.tale --piano`
@@ -629,7 +1012,7 @@ il compilatore attuale ripeti entrambe le serie. Solo la serie con `--compila`
 include il nucleo di avvio.
 Ogni invocazione riparte dal sorgente. La differenza fra mediane comprende più operazioni e rumore di sistema.
 Per attribuire il costo alla firma occorre cronometrare direttamente la firma.
-Il profilo incrementale rimane da realizzare.
+Per il profilo incrementale usa la [misura a sessione aperta](#quando-si-scende-sotto-100-ms-dalla-modifica-alla-firma).
 
 Dalla radice del progetto si può ripetere l’esperimento. La cartella è
 temporanea e il sorgente originale rimane disponibile per il confronto.

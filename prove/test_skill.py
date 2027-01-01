@@ -36,6 +36,11 @@ class Skill(unittest.TestCase):
         self.assertIn("prove/test_chiamate_native.py", estese)
         self.assertTrue(set(dirette.splitlines()) <= set(estese.splitlines()))
 
+    def test_il_comando_raggiunge_anche_le_prove_a_processi_separati(self):
+        comando = [sys.executable, "-B", str(PERCORSO.parent / "scripts/prova.py"), "tale/comando.py"]
+        dirette = subprocess.check_output(comando, cwd=RADICE, text=True)
+        self.assertIn("prove/test_tale.py tale.comando", dirette)
+
     def test_richiamo_e_intestazione(self):
         istruzioni = (RADICE / "AGENTS.md").read_text(encoding="utf-8")
         self.assertIn(str(PERCORSO), istruzioni)

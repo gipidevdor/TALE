@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: Apache-2.0
+// Gli indici positivi indicano operandi già letti. Zero indica un campo
+// assente e -1 indica il primo nodo della stessa riduzione.
+predicato semplice(primo: Intero, secondo: Intero) {
+    secondo == 0 e (primo == 42 o primo == 43 o primo == 45 o primo == 60
+        o primo == 62 o primo == 101 o primo == 111)
+    o secondo == 61 e (primo == 33 o primo == 61)
+}
+
+struttura Nodo { codice: Intero, sinistro: Intero, destro: Intero }
+struttura Riduzione { primo: Nodo, radice: Nodo }
+
+pubblica funzione nodi(primo: Intero, secondo: Intero, sinistro: Intero, destro: Intero) restituisce Riduzione
+    richiede { 0 <= primo e primo <= 1114111 e 0 <= secondo e secondo <= 1114111 }
+    richiede { sinistro > 0 e destro >= 0 }
+    garantisce { risultato.primo.codice ==
+        se destro == 0 {
+            se primo == 45 e secondo == 0 { 126 }
+            altrimenti se primo == 110 e secondo == 111 { 110 }
+            altrimenti { 0 }
+        }
+        altrimenti se semplice(primo, secondo) { primo }
+        altrimenti se secondo == 61 e (primo == 60 o primo == 62) { primo + 256 }
+        altrimenti se primo == 105 e secondo == 109 { 110 }
+        altrimenti { 0 }
+    }
+    garantisce { risultato.primo.sinistro == se risultato.primo.codice == 0 { 0 } altrimenti { sinistro } }
+    garantisce { risultato.primo.destro == se risultato.primo.codice == 0 o risultato.primo.codice == 110 { 0 } altrimenti { destro } }
+    garantisce { risultato.radice == se primo == 105 e secondo == 109 e destro > 0 {
+        Nodo { codice: 111, sinistro: -1, destro: destro }
+    } altrimenti { Nodo { codice: 0, sinistro: 0, destro: 0 } } }
+{
+    sia vuoto = Nodo { codice: 0, sinistro: 0, destro: 0 }
+    sia assente = Riduzione { primo: vuoto, radice: vuoto }
+    se destro == 0 {
+        se prefisso(primo, secondo) {
+            sia segno = se primo == 45 { 126 } altrimenti { 110 }
+            Riduzione { primo: Nodo { codice: segno, sinistro: sinistro, destro: 0 }, radice: vuoto }
+        }
+        altrimenti { assente }
+    }
+    altrimenti se primo == 105 e secondo == 109 {
+        Riduzione {
+            primo: Nodo { codice: 110, sinistro: sinistro, destro: 0 },
+            radice: Nodo { codice: 111, sinistro: -1, destro: destro }
+        }
+    }
+    altrimenti se binario(primo, secondo) {
+        sia segno = se secondo == 61 e (primo == 60 o primo == 62) { primo + 256 } altrimenti { primo }
+        Riduzione { primo: Nodo { codice: segno, sinistro: sinistro, destro: destro }, radice: vuoto }
+    }
+    altrimenti { assente }
+}
+
+funzione prefisso(primo: Intero, secondo: Intero) restituisce Logico
+    garantisce { risultato == (primo == 45 e secondo == 0 o primo == 110 e secondo == 111) }
+{
+    se secondo == 0 { primo == 45 } altrimenti { primo == 110 e secondo == 111 }
+}
+
+funzione binario(primo: Intero, secondo: Intero) restituisce Logico
+    garantisce { risultato == (semplice(primo, secondo) o secondo == 61 e (primo == 60 o primo == 62)) }
+{
+    esamina secondo {
+        caso 0 { primo == 42 o primo == 43 o primo == 45 o primo == 60 o primo == 62 o primo == 101 o primo == 111 }
+        caso 61 { primo == 33 o (primo >= 60 e primo <= 62) }
+        altrimenti { falso }
+    }
+}

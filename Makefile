@@ -14,9 +14,11 @@ build/%: esempi/%.tale $(COMPILATORE)
 	@mkdir -p "$(@D)"
 	./talec "$<" -o "$@"
 
+build/compilatore/utf8 build/compilatore/espandi build/compilatore/ordina build/compilatore/componi: PROFILO := --nastro
+
 build/compilatore/%: compilatore/%.tale $(COMPILATORE)
 	@mkdir -p "$(@D)"
-	./talec "$<" -o "$@"
+	./talec "$<" $(PROFILO) -o "$@"
 
 unita:
 	swift strumenti/unita.swift

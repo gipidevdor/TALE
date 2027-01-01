@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+struttura Quota { livello: Intero, doppio: Intero }
+
+pubblica funzione gradini(n: Intero) restituisce Quota
+    richiede { n >= 0 e n <= 20 }
+    diminuisce { n }
+    garantisce { risultato.livello == n e risultato.doppio == 2 * n }
+{
+    se n == 0 { Quota { livello: 0, doppio: 0 } }
+    altrimenti {
+        sia prima = gradini(n - 1)
+        se prima.livello == 0 { Quota { livello: 1, doppio: 2 } }
+        altrimenti {
+            sia seconda = gradini(prima.livello - 1)
+            Quota { livello: seconda.livello + 2, doppio: prima.doppio + 2 }
+        }
+    }
+}

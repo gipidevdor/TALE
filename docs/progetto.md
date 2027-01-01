@@ -17,12 +17,21 @@ Per una regola nuova chiediamo quale sua parte diventi scrivibile in TALE.
 Il [lettore decimale](../compilatore/scorri.tale) riconosce il segno,
 controlla ogni cifra e rifiuta i valori fuori dai limiti a 64 bit.
 Su macOS arm64 [avvio](../compilatore/avvio.tale) riceve una richiesta per
-costante e richiama anche la [codifica di una scelta](../compilatore/seleziona.tale).
+modulo e offre anche la [codifica di una scelta](../compilatore/seleziona.tale).
 La [scansione](../compilatore/avvio.tale) descrive in TALE anche il ciclo,
 l’invariante e la misura decrescente. Restituisce il valore e la posizione
 del primo byte libero nel sorgente. Per gli [identificatori](../compilatore/carattere.tale) restituisce
-l’inizio e la fine esclusiva in byte. Restano da trasferire i commenti,
-gli operatori e il calcolo delle posizioni per la diagnosi.
+l’inizio e la fine esclusiva in byte. Il [dizionario di avvio](../compilatore/avvio.tale)
+riconosce anche le parole chiave complete durante la stessa lettura. La [classe del primo byte](../compilatore/separa.tale)
+guida anche la lettura di spazi, commenti e operatori. Il [passo delle coordinate](../compilatore/avvio.tale)
+fornisce anche riga e colonna NFC per le diagnosi. Il [passo Unicode](../compilatore/unicode.tale)
+prepara la vista. TALE [decodifica i byte](../compilatore/utf8.tale),
+[espande](../compilatore/espandi.tale), [ordina](../compilatore/ordina.tale)
+e [ricompone](../compilatore/componi.tale) i nomi in forma NFC.
+Su macOS arm64 TALE calcola la [precedenza e il livello minimo a destra](autocompilazione.md#come-si-raggruppano-le-espressioni)
+di ogni operatore infisso moderno. TALE determina anche i [nodi degli operatori espliciti](autocompilazione.md#chi-costruisce-i-nodi-degli-operatori).
+Python confronta i risultati con quelli del primo avvio, conserva le posizioni
+e controlla i limiti. Gestisce ancora gli atomi, i nodi impliciti e la memoria dell’albero.
 
 ## Due traguardi di autonomia, in ordine
 
@@ -46,8 +55,11 @@ come decidere fra due letture della stessa frase.
 | Obiettivo | La proprietà è richiesta per una futura versione | Caso che la rende necessaria e criterio che potrebbe smentirla |
 
 **Profilo attuale.** Un ingresso pubblico e fino a quindici funzioni private.
-La funzione pubblica può ricevere uno o due valori e restituire un valore
-di tipo concreto. In [esito](../esempi/esito.tale) riceve una struttura e
+La funzione pubblica può ricevere da uno a 256 interi e restituire un
+valore di tipo concreto. In [segmento](../esempi/segmento.tale) la distanza
+fra gli estremi determina la riserva. In [cammino](../esempi/cammino.tale)
+la privata riceve quattro argomenti e sceglie di quanto avanzare. Le firme
+con tipi composti ammettono fino a 256 parole complessive in ingresso. In [esito](../esempi/esito.tale) riceve una struttura e
 restituisce una variante parametrizzata con un intero. I [valori composti](lingua.md#come-passare-un-valore-composto)
 occupano fino a 128 parole ciascuno, anche quando si annidano. In
 [lista](../esempi/lista.tale) la capienza esplicita consente otto nodi
@@ -58,6 +70,17 @@ Per gli [alberi binari](../esempi/cardinalità.tale) la misura conta i nodi
 interni e cala su entrambi i figli. Fuori coda, [somma](../esempi/somma.tale)
 usa un accumulatore e [fibonacci](../esempi/fibonacci.tale) conserva le chiamate
 in una [pila verificata](memoria.md).
+Con [consegna](../esempi/consegna.tale) strutture e varianti di dimensioni
+diverse attraversano la ricorsione diretta e reciproca. In [turni](../esempi/turni.tale)
+tre chiamate nello stesso passo producono due strutture e una variante.
+La verifica tratta insieme i campi di ogni visita e prova la discesa su ogni arco.
+In [gradini](../esempi/gradini.tale) un campo del primo risultato determina
+sia la scelta del ramo sia l’argomento della seconda visita. La prova copre
+anche il caso in cui nessun argomento di quella visita viene calcolato.
+La [ricorsione reciproca](../esempi/andata.tale) permette di alternare
+più funzioni. In [bilancio](../esempi/bilancio.tale) si passa da cinque
+parametri a due e viceversa. Ogni funzione dichiara la propria misura. Il passo può conservare
+[tre o più risultati](../esempi/tribonacci.tale) prima di riprendere il calcolo.
 Su macOS arm64 `--compila --lotto FILE` usa il programma nativo
 anche per le firme composte, con un risultato completo per riga. L’ordine dei campi, l’indice
 dell’alternativa e i dati inattivi a zero rendono controllabile lo scambio
@@ -128,12 +151,16 @@ tentativo concreto di smentire la nuova proprietà.
 | --- | --- | --- |
 | Adesso | [Massimo](../esempi/massimo.tale), [gradino](../esempi/gradino.tale), [modulo](../esempi/modulo.tale), [quadrato](../esempi/quadrato.tale) e [dispari](../esempi/dispari.tale) compilati con i loro contratti | La funzione a gradini restituisce 7 per l’indice 5, oppure il quadrato supera il limite |
 | Disponibile | [Area](../esempi/area.tale) usa due funzioni nello stesso sorgente. Un calcolo richiama il quadrato e usa la garanzia del chiamato. Si prova il requisito al punto di chiamata. | Il chiamante ammette 3 037 000 500 oppure usa una garanzia assente |
-| Disponibile | [Avvio](../compilatore/avvio.tale) importa tre funzioni con `usa`. Il compilatore verifica le dipendenze prima di tradurre le chiamate. | Il primo file richiede due volte la stessa funzione oppure il contratto di `avvio` ammette un codice fuori intervallo |
+| Disponibile | [Avvio](../compilatore/avvio.tale) importa quattro funzioni con `usa`. Il compilatore verifica le dipendenze prima di tradurre le chiamate. | Il primo file richiede due volte la stessa funzione oppure il contratto di `avvio` ammette un codice fuori intervallo |
 | Disponibile | Con `printf '12 7\n-2 0\n' \| ./talec esempi/sequenza.tale` il programma restituisce 20 e 0, in ordine. | Sostituisci la seconda riga con `501 0`. L’intero lotto viene rifiutato prima di stampare risultati. |
 | Disponibile | `printf '3\n0\n' \| ./talec esempi/quadrato.tale` stampa 9 e 0 su due righe senza creare un eseguibile. | Sostituisci lo zero con `-1`. Il comando termina con codice 1 e scarta anche il primo risultato. |
 | Disponibile | [Il ciclo TALE](../compilatore/avvio.tale) legge il sorgente da una posizione assoluta, calcola il valore e lascia disponibile il separatore | La guardia ammette l’indice finale o il passo accetta 2⁶³ positivo |
 | Disponibile | TALE restituisce [i confini dei nomi](../prove/test_identificatori.py) nel sorgente, comprese le direttive `usa` | Perde un accento o consuma il separatore dopo il nome |
-| Prossimo | Il lettore riconosce spazi, commenti e operatori | Consuma la seconda barra di un commento come operatore |
+| Disponibile | [Il lettore](../prove/test_separazione.py) riconosce spazi, commenti e operatori | Una barra sola salta il resto della riga o `> =` diventa `>=` |
+| Disponibile | [TALE calcola la precedenza e il minimo a destra](../compilatore/precedenza.tale) per la grammatica moderna | `2 + 3 * 4` vale 20 anziché 14, `8 - 3 - 1` vale 6 anziché 4 oppure `A implica B implica C` si raggruppa da sinistra |
+| Disponibile | [TALE determina i nodi](../compilatore/nodi.tale) di `A implica B` con figli 1 e 2 | `105 109 1 2` produce una risposta diversa da `110 1 0 111 -1 2` oppure `non` accetta due operandi |
+| Disponibile | [Il nucleo calcola riga e colonna](../prove/test_coordinate.py) | Una lettera decomposta sposta la diagnosi sul carattere successivo |
+| Disponibile | [TALE decodifica UTF-8](../compilatore/utf8.tale) e [ricompone in NFC](../compilatore/componi.tale) | Un surrogato diventa un nome oppure due accenti della stessa classe si scavalcano |
 | Controllo indipendente | Una derivazione aritmetica di [dispari](../esempi/dispari.tale) si ricontrolla col solo nucleo e il contratto tipato | Cambia il segno di un lemma, la conclusione o l’insieme di assiomi |
 | Dati e controllo | Un lettore di numeri con ciclo, invariante sui prefissi e vista presa in prestito riconosce i due estremi degli interi | Una cifra oltre il massimo, un byte non inizializzato o una vista dopo il rilascio |
 | Dal calcolo alla macchina | Un compilatore di espressioni produce un Mach-O che stampa quanto stabilito dalla semantica, anche sotto ottimizzazione | Si modifica un indirizzo d’ingresso, una condizione o il codice d’uscita |

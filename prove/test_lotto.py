@@ -22,6 +22,18 @@ NATIVO = sys.platform == "darwin" and platform.machine() == "arm64"
 
 
 class Lotto(unittest.TestCase):
+    def test_il_limite_delle_basi_va_dimostrato_per_ogni_riga(self):
+        from tale import registri
+        from tale.dimostra import ErroreProva
+
+        # Con 1024 righe di due parole l'ultimo esito parte dal byte 16376.
+        # Restringere l'intervallo nella conclusione deve dare un controesempio.
+        limite = "(bvult x26 (_ bv16384 64))"
+        self.assertIn(limite, registri.verifica_lotto(1, 1))
+        alterato = registri._LOTTO.replace(limite, "(bvult x26 (_ bv16376 64))")
+        with patch.object(registri, "_LOTTO", alterato), self.assertRaisesRegex(ErroreProva, "lotto"):
+            registri.verifica_lotto(1, 1)
+
     def test_modo_predefinito_e_scelte_esplicite(self):
         from tale.comando import opzioni
 

@@ -2,17 +2,44 @@
 // Il lettore usa prefissi negativi o nulli. Il generatore passa il numero
 // del primo registro aumentato di uno, così anche x0 è distinguibile.
 usa carattere
+usa separa
 usa scorri
 usa seleziona
 
 // Il primo byte distingue il calcolo decimale dalla lettura di un nome.
 // Con direzione zero il prefisso resta nullo e il risultato è la base.
 scansione {
-    direzione { scorri(0, primo + 256) }
+    // Solo un nome completo riceve il numero della parola, a partire da uno.
+    parole {
+        Intero, Logico, Sequenza, accetta, altrimenti, applica,
+        calcola, caso, conserva, costante, da, di,
+        diminuisce, dimostra, direzione, e, esamina, falso,
+        funzione, garantisce, implica, in, iniziale, inizio,
+        mentre, non, o, ogni, parole, passo,
+        per, predicato, pubblica, restituisce, richiede, ripeti,
+        risultato, scansione, se, sia, stato, struttura,
+        usa, valore, variante, vero, volte
+    }
+    // Alla base di ogni unità i contatori descrivono tutti i byte precedenti.
+    // Una testa NFC vale una colonna anche se occupa più byte nel file.
+    coordinate {
+        riga { se byte == 10 { riga + 1 } altrimenti { riga } }
+        colonna {
+            se byte == 10 { 1 }
+            altrimenti se byte >= 128 e byte < 192 { colonna }
+            altrimenti { colonna + 1 }
+        }
+    }
+    direzione { separa(primo, scorri(0, primo + 256)) }
     inizio { se direzione == 2 o direzione == 0 { base } altrimenti { base + 1 } }
     iniziale { 0 }
     conserva {
         base <= indice e indice <= lunghezza e
+        (direzione >= 3 implica indice > base e prefisso == 0) e
+        (direzione == 4 implica indice <= base + 2 e
+            (primo == 33 o (primo >= 60 e primo <= 62))) e
+        (direzione == 5 implica primo == 47) e
+        (direzione == 6 implica indice == base + 1) e
         (direzione == 2) == (primo >= 48 e primo <= 57) e
         (indice > base o direzione == 2 o direzione == 0) e
         (indice > base + 1 o direzione == 2 o prefisso == 0) e
@@ -21,28 +48,48 @@ scansione {
     }
     diminuisce { lunghezza - indice }
     mentre { indice < lunghezza e prefisso <= 0 }
-    accetta { byte >= 48 e byte <= 57 o (direzione == 0 e carattere(byte, indice - base) == 1) }
+    // Un separatore respinto rimane disponibile alla scansione successiva.
+    accetta { byte >= 48 e byte <= 57 e direzione < 3 o
+        se direzione == 0 { carattere(byte, indice - base) == 1 }
+        altrimenti se direzione == 3 { separa(byte, 0) == 3 }
+        altrimenti se direzione == 4 { indice == base + 1 e byte == 61 }
+        altrimenti se direzione == 5 {
+            se indice == base + 1 { byte == 47 } altrimenti { byte != 10 }
+        } altrimenti { falso }
+    }
     passo {
-        se prefisso == 0 e byte == 48 o direzione == 0 { 0 }
+        se prefisso == 0 e byte == 48 o direzione == 0 o direzione >= 3 { 0 }
         altrimenti { scorri(prefisso, se direzione < 0 { -byte } altrimenti { byte }) }
     }
     dimostra {
         sia esteso = prefisso * 10 - (byte - 48)
         sia minimo = se direzione < 0 { -9223372036854775808 } altrimenti { -9223372036854775807 }
-        successivo == se direzione == 0 { 0 } altrimenti se esteso < minimo { 1 } altrimenti { esteso }
+        (direzione != 3 o ((byte >= 9 e byte <= 13) o (byte >= 28 e byte <= 32) o byte == 193 o byte == 128)) e
+        (direzione != 4 o (indice == base + 1 e byte == 61)) e
+        (direzione != 5 o (se indice == base + 1 { byte == 47 } altrimenti { byte != 10 })) e
+        successivo == se direzione == 0 o direzione >= 3 { 0 } altrimenti se esteso < minimo { 1 } altrimenti { esteso }
     }
     valore {
         se direzione == 0 { base }
+        altrimenti se direzione >= 3 o (direzione != 2 e indice == base + 1) {
+            8192 + primo + (se direzione == 4 e indice == base + 2 { 256 } altrimenti { 0 })
+        }
         altrimenti se direzione < 0 { prefisso } altrimenti { -prefisso }
     }
     stato {
         se direzione == 0 { se indice == base { 2 } altrimenti { 3 } }
-        altrimenti se direzione != 2 e indice == base + 1 { 2 }
+        altrimenti se direzione == 3 o (direzione == 5 e indice > base + 1) { 2 }
+        altrimenti se direzione >= 4 o (direzione != 2 e indice == base + 1) { 4 }
         altrimenti se prefisso > 0 { 1 } altrimenti { 0 }
     }
     garantisce {
+        (direzione != 3 o stato == 2) e
+        (direzione != 5 o (se indice > base + 1 { stato == 2 } altrimenti { stato == 4 })) e
+        (direzione != 4 o (stato == 4 e (indice == base + 2 o fermato o indice == lunghezza))) e
+        (stato != 4 o (indice > base e indice <= base + 2 e
+            risultato == 8192 + primo + (se indice == base + 2 { 256 } altrimenti { 0 }))) e
         (stato == 3) == (direzione == 0 e indice > base) e
-        (stato != 3 o (risultato == base e fermato == (indice < lunghezza))) e
+        (stato != 3 o (base < indice e risultato == base e fermato == (indice < lunghezza))) e
         (stato != 0 o (base < indice e (direzione == 2 o indice > base + 1) e
           risultato == se direzione < 0 { prefisso } altrimenti { -prefisso }))
     }

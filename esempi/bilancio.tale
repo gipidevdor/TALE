@@ -1,0 +1,24 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione bilancio(periodi: Intero, fondo: Intero, entrata: Intero, spesa: Intero, quota: Intero) restituisce Intero
+    richiede { 0 <= periodi e periodi <= 1000000 e 0 <= fondo e fondo <= 1000000 }
+    richiede { 0 <= quota e 0 <= spesa e spesa <= entrata e entrata <= 1000 e quota <= entrata - spesa }
+    diminuisce { periodi }
+    garantisce { risultato == fondo + periodi * (entrata - spesa - quota) }
+    garantisce { 0 <= risultato e risultato <= 1001000000 }
+{
+    se periodi == 0 { fondo }
+    altrimenti {
+        sia netto = entrata - spesa - quota
+        fondo + netto + residuo(periodi - 1, netto)
+    }
+}
+
+funzione residuo(restanti: Intero, importo: Intero) restituisce Intero
+    richiede { 0 <= restanti e restanti <= 1000000 e 0 <= importo e importo <= 1000 }
+    diminuisce { restanti }
+    garantisce { risultato == restanti * importo }
+    garantisce { 0 <= risultato e risultato <= 1000000000 }
+{
+    se restanti == 0 { 0 }
+    altrimenti { importo + bilancio(restanti - 1, 0, importo, 0, 0) }
+}

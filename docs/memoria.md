@@ -2,8 +2,8 @@
 
 # Chi può leggere, scrivere e liberare la memoria?
 
-Oggi una [funzione scalare](lingua.md) riceve uno o due interi e restituisce
-un intero. `sia` permette di dare un nome a un’espressione nel suo ambito.
+Oggi una [funzione scalare](lingua.md) su interi riceve da uno a 256 valori e
+restituisce un intero. `sia` permette di dare un nome a un’espressione nel suo ambito.
 Il nome può comparire solo dove l’espressione è visibile. Il programma
 TALE non dispone di indirizzi, prestiti o istruzioni per liberare memoria.
 
@@ -59,6 +59,118 @@ e parametro corrente non supera il parametro iniziale. Il primo ritorno
 può riusare la stessa cornice per il secondo figlio. Il [modello](../tale/memoria_sospese.py)
 controlla la cima e una cella arbitraria del prefisso, incluse inizializzazione,
 conservazione e riduzione della profondità.
+
+In [percorso](../esempi/percorso.tale) il controllo del dominio pubblico
+precede la riserva. Il primo ingresso privato riceve il parametro in x19
+senza creare una cornice. Il [riscontro](../tale/riscontro_sospese.py)
+confronta il nome chiamato e l’argomento col sorgente. A parità di requisito,
+la [prova nativa](../prove/test_ingresso_nativo.py) confronta byte per byte
+la delega a una privata e la stessa funzione esposta direttamente.
+
+In [intervallo](../esempi/intervallo.tale) x19 e x21 conservano i due
+ingressi pubblici durante il calcolo degli argomenti. Il primo esito attende
+in uno spazio di 16 byte allineato sulla pila temporanea. Al termine x19
+contiene il numero di termini e x21 il valore che precede il primo. La
+riserva dipende dal numero di termini. Per gli estremi 999 999 e 1 000 000
+bastano tre cornici di 32 byte, in tutto 96 byte di memoria privata.
+
+Per le [firme ricorsive composte](../esempi/consegna.tale) la cornice contiene
+la fase, i parametri del padre e tutte le parole restituite dai figli.
+`consegna` richiede 1 + 2 + 2 parole e `inoltra` ne richiede 1 + 4 + 4.
+La cornice comune misura quindi 80 byte dopo l’allineamento a 16.
+Con misura iniziale 2 la riserva privata occupa 240 byte.
+
+Il programma usa altri 160 byte fissi sulla pila ARM64, compresi 80 per
+l’ingresso e l’uscita. I due blocchi da 32 byte per argomenti ed esiti sono
+distinti anche nel caso base. Scrivere l’indice di `Arrivato` lascia leggibile
+il codice del pacco. Prima di calcolare il risultato del padre, la ripresa
+copia l’intero esito del figlio dopo l’ultimo parametro salvato. Il controllo
+degli indirizzi usa la firma associata alla fase di ogni visita.
+Le [prove sul codice alterato](../prove/test_riscontro_ricorsivi_composti.py)
+controllano la posizione di ogni parola.
+
+In [turni](../esempi/turni.tale) la fase occupa il primo posto e il numero
+di giorni il secondo. I risultati si aggiungono nell’ordine dei richiami.
+
+| Visita | Parole nella cornice, da zero | Dati conservati |
+| --- | --- | --- |
+| `turni(giorni - 1)` | 2 e 3 | Mattina e sera fino a ieri |
+| `presenza(giorni - 1, 4)` | 4 e 5 | Indice del caso e ore di servizio |
+| `turni(giorni - 2)` | 6 e 7 | Mattina e sera fino a due giorni prima |
+
+Il blocco di ciascun figlio inizia alla fine dei precedenti. La cornice di
+`turni` misura 64 byte e quella di `presenza` ne richiede 48. Il gruppo usa
+64 byte per livello. Con 7 giorni riserva 512 byte anche se il numero totale
+di chiamate supera otto. I fratelli riusano lo stesso livello di profondità.
+
+In [gradini](../esempi/gradini.tale) la prima quota resta nella cornice del
+padre finché il programma ha calcolato entrambi i campi finali. La seconda
+visita usa la parola `livello` della prima. Se vale zero, il programma passa
+alla ripresa senza preparare gli argomenti né entrare nel figlio. Scrive due
+zeri nel blocco provvisorio per inizializzare le parole della fase saltata.
+Il lettore ARM64 verifica il salto e ciascuna scrittura. Il modello considera
+anche una visita omessa sull’ultima cornice disponibile. Il passo avanza di
+una fase e riusa lo stesso spazio per la visita successiva.
+
+Con ingresso 7 la riserva è di 8 × 48 = 384 byte. La pila ARM64 richiede
+al massimo altri 112 byte. La [prova di memoria](../prove/test_riscontro_percorsi.py)
+inverte il salto o sposta una scrittura e richiede il rifiuto della firma.
+
+Per i composti somma una parola di fase, tutte le parole dei parametri e
+l’intera larghezza di ciascun risultato. Arrotonda al multiplo di 16 byte
+superiore o uguale, con un minimo di 32 byte. Le firme ammettono 256
+parole di ingresso. Con 256 nodi per funzione e 128 parole per risultato,
+il modello copre fino a 33 024 parole di dati più la fase e l’allineamento.
+Il [controllo del limite](../prove/test_riscontro_cornici_grandi.py) verifica
+una cornice teorica di 264 208 byte. Il sorgente effettivo deve anche
+rispettare la profondità delle espressioni e la portata dei salti ARM64.
+
+Fino a 4080 byte il cursore usa un immediato.
+Da 4096 byte la CPU carica la dimensione in `x26` una volta e la riusa
+per la riserva, il confronto e i due spostamenti di `x25`. La base dei dati
+è `x20`. Dalla parola di indice 4096 lo spostamento in byte occupa
+`x0` per la lettura o `x1` per la scrittura. Il lettore ricostruisce anche
+la parte alta degli indirizzi oltre 65 535 byte e verifica il registro usato.
+
+Con tre risultati da 128 parole e 129 ingressi si contano 514 parole
+compresa la fase, ossia 4112 byte. Le [prove delle cornici](../prove/test_ricorsione_composta.py)
+attraversano il cambio di codifica. Il [riscontro](../prove/test_riscontro_cornici_grandi.py)
+altera gli indirizzi e la dimensione. La misura di ingresso deve consentire
+di rappresentare il prodotto fra numero di cornici e byte per cornice.
+La stessa disposizione vale per una guardia sospesa o per due rami con
+richiami, anche quando ciascun risultato occupa una sola parola.
+
+Per le firme su soli interi con p parametri e m chiamate per passo servono
+p parole per gli argomenti, una per la fase e m − 1 per gli esiti precedenti.
+L’ultimo risultato può riusare lo spazio della fase. La cornice misura almeno
+32 byte e arrotonda 8 × (p + m) al multiplo di 16 superiore o uguale.
+Il gruppo usa il massimo delle dimensioni calcolate per ciascuna funzione.
+Con tre figli occorrono 32 byte per un parametro e 48 per due. La riserva
+contiene μ + 1 cornici, dove μ è il valore di `diminuisce` sulla prima
+visita. La fase identifica il chiamante e la posizione del figlio.
+Ogni figlio rilegge gli argomenti del padre prima di calcolare i propri.
+
+Se il numero di parametri cambia o supera quattro, la fase occupa la prima
+parola della cornice. Seguono i parametri del padre a partire dal byte 8
+e gli esiti a partire dal byte 8 × (p + 1). Alla ripresa la fase determina
+quale firma leggere. Il registro x20 indica i dati originali del padre mentre
+il programma prepara gli argomenti del figlio in uno spazio temporaneo
+distinto, allineato a 16 byte e dimensionato sulla firma più ampia del gruppo.
+In [bilancio](../esempi/bilancio.tale) servono 48 byte per cinque parametri
+e un figlio, 32 per due parametri e un figlio. Con cinque periodi la riserva
+è 6 × 48 = 288 byte, oltre allo spazio temporaneo.
+
+In [segmento](../esempi/segmento.tale) gli ingressi 999 998, 1 000 000
+e 11 richiedono tre cornici di 32 byte. Il valore della misura è 2 anche
+se il primo parametro è vicino a un milione. In [cammino](../esempi/cammino.tale)
+le quattro parole del padre occupano i primi 32 byte. La fase è a 32 e i
+risultati intermedi iniziano a 40. Per un solo figlio bastano 48 byte
+allineati. Il riscontro controlla gli argomenti in x19, x21, x12 e x13 e
+il trasferimento della misura iniziale in x23. Il calcolo temporaneo usa
+spazio allineato che viene restituito prima della discesa.
+Ogni ritorno intermedio scrive il suo esito prima di avviare il successivo.
+Il [lettore ARM64](../tale/riscontro_sospese.py) ricava dal sorgente
+le destinazioni, le posizioni e gli argomenti e controlla i salti effettivi.
 
 I due percorsi escludono una dimensione oltre il massimo degli interi con
 segno prima di moltiplicare. Il [riscontro degli alberi](../tale/riscontro_alberi.py)

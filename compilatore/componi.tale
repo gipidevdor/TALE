@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il terzo campo collega gli scalari. Il quarto vale zero per uno
+// scalare assorbito, altrimenti contiene il codice emesso più uno.
+struttura Memoria {
+    fine: Intero, indice: Intero, posizione: Intero, base: Intero, ultima: Intero,
+    seguito: Intero, codice: Intero, nodo: Intero
+}
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+
+pubblica funzione componi(m: Memoria, r: Cella, limite: Intero) restituisce Passaggio
+    richiede { limite >= 1 e limite <= 131072 e m.fine >= 0 e m.fine < limite }
+    richiede { m.indice >= 0 e m.indice <= m.fine e m.posizione >= 0 e m.posizione <= m.fine }
+    richiede { m.nodo >= -2 e m.nodo <= limite - m.fine }
+    richiede { r.a >= 0 e r.a <= 1114111 e r.b >= 0 e r.b <= 1114111 e r.c >= 0 e r.c <= 1114111 }
+    richiede { m.indice == 0 implica r.a < limite e r.c <= r.a }
+    richiede { m.nodo <= 0 e m.indice != 0 implica r.c <= m.fine }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < limite }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < limite }
+{
+    se m.indice == 0 { avvia(r.a, r.c) }
+    altrimenti se m.nodo == -2 { salta(m, r.c) }
+    altrimenti se m.nodo <= 0 { considera(m, r, limite) }
+    altrimenti { cerca(m, r, limite) }
+}
+
+funzione avvia(n: Intero, primo: Intero) restituisce Passaggio
+    garantisce { risultato.leggi == se primo == 0 { -1 } altrimenti { primo } }
+    garantisce { risultato.scrivi == -1 }
+{
+    Passaggio {
+        memoria: Memoria { fine: n, indice: primo, posizione: 0, base: 0, ultima: 0, seguito: 0, codice: 0, nodo: 0 },
+        leggi: se primo == 0 { -1 } altrimenti { primo }, scrivi: -1,
+        nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+    }
+}
+
+funzione considera(m: Memoria, r: Cella, limite: Intero) restituisce Passaggio
+    richiede { m.fine >= 0 e m.fine < limite e limite <= 131072 }
+    richiede { m.indice > 0 e m.indice <= m.fine e r.c >= 0 e r.c <= m.fine }
+    richiede { r.a >= 0 e r.a <= 1114111 }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < limite }
+    garantisce { risultato.scrivi == m.indice }
+    garantisce { (risultato.memoria.nodo == 1) == (m.nodo == 0 e m.posizione > 0 e m.fine + 1 < limite e
+                    (m.ultima == 0 o m.ultima < r.b)) }
+    garantisce { risultato.memoria.nodo == 1 implica risultato.memoria.ultima == m.ultima }
+    garantisce { risultato.memoria.nodo == 0 implica risultato.memoria.ultima == r.b e risultato.nuova.d == r.a + 1 }
+{
+    sia libera = m.ultima == 0 o m.ultima < r.b
+    se m.nodo == 0 e m.posizione > 0 e libera e m.fine + 1 < limite {
+        avviaRicerca(m, r)
+    } altrimenti { emetti(m, r) }
+}
+
+funzione avviaRicerca(m: Memoria, r: Cella) restituisce Passaggio
+    richiede { m.fine >= 0 e m.fine < 131072 }
+    garantisce { risultato.memoria.nodo == 1 e risultato.memoria.ultima == m.ultima }
+    garantisce { risultato.leggi == m.fine + 1 e risultato.scrivi == m.indice }
+{
+    Passaggio {
+        memoria: Memoria {
+            fine: m.fine, indice: m.indice, posizione: m.posizione, base: m.base,
+            ultima: m.ultima, seguito: m.seguito, codice: r.a, nodo: 1
+        },
+        leggi: m.fine + 1, scrivi: m.indice,
+        nuova: Cella { a: r.a, b: r.b, c: r.c, d: 0 }
+    }
+}
+
+funzione emetti(m: Memoria, r: Cella) restituisce Passaggio
+    richiede { r.a >= 0 e r.a <= 1114111 }
+    garantisce { risultato.memoria.nodo == 0 e risultato.memoria.ultima == r.b e risultato.nuova.d == r.a + 1 }
+    garantisce { risultato.leggi == se r.c == 0 { -1 } altrimenti { r.c } }
+    garantisce { risultato.scrivi == m.indice }
+    garantisce { risultato.memoria.base == se r.b == 0 { r.a } altrimenti { m.base } }
+{
+    sia inizio = r.b == 0
+    Passaggio {
+        memoria: Memoria {
+            fine: m.fine, indice: r.c,
+            posizione: se inizio { m.indice } altrimenti { m.posizione },
+            base: se inizio { r.a } altrimenti { m.base }, ultima: r.b,
+            seguito: se inizio { r.c } altrimenti { m.seguito }, codice: 0, nodo: 0
+        },
+        leggi: se r.c == 0 { -1 } altrimenti { r.c }, scrivi: m.indice,
+        nuova: Cella { a: r.a, b: r.b, c: r.c, d: r.a + 1 }
+    }
+}
+
+// I figli del nodo i occupano 2*i e 2*i+1. Una ricerca infruttuosa
+// rilegge lo scalare con nodo -1 e lo emette senza una nuova ricerca.
+funzione cerca(m: Memoria, r: Cella, limite: Intero) restituisce Passaggio
+    richiede { limite <= 131072 e m.fine >= 0 e m.fine < limite }
+    richiede { m.indice > 0 e m.indice <= m.fine e m.posizione >= 0 e m.posizione <= m.fine }
+    richiede { m.nodo >= 1 e m.nodo <= limite - m.fine }
+    richiede { r.c >= 0 e r.c <= 1114111 }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < limite }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < limite }
+    garantisce { risultato.memoria.ultima == m.ultima }
+    garantisce { risultato.memoria.nodo > 0 implica risultato.memoria.nodo > m.nodo }
+    garantisce { (risultato.scrivi >= 0) == (r.a == m.base e r.b == m.codice) }
+    garantisce { risultato.scrivi >= 0 implica risultato.memoria.base == r.c e risultato.nuova.d == r.c + 1 }
+{
+    sia uguale = m.base == r.a e m.codice == r.b
+    sia prima = m.base < r.a o (m.base == r.a e m.codice < r.b)
+    sia figlio = m.nodo * 2 + se prima { 0 } altrimenti { 1 }
+    se uguale { fondi(m, r.c) } altrimenti { scendi(m, figlio, limite) }
+}
+
+funzione fondi(m: Memoria, codice: Intero) restituisce Passaggio
+    richiede { codice >= 0 e codice <= 1114111 }
+    garantisce { risultato.memoria.base == codice e risultato.memoria.ultima == m.ultima }
+    garantisce { risultato.scrivi == m.posizione e risultato.nuova.d == codice + 1 }
+    garantisce { risultato.leggi == m.indice e risultato.memoria.nodo == -2 }
+{
+    Passaggio {
+        memoria: Memoria { fine: m.fine, indice: m.indice, posizione: m.posizione, base: codice,
+            ultima: m.ultima, seguito: m.seguito, codice: 0, nodo: -2 },
+        leggi: m.indice, scrivi: m.posizione,
+        nuova: Cella { a: codice, b: 0, c: m.seguito, d: codice + 1 }
+    }
+}
+
+funzione scendi(m: Memoria, figlio: Intero, limite: Intero) restituisce Passaggio
+    richiede { m.indice >= 1 e m.indice <= m.fine e m.fine < limite e limite <= 131072 }
+    richiede { figlio > m.nodo e m.nodo >= 1 e figlio <= 262145 }
+    garantisce { risultato.scrivi == -1 e risultato.leggi >= 1 e risultato.leggi < limite }
+    garantisce { risultato.memoria.ultima == m.ultima }
+    garantisce { risultato.memoria.nodo == -1 o risultato.memoria.nodo > m.nodo }
+{
+    sia presente = m.fine + figlio < limite
+    Passaggio {
+        memoria: Memoria { fine: m.fine, indice: m.indice, posizione: m.posizione, base: m.base,
+            ultima: m.ultima, seguito: m.seguito, codice: m.codice, nodo: se presente { figlio } altrimenti { -1 } },
+        leggi: se presente { m.fine + figlio } altrimenti { m.indice }, scrivi: -1,
+        nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+    }
+}
+
+funzione salta(m: Memoria, prossimo: Intero) restituisce Passaggio
+    garantisce { risultato.leggi == se prossimo == 0 { -1 } altrimenti { prossimo } }
+    garantisce { risultato.scrivi == -1 e risultato.memoria.ultima == m.ultima }
+{
+    Passaggio {
+        memoria: Memoria { fine: m.fine, indice: prossimo, posizione: m.posizione, base: m.base,
+            ultima: m.ultima, seguito: m.seguito, codice: 0, nodo: 0 },
+        leggi: se prossimo == 0 { -1 } altrimenti { prossimo }, scrivi: -1,
+        nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+    }
+}

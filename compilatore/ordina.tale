@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: Apache-2.0
+// La cella 0 contiene il numero di scalari. Il campo c collega gli indici
+// da 0 fino all'ultimo, che punta a 0. Le 256 celle finali, inizialmente
+// vuote, conservano testa e coda per classe. Si inserisce in testa da destra
+// a sinistra, così le classi uguali mantengono l'ordine del testo.
+struttura Memoria {
+    fase: Intero, indice: Intero, classe: Intero, massimo: Intero, testa: Intero, primo: Intero, coda: Intero
+}
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+
+pubblica funzione ordina(memoria: Memoria, cella: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { lunghezza >= 257 e lunghezza <= 100257 }
+    richiede { memoria.indice >= 0 e memoria.indice <= (lunghezza - 257) e memoria.classe >= 0 e memoria.classe <= 255 }
+    richiede { memoria.massimo >= 0 e memoria.massimo <= 255 e memoria.testa >= 0 e memoria.testa <= (lunghezza - 257) }
+    richiede { memoria.coda >= 0 e memoria.coda <= (lunghezza - 257) }
+    richiede { memoria.fase >= 0 e memoria.fase <= 6 }
+    richiede { memoria.fase == 0 o memoria.fase == 6 o memoria.indice > 0 }
+    richiede { memoria.fase == 1 implica cella.b >= 0 e cella.b <= 255 }
+    richiede { memoria.fase == 2 o memoria.fase == 4 implica cella.a >= 0 e cella.a <= lunghezza - 257 }
+    richiede { memoria.fase == 4 implica cella.b >= 0 e cella.b <= lunghezza - 257 }
+    garantisce { risultato.leggi >= -1 e risultato.leggi <= lunghezza - 1 }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi <= lunghezza - 1 }
+    garantisce { risultato.memoria.fase >= 1 e risultato.memoria.fase <= 6 }
+    garantisce { memoria.fase == 6 implica risultato.leggi == -1 }
+{
+    sia n = lunghezza - 257
+    se memoria.fase == 0 { inizia(memoria, n) }
+    altrimenti se memoria.fase < 4 { raccogli(memoria, cella, n) }
+    altrimenti se memoria.fase < 6 { unisci(memoria, cella, n) }
+    altrimenti {
+        Passaggio { memoria: memoria, leggi: -1, scrivi: 0, nuova: Cella { a: n, b: 0, c: memoria.testa, d: 0 } }
+    }
+}
+
+funzione inizia(m: Memoria, n: Intero) restituisce Passaggio
+    richiede { n >= 0 e n <= 100000 }
+    garantisce { risultato.leggi >= -1 e risultato.leggi <= n + 256 }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi <= n + 256 }
+    garantisce { risultato.memoria.fase >= 1 e risultato.memoria.fase <= 6 }
+{
+    sia fase = se n == 0 { 6 } altrimenti { 1 }
+    Passaggio {
+        memoria: Memoria { fase: fase, indice: n, classe: 0, massimo: 0, testa: 0, primo: 0, coda: 0 },
+        leggi: n, scrivi: -1, nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+    }
+}
+
+funzione raccogli(m: Memoria, dato: Cella, n: Intero) restituisce Passaggio
+    richiede { n >= 0 e n <= 100000 }
+    richiede { m.indice >= 1 e m.indice <= n e m.classe >= 0 e m.classe <= 255 }
+    richiede { m.massimo >= 0 e m.massimo <= 255 }
+    richiede { m.fase >= 1 e m.fase <= 3 }
+    richiede { m.fase == 1 implica dato.b >= 0 e dato.b <= 255 }
+    richiede { m.fase == 2 implica dato.a >= 0 e dato.a <= n }
+    garantisce { risultato.leggi >= -1 e risultato.leggi <= n + 256 }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi <= n + 256 }
+    garantisce { risultato.memoria.fase >= 1 e risultato.memoria.fase <= 6 }
+    garantisce { risultato.memoria.indice < m.indice o (risultato.memoria.indice == m.indice e risultato.memoria.fase > m.fase) }
+{
+    se m.fase == 1 {
+        sia maggiore = se dato.b > m.massimo { dato.b } altrimenti { m.massimo }
+        Passaggio {
+            memoria: Memoria { fase: 2, indice: m.indice, classe: dato.b, massimo: maggiore, testa: m.testa, primo: 0, coda: 0 },
+            leggi: n + 1 + dato.b, scrivi: -1, nuova: dato
+        }
+    } altrimenti se m.fase == 2 {
+        Passaggio {
+            memoria: Memoria { fase: 3, indice: m.indice, classe: m.classe, massimo: m.massimo, testa: m.testa, primo: dato.a, coda: dato.b },
+            leggi: m.indice, scrivi: n + 1 + m.classe,
+            nuova: Cella { a: m.indice, b: se dato.a == 0 { m.indice } altrimenti { dato.b }, c: 0, d: 0 }
+        }
+    } altrimenti { inserisci(m, dato, n) }
+}
+
+funzione inserisci(m: Memoria, dato: Cella, n: Intero) restituisce Passaggio
+    richiede { n >= 0 e n <= 100000 }
+    richiede { m.indice >= 1 e m.indice <= n }
+    richiede { m.massimo >= 0 e m.massimo <= 255 }
+    richiede { m.fase == 3 }
+    garantisce { risultato.leggi >= -1 e risultato.leggi <= n + 256 }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi <= n + 256 }
+    garantisce { risultato.memoria.fase >= 1 e risultato.memoria.fase <= 6 }
+    garantisce { risultato.memoria.indice < m.indice o (risultato.memoria.indice == m.indice e risultato.memoria.fase > m.fase) }
+{
+    // La classe zero apre il gruppo. Anche un prefisso di soli segni va ordinato.
+    sia chiuso = m.classe == 0 o m.indice <= 1
+    Passaggio {
+        memoria: Memoria {
+            fase: se chiuso { 4 } altrimenti { 1 },
+            indice: se chiuso { m.indice } altrimenti { m.indice - 1 },
+            classe: m.massimo, massimo: m.massimo, testa: m.testa, primo: 0, coda: 0
+        },
+        leggi: se chiuso { n + 1 + m.massimo } altrimenti { m.indice - 1 },
+        scrivi: m.indice, nuova: Cella { a: dato.a, b: dato.b, c: m.primo, d: 0 }
+    }
+}
+
+funzione unisci(m: Memoria, dato: Cella, n: Intero) restituisce Passaggio
+    richiede { n >= 0 e n <= 100000 }
+    richiede { m.indice >= 1 e m.indice <= n e m.classe >= 0 e m.classe <= 255 }
+    richiede { m.coda >= 0 e m.coda <= n }
+    richiede { m.fase == 4 o m.fase == 5 }
+    richiede { m.fase == 4 implica dato.a >= 0 e dato.a <= n e dato.b >= 0 e dato.b <= n }
+    garantisce { risultato.leggi >= -1 e risultato.leggi <= n + 256 }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi <= n + 256 }
+    garantisce { risultato.memoria.fase >= 1 e risultato.memoria.fase <= 6 }
+    garantisce { risultato.memoria.indice < m.indice o (risultato.memoria.indice == m.indice e risultato.memoria.fase >= 4 e
+        (risultato.memoria.classe < m.classe o (risultato.memoria.classe == m.classe e risultato.memoria.fase > m.fase))) }
+{
+    // Le classi scendono. La coda di ciascuna precede il suffisso già ordinato.
+    se m.fase == 4 e dato.a != 0 {
+        Passaggio {
+            memoria: Memoria { fase: 5, indice: m.indice, classe: m.classe, massimo: 0, testa: m.testa, primo: dato.a, coda: dato.b },
+            leggi: dato.b, scrivi: n + 1 + m.classe, nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+        }
+    } altrimenti {
+        sia testa = se m.fase == 5 { m.primo } altrimenti { m.testa }
+        sia nuova = Cella { a: dato.a, b: dato.b, c: m.testa, d: 0 }
+        prosegui(m.indice, m.classe, testa, n, se m.fase == 5 { nuova } altrimenti { dato },
+            se m.fase == 5 { m.coda } altrimenti { -1 })
+    }
+}
+
+funzione prosegui(indice: Intero, classe: Intero, testa: Intero, n: Intero, nuova: Cella, scrivi: Intero) restituisce Passaggio
+    richiede { n >= 0 e n <= 100000 e indice >= 1 e indice <= n }
+    richiede { classe >= 0 e classe <= 255 }
+    richiede { scrivi >= -1 e scrivi <= n }
+    garantisce { risultato.leggi >= -1 e risultato.leggi <= n + 256 }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi <= n + 256 }
+    garantisce { risultato.memoria.fase >= 1 e risultato.memoria.fase <= 6 }
+    garantisce { risultato.memoria.indice < indice o (risultato.memoria.indice == indice e risultato.memoria.fase == 4 e risultato.memoria.classe < classe) }
+{
+    sia precedente = se indice > 0 { indice - 1 } altrimenti { 0 }
+    sia fase = se classe > 0 { 4 } altrimenti se precedente > 0 { 1 } altrimenti { 6 }
+    Passaggio {
+        memoria: Memoria {
+            fase: fase, indice: se classe > 0 { indice } altrimenti { precedente },
+            classe: se classe > 0 { classe - 1 } altrimenti { 0 }, massimo: 0, testa: testa, primo: 0, coda: 0
+        },
+        leggi: se classe > 0 { n + classe } altrimenti { precedente }, scrivi: scrivi, nuova: nuova
+    }
+}

@@ -1,0 +1,18 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione andata(n: Intero) restituisce Intero
+    richiede { n >= 0 }
+    diminuisce { n }
+    garantisce { risultato == n }
+{
+    se n == 0 { 0 }
+    altrimenti { 1 - ritorno(n - 1) }
+}
+
+funzione ritorno(m: Intero) restituisce Intero
+    richiede { m >= 0 }
+    diminuisce { m }
+    garantisce { risultato == -m }
+{
+    se m == 0 { 0 }
+    altrimenti { -andata(m - 1) - 1 }
+}

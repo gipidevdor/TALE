@@ -1,0 +1,106 @@
+// SPDX-License-Identifier: Apache-2.0
+// Restanti include il primo byte. Una sequenza errata lascia fermo il lettore.
+struttura Memoria { indice: Intero }
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+struttura Decodifica { codice: Intero, quanti: Intero }
+
+pubblica funzione decodifica(memoria: Memoria, cella: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { lunghezza >= 1 e lunghezza <= 65536 }
+    richiede { memoria.indice >= 0 e memoria.indice < lunghezza }
+    richiede { cella.a >= 0 e cella.a <= 255 e cella.b >= 0 e cella.b <= 255 }
+    richiede { cella.c >= 0 e cella.c <= 255 e cella.d >= 0 e cella.d <= 255 }
+    garantisce { risultato.scrivi == memoria.indice }
+    garantisce { risultato.memoria.indice == memoria.indice + risultato.nuova.b }
+    garantisce { risultato.nuova.b >= 0 e risultato.nuova.b <= 4 e risultato.memoria.indice <= lunghezza }
+    garantisce { (risultato.nuova.b == 0) == (risultato.nuova.a == -1) }
+    garantisce { risultato.nuova.b > 0 implica risultato.nuova.a >= 0 e risultato.nuova.a <= 1114111 e
+        (risultato.nuova.a < 55296 o risultato.nuova.a > 57343) }
+    garantisce { risultato.nuova.c == -1 e risultato.nuova.d == 0 }
+    garantisce { risultato.leggi == se risultato.nuova.b == 0 o risultato.memoria.indice == lunghezza {
+        -1
+    } altrimenti { risultato.memoria.indice } }
+    garantisce { risultato.leggi == -1 o (risultato.leggi > memoria.indice e risultato.leggi < lunghezza) }
+{
+    avanza(memoria.indice, lunghezza, utf8(cella.a, cella.b, cella.c, cella.d, lunghezza - memoria.indice))
+}
+
+funzione avanza(indice: Intero, lunghezza: Intero, dato: Decodifica) restituisce Passaggio
+    richiede { indice >= 0 e indice < lunghezza e lunghezza <= 65536 }
+    richiede { dato.quanti >= 0 e dato.quanti <= lunghezza - indice }
+    garantisce { risultato.memoria.indice == indice + dato.quanti e risultato.scrivi == indice }
+    garantisce { risultato.nuova.a == dato.codice e risultato.nuova.b == dato.quanti }
+    garantisce { risultato.nuova.c == -1 e risultato.nuova.d == 0 }
+    garantisce { risultato.leggi == se dato.quanti == 0 o indice + dato.quanti == lunghezza {
+        -1
+    } altrimenti { indice + dato.quanti } }
+{
+    sia prossimo = indice + dato.quanti
+    Passaggio {
+        memoria: Memoria { indice: prossimo },
+        leggi: se dato.quanti == 0 o prossimo == lunghezza { -1 } altrimenti { prossimo },
+        scrivi: indice,
+        nuova: Cella { a: dato.codice, b: dato.quanti, c: -1, d: 0 }
+    }
+}
+
+funzione utf8(a: Intero, b: Intero, c: Intero, d: Intero, restanti: Intero) restituisce Decodifica
+    richiede { a >= 0 e a <= 255 e b >= 0 e b <= 255 }
+    richiede { c >= 0 e c <= 255 e d >= 0 e d <= 255 }
+    richiede { restanti >= 0 e restanti <= 65536 }
+    garantisce { risultato.quanti >= 0 e risultato.quanti <= 4 e risultato.quanti <= restanti }
+    garantisce { (risultato.quanti == 0) == (risultato.codice == -1) }
+    garantisce { risultato.quanti > 0 implica risultato.codice >= 0 e risultato.codice <= 1114111 e
+        (risultato.codice < 55296 o risultato.codice > 57343) }
+    garantisce { risultato.quanti == 1 implica risultato.codice == a }
+    garantisce { risultato.quanti == 2 implica risultato.codice == (a - 192) * 64 + (b - 128) }
+    garantisce { risultato.quanti == 3 implica risultato.codice == (a - 224) * 4096 + (b - 128) * 64 + (c - 128) }
+    garantisce { risultato.quanti == 4 implica risultato.codice == (a - 240) * 262144 + (b - 128) * 4096 + (c - 128) * 64 + (d - 128) }
+{
+    ricostruisci(a, b, c, d, ampiezza(a, b, c, d, restanti))
+}
+
+funzione ricostruisci(a: Intero, b: Intero, c: Intero, d: Intero, quanti: Intero) restituisce Decodifica
+    richiede { a >= 0 e a <= 255 e b >= 0 e b <= 255 }
+    richiede { c >= 0 e c <= 255 e d >= 0 e d <= 255 }
+    richiede { quanti >= 0 e quanti <= 4 }
+    garantisce { risultato.quanti == quanti }
+    garantisce { quanti == 0 implica risultato.codice == -1 }
+    garantisce { quanti == 1 implica risultato.codice == a }
+    garantisce { quanti == 2 implica risultato.codice == (a - 192) * 64 + (b - 128) }
+    garantisce { quanti == 3 implica risultato.codice == (a - 224) * 4096 + (b - 128) * 64 + (c - 128) }
+    garantisce { quanti == 4 implica risultato.codice == (a - 240) * 262144 + (b - 128) * 4096 + (c - 128) * 64 + (d - 128) }
+{
+    se quanti == 0 { Decodifica { codice: -1, quanti: 0 } }
+    altrimenti se quanti == 1 { Decodifica { codice: a, quanti: 1 } }
+    altrimenti se quanti == 2 { Decodifica { codice: (a - 192) * 64 + b - 128, quanti: 2 } }
+    altrimenti se quanti == 3 {
+        Decodifica { codice: ((a - 224) * 64 + b - 128) * 64 + c - 128, quanti: 3 }
+    } altrimenti {
+        Decodifica { codice: (((a - 240) * 64 + b - 128) * 64 + c - 128) * 64 + d - 128, quanti: 4 }
+    }
+}
+
+funzione ampiezza(a: Intero, b: Intero, c: Intero, d: Intero, restanti: Intero) restituisce Intero
+    richiede { a >= 0 e restanti >= 0 }
+    garantisce { risultato >= 0 e risultato <= 4 e risultato <= restanti }
+    // Intervalli iniziali e continuazioni della tabella UTF-8 di RFC 3629.
+    garantisce { (risultato == 1) == (restanti >= 1 e a <= 127) }
+    garantisce { (risultato == 2) == (restanti >= 2 e a >= 194 e a <= 223 e b >= 128 e b <= 191) }
+    garantisce { (risultato == 3) == (restanti >= 3 e a >= 224 e a <= 239 e b >= 128 e b <= 191 e c >= 128 e c <= 191 e
+        (a != 224 o b >= 160) e (a != 237 o b <= 159)) }
+    garantisce { (risultato == 4) == (restanti >= 4 e a >= 240 e a <= 244 e b >= 128 e b <= 191 e c >= 128 e c <= 191 e d >= 128 e d <= 191 e
+        (a != 240 o b >= 144) e (a != 244 o b <= 143)) }
+{
+    se restanti == 0 { 0 }
+    altrimenti se a < 128 { 1 }
+    altrimenti se a < 194 o a > 244 o restanti < 2 o b < 128 o b >= 192 { 0 }
+    altrimenti se a < 224 { 2 }
+    altrimenti se restanti < 3 o c < 128 o c >= 192 { 0 }
+    altrimenti se a < 240 {
+        se (a == 224 e b < 160) o (a == 237 e b >= 160) { 0 } altrimenti { 3 }
+    }
+    altrimenti se restanti < 4 o d < 128 o d >= 192 { 0 }
+    altrimenti se (a == 240 e b < 144) o (a == 244 e b >= 144) { 0 }
+    altrimenti { 4 }
+}

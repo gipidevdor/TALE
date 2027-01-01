@@ -46,8 +46,15 @@ class Flusso(unittest.TestCase):
                               (lotto_nativo.immagine_lotto, programma),
                               (lotto_nativo.immagine_avvio, nucleo)):
             testo = nativo.testo_immagine(genera(unita))
+            # La coda dell'automa contiene dati. Quattro stati consecutivi
+            # possono avere per caso la stessa codifica di un salto.
+            codice = testo[:-65536] if genera is lotto_nativo.immagine_avvio and unita.ciclo.parole else testo
+            if len(codice) < len(testo):
+                # Il salto iniziale punta al primo byte della tabella,
+                # ancora nella sezione __text ma oltre l'ultima istruzione.
+                self.rifiuta(genera, unita, testo, 0, 0x14000000 | (len(codice) // 4))
             visti = set()
-            for indice, (parola,) in enumerate(iter_unpack("<I", testo)):
+            for indice, (parola,) in enumerate(iter_unpack("<I", codice)):
                 # I quattro gestori finali contengono solo chiamate di sistema e testi.
                 if parola == 0x100000E1:  # ADR x1, primo messaggio
                     break

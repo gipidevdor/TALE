@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Dall’albero verificato a un eseguibile Mach-O per Apple Silicon."""
 
+from bisect import bisect_left
 from struct import pack
 
 from .modello import Nodo, Programma
@@ -49,9 +50,10 @@ _CONFRONTI = {"=": _EQ, "!=": _NE, "<": _LT, ">": _GT, "<=": _LE, ">=": _GE}
 
 
 class _Codice:
-    def __init__(self, seleziona=None):
+    def __init__(self, seleziona=None, *, estendi=False):
         self.posizioni = {}
         self.seleziona = seleziona
+        self.estendi = estendi
         self.parole = []
         self.etichette = {}
         self.salti = []
@@ -71,6 +73,8 @@ class _Codice:
         self.etichette[meta] = len(self.parole)
 
     def salta(self, meta, condizione=None):
+        if condizione is not None and not 0 <= condizione < 14:
+            raise ValueError("Condizione di salto non invertibile.")
         self.salti.append((len(self.parole), meta, condizione))
         self.emetti(0)
 
@@ -81,12 +85,56 @@ class _Codice:
             raise ValueError(f"Chiamata fuori portata alla funzione «{nome}».")
         self.emetti(0x94000000 | (delta & 0x3FFFFFF))  # bl
 
+    def _allunga_condizionali(self):
+        # L'inserimento avviene subito dopo il salto. Un'etichetta sulla
+        # condizione resta quindi sulla prima parola della coppia.
+        lunghi = []
+
+        def posizione(indice):
+            return indice + bisect_left(lunghi, indice)
+
+        # Un nuovo ramo può spostare un altro bersaglio oltre il limite.
+        # Le distanze non si accorciano: ogni salto si allunga al più una volta.
+        while True:
+            necessari = []
+            for origine, meta, condizione in self.salti:
+                if condizione is not None:
+                    delta = posizione(self.etichette[meta]) - posizione(origine)
+                    if not -(1 << 18) <= delta < (1 << 18):
+                        necessari.append(origine)
+            if len(necessari) == len(lunghi):
+                break
+            lunghi = necessari
+        if not lunghi:
+            return
+
+        parole = []
+        salti = []
+        inizio = 0
+        espansi = 0
+        for origine, meta, condizione in self.salti:
+            if espansi < len(lunghi) and origine == lunghi[espansi]:
+                parole.extend(self.parole[inizio:origine])
+                # La condizione opposta salta la B lunga. Nessun registro
+                # temporaneo e nessuna modifica alle condizioni del confronto.
+                parole.append(0x54000040 | (condizione ^ 1))
+                inizio = origine
+                espansi += 1
+                condizione = None
+            salti.append((origine + espansi, meta, condizione))
+        parole.extend(self.parole[inizio:])
+        self.parole = parole
+        self.salti = salti
+        self.etichette = {nome: posizione(i) for nome, i in self.etichette.items()}
+
     def completa(self):
-        # Il profilo limita l’albero a 256 nodi. Ogni salto resta entro
-        # la portata di B.cond (19 bit con segno, in parole).
+        # Solo il profilo senza BL o indici già fissati può inserire parole.
+        if self.estendi and len(self.parole) >= 1 << 18:
+            self._allunga_condizionali()
         for origine, meta, condizione in self.salti:
             delta = self.etichette[meta] - origine
-            if not -(1 << 18) <= delta < (1 << 18):
+            segno = 1 << 25 if condizione is None else 1 << 18
+            if not -segno <= delta < segno:
                 raise ValueError("Salto fuori portata.")
             if condizione is None:
                 self.parole[origine] = 0x14000000 | (delta & 0x3FFFFFF)
@@ -345,7 +393,13 @@ def _espressione(c: _Codice, nodo: Nodo, coda=None):
         c.costante(0, nodo.valore)
     elif op == "nome":
         if c.posizioni:
-            c.emetti(0xF9400280 | c.posizioni[nodo.valore] << 10)  # ldr x0, [x20, i*8]
+            posizione = c.posizioni[nodo.valore]
+            if posizione < 4096:
+                c.emetti(0xF9400280 | posizione << 10)  # ldr x0, [x20, i*8]
+            else:
+                # LDR con immediato scala dodici bit per la parola di otto byte.
+                c.costante(0, posizione * 8)
+                c.emetti(0xF8606A80)  # ldr x0, [x20, x0]
         else:
             c.emetti(0xAA0003E0 | c.registri[nodo.valore] << 16)  # mov x0, parametro
     elif op == "*" and c.registri and figli[0].op == figli[1].op == "nome":

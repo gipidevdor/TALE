@@ -41,6 +41,17 @@ class Ciclo:
     garanzia: Nodo
     transizione: tuple = ()
     accetta: Optional[Nodo] = None
+    parole: tuple[str, ...] = ()
+    coordinate: tuple[Nodo, ...] = ()
+
+    def stati(self):
+        """Lo zero assorbe le divergenze, 255 rappresenta il prefisso vuoto."""
+        prefissi = {nome[:i] for nome in self.parole for i in range(1, len(nome))}
+        altri = sorted(prefissi.difference(self.parole))
+        stati = {b"": 255}
+        for codice, nome in enumerate((*self.parole, *altri), 1):
+            stati[nome.encode()] = codice
+        return stati
 
 
 @dataclass(frozen=True)
@@ -53,12 +64,22 @@ class Accumulazione:
 
 @dataclass(frozen=True)
 class Sospese:
-    """Un ramo terminale e una ripresa con i risultati di uno o due figli."""
+    """Un ramo terminale e una ripresa con i risultati di tutti i figli del passo."""
     guardia: Nodo
     base: Nodo
     passo: Nodo
     decrementi: tuple[int, ...]
     cornice: int = 32
+    destinazioni: tuple[str, ...] = ()
+    gruppo: tuple["Programma", ...] = ()
+    ingresso: Optional[str] = None
+    secondi: tuple[Nodo, ...] = ()
+    argomenti: tuple[tuple[Nodo, ...], ...] = ()
+    basi: tuple[Nodo, ...] = ()
+    passi: tuple[Nodo, ...] = ()
+    # La riga e la colonna distinguono le visite prima di separarne i campi.
+    origini: tuple[tuple[int, int], ...] = ()
+    condizioni: tuple[Optional[Nodo], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -82,6 +103,7 @@ class Programma:
     catena: Optional["Catena | Albero"] = None
     accumulazione: Optional[Accumulazione] = None
     sospese: Optional[Sospese] = None
+    parametri_logici: tuple[int, ...] = ()
 
     def risultati(self):
         """Nomi interni delle foglie del valore unico indicato da «risultato»."""
@@ -96,6 +118,7 @@ class _Parola(NamedTuple):
     riga: int
     colonna: int
     decimale: Optional[tuple[bool, Optional[int]]] = None
+    riservata: Optional[bool] = None
 
 
 @dataclass(frozen=True)
@@ -168,10 +191,50 @@ def _lessico(testo, storico, scansiona=None, dati=None):
     if dati is None:
         dati = testo.encode("utf-8")
     with sorgente(dati) as leggi:
-        yield from _parole(testo, storico, leggi, dati.split(b"\n"))
+        coordinate = getattr(leggi, "coordinate", None)
+        if coordinate is not None and not storico:
+            yield from _parole_tale(testo, dati, leggi.unita(), coordinate(), getattr(leggi, "forma_nfc", None))
+        else:
+            vista = getattr(leggi, "vista_unicode", None)
+            originali = vista() if vista and storico else dati
+            yield from _parole(testo, storico, leggi, originali.split(b"\n"), bool(vista))
 
 
-def _parole(testo, storico, leggi=None, originali=None):
+def _parole_tale(testo, dati, unita, coordinate, forma_nfc):
+    """Gli intervalli originali delimitano i byte. TALE fornisce la posizione NFC."""
+    ascii_semplice = dati.isascii()
+    for primo, (fine, forma) in unita.items():
+        numero, colonna = coordinate[primo]
+        if forma is None:
+            if ascii_semplice:
+                nome = testo[primo:fine]
+            elif forma_nfc:
+                nome = forma_nfc(primo, fine)
+            else:
+                nome = normalize("NFC", dati[primo:fine].decode())
+            yield _Parola(nome, numero, colonna, None, False)
+        elif isinstance(forma, tuple):
+            # La grammatica decide se il segno adiacente indica sottrazione.
+            if forma[0] or dati[primo] == 43:
+                yield _Parola(chr(dati[primo]), numero, colonna)
+                primo += 1
+                numero, colonna = coordinate[primo]
+            cifre = testo[primo:fine] if ascii_semplice else dati[primo:fine].decode("ascii")
+            yield _Parola(cifre, numero, colonna, forma)
+        elif not forma:
+            # La vista classifica i segni estranei. Soltanto la diagnosi
+            # richiede di recuperare il carattere dalla grafia NFC.
+            carattere = testo[primo] if ascii_semplice else testo.split("\n")[numero - 1][colonna - 1]
+            parola = _Parola(carattere, numero, colonna)
+            if not carattere.isalnum():
+                _errore(parola, f"non riconosco il carattere «{carattere}».")
+            yield parola
+        else:
+            yield _Parola(forma, numero, colonna, None, forma.isalpha() and forma not in _CONTESTUALI)
+    yield _Parola("", *coordinate[len(dati)])
+
+
+def _parole(testo, storico, leggi=None, originali=None, vista_tale=False):
     righe = testo.split("\n")
     commento = ";" if storico else "//"
     operatori = r"[lL]['’]|" if storico else r"==|!=|<=|>=|"
@@ -180,8 +243,6 @@ def _parole(testo, storico, leggi=None, originali=None):
     nomi = "" if identificatore else r"[^\W\d_]\w*|"
     schema = re.compile(operatori + cifre + nomi + r"\S")
     segni = "().," if storico else "(){}:,<>+-*=.[]"
-    indice_nomi = getattr(identificatore, "cerca", None)
-    cerca_nome = None
     base = 0
     for numero, riga in enumerate(righe, 1):
         frase = riga.partition(commento)[0]
@@ -189,27 +250,13 @@ def _parole(testo, storico, leggi=None, originali=None):
             originale = originali[numero - 1]
             colonne = None
             if riga and not originale.isascii():
-                colonne = list(_posizioni_utf8(riga, originale))
+                if vista_tale:
+                    colonne = [i for i, testa in enumerate(originale) if testa != 128]
+                else:
+                    colonne = list(_posizioni_utf8(riga, originale))
         posizione = 0
-        # Nel caso ASCII la colonna coincide con il numero di byte. Un
-        # intervallo fornito dal nucleo permette di saltare la ricerca regex.
-        diretto = indice_nomi and not storico and not colonne
-        if diretto and cerca_nome is None:
-            cerca_nome = indice_nomi()
         limite = len(frase)
         while posizione < limite:
-            if diretto:
-                carattere = frase[posizione]
-                if carattere == " " or carattere == "\t":
-                    posizione += 1
-                    continue
-                intervallo = cerca_nome(base + posizione)
-                if intervallo is not None:
-                    _, fine = intervallo
-                    inizio = posizione
-                    posizione = fine - base
-                    yield _Parola(frase[inizio:posizione], numero, inizio + 1)
-                    continue
             parte = schema.search(frase, posizione)
             if parte is None:
                 break
@@ -247,18 +294,25 @@ def _parole(testo, storico, leggi=None, originali=None):
 
 
 # Le precedenze crescono andando verso gli operatori che legano di più.
-_LOGICI = {"o": (1, "o"), "e": (2, "e")}
+# Ogni voce indica il livello, il minimo a destra e il nome nel nodo.
+_LOGICI = {"o": (1, 2, "o"), "e": (2, 3, "e")}
 _OPERATORI = {
-    **_LOGICI,
-    "==": (3, "="), "!=": (3, "!="), "<": (3, "<"), ">": (3, ">"),
-    "<=": (3, "<="), ">=": (3, ">="),
-    "+": (4, "+"), "-": (4, "-"), "*": (5, "*"),
+    "implica": (0, 0, "implica"), **_LOGICI,
+    "==": (3, 4, "="), "!=": (3, 4, "!="), "<": (3, 4, "<"), ">": (3, 4, ">"),
+    "<=": (3, 4, "<="), ">=": (3, 4, ">="),
+    "+": (4, 5, "+"), "-": (4, 5, "-"), "*": (5, 6, "*"),
 }
 _OPERATORI_STORICI = {
     **_LOGICI,
-    "sia": (3, None), "è": (3, None),
-    "più": (4, "+"), "meno": (4, "-"), "per": (5, "*"),
+    "sia": (3, 4, None), "è": (3, 4, None),
+    "più": (4, 5, "+"), "meno": (4, 5, "-"), "per": (5, 6, "*"),
 }
+# Codici dei nodi nel lotto di compilatore/nodi.tale. Il segno «-»
+# può produrre una sottrazione o la negazione di un solo operando.
+_CODICI_NODO = {"+": 43, "-": 45, "*": 42, "<": 60, ">": 62,
+                "=": 61, "!=": 33, "<=": 316, ">=": 318,
+                "e": 101, "o": 111, "neg": 126, "non": 110}
+_NOMI_NODO = {codice: nome for nome, codice in _CODICI_NODO.items()}
 _DI = ("di", "del", "della", "dello")
 _CONFRONTI = {
     "uguale": (("a", "al", "alla", "allo"), "="),
@@ -270,26 +324,48 @@ _ARTICOLI = {"il", "la", "lo", "l’", "l'"}
 _COMUNI = {"funzione", "richiede", "garantisce", "restituisce", "dimostra",
            "risultato", "se", "altrimenti", "non", "e", "o"}
 _RISERVATE = _COMUNI | {"pubblica", "Intero", "Logico", "sia", "esamina", "caso", "implica", "ripeti", "predicato", "costante"}
+# Il primo avvio legge anche le parole di contesto come nomi liberi.
+_CONTESTUALI = {"struttura", "variante", "usa", "vero", "falso", "diminuisce", "Sequenza",
+                "di", "volte", "da", "applica", "calcola", "per", "ogni", "in", "scansione",
+                "parole", "direzione", "inizio", "iniziale", "conserva", "mentre", "accetta",
+                "passo", "valore", "stato"}
+_CHIAVI = _RISERVATE | _CONTESTUALI
 _RISERVATE_STORICHE = _COMUNI | _ARTICOLI | set(_OPERATORI_STORICI) | set(_CONFRONTI) | {
     "riceve", "un", "intero", "che", "allora",
     "a", "alla", "allo", "da", "dal", "dalla", "dallo", *_DI,
 }
 _PROFONDITÀ = 48
 _NODI = 256
+_PAROLE_INGRESSO = 256
+# Ogni sito consuma almeno un nodo del corpo e restituisce al massimo un valore.
+_PAROLE_SOSPESE = _PAROLE_INGRESSO + _NODI * 128
 _FUNZIONI = 16
 
 
 class _Lettore:
     composti = False
+    visite_condivise = False
 
     def __init__(self, testo, scansiona, dati=None):
         self.scansiona = scansiona
         if dati is None and not testo.isascii():
             dati = testo.encode()
-        testo = normalize("NFC", testo)
+        prepara = getattr(scansiona, "__dict__", {}).get("unicode")
+        if prepara and dati and not dati.isascii():
+            # Le direttive escluse dal modulo storico sono già righe vuote.
+            composto = prepara(dati)[0]
+            if testo != composto and testo.encode() != dati:
+                dati = testo.encode()
+                composto = prepara(dati)[0]
+            testo = composto
+        elif not prepara and not testo.isascii():
+            testo = normalize("NFC", testo)
         # La prima parola sceglie una sola grammatica per tutto il sorgente.
         self.storico = bool(re.match(r"\s*(?:;[^\n]*\n\s*)*[lL][aA]\b", testo))
-        self.operatori = _OPERATORI_STORICI if self.storico else _OPERATORI
+        self.operatori = (_OPERATORI_STORICI if self.storico else
+                          getattr(scansiona, "__dict__", {}).get("operatori", _OPERATORI))
+        self.costruisci_nodi = getattr(scansiona, "__dict__", {}).get("nodi")
+        self.indici = {}
         self.riservate = _RISERVATE_STORICHE if self.storico else _RISERVATE
         self.parole = _lessico(testo, self.storico, scansiona, dati)
         # Le parentesi dei parametri di tipo possono seguire un commento.
@@ -301,6 +377,7 @@ class _Lettore:
             self.parole = iter(parole)
         self.attuale = next(self.parole)
         self.nodi = 0
+        self.parole_chiamate = 0
         self.parametri = set()
         self.costanti = {}
         self.predicati = {}
@@ -328,21 +405,55 @@ class _Lettore:
         if not self.accetta(parola):
             _errore(self.attuale, f"qui mi aspetto «{parola}».")
 
+    def riservata(self, parola):
+        if parola.riservata is not None:
+            return parola.riservata
+        return parola.testo in self.riservate
+
     def nome(self):
         testo = self.attuale.testo
         if testo in self.predicati:
             _errore(self.attuale, f"«{testo}» è già un predicato di questo modulo.")
         if testo in self.costanti:
             _errore(self.attuale, f"«{testo}» è già una costante di questo modulo.")
-        if not testo.isidentifier() or testo in self.riservate:
+        if not testo.isidentifier() or self.riservata(self.attuale):
             _errore(self.attuale, "qui serve un nome libero.")
         return self.avanza().testo
 
     def nodo(self, origine, op, *argomenti, valore=None):
         self.nodi += 1
-        if self.nodi > _NODI:
+        if self.nodi > _NODI + self.parole_chiamate:
             _errore(origine, f"la funzione supera il limite di {_NODI} nodi.")
         return Nodo(op, argomenti, valore, origine.riga, origine.colonna)
+
+    def operazione(self, origine, op, sinistra, destra=None):
+        if self.costruisci_nodi is None or self.storico:
+            if op == "implica":
+                return self.nodo(origine, "o", self.nodo(origine, "non", sinistra), destra)
+            if destra is None:
+                return self.nodo(origine, op, sinistra)
+            return self.nodo(origine, op, sinistra, destra)
+
+        # Due usi dello stesso legame possono indicare lo stesso sottoalbero.
+        # Sul canale viaggiano solo indici locali, mai indirizzi di memoria.
+        a = self.indici.setdefault(id(sinistra), len(self.indici) + 1)
+        b = self.indici.setdefault(id(destra), len(self.indici) + 1) if destra is not None else 0
+        testo = origine.testo
+        secondo = ord(testo[1]) if len(testo) > 1 else 0
+        parole = self.costruisci_nodi(ord(testo[0]), secondo, a, b)
+
+        # Il riscontro del primo avvio precede ogni accesso ai figli.
+        attesi = ((110, a, 0, 111, -1, b) if op == "implica"
+                  else (_CODICI_NODO[op], a, b, 0, 0, 0))
+        if parole != attesi:
+            raise ValueError(f"I nodi di «{testo}» non coincidono con quelli del primo avvio.")
+        figli = {a: sinistra, b: destra}
+        for codice, primo, secondo in (parole[:3], parole[3:]):
+            if not codice:
+                break
+            argomenti = (figli[primo], figli[secondo]) if secondo else (figli[primo],)
+            figli[-1] = self.nodo(origine, _NOMI_NODO[codice], *argomenti)
+        return figli[-1]
 
     def confronto(self):
         if self.attuale.testo not in _CONFRONTI:
@@ -354,7 +465,7 @@ class _Lettore:
             self.avanza()
         return op
 
-    def espressione(self, minimo=1, livello=1):
+    def espressione(self, minimo=0, livello=1):
         if livello > _PROFONDITÀ:
             _errore(self.attuale, "espressione troppo annidata.")
         sinistra = self.atomo(livello)
@@ -363,7 +474,7 @@ class _Lettore:
         while self.attuale.testo in self.operatori:
             if self.riga_legame and self.attuale.riga != self.riga_legame:
                 break
-            precedenza, op = self.operatori[self.attuale.testo]
+            precedenza, minimo_destro, op = self.operatori[self.attuale.testo]
             if precedenza < minimo:
                 break
             origine = self.avanza()
@@ -371,21 +482,14 @@ class _Lettore:
                 op = self.confronto()
             elif self.storico and op in ("e", "o"):
                 self.accetta("che")
-            destra = self.espressione(precedenza + 1, livello + 1)
-            sinistra = self.nodo(origine, op, sinistra, destra)
-        # L'implicazione ha precedenza minima e si associa a destra.
-        # La disgiunzione conserva anche il percorso per sicurezza e chiamate.
-        if (minimo == 1 and not self.storico and self.attuale.testo == "implica"
-                and (not self.riga_legame or self.attuale.riga == self.riga_legame)):
-            segno = self.avanza()
-            conseguenza = self.espressione(1, livello + 1)
-            return self.nodo(segno, "o", self.nodo(segno, "non", sinistra), conseguenza)
+            destra = self.espressione(minimo_destro, livello + 1)
+            sinistra = self.operazione(origine, op, sinistra, destra)
         return sinistra
 
     def atomo(self, livello):
         origine = self.attuale
         if self.accetta("("):
-            interno = self.espressione(1, livello + 1)
+            interno = self.espressione(livello=livello + 1)
             self.esigi(")")
             return interno
         if not self.storico and self.accetta("ripeti"):
@@ -393,34 +497,34 @@ class _Lettore:
         if not self.storico and self.accetta("esamina"):
             return self.esame(livello, origine)
         if self.accetta("se"):
-            condizione = self.espressione(1, livello + 1)
+            condizione = self.espressione(livello=livello + 1)
             if self.storico:
                 self.esigi("allora")
-                vero = self.espressione(1, livello + 1)
+                vero = self.espressione(livello=livello + 1)
             else:
                 vero = self.blocco(livello + 1)
             self.esigi("altrimenti")
             if self.storico:
-                falso = self.espressione(1, livello + 1)
+                falso = self.espressione(livello=livello + 1)
             elif self.attuale.testo == "se":
                 falso = self.espressione(6, livello + 1)
             else:
                 falso = self.blocco(livello + 1)
             return self.nodo(origine, "se", condizione, vero, falso)
         if self.accetta("non"):
-            return self.nodo(origine, "non", self.espressione(3, livello + 1))
+            return self.operazione(origine, "non", self.espressione(3, livello + 1))
 
         negativo = self.accetta("meno" if self.storico else "-")
         if self.attuale.decimale is not None or self.attuale.testo.isdecimal():
             return self.numero(origine, negativo)
         if negativo:
-            return self.nodo(origine, "neg", self.espressione(6, livello + 1))
+            return self.operazione(origine, "neg", self.espressione(6, livello + 1))
         if self.storico and self.attuale.testo in _ARTICOLI:
             self.avanza()
         parola = self.attuale
         if parola.testo == "risultato":
             self.avanza()
-        elif parola.testo.isidentifier() and parola.testo not in self.riservate:
+        elif parola.testo.isidentifier() and not self.riservata(parola):
             self.avanza()
         else:
             _errore(parola, "qui serve un'espressione.")
@@ -430,9 +534,15 @@ class _Lettore:
                 _errore(parola, "una costante non è una funzione.")
             if parola.testo in self.legami:
                 _errore(parola, "un legame locale non è una funzione.")
-            argomenti = [self.espressione(1, livello + 1)]
-            if self.accetta(","):
-                argomenti.append(self.espressione(1, livello + 1))
+            argomenti = []
+            while True:
+                # Una parola del canale copre la radice del dato. Gli operatori
+                # e le sottoespressioni restano a carico della funzione.
+                if parola.testo not in self.predicati and self.parole_chiamate < _PAROLE_INGRESSO:
+                    self.parole_chiamate += 1
+                argomenti.append(self.espressione(livello=livello + 1))
+                if not self.accetta(","):
+                    break
             self.esigi(")")
             if parola.testo in self.predicati:
                 return self.espandi_predicato(parola, argomenti)
@@ -441,11 +551,11 @@ class _Lettore:
             return self.nodo(parola, "numero", valore=self.costanti[parola.testo])
         if parola.testo in self.legami and parola.testo not in self.parametri:
             valore, ripetibile, usato = self.legami[parola.testo]
-            if usato and not ripetibile:
+            if usato and not (ripetibile or self.visite_condivise):
                 _errore(parola, "ripetere questo nome duplicherebbe una chiamata.")
             if usato:
                 self.nodi += _dimensione(valore)[0]
-                if self.nodi > _NODI:
+                if self.nodi > _NODI + self.parole_chiamate:
                     _errore(parola, f"la funzione supera il limite di {_NODI} nodi.")
             self.legami[parola.testo] = valore, ripetibile, True
             return valore
@@ -505,7 +615,7 @@ class _Lettore:
             _errore(contatore, f"servono da 1 a {_PROFONDITÀ - 1} ripetizioni.")
         self.esigi("volte")
         self.esigi("da")
-        stato = self.espressione(1, livello + 1)
+        stato = self.espressione(livello=livello + 1)
         self.esigi("applica")
         origine = self.attuale
         nome = self.nome()
@@ -514,7 +624,7 @@ class _Lettore:
         return stato
 
     def esame(self, livello, origine):
-        soggetto = self.espressione(1, livello + 1)
+        soggetto = self.espressione(livello=livello + 1)
         costo, ripetibile = _dimensione(soggetto)
         self.esigi("{")
         if self.composti:
@@ -643,18 +753,51 @@ class _Lettore:
         self.nodi = 0
         self.esigi("scansione")
         self.esigi("{")
+        parole = []
+        if self.accetta("parole"):
+            self.esigi("{")
+            while True:
+                nome = self.attuale.testo
+                if not nome.isascii() or not nome.isalpha() or nome in parole:
+                    _errore(self.attuale, "serve una parola distinta di sole lettere ASCII.")
+                if len(nome) > 254:
+                    _errore(self.attuale, "una parola supera 254 lettere.")
+                if len(parole) == 63:
+                    _errore(self.attuale, "la scansione ammette al massimo 63 parole.")
+                parole.append(self.avanza().testo)
+                if not self.accetta(","):
+                    break
+            self.esigi("}")
+        coordinate = []
+        if self.accetta("coordinate"):
+            self.esigi("{")
+            for nome in ("riga", "colonna"):
+                self.esigi(nome)
+                self.parametri.add(nome)
+                self.nodi = 0
+                coordinate.append(self.blocco())
+                self.parametri.remove(nome)
+            self.esigi("}")
         campi = []
         accetta = None
         for nome in ("direzione", "inizio", "iniziale", "conserva", "diminuisce",
                      "mentre", "passo", "valore", "stato", "garantisce"):
             self.esigi(nome)
+            # Ogni campo della scansione è un'espressione indipendente.
+            self.nodi = 0
             campi.append(self.blocco())
             if nome == "mentre" and self.accetta("accetta"):
                 accetta = self.blocco()
             if nome == "passo":
                 transizione = self.clausole("dimostra")
         self.esigi("}")
-        return Ciclo(*campi, transizione=transizione, accetta=accetta)
+        ciclo = Ciclo(*campi, transizione=transizione, accetta=accetta, parole=tuple(parole),
+                      coordinate=tuple(coordinate))
+        if coordinate and accetta is None:
+            _errore(self.attuale, "le coordinate richiedono una scansione con accetta.")
+        if parole and (accetta is None or len(ciclo.stati()) > 255):
+            _errore(self.attuale, "le parole richiedono accetta e al massimo 254 prefissi distinti non vuoti.")
+        return ciclo
 
     def dichiarazioni(self):
         if self.storico:
@@ -678,19 +821,22 @@ class _Lettore:
     def funzione(self, pubblica):
         self.esigi("funzione")
         nome = self.nome()
+        self.parole_chiamate = 0
         self.esigi("(")
         primo, sequenza = self.parametro()
         parametri = [primo]
-        if self.accetta(","):
+        while self.accetta(","):
+            if sequenza and len(parametri) == 2:
+                _errore(self.attuale, "la funzione può ricevere al massimo due sequenze.")
+            if len(parametri) == _PAROLE_INGRESSO:
+                _errore(self.attuale, f"la firma supera le {_PAROLE_INGRESSO} parole del canale di ingresso.")
             origine = self.attuale
-            secondo, altra = self.parametro()
+            dato, altra = self.parametro()
             if altra != sequenza:
                 _errore(origine, "i parametri devono essere tutti interi o tutti sequenze.")
-            if secondo in parametri:
-                _errore(origine, f"il parametro «{secondo}» è già dichiarato.")
-            parametri.append(secondo)
-            if self.attuale.testo == ",":
-                _errore(self.attuale, "la funzione può ricevere al massimo due parametri.")
+            if dato in parametri:
+                _errore(origine, f"il parametro «{dato}» è già dichiarato.")
+            parametri.append(dato)
         self.esigi(")")
         self.esigi("restituisce")
         tipo = self.attuale
@@ -785,7 +931,7 @@ class _Lettore:
                     or self.composti and (nome in self.tipi or nome in self.generici or nome in self.firme)):
                 _errore(parola, f"il nome «{nome}» è già in uso.")
             self.esigi("=")
-            espressione = self.espressione(1, livello)
+            espressione = self.espressione(livello=livello)
             if self.attuale.riga == origine.riga:
                 _errore(self.attuale, "dopo un legame «sia» vai a capo.")
             self.riga_legame = None
@@ -793,7 +939,7 @@ class _Lettore:
             self.legami[nome] = espressione, ripetibile, False
             self.dichiarati[nome] = parola
             locali.append(parola)
-        valore = self.espressione(1, livello)
+        valore = self.espressione(livello=livello)
         self.esigi("}")
         for parola in locali:
             if not self.legami.pop(parola.testo)[2]:
@@ -841,7 +987,7 @@ class _Lettore:
         return Programma(nome, (parametro,), richiede, tuple(garanzie), corpo, tuple(passi))
 
 
-def _dimensione(nodo, livello=1, limite=_NODI):
+def _dimensione(nodo, livello=1, limite=_NODI + _PAROLE_INGRESSO):
     """Conta ogni occorrenza espansa, anche quando due rami condividono un nodo."""
     if livello > _PROFONDITÀ:
         _errore(nodo, "espressione troppo annidata.")
@@ -873,8 +1019,12 @@ def _tipo(nodo, nomi, livello=1, chiamate=None, firme=None):
     tipi = tuple(_tipo(figlio, nomi, livello + 1, chiamate, firme) for figlio in nodo.argomenti)
     if nodo.op == "chiamata":
         chiamate.append(nodo)
-        for argomento, tipo in zip(nodo.argomenti, tipi):
-            if tipo != "intero":
+        logici = firme[nodo.valore].parametri_logici if nodo.valore in firme else ()
+        for indice, (argomento, tipo) in enumerate(zip(nodo.argomenti, tipi)):
+            if indice in logici:
+                if tipo != "logico":
+                    _errore(argomento, "qui serve un argomento logico.")
+            elif tipo != "intero":
                 _errore(argomento, "ogni argomento deve essere un intero.")
         if nodo.valore not in firme:
             _errore(nodo, f"non conosco la funzione «{nodo.valore}».")
@@ -904,20 +1054,11 @@ def _code(nodo):
         yield nodo
 
 
-def _sospendi(programma, chiamate):
+def _sospendi(programma, chiamate, gruppo=()):
     """Isola le chiamate sempre eseguite nel ramo non terminale."""
     corpo = programma.corpo
-    if len(programma.parametri) != 1:
-        if len(chiamate) > 1:
-            _errore(corpo, "con due parametri e accumulatore è ammessa solo una chiamata.")
-        _errore(corpo, "con due parametri serve una chiamata in coda o un accumulatore.")
     if corpo.op != "se":
         _errore(corpo, "per le chiamate sospese serve un ramo terminale di «se».")
-    parametro, = programma.parametri
-    if programma.misura.op != "nome" or programma.misura.valore != parametro:
-        _errore(programma.misura, f"per le chiamate sospese usa «diminuisce {{ {parametro} }}».")
-    if len(chiamate) > 2:
-        _errore(chiamate[2], "il passo può sospendere al massimo due chiamate.")
     guardia, base, passo = corpo.argomenti
     if not _dimensione(guardia)[1]:
         _errore(guardia, "la guardia non può contenere richiami.")
@@ -926,24 +1067,50 @@ def _sospendi(programma, chiamate):
             _errore(corpo, "serve un ramo terminale senza richiami.")
         guardia = replace(guardia, op="non", argomenti=(guardia,), valore=None)
         base, passo = passo, base
-    decrementi = []
+    dati = []
+    destinazioni = []
 
     def estrai(nodo):
         if nodo.op == "chiamata":
-            if nodo.valore != programma.nome or len(nodo.argomenti) != 1:
+            if nodo.valore not in (gruppo or (programma.nome,)):
                 _errore(nodo, "serve un richiamo sul parametro della funzione.")
-            dato, = nodo.argomenti
-            if (dato.op != "-" or dato.argomenti[0].op != "nome"
-                    or dato.argomenti[0].valore != parametro
-                    or dato.argomenti[1].op != "numero" or dato.argomenti[1].valore <= 0):
-                _errore(dato, f"il richiamo richiede «{parametro} - k» con k intero positivo costante.")
-            decrementi.append(dato.argomenti[1].valore)
-            return replace(nodo, op="nome", argomenti=(), valore=f"figlio{len(decrementi)}$")
+            if not gruppo:
+                _controlla_argomenti(nodo, programma)
+            for argomento in nodo.argomenti:
+                if not _dimensione(argomento)[1]:
+                    _errore(argomento, "è consentita solo una chiamata per richiamo, senza annidamento.")
+            destinazioni.append(nodo.valore)
+            dati.append(nodo.argomenti)
+            return replace(nodo, op="nome", argomenti=(), valore=f"figlio{len(dati)}$")
         if nodo.op == "se" and not _dimensione(nodo)[1]:
             _errore(nodo, "il richiamo sospeso deve essere eseguito per l'intero passo.")
         return replace(nodo, argomenti=tuple(estrai(a) for a in nodo.argomenti))
 
-    return Sospese(guardia, base, estrai(passo), tuple(decrementi))
+    ripresa = estrai(passo)
+    if not dati or len(dati) != len(chiamate):
+        _errore(passo, "ogni richiamo deve appartenere al passo ricorsivo.")
+    # Parametri, fase e risultati precedenti. L’ultimo arriva nel registro di ritorno.
+    parole = len(programma.parametri) + len(dati)
+    cornice = 16 * max(2, (parole + 1) // 2)
+    piano = Sospese(guardia, base, ripresa, (), cornice, tuple(destinazioni), argomenti=tuple(dati))
+    # La discesa classica usa una sottrazione immediata e nessun deposito temporaneo.
+    return piano if gruppo else _compatta(programma, piano)
+
+
+def _compatta(programma, piano):
+    parametro = programma.parametri[0]
+    if (len(programma.parametri) > 2 or programma.misura.op != "nome"
+            or programma.misura.valore != parametro):
+        return piano
+    decrementi = []
+    for primo, *_ in piano.argomenti:
+        if (primo.op != "-" or primo.argomenti[0].op != "nome"
+                or primo.argomenti[0].valore != parametro or primo.argomenti[1].op != "numero"
+                or primo.argomenti[1].valore <= 0):
+            return piano
+        decrementi.append(primo.argomenti[1].valore)
+    secondi = tuple(dati[1] for dati in piano.argomenti if len(dati) == 2)
+    return replace(piano, decrementi=tuple(decrementi), secondi=secondi, argomenti=())
 
 
 def _ricorsione(programma, chiamate, autonoma):
@@ -952,7 +1119,7 @@ def _ricorsione(programma, chiamate, autonoma):
     if not ricorsive:
         _errore(programma.misura, "«diminuisce» richiede una chiamata ricorsiva.")
     code = {id(nodo) for nodo in _code(programma.corpo)}
-    if all(id(nodo) in code for nodo in ricorsive):
+    if len(programma.parametri) <= 2 and all(id(nodo) in code for nodo in ricorsive):
         return programma
     chiamata = ricorsive[0]
     if len(chiamate) != len(ricorsive):
@@ -967,7 +1134,7 @@ def _ricorsione(programma, chiamate, autonoma):
 
     passo = next((ramo for ramo in rami(programma.corpo)
                   if ramo.op in ("+", "-", "*") and chiamata in ramo.argomenti), None)
-    if (len(chiamate) != 1 or passo is None
+    if (len(programma.parametri) > 2 or len(chiamate) != 1 or passo is None
             or passo.op == "-" and passo.argomenti[0] is not chiamata):
         if not autonoma:
             _errore(chiamata, "le chiamate sospese richiedono una sola funzione pubblica autonoma.")
@@ -1000,7 +1167,7 @@ def _controlla(programma, firme):
     if programma.misura is not None:
         if _tipo(programma.misura, nomi) != "intero":
             _errore(programma.misura, "«diminuisce» deve esprimere una misura intera.")
-        if programma.ritorno != "Intero" or programma.aggregati:
+        if not programma.proiezioni and (programma.ritorno != "Intero" or programma.aggregati):
             _errore(programma.misura, "la ricorsione scalare richiede parametri e risultato Intero.")
     for passo in programma.passi:
         if _tipo(passo, esiti) != "logico":
@@ -1008,6 +1175,11 @@ def _controlla(programma, firme):
     for garanzia in programma.garantisce:
         if _tipo(garanzia, esiti) != "logico":
             _errore(garanzia, "«garantisce» deve esprimere una condizione.")
+    if programma.tipi_uscita and any(f.parametri_logici for f in firme.values()):
+        # La specializzazione ha già verificato i tipi e codificato i dati
+        # logici in parole intere. La sessione conserva la firma sorgente.
+        firme = {nome: replace(f, parametri_logici=()) if f.parametri_logici else f
+                 for nome, f in firme.items()}
     chiamate = []
     for fase, condizione in programma.capienza:
         ambiente = esiti if fase == "contratto" else nomi
@@ -1024,6 +1196,9 @@ def _controlla(programma, firme):
 
 
 def _controlla_ciclo(ciclo, firme, pubblica):
+    for nome, campo in zip(("riga", "colonna"), ciclo.coordinate):
+        if _tipo(campo, {nome: "intero", "byte": "intero"}, chiamate=None, firme=firme) != "intero":
+            _errore(campo, f"nel passo di {nome} serve un intero.")
     nomi = {"lunghezza": "intero", "primo": "intero"}
     chiamate = []
 
@@ -1120,18 +1295,312 @@ def leggi_unita(testi: tuple[str, ...], scansiona=None, originali=None) -> Progr
 
 def _controlla_argomenti(nodo, destinazione):
     if len(nodo.argomenti) != len(destinazione.parametri):
-        numero = "un argomento" if len(destinazione.parametri) == 1 else "due argomenti"
+        quanti = len(destinazione.parametri)
+        numero = {1: "un argomento", 2: "due argomenti", 3: "tre argomenti",
+                  4: "quattro argomenti"}.get(quanti, f"{quanti} argomenti")
         _errore(nodo, f"«{nodo.valore}» richiede {numero}.")
 
 
-def _ordina(pubblica, funzioni, origini, ciclo=None):
+def _visita(inizio, archi):
+    visti = set()
+    aperti = [inizio]
+    while aperti:
+        nome = aperti.pop()
+        if nome not in visti:
+            visti.add(nome)
+            aperti.extend(archi[nome])
+    return visti
+
+
+def _gruppo(pubblica, funzioni, chiamate):
+    """Trova il ciclo della pubblica o della privata cui è affidato il calcolo."""
+    uscite = {nome: {c.valore for c in nodi} for nome, nodi in chiamate.items()}
+    entrate = {nome: set() for nome in funzioni}
+    for nome, destinazioni in uscite.items():
+        for destinazione in destinazioni:
+            entrate[destinazione].add(nome)
+
+    ingresso = pubblica
+    membri = _visita(pubblica.nome, uscite) & _visita(pubblica.nome, entrate)
+    if len(membri) == 1:
+        # Soltanto la chiamata esterna può trasferire il controllo al ciclo.
+        # Ogni argomento è un’espressione scalare sui parametri pubblici.
+        corpo = pubblica.corpo
+        if (pubblica.misura is not None or pubblica.sequenza or pubblica.aggregati
+                or pubblica.ritorno != "Intero" or corpo.op != "chiamata"
+                or len(chiamate[pubblica.nome]) != 1):
+            return None
+        ingresso = funzioni[corpo.valore]
+        if ingresso.misura is None:
+            return None
+        membri = funzioni.keys() - {pubblica.nome}
+        if len(membri) == 1:
+            # Una privata in coda o con accumulatore conserva il percorso
+            # ordinario, anche quando usa due parametri o una misura composta.
+            piano = _ricorsione(ingresso, chiamate[ingresso.nome], True)
+            if piano.sospese is None:
+                return None
+        elif _visita(ingresso.nome, uscite) != membri or not membri <= _visita(ingresso.nome, entrate):
+            return None
+        _controlla_argomenti(corpo, ingresso)
+    elif len(membri) != len(funzioni):
+        _errore(pubblica.corpo, "riunisci nell’unità soltanto le funzioni del gruppo ricorsivo.")
+    ordine = [ingresso, *(f for f in funzioni.values() if f.nome in membri and f is not ingresso)]
+    gruppo = []
+    for funzione in ordine:
+        if funzione.misura is None:
+            _errore(funzione.corpo, f"chiamata ciclica, indica «diminuisce» per «{funzione.nome}».")
+        for nodo in chiamate[funzione.nome]:
+            _controlla_argomenti(nodo, funzioni[nodo.valore])
+        piano = _sospendi(funzione, chiamate[funzione.nome], membri)
+        gruppo.append(replace(funzione, sospese=piano))
+    cornice = max(f.sospese.cornice for f in gruppo)
+    # Il formato compatto presuppone che ogni figlio abbia la firma del padre.
+    # Nei gruppi misti conserviamo gli argomenti esatti di ogni richiamo.
+    if len({len(f.parametri) for f in gruppo}) == 1 and len(pubblica.parametri) <= 2:
+        compatti = tuple(_compatta(f, f.sospese) for f in gruppo)
+        if all(not piano.argomenti for piano in compatti):
+            gruppo = [replace(f, sospese=piano) for f, piano in zip(gruppo, compatti)]
+    gruppo = tuple(replace(f, sospese=replace(f.sospese, cornice=cornice)) for f in gruppo)
+    if ingresso is not pubblica:
+        piano = replace(gruppo[0].sospese, gruppo=gruppo, ingresso=ingresso.nome)
+        return replace(pubblica, funzioni=gruppo, sospese=piano)
+    return replace(gruppo[0], funzioni=gruppo[1:],
+                   sospese=replace(gruppo[0].sospese, gruppo=gruppo))
+
+
+def _cornice_composta(funzione, figli):
+    # La fase e gli argomenti restano vivi fino alla lettura dell'ultimo campo.
+    parole = 1 + len(funzione.parametri) + sum(len(figlio.tipi_uscita) for figlio in figli)
+    return 16 * max(2, (parole + 1) // 2)
+
+
+def _percorsi_composti(passi):
+    """Una visita per sito, attiva dove serve almeno una delle sue parole."""
+    chiamate = {}
+    cammini = {}
+
+    def percorri(nodo, via):
+        if nodo.op == "chiamata":
+            origine = nodo.riga, nodo.colonna
+            chiamate.setdefault(origine, nodo)
+            cammini.setdefault(origine, {})[via] = None
+        if nodo.op in ("se", "e", "o"):
+            test, destro, *coda = nodo.argomenti
+            percorri(test, via)
+            inverso = replace(test, op="non", valore=None, argomenti=(test,))
+            percorri(destro, (*via, inverso if nodo.op == "o" else test))
+            if coda:
+                percorri(coda[0], (*via, inverso))
+        else:
+            for dato in nodo.argomenti:
+                percorri(dato, via)
+
+    for parola in passi:
+        percorri(parola, ())
+
+    def collega(op, nodi):
+        # I connettivi rispettano il corto circuito anche dopo il bilanciamento.
+        if len(nodi) == 1:
+            return nodi[0]
+        centro = len(nodi) // 2
+        a, b = collega(op, nodi[:centro]), collega(op, nodi[centro:])
+        return replace(a, op=op, argomenti=(a, b), valore=None)
+
+    def letture(nodo):
+        if nodo.op == "chiamata":
+            yield nodo.riga, nodo.colonna
+            return
+        for dato in nodo.argomenti:
+            yield from letture(dato)
+
+    visite = {}
+    attive = set()
+
+    def prepara(origine):
+        if origine in visite:
+            return
+        nodo = chiamate[origine]
+        if origine in attive:
+            _errore(nodo, "le condizioni dei richiami dipendono l’una dall’altra.")
+        attive.add(origine)
+        percorsi = cammini[origine]
+        # Una lettura sotto una guardia più forte riusa la stessa visita.
+        brevi = [via for via in percorsi if not any(via[:i] in percorsi for i in range(len(via)))]
+        condizione = None
+        if () not in percorsi:
+            condizione = collega("o", [collega("e", via) for via in brevi])
+            _dimensione(condizione, limite=4096)
+            for meta in letture(condizione):
+                prepara(meta)
+        for argomento in nodo.argomenti:
+            for meta in letture(argomento):
+                prepara(meta)
+        attive.remove(origine)
+        visite[origine] = nodo, condizione
+
+    for origine in sorted(chiamate):
+        prepara(origine)
+    return visite
+
+
+def _visite_composte(chiamate, campi):
+    """I campi espansi possono apparire più volte e in ordine diverso dal testo."""
+    visite = {}
+    for chiamata in chiamate:
+        figlio, _ = campi[chiamata.valore]
+        _controlla_argomenti(chiamata, figlio)
+        origine = chiamata.riga, chiamata.colonna
+        if origine in visite:
+            prima, firma = visite[origine]
+            if figlio is not firma or chiamata.argomenti != prima.argomenti:
+                _errore(chiamata, "le parti dello stesso richiamo devono concordare.")
+        else:
+            visite[origine] = chiamata, figlio
+    return visite
+
+
+def _rami_composti(funzione, corpi):
+    """Mantieni la scorciatoia terminale solo se non dipende da visite."""
+    if any(n.op != "se" or n.argomenti[0] != corpi[0].argomenti[0] for n in corpi):
+        _errore(funzione.corpo, "per la ricorsione composta serve un «se» esterno comune a tutti i campi.")
+    guardia = corpi[0].argomenti[0]
+    basi = tuple(n.argomenti[1] for n in corpi)
+    passi = tuple(n.argomenti[2] for n in corpi)
+    if _dimensione(guardia, limite=4096)[1]:
+        if all(_dimensione(n, limite=4096)[1] for n in basi):
+            return guardia, basi, passi
+        if all(_dimensione(n, limite=4096)[1] for n in passi):
+            return replace(guardia, op="non", argomenti=(guardia,), valore=None), passi, basi
+
+    # Anche la decisione può sospendersi. La radice dell'intera espressione
+    # entra nel piano dei percorsi, che conserva i rami e il corto circuito.
+    zero = replace(guardia, op="numero", valore=0, argomenti=())
+    mai = replace(guardia, op="!=", valore=None, argomenti=(zero, zero))
+    basi = tuple(zero if tipo == "Intero" else mai for tipo in funzione.tipi_uscita)
+    return mai, basi, corpi
+
+
+def _gruppo_composto(pubblica, funzioni):
+    """Una chiamata del sorgente trasferisce insieme tutte le sue proiezioni."""
+    firme = {}
+    campi = {}
+    for f in funzioni.values():
+        for indice, nome in enumerate(f.proiezioni or (f.nome,)):
+            firme[nome] = replace(f, ritorno=f.tipi_uscita[indice])
+            campi[nome] = f, indice
+
+    piani = {}
+    for f in funzioni.values():
+        chiamate = _controlla(f, firme)
+        if not chiamate:
+            _errore(f.corpo, "«diminuisce» richiede una funzione ricorsiva.")
+        visite = _visite_composte(chiamate, campi)
+        corpi = (f.corpo, *f.componenti)
+        if f.misura is None:
+            figlio = campi[chiamate[0].valore][0]
+            if (f is not pubblica or len(visite) != 1 or f.tipi_uscita != figlio.tipi_uscita
+                    or tuple(n.valore for n in corpi) != (figlio.proiezioni or (figlio.nome,))
+                    or any(n.op != "chiamata" for n in corpi)):
+                _errore(f.corpo, "la delega deve restituire l’intero risultato della funzione ricorsiva.")
+            continue
+
+        guardia, basi, passi = _rami_composti(f, corpi)
+        if guardia != f.corpo.argomenti[0]:
+            corpi = tuple(replace(n, argomenti=(guardia, b, t)) for n, b, t in zip(corpi, basi, passi))
+            f = replace(f, corpo=corpi[0], componenti=corpi[1:])
+        percorsi = _percorsi_composti(passi)
+        if visite.keys() != percorsi.keys():
+            _errore(f.corpo, "ogni richiamo deve contribuire al passo composto.")
+        inizi = {}
+        parole = 0
+        for origine in percorsi:
+            chiamata, figlio = visite[origine]
+            inizi[origine] = parole
+            parole += len(figlio.tipi_uscita)
+            if len(f.parametri) + parole > _PAROLE_SOSPESE:
+                _errore(chiamata, f"la cornice supera le {_PAROLE_SOSPESE} parole ammesse dal sorgente.")
+
+        def estrai(nodo):
+            if nodo.op == "chiamata":
+                indice = inizi[nodo.riga, nodo.colonna] + campi[nodo.valore][1]
+                return replace(nodo, op="nome", valore=f"figlio{indice + 1}$", argomenti=())
+            return replace(nodo, argomenti=tuple(estrai(a) for a in nodo.argomenti))
+
+        riprese = tuple(estrai(n) for n in passi)
+        dati = []
+        figli = []
+        condizioni = []
+        for origine, (nodo, condizione) in percorsi.items():
+            dati.append(tuple(estrai(a) for a in nodo.argomenti))
+            figli.append(visite[origine][1])
+            condizioni.append(estrai(condizione) if condizione is not None else None)
+        piano = Sospese(guardia, basi[0], riprese[0], (), _cornice_composta(f, figli),
+                        tuple(g.nome for g in figli), argomenti=tuple(dati),
+                        basi=basi, passi=riprese, origini=tuple(percorsi),
+                        condizioni=tuple(condizioni) if any(condizioni) else ())
+        piani[f.nome] = replace(f, sospese=piano, aggregati=True)
+
+    delega = pubblica.misura is None
+    ingresso = pubblica.corpo.valore if delega else pubblica.nome
+    uscite = {nome: set(f.sospese.destinazioni) for nome, f in piani.items()}
+    entrate = {nome: set() for nome in piani}
+    for nome, destinazioni in uscite.items():
+        for destinazione in destinazioni:
+            if destinazione not in piani:
+                _errore(piani[nome].corpo, f"indica «diminuisce» per «{destinazione}».")
+            entrate[destinazione].add(nome)
+    if ingresso not in piani or any(_visita(ingresso, archi) != piani.keys() for archi in (uscite, entrate)):
+        _errore(pubblica.corpo, "serve un unico gruppo ricorsivo con una misura per ogni membro.")
+    ordine = [ingresso, *(nome for nome in piani if nome != ingresso)]
+    cornice = max(f.sospese.cornice for f in piani.values())
+    gruppo = tuple(replace(piani[n], sospese=replace(piani[n].sospese, cornice=cornice)) for n in ordine)
+    piano = replace(gruppo[0].sospese, gruppo=gruppo, ingresso=ingresso if delega else None)
+    if delega:
+        return replace(pubblica, funzioni=gruppo, sospese=piano, aggregati=True)
+    return replace(gruppo[0], funzioni=gruppo[1:], sospese=piano)
+
+
+def _decisione_sospesa(funzione, chiamate):
+    """Conserva la ripresa in coda quando entrambe le alternative sono salti."""
+    corpo = funzione.corpo
+    if funzione.misura is None or corpo.op != "se":
+        return False
+    guardia, vero, falso = corpo.argomenti
+    if not _dimensione(guardia)[1]:
+        return True
+    if _dimensione(vero)[1] or _dimensione(falso)[1]:
+        return False
+    code = {id(nodo) for nodo in _code(corpo)}
+    return (len(funzione.parametri) > 2
+            or any(n.valore != funzione.nome or id(n) not in code for n in chiamate))
+
+
+def _ordina(pubblica, funzioni, origini, ciclo=None, *, esterne=None):
     """Controlla le firme e ordina le funzioni secondo le dipendenze."""
+    if any(f.misura is not None and f.proiezioni for f in funzioni.values()):
+        if ciclo or esterne or any(not f.tipi_uscita for f in funzioni.values()):
+            _errore(pubblica.corpo, "il gruppo ricorsivo composto richiede un modulo autonomo.")
+        return _gruppo_composto(pubblica, funzioni)
+    firme = {**esterne, **funzioni} if esterne else funzioni
     chiamate = {}
     for nome, funzione in funzioni.items():
         for parametro in funzione.parametri:
-            if parametro in funzioni and len(funzioni) > 1:
+            if parametro in firme and len(firme) > 1:
                 _errore(origini[nome], f"«{parametro}» indica sia un parametro sia una funzione.")
-        chiamate[nome] = _controlla(funzione, funzioni)
+        chiamate[nome] = _controlla(funzione, firme)
+    # Una decisione sospesa usa lo stesso piano anche per un solo intero.
+    if not ciclo and not esterne and any(
+        _decisione_sospesa(f, chiamate[nome]) for nome, f in funzioni.items()
+    ):
+        membri = {nome: replace(f, tipi_uscita=(f.ritorno,), proiezioni=(nome,), aggregati=True)
+                  for nome, f in funzioni.items()}
+        return _gruppo_composto(membri[pubblica.nome], membri)
+    if len(funzioni) > 1 and ciclo is None:
+        gruppo = _gruppo(pubblica, funzioni, chiamate)
+        if gruppo is not None:
+            return gruppo
+    for nome, funzione in funzioni.items():
         if funzione.misura is not None:
             funzioni[nome] = _ricorsione(funzione, chiamate[nome], len(funzioni) == 1 and not ciclo)
             if funzione is pubblica:
@@ -1152,6 +1621,10 @@ def _ordina(pubblica, funzioni, origini, ciclo=None):
                 _errore(nodo, f"chiamata ciclica a «{nome}». Indica una misura con «diminuisce».")
             if nome in attive and not ricorsiva:
                 _errore(nodo, f"chiamata ciclica a «{nome}».")
+            if esterne and nome in esterne:
+                # Le firme della sessione sono chiuse e già verificate.
+                _controlla_argomenti(nodo, esterne[nome])
+                continue
             destinazione = funzioni[nome]
             if destinazione is pubblica and not ricorsiva:
                 _errore(nodo, "si possono chiamare solo funzioni private.")
@@ -1170,7 +1643,8 @@ def _ordina(pubblica, funzioni, origini, ciclo=None):
         if pubblica.sequenza or pubblica.aggregati or len(pubblica.parametri) != 2 or pubblica.ritorno != "Intero":
             _errore(origini[pubblica.nome], "la scansione affianca una funzione pubblica su due interi.")
         _controlla_ciclo(ciclo, funzioni, pubblica)
-    return replace(pubblica, funzioni=tuple(ordinate), ciclo=ciclo)
+    return replace(pubblica, funzioni=tuple(ordinate), ciclo=ciclo,
+                   aggregati=pubblica.aggregati or (len(pubblica.parametri) > 2 and not pubblica.sospese))
 
 
 def leggi(testo: str, scansiona=None) -> Programma:

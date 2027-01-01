@@ -117,7 +117,7 @@ class Modulo:
         firma = self.firme[nome]
         if len(tipi) != len(firma.generico):
             _errore(origine, f"«{nome}» richiede {len(firma.generico)} argomenti di tipo.")
-        if nome in self.attive:
+        if nome in self.attive and (not firma.misura or (nome, tipi) not in self.istanze):
             _errore(origine, f"chiamata ciclica a «{nome}».")
         chiave = nome, tipi
         if chiave not in self.istanze:
@@ -135,6 +135,7 @@ class Modulo:
 class Istanza:
     def __init__(self, modulo, firma, ambiente):
         self.modulo = modulo
+        self.indice = len(modulo.istanze) + 1
         self.firma = firma
         self.ambiente = ambiente
         self.catalogo = modulo.catalogo
@@ -152,6 +153,8 @@ class Istanza:
 
     def albero(self, parole):
         lettore = Espressioni("", self.modulo.lettore.scansiona)
+        # Un legame ricorsivo condiviso conserva la posizione della visita.
+        lettore.visite_condivise = bool(self.firma.misura)
         lettore.tipi = self.modulo.tipi
         lettore.firme = self.modulo.firme
         lettore.generici = set(self.ambiente)
@@ -245,7 +248,7 @@ class Istanza:
         else:
             nome, tipi = nodo.valore, ()
         funzione = self.modulo.istanzia(nodo, nome, tipi)
-        if funzione.firma.pubblica:
+        if funzione.firma.pubblica and not (self.firma.misura and funzione.firma.misura):
             _errore(nodo, "si possono chiamare solo funzioni private.")
         if len(dati) != len(funzione.parametri):
             _errore(nodo, f"numero di argomenti errato per «{nome}».")
@@ -312,8 +315,6 @@ def specializza(lettore, parole):
         return
     modulo = Modulo(lettore, tipi, firme)
     for nome, firma in firme.items():
-        if firma.misura:
-            _errore(firma.nome, "«diminuisce» richiede una funzione ricorsiva.")
         if nome in lettore.costanti or nome in lettore.predicati:
             _errore(firma.nome, f"«{nome}» è già in uso.")
         if firma.pubblica and firma.generico:

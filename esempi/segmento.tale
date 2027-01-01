@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione segmento(inizio: Intero, fine: Intero, somma: Intero) restituisce Intero
+    richiede { 0 <= inizio e inizio <= fine e fine <= 1000000 e somma >= 0 e somma <= 1000000 + inizio }
+    diminuisce { fine - inizio }
+    garantisce { risultato == somma + 2 * (fine - inizio) }
+{
+    se inizio == fine { somma }
+    altrimenti { 1 + segmento(inizio + 1, fine, somma + 1) }
+}

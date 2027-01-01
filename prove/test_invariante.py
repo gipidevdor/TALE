@@ -14,6 +14,7 @@ from tale.comando import pubblica
 from tale.dimostra import ErroreProva, dimostra
 from tale.lotto_nativo import immagine_avvio
 from tale.modello import Errore, leggi
+from tale.moduli import leggi_modulo
 
 
 SOMMA = """scansione {
@@ -94,6 +95,65 @@ pubblica funzione nome(x: Intero, y: Intero) restituisce Intero
 
 
 class Invariante(unittest.TestCase):
+    def test_il_codice_del_segno_deve_descrivere_i_byte_consumati(self):
+        fonte = Path("compilatore/avvio.tale")
+        testo = fonte.read_text(encoding="utf-8")
+        doppio = "se direzione == 4 e indice == base + 2"
+        for prima, dopo in (
+            ("8192 + primo +", "8704 + primo +"),
+            (doppio, "se direzione == 4 e indice == base + 1"),
+            (doppio, "se primo == 192 o direzione == 4 e indice == base + 2"),
+        ):
+            with self.subTest(dopo=dopo):
+                variante = testo.replace(prima, dopo, 1)
+                self.assertNotEqual(testo, variante)
+                programma, _ = leggi_modulo(fonte, variante.encode())
+                with self.assertRaisesRegex(ErroreProva, "Codice del segno incoerente"):
+                    dimostra(programma)
+
+    def test_lf_e_code_non_si_contano_come_teste_ordinarie(self):
+        from tale.moduli import leggi_modulo
+
+        fonte = Path("compilatore/avvio.tale")
+        dati = fonte.read_bytes()
+        for prima, dopo in (
+            (b"byte == 10 { riga + 1 }", b"byte == 13 { riga + 1 }"),
+            (b"byte == 10 { 1 }", b"byte == 10 { 0 }"),
+            (b"byte >= 128 e byte < 192", b"byte > 128 e byte < 192"),
+            (b"colonna + 1", b"colonna + 2"),
+        ):
+            with self.subTest(dopo=dopo):
+                errato = dati.replace(prima, dopo, 1)
+                self.assertNotEqual(dati, errato)
+                with self.assertRaisesRegex(ErroreProva, "Invariante delle coordinate"):
+                    dimostra(leggi_modulo(fonte, errato)[0])
+
+    def test_codici_delle_parole_nel_blocco(self):
+        with tempfile.TemporaryDirectory() as cartella:
+            obblighi = Path(cartella) / "avvio.smt2"
+            subprocess.run(["./talec", "compilatore/avvio.tale", "--scansione", "--obblighi", obblighi],
+                           capture_output=True, check=True, timeout=30)
+            formule = obblighi.read_text(encoding="utf-8")
+
+        def verifica(testo):
+            risposta = subprocess.check_output(["z3", "-in", "-smt2"], input=testo, text=True, timeout=10)
+            return risposta.splitlines()
+
+        self.assertEqual(verifica(formule), ["unsat"] * formule.count("(check-sat)"))
+        for prima, dopo in (
+            ("(and nel_padre (= ", "(or nel_padre (= "),              # basta un solo byte
+            ("(ite (= stato 3) 4 ", "(ite (= stato 3) 8 "),       # cella troppo larga
+            ("(ite (= stato 4) 8 ", "(ite (= stato 4) 4 "),       # manca l'intervallo
+            ("(ite (= stato 1) 8 ", "(ite (= stato 1) 0 "),       # superamento ignorato
+            ("(marcatore 1)", "(marcatore 2)"),                   # collide con una parola in coda
+            ("(marcatore codice)", "(marcatore 0)"),             # segno confuso con un numero
+            ("(- 65535 codice)", "(- 65536 codice)"),              # collide con 65535,0
+            ("(mod (- alto 1) 64)", "(mod alto 64)"),              # codice errato negli ultimi 64 byte
+        ):
+            with self.subTest(dopo=dopo):
+                self.assertEqual(formule.count(prima), 1)
+                self.assertIn("sat", verifica(formule.replace(prima, dopo)))
+
     @unittest.skipUnless(sys.platform == "darwin" and platform.machine() == "arm64",
                          "richiede macOS su Apple Silicon")
     def test_risposta_di_capienza_massima_e_ultima_lettura(self):

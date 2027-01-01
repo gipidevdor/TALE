@@ -46,7 +46,7 @@ def _differenza(nodo, cmp, scelta, nomi):
       (distinct {ottenuto} {atteso}))))"""
 
 
-def verifica(parametri, coppie, istruzioni):
+def verifica(parametri, coppie, istruzioni, *, risolvi=None):
     righe = [f"; CPU arm64 · corpo di {istruzioni} istruzioni · ingressi scalari",
              "; Coppie dirette nel requisito e nel corpo: " + str(len(coppie))]
     if not coppie:
@@ -67,7 +67,10 @@ def verifica(parametri, coppie, istruzioni):
         righe.append(f"; Parola {indice}: {cmp:08x} {scelta:08x} · CMP {istruzione}")
         righe.append(_differenza(nodo, cmp, scelta, nomi))
     testo = "\n".join(righe + ["))", "(check-sat)"]) + "\n"
-    esito = _risolvi(testo)
+    # La posizione e i byte restano nel piano esportato. Due confronti
+    # uguali dopo la rilettura hanno la stessa tesi sui registri.
+    formula = "\n".join(riga for riga in testo.splitlines() if not riga.startswith(";"))
+    esito = (risolvi or _risolvi)(formula + "\n")
     if esito == "sat":
         raise ErroreProva("Il codice ARM64 può dare un risultato diverso dal sorgente.")
     if esito != "unsat":

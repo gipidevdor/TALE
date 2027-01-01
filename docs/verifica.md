@@ -65,6 +65,56 @@ massimo rappresentabile. L’eseguibile calcola soltanto il valore assoluto.
 La precondizione esclude −2⁶³, il solo intero della macchina il cui opposto
 positivo non è rappresentabile.
 
+### Quando due controlli possono condividere una risposta?
+
+Ogni nucleo di avvio ha un processo Z3 dedicato, anche quando contiene
+una sola funzione come [precedenza](../compilatore/precedenza.tale).
+Durante la generazione di un eseguibile, anche una funzione isolata senza
+scansione o ricorsione sospesa usa un processo per le domande sul dominio
+e per gli obblighi. Le catene mantengono il proprio verificatore.
+Il compilatore invia `reset` prima di ogni testo, comprese le domande sul
+dominio. Così ogni dichiarazione e ipotesi proviene dalla domanda corrente.
+Un solo lettore attende il delimitatore di fine e controlla ogni esito.
+Una chiusura prematura, una risposta inconclusa, un errore o il superamento
+del limite di cinque secondi impediscono la firma. Il limite vale per
+l’intero nucleo di avvio. Per la funzione isolata del programma utente
+vale per ciascuna domanda e per la chiusura del processo. Le dipendenze
+si dimostrano nello stesso ordine del percorso a processi separati.
+
+Per un programma, una stessa domanda SMT può comparire in più funzioni.
+Siano `Q₁` e `Q₂` le sequenze di comandi complete tolte le sole righe di
+commento prodotte dal compilatore. L’uguaglianza testuale implica per
+induzione sui comandi uguaglianza di dichiarazioni, ipotesi attive e tesi
+a ogni `check-sat`. Un modello valido è testimone per entrambe. Una risposta
+`unsat` esclude esattamente lo stesso insieme di controesempi. Ciascun
+richiedente verifica la cardinalità e il contenuto delle risposte e mantiene
+le proprie righe diagnostiche. Un fallimento raggiunge anche chi attende.
+Il dizionario vive per una sola dimostrazione. All’uscita ogni funzione
+conserva tutti gli obblighi nel suo piano, comprese le ripetizioni.
+
+Con `--continuo` il compilatore mantiene una tabella privata per la durata
+del processo. La chiave comprende l’intera domanda inviata a Z3. Ogni risposta
+deve contenere un verdetto `sat` o `unsat` per ciascun controllo. Ogni chiamante
+verifica di nuovo quali verdetti esige. Per esempio, un dominio abitato richiede
+`sat`, mentre la ricerca di un accesso fuori cornice deve dare `unsat`.
+Un esito inconcluso richiede una nuova domanda. La tabella contiene al massimo
+128 testi da 65 536 caratteri ciascuno e si svuota al riempimento. Le
+[prove incrementali](../prove/test_dimostrazioni.py) cambiano la cornice e
+controllano che il risolutore riceva nuovamente il problema di memoria.
+
+A ogni Invio il comando rilegge il sorgente e le dipendenze, ricostruisce
+le espressioni e gli obblighi, genera e riscontra i byte, firma il nuovo
+file e verifica la firma prima di pubblicarlo. Se la discesa fallisce, la
+[prova del comando](../prove/test_tale.py) controlla che resti disponibile
+l’ultima immagine valida. La chiusura del processo elimina le risposte.
+
+Il riscontro ARM64 rilegge ogni istruzione prima del confronto fra formule.
+Posizioni e parole in esadecimale rimangono nel piano. Per confronti diretti
+i valori letti dai registri, i predicati, gli effetti attesi e quelli ottenuti
+compaiono nella formula. Anche qui il riuso richiede formule identiche. Il controllo dei salti e dei confini resta puntuale.
+Le [prove sul risolutore](../prove/test_dimostrazioni.py) confrontano i piani
+dei nuclei e ripetono una domanda dopo un contesto insoddisfacibile.
+
 ## Come si dimostra una scansione?
 
 Per ogni richiesta il canale offre una vista immutabile lunga da 1 a 65 536
@@ -110,8 +160,9 @@ valgono insieme
 All’inizio le tre variabili sono zero. Il ciclo interno assicura
 `b ≤ fine ≤ lunghezza`. Se `fine == b`, il ciclo esterno avanza di un byte
 e lascia intatti `n` e `f`. Se `fine > b`, l’intervallo parte da `b`, che è almeno
-`f`. La nuova base è `fine`. Il nucleo aggiunge 4 byte per un nome, 16 per
-un decimale e zero negli altri casi. In tutti i casi scrive al massimo
+`f`. La nuova base è `fine`. Il nucleo scrive quattro byte per un nome,
+otto per un segno o un superamento decimale, sedici per un numero esatto
+e zero per spazi e commenti. In tutti i casi scrive al massimo
 `16 × (nuova_base - b)` byte. Ogni intervallo emesso aggiorna `f` alla fine
 appena raggiunta. L’invariante è quindi conservato e la misura
 `lunghezza - b` diminuisce strettamente. Per induzione il corpo rientra in
@@ -120,7 +171,9 @@ ciascun byte del documento. Il conteggio iniziale dispone di spazio proprio.
 
 La parola `b + 65536 × (fine - 1)` ha resto `b` e quoziente `fine - 1` nella
 divisione per 65 536. Entrambi appartengono a 0…65 535. Il resto è al massimo
-il quoziente, quindi la parola 65 535 è libera per marcare un decimale.
+il quoziente. Le coppie in ordine inverso codificano parole o marcatori.
+Dopo 65 535 lo zero distingue un decimale, uno il superamento, i campi
+da 2 a 4 096 le parole in coda e da 8 192 a 8 703 i segni.
 Le [prove dell’invariante](../prove/test_invariante.py) ripetono gli obblighi
 e mostrano che scrivere 17 byte per un numero oppure codificare direttamente
 la fine esclusiva rende falsa la dimostrazione. Il [riscontro](../tale/riscontro.py)
@@ -144,18 +197,284 @@ quindi l’indice di uscita è la fine esclusiva del nome.
 
 Il contratto di `carattere` classifica un byte alla volta. Ammette le lettere
 ASCII e i byte di testa UTF-8 da 194 a 244. Dopo la prima posizione ammette
-anche il trattino basso e i byte da 128 a 191. Il [servizio Unicode in Python](../tale/comando.py)
-decodifica il sorgente e prepara una vista della stessa lunghezza. Sostituisce
-il byte di testa con 128 per una cifra decimale non ASCII o per un segno che,
-insieme al prefisso già composto, forma un unico carattere alfanumerico in
-NFC. Usa 192 per un separatore non ASCII. Gli altri byte UTF-8 restano invariati.
+anche il trattino basso, la classe 245 e i byte da 128 a 191.
 
-Per esempio, `à` occupa due byte. Scritta come `a` seguita da U+0300 ne
-occupa tre. Le [prove sugli identificatori](../prove/test_identificatori.py)
-controllano gli intervalli nel sorgente originale. La decodifica UTF-8,
-la classificazione Unicode e la corrispondenza tra le posizioni in byte
-e le colonne NFC dipendono da Python. Z3 verifica la scansione sui byte
-della vista ricevuta.
+### Come si collega la vista Unicode al testo NFC?
+
+Se si scrive `citta` seguita da U+0300 e da `)`, la parentesi comincia al
+byte 7 e in colonna 6. In `città)` la parentesi è al byte 6, sempre in
+colonna 6. Gli indici in byte partono da zero nel sorgente UTF-8.
+Le colonne partono da uno e contano gli scalari dopo la composizione in NFC.
+
+Il [passo Unicode in TALE](../compilatore/unicode.tale) riceve in lotti le
+proprietà di ogni scalare. `decompone` sceglie la mappa canonica e scarta
+le espansioni di compatibilità. Così `ſe` conserva la lettera iniziale e resta
+distinto da `se`. La chiave −1 distingue una base di classe combinante zero
+dai segni, che hanno come chiave la classe stessa. Prima il lettore Python
+usava queste chiavi per permutare i segni e chiedeva una decisione per
+ogni coppia. Ora quattro funzioni TALE scelgono la prossima cella da leggere
+e quella da aggiornare sul [nastro](catena.md#come-si-controlla-un-nastro).
+
+#### Quale proprietà si conserva fra i passi?
+
+1. **[Decodifica UTF-8](../compilatore/utf8.tale).** Per un documento da 1 a
+   65 536 byte separiamo i tratti di soli byte alti in corrispondenza
+   delle sequenze ASCII massimali. Un byte ASCII può iniziare uno scalare
+   e non può proseguirlo. Perciò il valore di un tratto e il suo primo
+   rifiuto dipendono solo dai suoi byte. Una coda troncata incontra uno
+   zero oppure la fine del nastro, che la respingono sulla stessa testa.
+   Il ponte consegna a TALE la prima occorrenza di ogni tratto distinto,
+   nell’ordine del file, con uno zero fra due tratti. Questi zeri sono gli
+   unici U+0000 decodificabili dal nastro, perché la grafia sovralunga è
+   vietata e i NUL del file appartengono alla parte ASCII conservata.
+   Per induzione sui tratti originali, ricopiare ogni esito nella sua sede
+   ricostruisce il medesimo prefisso. Il primo errore appartiene sempre
+   alla prima occorrenza del suo tratto. L’indice originale è la somma
+   delle lunghezze delle parti precedenti più lo scarto dall’ultimo zero
+   escluso, o dall’inizio. Il nastro occupa al massimo i byte del file.
+   La cella `i` contiene una finestra di al massimo quattro byte del flusso
+   compresso da `i`. La lunghezza residua esclude il riempimento finale.
+   Prima di ogni lettura, il prefisso che precede `i` è una sequenza completa
+   di scalari nella codifica più breve. Ogni testa visitata contiene codice e
+   larghezza. Le finestre da `i` in poi sono intatte. Un passo valido consuma
+   da uno a quattro byte, quindi diminuisce `lunghezza − i`. Al primo errore
+   il passo scrive codice −1 e larghezza zero e si ferma sulla testa invalida.
+   Il lettore segnala quel byte anche per una sequenza troncata, sovralunga
+   o che codifica un surrogato o un valore sopra U+10FFFF. Un documento
+   interamente ASCII passa direttamente alla scansione.
+
+2. **[Espansione canonica](../compilatore/espandi.tale).** Per ogni blocco di
+   al massimo 16 384 scalari, l’intestazione precede gli ingressi, la riserva
+   di quattro uscite per ingresso e la mappa dei rimandi. In ogni istante,
+   concatenando le foglie già scritte, l’espansione del termine corrente,
+   quelle dei termini in pila dalla cima al fondo e quelle degli ingressi
+   ancora da aprire, si ottiene l’espansione completa nell’ordine originale.
+   Ogni foglia conserva il byte iniziale del suo scalare. Un rimando binario
+   accantona il termine destro e visita il sinistro. Una foglia passa nella
+   riserva. Diminuisce il numero di visite ancora da compiere nell’insieme
+   degli alberi sviluppati, contando anche le riprese dei termini destri.
+   Si assume la mappa canonica aciclica. Per Hangul una sillaba con coda
+   si riduce a sillaba senza coda e consonante finale, poi a lettere.
+   Un rimando fuori intervallo, una quinta voce in attesa o una riserva
+   esaurita producono −1 nell’intestazione. Il lettore riunisce i blocchi
+   prima dell’ordinamento.
+
+3. **[Ordine stabile](../compilatore/ordina.tale).** Il nastro contiene
+   un’intestazione, fino a 100 000 elementi e una lista per ognuna delle
+   256 classi.
+   Il suffisso chiuso è in ordine canonico. Nel gruppo aperto ogni elemento
+   raccolto compare una sola volta nella lista della sua classe. Percorrere
+   gli indici a ritroso e inserire in testa conserva l’ordine originale
+   a parità di classe. Una base o l’indice 1 chiude il gruppo, anche se il
+   testo inizia con soli segni. Dalla classe massima a zero si antepone ogni
+   lista al suffisso e si svuota la sua intestazione. Nessun segno supera la
+   base. A parità d’indice le fasi 1–3 avanzano verso la raccolta completa.
+   Nelle fasi 4–5 diminuisce la classe oppure si passa da 4 a 5. Alla fine
+   del gruppo l’indice diminuisce o si entra nella fase finale 6. Quindi
+   decresce in ordine lessicografico la terna `(indice, classe residua, 6 − fase)`
+   se si assegna alla raccolta iniziale la classe residua fittizia 256.
+
+4. **[Composizione](../compilatore/componi.tale).** Prima di ogni nuovo
+   scalare, decomponendo l’uscita e riordinandola stabilmente si recupera
+   il prefisso visitato della lista ordinata. Le basi precedenti sono chiuse.
+   `posizione` indica l’unica base ancora modificabile, oppure zero quando
+   manca. `ultima` è la classe dell’ultimo scalare rimasto separato, inizialmente
+   zero. Uno scalare emesso conserva il proprio codice più uno nel campo `d`,
+   così zero indica un assorbimento anche in presenza di U+0000. L’emissione
+   aggiorna `ultima` e sposta la base solo con classe zero.
+
+   Con una base disponibile si cerca la coppia se `ultima` è zero o è
+   strettamente minore della classe corrente. Una fusione ammessa riscrive
+   la base, conserva `ultima` e lascia intatti i collegamenti. Riordinando
+   l’espansione della nuova base si recupera la sequenza precedente, perché
+   tutti i segni scavalcati hanno classe inferiore. Ogni coppia libera è
+   stata così tentata. In `A` U+0305 U+0301 il primo segno resta separato e
+   blocca l’accento acuto, perché entrambi hanno classe 230. In `A` U+030A
+   U+0301 la prima fusione lascia libera la seconda e si ottiene `Ǻ`.
+   Anche due basi adiacenti di classe zero possono fondersi. U+1100 e
+   U+1161 danno `가`, che con U+11A8 dà `각`.
+
+   La misura principale conta gli elementi ancora da consumare nella lista.
+   L’intestazione, la lista e il dizionario occupano insieme al massimo
+   131 072 celle. Dal nodo `j` il confronto fra coppie porta al figlio
+   `2 × j` o `2 × j + 1` se presente. Diminuisce quindi il numero
+   di indici ancora disponibili. Dopo un insuccesso (`nodo = −1`) si emette
+   senza ripetere la ricerca. Dopo una fusione (`nodo = −2`) si passa al
+   successore dello scalare assorbito. In entrambi i casi cala la misura
+   principale.
+
+Il [lettore](../tale/unicode.py) include nel tratto non ASCII l’eventuale
+scalare ASCII immediatamente precedente, che può fare da base. Ogni ASCII
+ha classe zero e nessuna coppia ammessa ha un secondo termine ASCII.
+Il lettore conserva direttamente i tratti di sole basi stabili, atomiche
+oppure ricomponibili dai due termini atomici, escludendo ogni possibile
+secondo termine. Salta anche l’espansione degli scalari già atomici e il
+riordino delle sequenze già ordinate.
+
+#### Quando basta un passo per due scalari?
+
+Siano `a` e `b` due foglie canoniche con classe di `a` uguale a zero.
+L’espansione è l’identità. Una sola classe dopo la base è già in ordine.
+Dopo la prima emissione il nastro ha base `a`, classe precedente zero e
+nessun segno frapposto. Se il dizionario propone `p` per la coppia, il
+contratto di [unicode](../compilatore/unicode.tale) con memoria
+`(a, 0, 0, lunghezza)` garantisce che l’emissione è −1 e la nuova base
+è `p`. Sono gli stessi due effetti della ricerca seguita dalla fusione di
+[componi](../compilatore/componi.tale). La decomposizione di `p` consuma
+esattamente le due foglie, perciò l’origine successiva è la fine esclusiva.
+La vista conserva la classe della testa di `p` e completa tutti i byte
+residui con 128. Una base già composta, una classe iniziale diversa da zero
+o un segno ulteriore richiedono il controllo generale quando il tratto è
+instabile. Le [prove differenziali](../prove/test_equivalenza_unicode.py)
+coprono anche i tratti ripetuti e l’indice del primo rifiuto.
+
+#### Come si ritrovano le posizioni nel file?
+
+Per allineare la vista, `origini` ripete l’indice in byte di ciascuno
+scalare originale tante volte quanti sono gli elementi della sua
+decomposizione canonica completa. In coda aggiunge la fine esclusiva.
+Per ogni scalare NFC da emettere si aumenta `passo` della lunghezza della
+sua decomposizione. Se la mappa diretta ha altri livelli, il lettore ripete
+`espandi` usando gli indici NFC come origini. Per riutilizzare i tratti di
+pari larghezza passa a `allinea` le coordinate relative
+`indice = 0` e `origine = max(0, origini[passo] - inizio)`. Sommando
+`fine` a `inizio` si ottiene `max(inizio + 1, origini[passo])`. Ogni tratto
+dispone così di almeno un byte per la testa. Gli scalari ASCII mantengono il
+proprio codice. Gli altri ricevono 245 per una cifra decimale, 193 per
+uno spazio, 194 per un altro alfanumerico e 192 negli altri casi. Ogni
+byte restante del tratto vale 128. Alla fine la vista deve occupare
+esattamente i byte del documento.
+
+#### Che cosa controlla Z3?
+
+Z3 verifica il contratto di un passo per tutti i dati e gli stati ammessi.
+Le [prove delle trasformazioni](../prove/test_trasformazioni_nastro.py)
+controllano anche gli obblighi del codice ARM64. Se si ripete la stessa
+classe invece di passare a `classe − 1` si perde il progresso di `prosegui`.
+Se si sostituisce `<` con `<=` nel controllo di `ultima` in `considera`,
+si ammette una ricerca bloccata. Entrambe le modifiche devono dare un
+controesempio.
+
+Per ripetere il controllo del passo in lotti esegui
+`./talec compilatore/unicode.tale --verifica`. In una copia sostituisci
+nel corpo `memoria.ultima < dato.classe` con `memoria.ultima <= dato.classe`.
+La garanzia su `emesso` respinge la fusione che formerebbe `Á` oltre il
+primo segno. In un’altra copia sostituisci `indice + 1` con `indice + 2`
+nel corpo di `allinea`. All’indice 65 535 il risultato può diventare 65 537
+e superare il limite del contratto.
+
+Le proprietà del prefisso e le misure sopra descritte sono argomenti per
+induzione sul documento. I contratti locali coprono singole transizioni.
+Per estenderli a tutto il ciclo si assumono finestre fedeli, mappe complete
+e acicliche, classi corrette, liste ben formate, dizionario ordinato e
+risorse sufficienti entro i limiti del nastro. Python prepara le celle,
+fornisce le proprietà Unicode, costruisce il dizionario per i possibili
+secondi termini, sceglie i tratti e le scorciatoie e raccoglie i risultati.
+Il lettore controlla che la lista visiti esattamente il numero previsto di
+elementi prima di terminare. L’esattezza delle tabelle, la costruzione
+degli ingressi e l’ordine delle chiamate restano ipotesi della prova locale.
+
+Per controllare la [tabella delle coppie](../tale/coppie_unicode.py) esegui
+`python3 -B strumenti/coppie_unicode.py --verifica`. Il [generatore](../strumenti/coppie_unicode.py)
+ricompone in NFC ogni decomposizione canonica diretta a due termini e
+conserva la coppia se restituisce lo scalare di partenza. Con Unicode 13.0.0
+risultano 941 coppie in 191 intervalli, oltre alle regole Hangul. Per rigenerare
+gli intervalli con una nuova versione usa `--scrivi`. Al primo uso con dati
+Unicode più recenti, il lettore ricava le esclusioni interrogando
+`is_normalized` sul singolo scalare candidato e conserva le coppie per il processo.
+
+Le [prove Unicode](../prove/test_unicode.py) confrontano il testo composto
+con `unicodedata.normalize("NFC", testo)` e la vista con la proiezione Python
+conservata soltanto fra le prove. Il confronto copre le 11 172 sillabe Hangul.
+Le [prove del ciclo](../prove/test_ciclo_nfc.py) verificano stabilità,
+blocchi e riapertura del canale. Le [prove UTF-8](../prove/test_utf8.py)
+controllano anche gli arresti. Le prove confrontano le parole emesse
+prima di una diagnosi. Per esempio
+`a` U+0315 U+0300 dà `à` U+0315. Il riordino conserva il numero di elementi
+decomposti e ne cambia la provenienza. U+0F43 si espande in U+0F42 e U+0FB7.
+Qui il confine fra le due teste cade dentro uno scalare UTF-8 del file.
+Il lettore deve dare il nome U+0F42 e segnalare U+0FB7 in colonna 2.
+
+### Come si contano righe e colonne?
+
+Sul prefisso di `i` byte della vista siano `a` il numero di LF e `b` il numero
+di teste dopo l'ultimo LF, o dall'inizio se manca LF. L'[invariante](../tale/dimostra.py)
+è `a ≥ 0`, `b ≥ 0`, `a + b ≤ i`, `riga = a + 1`, `colonna = b + 1`.
+Alla partenza entrambi i conteggi sono zero. Il [passo in TALE](../compilatore/avvio.tale)
+sul byte 10 incrementa `a` e azzera `b`. Su 128…191 li conserva.
+Ogni altra testa incrementa solo `b`. In ogni caso la somma cresce al più
+di uno e la distanza dalla fine del tratto cala di uno. I tratti consecutivi
+coprono il sorgente, inclusi spazi e commenti. Il CR di CRLF conta una
+colonna prima dell'azzeramento dovuto a LF. Le due grafie di `à` hanno
+una sola testa, anche se occupano rispettivamente due e tre byte.
+
+Prima di un byte vale `i ≤ 65 535`, quindi i due contatori diminuiti di uno
+stanno in due campi da 16 bit. Un segno seguito da cifre occupa almeno due
+byte e consente di registrare anche la posizione della prima cifra. A fine
+file i contatori possono raggiungere 65 537 e si emettono su 32 bit ciascuno.
+Un record ordinario richiede al massimo 20 byte, quello con due posizioni
+al massimo 24 per almeno due byte consumati. Dopo `i` byte sono quindi
+sufficienti `20 * i` byte più 8 per la fine. Il [riscontro ARM64](../tale/registri.py)
+controlla gli indirizzi e la codifica. Le [prove](../prove/test_coordinate.py)
+confrontano le posizioni con quelle del lettore di avvio.
+
+### Come si dimostra il confine di spazi, commenti e confronti?
+
+La [classificazione](../compilatore/separa.tale) decide la direzione dal
+primo byte. Per le direzioni da 3 in avanti l’indice ha già superato la
+base e il prefisso numerico rimane zero. Alla testa del ciclo tutti i byte
+del tratto consumato appartengono alla stessa unità. Il primo byte rifiutato
+rimane disponibile per il passo esterno.
+
+- In direzione 3 il primo byte è uno spazio. Ciascun passo ammette un'altra
+  spaziatura con la stessa classificazione. La fine del tratto è il primo
+  byte di classe diversa o la lunghezza della vista.
+- In direzione 4 il primo byte è `!`, `<`, `=` o `>`. L’unico avanzamento
+  consentito legge `=` alla distanza uno. L’indice resta entro `base + 2`.
+- In direzione 5 l’unico byte consumato all’ingresso è `/`. Alla distanza
+  uno occorre un’altra barra. Dalla distanza due sono ammessi esattamente
+  i byte diversi da LF. In assenza della seconda barra esce un segno
+  singolo, altrimenti il tratto viene scartato per intero. Il cambio di
+  riga può ancora essere letto dal passo seguente.
+- In direzione 6 il singolo byte chiude subito il tratto. L’uscita conserva
+  anche i caratteri illeciti per una diagnosi nella posizione originale.
+
+L’[invariante di avvio](../compilatore/avvio.tale) fissa la classe e limita
+l’indice. La relazione `dimostra` controlla ogni byte consumato. Per induzione
+sulla differenza `indice - base` si ottengono i quattro casi. Sia il rifiuto
+sia la fine della vista preservano il prefisso. Ogni passo interno riduce
+`lunghezza - indice`. Anche quando la risposta è vuota il passo esterno
+riduce `lunghezza - base`. Z3 controlla i campi del codice, la capienza del
+blocco e la distinzione dai marcatori delle parole e dei numeri. Le [varianti
+errate](../prove/test_separazione.py) sostituiscono LF con CR, ammettono una
+barra seguita da spazio, estendono i confronti e ammettono segni tra gli spazi.
+
+### Quando il codice identifica esattamente la parola?
+
+Per ogni prefisso `p` del [dizionario](../compilatore/avvio.tale) vale
+l’equivalenza seguente. Lo stato dell’automa è quello di `p` se e solo se
+i byte consumati coincidono con `p`. All’ingresso il tratto è vuoto e il
+registro vale 255. Per ogni prefisso non vuoto `p·b` esiste un solo arco
+entrante, dal padre `p` col byte `b`. Il [riscontro](../tale/riscontro.py)
+ricostruisce questi archi dalle grafie e conta le celle diverse da zero
+per escludere ogni altro arco. Lo zero rimane zero per qualsiasi byte.
+
+La [prova del passo](../tale/dimostra.py) rappresenta il vuoto con 1 e
+l’aggiunta di un byte `b` a una sequenza di valore `v` con `256 × v + b`.
+Questi interi matematici esistono solo nella prova. Z3 controlla che nessuna
+estensione valga 1. Per l’unicità di quoziente e resto, raggiungere il figlio
+equivale ad avere consumato il padre e accettato proprio l’ultimo byte del
+figlio. Se il byte è rifiutato, stato e sequenza restano fermi. Per induzione
+l’equivalenza vale a ogni indice, anche a fine documento.
+
+Quando lo stato della scansione è 3, Z3 controlla anche che l’indice iniziale
+sia `base`. Solo gli stati da uno al numero di parole sono terminali. Il
+codice restituito individua quindi proprio il tratto `[base, indice)`.
+La [codifica](lingua.md#risposta-per-intervalli) usa quattro byte e conserva
+origine e codice per ogni posizione ammessa. Le due metà sono in ordine
+inverso e la coppia differisce da `65535, 0`. La capienza del blocco resta
+quella dimostrata sopra. Le [prove](../prove/test_invariante.py) cambiano
+la guardia dell’arco, la larghezza e i due campi per ottenere controesempi.
 
 ### Come si distinguono separatore e fine della vista?
 
@@ -271,6 +590,60 @@ la [prova di terminazione](../prove/test_ricorsione.py) fallisce anche se
 la garanzia è impossibile. Se togli l’incremento della destinazione, la
 funzione termina ma viola la garanzia.
 
+In [consegna](../esempi/consegna.tale) l’induzione segue i due versi del
+percorso. Per entrare in `inoltra` il compilatore verifica che il caso attivo
+sia ammesso e che il numero di passi sia calato. Per tornare in `consegna`
+verifica il dominio del nuovo pacco e la sua misura. Solo dopo questi
+controlli assegna al figlio un unico risultato arbitrario conforme al suo
+contratto. L’indice e i dati di ogni alternativa appartengono allo stesso
+valore. La prova copre anche i campi inattivi e le parole che il padre ignora.
+Le [prove di induzione](../prove/test_induzione_composti.py) alterano un solo
+campo o una sola direzione del ciclo.
+
+In [turni](../esempi/turni.tale) il compilatore usa un’ipotesi induttiva
+per ciascuno dei tre richiami del passo. L’ordine delle visite segue la posizione nel sorgente.
+La prima produce i due campi di `ieri`, la seconda l’indice e il dato di
+`oggi`, la terza i due campi di `prima`. Il compilatore dimostra dominio,
+calcoli a 64 bit e discesa per ciascuna visita. Per il ritorno da `presenza`
+a `turni` serve una quarta prova di discesa. I valori già prodotti restano
+validi quando cambia la funzione da eseguire.
+
+In [gradini](../esempi/gradini.tale) il primo richiamo restituisce un valore
+arbitrario conforme al contratto per `n - 1`. Il suo livello è quindi
+`n - 1`. Per entrare nel secondo richiamo il livello deve essere diverso da
+zero. Si deduce `n >= 2` e dunque `0 <= prima.livello - 1 < n`. Invertendo
+il confronto con zero compare un controesempio a `n = 1`. Passando invece
+`prima.livello + 1` la misura resta uguale a quella del padre.
+
+Il compilatore [ricostruisce i percorsi](../tale/modello.py) dalle parole del
+corpo e, per ogni visita, confronta con Z3 la condizione del sorgente e quella
+del piano. Dimostra l’uguaglianza degli argomenti sul percorso attivo e verifica
+le operazioni effettivamente eseguite. Solo a quel punto usa la garanzia del
+figlio sotto la stessa condizione. Le [prove di induzione](../prove/test_induzione_percorsi.py)
+includono la lettura anticipata di una parola e l’inversione di una guardia.
+
+Una guardia ricorsiva deve giustificare la propria discesa con i soli
+dati già disponibili. Le garanzie di quel richiamo diventano utilizzabili
+nei rami che lo hanno eseguito. Anche la visita nel caso base richiede
+una misura strettamente minore. Le [prove sulle guardie](../prove/test_induzione_guardie.py)
+invertono il corto circuito a zero e sopprimono una visita che restituisce
+zero. Il secondo errore conserva il risultato ma cambia il percorso.
+
+La terminazione segue dalla discesa di una misura naturale su ciascun arco
+e dal numero finito di richiami per visita. Il [modello della pila](../tale/memoria_sospese.py)
+controlla anche il passaggio da un fratello al successivo. A ogni ritorno
+la fase avanza o la cornice si chiude. Una parola scelta arbitrariamente
+fra gli esiti già depositati deve restare identica dopo la copia successiva.
+Il [riscontro ARM64](../prove/test_riscontro_ricorsivi_composti.py) altera
+gli spostamenti di copia e le [prove native](../prove/test_fratelli_nativi.py)
+leggono i campi in ordine inverso rispetto alla discesa.
+
+Il lotto ricorsivo esegue un processo per riga e pubblica gli esiti solo dopo
+l’ultima riga valida. Con `./talec esempi/consegna.tale --piano | z3 -in -smt2`
+le due risposte `unsat` riguardano il canale decimale e la memoria delle
+[chiamate sospese](memoria.md). Il riscontro confronta le istruzioni ARM64
+con la firma di ciascuna ripresa.
+
 Per [conta](../esempi/conta.tale) la misura è il numero di nodi rimasti.
 Con zero nodi il risultato deve rispettare il contratto senza leggere una
 testa. Con n positivo il verificatore considera una testa arbitraria a 64 bit
@@ -330,15 +703,80 @@ Verifica poi il valore ripreso, mantenendo distinti i due risultati.
 Il contratto dell’esempio impone i casi iniziali, la non negatività e un
 limite superiore nel dominio da 0 a 15. Il corpo definisce la successione.
 
-Per il ciclo macchina considera un lavoro residuo di peso C(n) = 3^(n+1).
-Ogni figlio ha peso al massimo C(n)/3. Alla prima discesa restano il costo
-del figlio e 1 per la ripresa semplice, oppure i costi dei due figli e 2
-per le due riprese. La guardia e la misura escludono una discesa da zero.
-Al ritorno dal primo figlio il secondo è ancora da avviare. La ripresa
-toglie un’unità e conserva il peso del secondo figlio. L’ultima ripresa
-toglie l’unità rimasta. Z3 controlla i cambiamenti locali nel
-[modello delle cornici](../tale/memoria_sospese.py). Il peso resta matematico
-e la terminazione non implica un tempo di calcolo lineare.
+In [andata](../esempi/andata.tale) i contratti si dimostrano insieme,
+per induzione sul parametro. A zero ciascuna funzione deve soddisfare la sua
+garanzia senza usare quella dell’altra. A n positivo, `andata` dimostra
+che n − 1 appartiene al dominio di `ritorno` e che 0 ≤ n − 1 < n.
+Solo allora può usare il risultato −(n − 1) per concludere 1 − (−(n − 1)) = n.
+Il verso inverso richiede una prova distinta. Un errore in un solo membro
+blocca l’intero gruppo. Il [controllo di induzione](../prove/test_induzione_gruppi.py)
+altera anche la destinazione di una chiamata a parità di argomento.
+
+In [bilancio](../esempi/bilancio.tale) si dimostrano insieme due contratti
+con firme diverse. Da cinque parametri si passa a due. Il compilatore prova
+che il netto è compreso fra 0 e 1000 e che `0 ≤ periodi - 1 < periodi`.
+Al ritorno verso la firma a cinque parametri sostituisce
+`(restanti - 1, 0, importo, 0, 0)` nei requisiti e nella misura di `bilancio`.
+Con `restanti` al posto di `restanti - 1` basta un solo periodo residuo
+per smentire la discesa stretta.
+
+In [percorso](../esempi/percorso.tale) la prova induttiva comprende solo
+`andata` e `ritorno`. Il compilatore controlla ciascuna sul suo intero dominio,
+anche per valori che la pubblica esclude. Solo dopo aver provato entrambe
+verifica che `percorso` possa chiamare `andata` e dedurre la propria garanzia
+dal contratto della privata. Ammettere −1 nella pubblica produce il
+[controesempio](../prove/test_induzione_ingresso.py) `passi = -1`. La misura
+può restare identica nel passaggio iniziale perché il gruppo non torna alla pubblica.
+
+In [segmento](../esempi/segmento.tale) la misura sul padre è fine − inizio.
+Nel ramo in cui gli estremi sono diversi, la precondizione implica inizio < fine.
+La misura del figlio è fine − (inizio + 1). È non negativa e strettamente
+minore della precedente. In [cammino](../esempi/cammino.tale) il salto dipende
+dalla distanza residua. Il contratto deve dimostrare che il salto è positivo
+e non supera tale distanza. Un salto di due anche sull’ultima unità violerebbe
+il dominio della funzione privata.
+
+Il compilatore verifica sulla radice ogni operazione a 64 bit che calcola la
+misura usata per la riserva. Per una delega usa gli argomenti effettivi dopo
+il controllo della precondizione pubblica. Sui discendenti confronta le misure
+come interi matematici. La discesa già provata giustifica il riuso della riserva.
+Le [prove di induzione](../prove/test_induzione_misure.py) coprono anche funzioni
+reciproche che misurano il progresso su parametri diversi. Il [riscontro](../prove/test_riscontro_misure.py)
+rifiuta un limite calcolato sul primo parametro quando la misura è una differenza.
+
+Per [intervallo](../esempi/intervallo.tale) la precondizione pubblica
+implica che n = fine − inizio + 1 è positivo e che il secondo argomento
+p = inizio − 1 soddisfa 0 ≤ p ≤ 1 000 000 − n. Infatti p + n = fine.
+Il verificatore controlla ogni operazione a 64 bit anche se una successiva
+sottrazione riporterebbe il valore finale entro i limiti. Poi verifica il
+dominio della privata e usa il suo contratto per dedurre la formula della
+somma. Per `somma(n - 1, precedente + 1)` la somma dei due argomenti resta
+costante. La misura del primo cala di uno e il secondo resta nel dominio.
+Le [prove sugli argomenti](../prove/test_induzione_ingresso.py) alterano anche
+il secondo argomento lasciando intatta la discesa.
+
+Ogni occorrenza riceve un risultato distinto. Per [tribonacci](../esempi/tribonacci.tale)
+servono tre verifiche di dominio e tre di discesa. I valori iniziali sono
+0, 1 e 2. Il contratto dimostra inoltre la non negatività e un limite
+superiore sul dominio da 0 a 10. Il confronto con la successione calcolata
+in modo iterativo copre tutti gli undici ingressi.
+
+La sola profondità cala al ritorno e cresce alla discesa. Per dimostrare
+che l’intero ciclo termina prendi il massimo M di chiamate per passo nel
+gruppo. Assegna a ogni ingresso di misura n il peso matematico
+C(n) = (M + 1)^(n + 1). A una cornice assegna un’unità per il ritorno
+in corso, più C(argomento) + 1 per ogni chiamata ancora da avviare.
+
+Ogni figlio pesa al massimo C(n)/(M + 1). Alla discesa il peso del figlio
+attivo e della cornice insieme è al massimo M × (C(n)/(M + 1) + 1).
+Per n positivo questo totale è strettamente inferiore a C(n). A zero
+la prova sul dominio esclude ogni discesa. Se tutte le visite vengono
+saltate, ciascuna consuma solo il gettone della propria fase. Restano al
+massimo M gettoni, meno delle M + 1 unità iniziali. Il caso terminale consegna
+l’esito. Ogni ripresa consuma un’unità e l’ultimo ritorno elimina la
+cornice. Il [modello delle cornici](../tale/memoria_sospese.py) controlla
+i passaggi con Z3. Il peso serve solo alla dimostrazione. Il numero di
+visite può crescere esponenzialmente anche se lo spazio cresce linearmente.
 
 ## Quando un passo si può ripetere?
 

@@ -1,0 +1,104 @@
+// SPDX-License-Identifier: Apache-2.0
+// La tabella propone zero quando la coppia è esclusa o manca.
+struttura Dato {
+    codice: Intero, classe: Intero, spazio: Logico, decimale: Logico,
+    alfanumerico: Logico, coppia: Intero,
+    prima: Intero, seconda: Intero, compatibile: Logico,
+    iniziale: Intero, vocale: Intero, coda: Intero, ricevente: Logico
+}
+struttura Memoria { base: Intero, ultima: Intero, indice: Intero, origine: Intero }
+struttura Passaggio {
+    base: Intero, ultima: Intero, emesso: Intero,
+    chiave: Intero, testa: Intero, fine: Intero, sinistra: Intero, destra: Intero, stabile: Logico
+}
+
+pubblica funzione unicode(dato: Dato, memoria: Memoria) restituisce Passaggio
+    richiede { dato.codice >= 0 e dato.coppia >= 0 e memoria.base >= -1 }
+    richiede { memoria.indice >= 0 e memoria.indice < 65536 e memoria.origine >= 0 e memoria.origine <= 65536 }
+    garantisce { risultato.chiave == se dato.classe == 0 { -1 } altrimenti { dato.classe } }
+    garantisce { (risultato.emesso == -1) == (memoria.base >= 0 e dato.coppia != 0 e
+        (memoria.ultima == 0 o memoria.ultima < dato.classe)) }
+    garantisce { se risultato.emesso == -1 {
+        risultato.base == dato.coppia e risultato.ultima == memoria.ultima
+    } altrimenti {
+        risultato.emesso == dato.codice e risultato.ultima == dato.classe e
+        risultato.base == se dato.classe == 0 { dato.codice } altrimenti { memoria.base }
+    } }
+{
+    sia libera = memoria.ultima == 0 o memoria.ultima < dato.classe
+    sia unisci = libera e memoria.base >= 0 e dato.coppia != 0
+    sia inizio = dato.classe == 0
+    Passaggio {
+        base: se unisci { dato.coppia } altrimenti se inizio { dato.codice } altrimenti { memoria.base },
+        ultima: se unisci { memoria.ultima } altrimenti { dato.classe },
+        emesso: se unisci { -1 } altrimenti { dato.codice },
+        chiave: se inizio { -1 } altrimenti { dato.classe },
+        sinistra: sinistra(dato.codice, dato.prima, dato.compatibile, dato.iniziale, dato.coda),
+        destra: destra(dato.seconda, dato.compatibile, dato.vocale, dato.coda),
+        testa: classifica(dato.codice, dato.spazio, dato.decimale, dato.alfanumerico),
+        fine: allinea(memoria.indice, memoria.origine),
+        stabile: autonoma(dato.classe, dato.ricevente, dato.prima, dato.compatibile, dato.coppia, dato.codice, dato.vocale)
+    }
+}
+
+funzione classifica(codice: Intero, spazio: Logico, decimale: Logico, alfanumerico: Logico) restituisce Intero
+    garantisce { risultato == se codice < 128 { codice }
+        altrimenti se spazio { 193 }
+        altrimenti se decimale { 245 }
+        altrimenti se alfanumerico { 194 } altrimenti { 192 } }
+{
+    se codice < 128 { codice }
+    altrimenti se non spazio e non decimale e alfanumerico { 194 }
+    altrimenti se non spazio e decimale { 245 }
+    altrimenti se spazio { 193 } altrimenti { 192 }
+}
+
+// Un dato con etichetta di compatibilità non appartiene alla forma canonica.
+// Zero come seconda parte indica la fine della sequenza.
+funzione decompone(originale: Intero, parte: Intero, compatibile: Logico) restituisce Intero
+    garantisce { (compatibile o parte == 0) implica risultato == originale }
+    garantisce { (non compatibile e parte != 0) implica risultato == parte }
+{
+    se parte != 0 e non compatibile { parte } altrimenti { originale }
+}
+
+funzione allinea(indice: Intero, origine: Intero) restituisce Intero
+    richiede { indice >= 0 e indice < 65536 e origine >= 0 e origine <= 65536 }
+    garantisce { risultato > indice e risultato <= 65536 }
+    garantisce { risultato >= origine e (risultato == origine o risultato == indice + 1) }
+{
+    se origine > indice { origine } altrimenti { indice + 1 }
+}
+
+// Per una sillaba Hangul la tabella dà i due jamo e il numero della coda.
+// Una coda diversa da zero lascia a sinistra la sillaba senza coda.
+funzione sinistra(codice: Intero, parte: Intero, compatibile: Logico, iniziale: Intero, coda: Intero) restituisce Intero
+    garantisce { se codice >= 44032 e codice <= 55203 e coda > 0 e coda < 28 {
+        risultato + coda == codice
+    } altrimenti se codice >= 44032 e codice <= 55203 { risultato == iniziale }
+    altrimenti { risultato == se compatibile o parte == 0 { codice } altrimenti { parte } } }
+{
+    se codice >= 44032 e codice <= 55203 {
+        se coda > 0 e coda < 28 { codice - coda } altrimenti { iniziale }
+    } altrimenti { decompone(codice, parte, compatibile) }
+}
+
+funzione destra(parte: Intero, compatibile: Logico, vocale: Intero, coda: Intero) restituisce Intero
+    garantisce { risultato == se vocale == 0 { se compatibile { 0 } altrimenti { parte } }
+        altrimenti se coda >= 1 e coda <= 27 { 4519 + coda } altrimenti { vocale } }
+{
+    se vocale == 0 { decompone(0, parte, compatibile) }
+    altrimenti se coda > 0 e coda < 28 { 4519 + coda }
+    altrimenti { vocale }
+}
+
+// Una base isolata può saltare il ciclo se non riceve la base che la
+// precede e la scomposizione è vuota o ammette l'inverso diretto.
+funzione autonoma(classe: Intero, ricevente: Logico, prima: Intero, compatibile: Logico,
+                 inversa: Intero, codice: Intero, vocale: Intero) restituisce Logico
+    garantisce { risultato == (classe == 0 e non ricevente e vocale == 0 e
+        (compatibile o prima == 0 o (inversa != 0 e inversa == codice))) }
+{
+    se ricevente o classe != 0 o vocale != 0 { falso }
+    altrimenti { prima == 0 o compatibile o (inversa == codice e codice != 0) }
+}

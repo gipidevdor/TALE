@@ -40,13 +40,13 @@ Il terzo riceve la cifra con direzione negativa e produce −9223372036854775808
 ### Come parte la compilazione sul Mac
 
 1. Il comando legge [avvio.tale](../compilatore/avvio.tale). Le direttive
-   `usa carattere`, `usa scorri` e `usa seleziona` indicano le tre funzioni che il
+   `usa carattere`, `usa scorri`, `usa seleziona` e `usa separa` indicano le quattro funzioni che il
    [lettore dei moduli](../tale/moduli.py) rende private nell’unità di avvio.
    Il lettore e il codificatore di avvio in Python costruiscono il primo programma.
-2. Z3 verifica `carattere`, `scorri` e `seleziona`, poi il corpo di `avvio` e il ciclo con il suo invariante. Il riscontro controlla l’immagine. Il comando
+2. Z3 verifica `carattere`, `scorri`, `seleziona` e `separa`, poi il corpo di `avvio` e il ciclo con il suo invariante. Il riscontro controlla l’immagine. Il comando
    firma il programma in una cartella temporanea e lo avvia una volta sola.
 3. Il [lettore](../tale/modello.py) invia il modulo al primo nome. Riceve
-   insieme gli intervalli degli identificatori e i risultati decimali.
+   insieme gli intervalli dei nomi, le parole, i segni e i risultati decimali.
    [Le direttive `usa`](../tale/moduli.py), le firme e il corpo conservano
    le coordinate del documento originale. Il
    [generatore](../tale/nativo.py) chiede anche a `seleziona` la codifica
@@ -79,14 +79,115 @@ La [funzione carattere](../compilatore/carattere.tale) riceve il byte e la
 distanza dalla base. Il [ciclo](../compilatore/avvio.tale) verifica il primo
 byte anche quando il nome occupa un solo carattere. La [prova per induzione](verifica.md#che-cosa-prova-il-lettore-del-compilatore)
 distingue il primo byte, le continuazioni e il separatore respinto.
-Su testo ASCII viaggiano direttamente i byte del file. Per il testo UTF-8
-Python fornisce la classe Unicode dei casi speciali mantenendo inalterata
-la lunghezza di ogni carattere. Python conserva anche NFC, le parole riservate,
-i commenti e le colonne delle diagnosi.
+Con il testo ASCII i byte del file sono già la vista richiesta.
+Per gli altri sorgenti si usa il [passo Unicode](../compilatore/unicode.tale)
+prima di inviare la vista al [nucleo](../compilatore/avvio.tale).
+
+### Chi prepara il testo NFC?
+
+Con `./talec compilatore/unicode.tale --verifica` si controllano la scelta
+della decomposizione canonica, la chiave di ordinamento, il blocco delle
+fusioni, la classe della testa e il confine del tratto. Per esempio in
+`A` U+0305 U+0301 il primo segno impedisce al secondo di unirsi alla base.
+La [prova del passo](verifica.md#come-si-collega-la-vista-unicode-al-testo-nfc)
+spiega quali proprietà delle tabelle entrano nell’invariante.
+
+Il [decodificatore UTF-8](../compilatore/utf8.tale) riceve finestre di quattro
+byte. Un byte ASCII separa sempre le sequenze multibyte. Il ponte invia
+ciascun tratto multibyte distinto una volta, in ordine di prima occorrenza,
+con uno zero fra tratti. TALE avanza della larghezza riconosciuta e si
+ferma sulla testa della prima sequenza errata. Il ponte ricostruisce il
+testo ed esprime ogni errore in byte del file. Per un file ASCII le due viste
+coincidono con i byte d’ingresso e il comando usa direttamente la scansione.
+Il [passo Unicode](../compilatore/unicode.tale) sceglie mappa, classe, testa
+e allineamento. Riceve 17 parole per scalare e ne restituisce nove.
+
+I passi sul [nastro](catena.md#come-si-controlla-un-nastro) si compilano
+con `./talec compilatore/utf8.tale --nastro -o build/utf8` dopo avere creato
+la cartella di destinazione. Ogni funzione pubblica restituisce la prossima
+lettura e la scrittura da eseguire. Il comando prepara in parallelo i nuclei
+necessari e prima di usarli verifica i contratti, rilegge l’immagine ARM64
+e firma ogni eseguibile. Ogni canale dura quanto la compilazione.
+
+1. [Espandi](../compilatore/espandi.tale) segue i rimandi canonici e
+   conserva l’indice in byte della prima posizione originale. L’uscita di
+   un blocco può continuare nel gruppo canonico del successivo.
+2. [Ordina](../compilatore/ordina.tale) concatena le liste dei segni per
+   classe crescente. L’ordine di arrivo decide a parità di classe.
+3. [Componi](../compilatore/componi.tale) visita la lista ordinata e cerca
+   le coppie della banca dati in un albero binario. Quando la coppia è libera
+   riscrive la base e lascia intatta la classe dell’ultimo segno separato.
+
+Il [ponte](../tale/unicode.py) fornisce i dati Unicode e le celle di lavoro.
+Se le chiavi indicano che i dati sono già decomposti o già ordinati, evita
+il passaggio corrispondente. Una sequenza di sole basi senza coppie entranti
+e con scomposizione vuota o direttamente invertibile è già in forma canonica.
+Il compilatore verifica questo caso con il campo `stabile`. Le immagini
+aggiuntive si costruiscono alla prima necessità. Se il tratto è una base
+atomica seguita da una seconda foglia e la tabella propone una fusione,
+`unicode` decide in un passo e conserva la larghezza originale. Il
+[confronto col ciclo completo](verifica.md#quando-basta-un-passo-per-due-scalari)
+comprende le posizioni in byte.
+Le [misure fino alla firma](prestazioni.md#quanto-costa-il-ciclo-nfc-fino-alla-firma)
+includono il costo di preparazione.
+
+Il testo NFC serve per leggere i nomi e le direttive `usa`. La vista ha
+la lunghezza del file originale, con una testa per scalare NFC. Per esempio
+U+0F43 si espande in U+0F42 e U+0FB7. Il confine fra i due può cadere
+all'interno della codifica originale. Il lettore recupera il nome nel testo
+composto usando la posizione fornita dal nucleo e il numero di teste
+nell'intervallo. L'impronta di compilazione conserva i byte ricevuti.
+
+### In quale punto inizia la diagnosi?
+
+Il compilatore invia gli intervalli e le [coordinate](lingua.md#risposta-con-coordinate)
+nella stessa richiesta. Le celle aggiuntive si riferiscono ai byte del documento
+originale. TALE avanza anche negli spazi e nei commenti. Il [lettore moderno](../tale/modello.py)
+usa i contatori del nucleo per il testo, i vincoli di riga dei legami e le
+diagnosi. Anche il [lettore delle direttive](../tale/moduli.py) riceve questi
+dati. Escludere la riga di `usa` dal corpo conserva la posizione delle firme
+e permette di riaprire lo stesso documento. Ciascun modulo riparte da (1, 1).
+
+Python decodifica l’UTF-8, consulta la banca dati Unicode, conserva gli
+intervalli e avvia il primo lettore. Il lettore storico ricostruisce le colonne secondo la
+sua grammatica. Le [prove pubbliche](../prove/test_coordinate.py) confrontano
+la diagnosi per un nome scritto con l’accento composto o separato. La [prova
+del passo](verifica.md#come-si-contano-righe-e-colonne) opera sulla vista ricevuta.
+
+### Chi decide se una barra apre un commento?
+
+La [funzione separa](../compilatore/separa.tale) classifica il primo byte.
+La [scansione di avvio](../compilatore/avvio.tale) consuma le spaziature e
+riconosce l'eventuale secondo byte del confronto. Dopo una barra ammette
+solo un'altra barra, poi tutti i byte fino a LF escluso o alla fine del file.
+Il lettore moderno riceve le [unità ordinate](lingua.md#risposta-per-intervalli)
+e le usa anche per le direttive `usa`. Non cerca una seconda volta spazi,
+commenti o confronti con un'espressione regolare. Il [confronto con il primo
+avvio](../prove/test_separazione.py) esige gli stessi testi, le stesse
+posizioni e la stessa diagnosi per un segno incompleto. La grammatica
+storica conserva il commento con `;` nel lettore Python.
+
+### Chi riconosce le parole chiave?
+
+In [avvio](../compilatore/avvio.tale) il blocco `parole` dichiara le 47 grafie
+della grammatica moderna. Ogni byte ammesso da `accetta` aggiorna anche lo
+stato del dizionario. Al separatore TALE restituisce il codice della grafia
+completa e la posizione iniziale. Il [lettore](../tale/modello.py) riusa la
+grafia canonica anche nelle righe Unicode e [legge `usa`](../tale/moduli.py)
+dalla stessa risposta del corpo. La corrispondenza tra prefisso consumato e
+stato ha una [prova per induzione](verifica.md#quando-il-codice-identifica-esattamente-la-parola).
+
+Il primo avvio legge il dizionario con il lessico Python e controlla che
+corrisponda al vocabolario della grammatica. Il lettore moderno distingue
+le 21 riservate dalle 26 parole di contesto. Per esempio `struttura` introduce
+un tipo e `vero` può essere il nome di un parametro. Il lettore storico
+converte il testo in minuscolo e usa il proprio dizionario. Le [prove
+differenziali](../prove/test_parole_chiave.py) confrontano alberi e diagnosi
+nelle due grammatiche, compresi suffissi e cambi di maiuscole.
 
 Il [canale](../tale/comando.py) raggruppa le letture in una richiesta.
-Il nucleo [emette un intervallo](../tale/lotto_nativo.py) quando riconosce
-un nome o una costante. Spazi e separatori lasciano fermo il puntatore di
+Il nucleo [emette un intervallo](../tale/lotto_nativo.py) per ogni nome libero
+o costante e un codice con base per ogni parola del dizionario. Spazi e separatori lasciano fermo il puntatore di
 scrittura. L’inizio e l’ultimo byte consumato occupano due campi di 16 bit.
 Così `leggi.identificatore(inizio)` restituisce `(base, fine)`, con la fine
 esclusa, anche sul byte 65 535. Il lettore usa le origini degli intervalli
@@ -95,8 +196,100 @@ una lettura interna. Con `-9223372036854775808` una richiesta che salta il
 meno deve segnalare il superamento del limite positivo.
 
 Lo [stesso nucleo](../prove/test_avvio.py) rilegge i propri moduli e ricostruisce
-albero, obblighi e immagine prima della firma. Le [misure](prestazioni.md#quanto-si-guadagna-inviando-solo-gli-intervalli)
+albero, obblighi e immagine prima della firma. Le [misure](prestazioni.md#quanto-costa-calcolare-le-coordinate-in-tale)
 confrontano anche i byte degli eseguibili firmati sui programmi di prova.
+
+### Come si raggruppano le espressioni?
+
+Durante la compilazione nativa su macOS arm64 il [compilatore](../tale/comando.py) invia a
+[precedenza](../compilatore/precedenza.tale) un unico lotto con tutti gli
+operatori infissi della grammatica moderna. Per ciascun operatore invia
+i primi due valori scalari Unicode della grafia, con zero al posto del
+secondo se manca. Per esempio, `<` produce la coppia `60 0` e `<=` produce
+`60 61`. Per `implica` bastano i codici di `im` perché il [lettore Python](../tale/modello.py)
+cerca nella tabella la parola intera. Il nome `importo` resta quindi un
+identificatore.
+
+Il compilatore prepara questo lotto in parallelo con il lettore di avvio.
+Il canale del lotto si apre dopo il riscontro e la firma di `precedenza`
+e si chiude appena riceve la tabella. Prima di leggere il sorgente
+il compilatore attende che siano pronti anche i nuclei di lettura.
+
+TALE restituisce due interi per operatore. Il primo è la precedenza,
+il secondo è il livello minimo ammesso nell’operando destro. Una coppia
+di codici sconosciuta dà `-1 -1`. A `implica` spetta il livello 0, a `o` 1,
+a `e` 2, ai confronti 3, a `+` e `-` 4 e a `*` 5. Per esempio,
+`2 + 3 * 4` vale 14 perché il prodotto si calcola prima della somma.
+Per un operatore associativo a sinistra di livello `n` il minimo a destra è `n + 1`. Perciò in
+`8 - 3 - 1` il secondo meno resta fuori dall’operando destro e il risultato
+è 4. Per `implica` TALE restituisce `0 0`. Il lettore ammette a destra
+un’altra implicazione e legge `A implica B implica C` come `A implica (B implica C)`.
+
+Prima di usare la tabella, Python confronta entrambi i valori di ogni operatore
+con quelli del primo avvio. Una sola differenza interrompe la compilazione.
+Il lettore usa la precedenza per decidere se consumare l’operatore e il
+secondo valore per leggere l’espressione alla sua destra.
+Il primo avvio e la grammatica storica usano ancora le
+rispettive tabelle Python.
+
+Su macOS arm64 la [prova di rilettura](../prove/test_avvio.py) usa la tabella
+prodotta da TALE per leggere di nuovo `precedenza.tale`. Confronta l’albero,
+gli obblighi di prova e i byte dell’immagine a lotti prima della firma con
+quelli del primo avvio. Il confronto riguarda questo nucleo del compilatore.
+
+Per confrontare `<`, `<=`, `implica` e `!` da solo, esegui
+
+```sh
+printf '60 0\n60 61\n105 109\n33 0\n' | ./talec compilatore/precedenza.tale
+```
+
+Le prime due righe danno `3 4`, la terza `0 0`. L’ultima dà `-1 -1` perché `!` richiede un
+secondo carattere per formare `!=`.
+
+### Chi costruisce i nodi degli operatori?
+
+Su macOS arm64, per ogni operatore esplicito di un’espressione moderna,
+il lettore nativo consulta [nodi](../compilatore/nodi.tale). A questo punto
+ha già letto gli operandi. Invia quattro interi. `primo` e `secondo` codificano
+la grafia come per [precedenza](#come-si-raggruppano-le-espressioni), con
+`110 111` per l’inizio di `non`. `sinistro` e `destro` sono indici positivi
+dei figli. Per un prefisso l’unico operando occupa `sinistro` e `destro` vale
+zero. Il segno di una costante appartiene alla lettura del numero.
+
+La risposta comprende due terne `(codice, sinistro, destro)` in ordine
+di costruzione, dai figli al padre. Gli operatori di un solo carattere
+usano il suo codice Unicode, salvo il meno unario. La tabella raccoglie
+questo caso e gli operatori con più caratteri che producono un solo nodo.
+
+| Operatore | Codice del nodo |
+| --- | ---: |
+| `==` | 61 |
+| `!=` | 33 |
+| `<=` | 316 |
+| `>=` | 318 |
+| `-` unario | 126 |
+| `non` | 110 |
+
+Di norma la seconda terna contiene tre zeri. Per `A implica B` con figli
+1 e 2, TALE produce `110 1 0 111 -1 2`. La prima terna costruisce `non A`.
+Nella seconda, −1 indica il nodo appena costruito, che diventa il figlio
+sinistro di `o`. Si ottiene così `(non A) o B`. Una grafia sconosciuta o un
+numero errato di operandi produce sei zeri.
+
+```sh
+printf '105 109 1 2\n110 111 1 0\n110 111 1 2\n' | ./talec compilatore/nodi.tale
+```
+
+La seconda riga restituisce `110 1 0 0 0 0`. La terza rifiuta il secondo
+operando di `non` con sei zeri.
+
+Il lettore confronta la risposta con quella del primo avvio prima di
+costruire i nodi. Una differenza ferma la compilazione. Python conserva
+la posizione dell’operatore e applica i limiti dell’espressione. Gestisce
+anche la memoria dell’albero, la lettura degli atomi e i nodi impliciti.
+La [prova di rilettura](../prove/test_avvio.py) usa il nucleo nativo per
+leggere di nuovo `nodi.tale`. Confronta l’albero, gli obblighi di prova
+e i byte dell’immagine a lotti prima della firma con quelli del primo avvio.
 
 ### Dove si decide il limite a 64 bit?
 
@@ -112,7 +305,7 @@ Su ARM64 x25 punta al documento, x20 conserva la base assoluta, x23 la
 lunghezza, x27 il primo byte, x24 la direzione, x26 l’indice, x19 il
 prefisso e x21 il byte corrente. Il risultato passa in x0 e lo stato da
 x21 a x1. x28 conserva il ritorno della chiamata scalare. La pila riserva
-32 byte di controllo, 64 KiB di sorgente e fino a 1 MiB per i risultati con
+32 byte di controllo e 64 KiB di sorgente. Con le coordinate riserva 1 280 KiB per i risultati, altrimenti 1 MiB, con
 16 byte di spazio allineato per il conteggio. Dopo il caricamento x22
 punta alla prima posizione libera della risposta. Con una richiesta
 singola resta zero. Per il blocco x2 contiene prima il marcatore decimale
@@ -181,12 +374,18 @@ printf '45\n48\n65\n' | ./talec esempi/cifre.tale --lotto -
 Le righe contengono −2, 0 e −1. Ogni ingresso ricomincia da capo.
 Nella [vista del sorgente](../prove/test_vista_decimale.py) `-0012)` letto
 a partire da zero restituisce −12 e 5. La parentesi occupa il byte 5.
-Il nucleo restituisce anche gli [intervalli degli identificatori](../prove/test_identificatori.py).
-Il prossimo passo è riconoscere spazi, commenti e operatori in TALE.
+Il nucleo restituisce anche gli [intervalli degli identificatori](../prove/test_identificatori.py)
+e il [codice delle parole complete](#chi-riconosce-le-parole-chiave).
+TALE riconosce [spazi, commenti e operatori](#chi-decide-se-una-barra-apre-un-commento).
+Il nucleo calcola anche le [coordinate](#in-quale-punto-inizia-la-diagnosi).
+Il [passo Unicode](#chi-prepara-il-testo-nfc) ricompone i nomi. TALE assegna
+la [precedenza e il livello minimo a destra](#come-si-raggruppano-le-espressioni)
+agli operatori infissi moderni e determina i [nodi degli operatori espliciti](#chi-costruisce-i-nodi-degli-operatori).
+Restano da trasferire gli atomi, i nodi impliciti e la memoria dell’albero.
 
 | Capacità da aggiungere | Parte del compilatore da scrivere in TALE | Confronto che decide il passaggio |
 | --- | --- | --- |
-| Viste di intervalli e prestiti | Commenti, operatori e posizioni di riga | Valore e primo byte non consumato, compresi zeri iniziali e ingressi troncati |
+| Viste di intervalli e prestiti | Lettura di una vista senza copiare il corpo | Valore e primo byte non consumato, compresi zeri iniziali e ingressi troncati |
 | Alternative tipate, strutture, unioni e collezioni | Lettore di espressioni e risoluzione dei nomi | Stesso albero tipato secondo una rappresentazione documentata, con diagnosi nel punto corretto |
 | Dipendenze fra moduli su più livelli, ricorsione giustificata e libreria fondamentale | Generazione degli obblighi e controllo delle derivazioni | Stesso enunciato con le stesse ipotesi, rifiuto di una prova riferita a un’altra dichiarazione |
 | Blocchi, salti, disposizioni di memoria e scrittura di byte | Generatore e lettore indipendente dell’immagine nativa | Semantica preservata, codice alterato respinto, esecuzione osservata su macOS |

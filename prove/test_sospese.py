@@ -121,12 +121,18 @@ pubblica funzione distanza(n: Intero) restituisce Intero
 
     def test_profili_distinti(self):
         for prima, dopo, causa in [
-            ("n - 2", "n - 0", "positivo costante"),
-            ("n - 2", "n - n", "positivo costante"),
-            (PASSO, PASSO + " + fibonacci(n - 3)", "al massimo due"),
             (PASSO, "1 + se n == 2 { 0 } altrimenti { fibonacci(n - 1) }", "intero passo"),
-            ("se n <= 1", "se fibonacci(n - 1) == 1", "guardia|al massimo due"),
-            ("diminuisce { n }", "diminuisce { n + 1 }", "diminuisce"),
         ]:
             with self.subTest(dopo=dopo), self.assertRaisesRegex(Errore, causa):
                 leggi(FIBONACCI.replace(prima, dopo))
+
+    def test_la_guardia_deve_rispettare_il_dominio_anche_a_zero(self):
+        with self.assertRaisesRegex(ErroreProva, "Precondizione"):
+            dimostra(leggi(FIBONACCI.replace("se n <= 1", "se fibonacci(n - 1) == 1")))
+
+    def test_la_prova_decide_se_il_figlio_scende(self):
+        for prima, dopo in [("n - 2", "n - n"), ("diminuisce { n }", "diminuisce { n + 1 }")]:
+            with self.subTest(dopo=dopo):
+                dimostra(leggi(FIBONACCI.replace(prima, dopo)))
+        with self.assertRaisesRegex(ErroreProva, "non decrescente"):
+            dimostra(leggi(FIBONACCI.replace("n - 2", "n - 0")))

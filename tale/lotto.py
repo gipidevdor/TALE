@@ -30,7 +30,7 @@ def leggi_lotto(flusso, quanti, *, aggregati=False, uscite=1, limite=_LIMITE):
     if not (1 <= quanti <= 256 and 1 <= uscite <= 128):
         raise ValueError("Dimensioni del lotto fuori dai limiti della firma.")
     # Gli eseguibili scalari e le unità vettoriali ricevono sempre coppie.
-    colonne = quanti if aggregati else 2
+    colonne = quanti if aggregati else max(2, quanti)
     riga_binaria = struct.Struct(f"<{colonne}q")
     ampiezza = max(256, quanti * 22)
     massimo = min(_LIMITE, limite, LIMITE_BYTE // (8 * max(colonne, uscite)))
@@ -139,7 +139,7 @@ def _composti(cpu, lotti, ingressi, uscite):
 
 def esegui_lotto(programma, dati, immagine, pubblica, successivi=()):
     """Verifica il dominio nativo per tutto il lotto prima di inviarlo altrove."""
-    ingressi = len(programma.parametri) if programma.aggregati else 2
+    ingressi = len(programma.parametri) if programma.aggregati else max(2, len(programma.parametri))
     uscite = 1 + len(programma.componenti)
     righe, resto = divmod(len(dati), 8 * ingressi)
     if resto:
@@ -161,12 +161,16 @@ def esegui_lotto(programma, dati, immagine, pubblica, successivi=()):
             # processo termina prima di passare alla riga successiva.
             risultati = bytearray()
             for indice, lotto in enumerate((dati, *successivi), 1):
-                for riga, (n, _) in enumerate(struct.iter_unpack("<qq", lotto), 1):
-                    esito = subprocess.run([cpu, str(n)], capture_output=True, timeout=30)
+                for riga, valori in enumerate(struct.iter_unpack(f"<{ingressi}q", lotto), 1):
+                    argomenti = map(str, valori[:len(programma.parametri)])
+                    esito = subprocess.run([cpu, *argomenti], capture_output=True, timeout=30)
                     if esito.returncode:
                         motivo = esito.stderr.decode().strip() or "Richiamo rifiutato."
                         raise ValueError(f"Lotto {indice}, riga {riga}: {motivo}")
-                    risultati.extend(struct.pack("<q", int(esito.stdout)))
+                    parole = tuple(map(int, esito.stdout.split()))
+                    if len(parole) != uscite:
+                        raise ValueError(f"Lotto {indice}, riga {riga}: risultato ricorsivo incompleto.")
+                    risultati.extend(struct.pack(f"<{uscite}q", *parole))
             return bytes(risultati), ["CPU ARM64 · pila privata per le chiamate sospese."]
         if programma.aggregati:
             return _composti(cpu, (dati, *successivi), ingressi, uscite)

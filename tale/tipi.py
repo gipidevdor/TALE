@@ -3,7 +3,7 @@
 
 from dataclasses import dataclass
 
-from .modello import _Parola, _RISERVATE, _errore
+from .modello import _Parola, _RISERVATE, _errore, _PAROLE_INGRESSO
 
 
 @dataclass(frozen=True)
@@ -75,7 +75,10 @@ class _Lettore:
 
     def nome(self):
         testo = self.attuale.testo
-        if not testo.isidentifier() or testo in _RISERVATE or testo in ("struttura", "variante"):
+        riservata = self.attuale.riservata
+        if riservata is None:
+            riservata = testo in _RISERVATE
+        if not testo.isidentifier() or riservata or testo in ("struttura", "variante"):
             _errore(self.attuale, "qui serve un nome libero.")
         return self.avanza()
 
@@ -94,7 +97,7 @@ class _Lettore:
             self.esigi("]")
         return tuple(nomi)
 
-    def membri(self, variante=False):
+    def membri(self, variante=False, *, limite=128):
         membri = {}
         while True:
             nome = self.nome()
@@ -108,8 +111,8 @@ class _Lettore:
             else:
                 self.esigi(":")
                 dato = tipo(self)
-            if len(membri) >= 128:
-                _errore(nome, "la dichiarazione supera il limite di 128 componenti.")
+            if len(membri) >= limite:
+                _errore(nome, f"la dichiarazione supera il limite di {limite} componenti.")
             membri[nome.testo] = dato
             if not self.accetta(","):
                 return tuple(membri.items())
@@ -139,9 +142,7 @@ class _Lettore:
 
     def funzione(self, pubblica, nome, generico):
         self.esigi("(")
-        parametri = self.membri()
-        if len(parametri) > 2:
-            _errore(nome, "una funzione può ricevere al massimo due parametri.")
+        parametri = self.membri(limite=_PAROLE_INGRESSO)
         self.esigi(")")
         self.esigi("restituisce")
         ritorno = tipo(self)

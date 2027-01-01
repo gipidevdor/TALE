@@ -25,10 +25,10 @@ class ContrattoNome(unittest.TestCase):
         with self.assertRaisesRegex(ErroreProva, "Garanzia violata"):
             dimostra(leggi(errato))
 
-    def test_una_vista_vuota_non_puo_diventare_un_nome(self):
+    def test_il_nome_di_un_byte_ha_base_e_fine_distinte(self):
         fonte = RADICE / "compilatore/avvio.tale"
         dati = fonte.read_bytes()
-        for prima, dopo in ((b"se indice == base { 2 }", b"se indice == base { 3 }"),
+        for prima, dopo in ((b"se indice == base { 2 }", b"se indice == base + 1 { 2 }"),
                             (b"direzione == 0 { base }\n        altrimenti se direzione",
                              b"direzione == 0 { indice }\n        altrimenti se direzione")):
             with self.subTest(prima=prima):
@@ -152,14 +152,15 @@ pubblica funzione prova(unita\u0300: Intero) restituisce Intero
             @contextmanager
             def osserva(dati):
                 with apri(dati) as leggi:
-                    originale = leggi.identificatore
+                    originale = leggi.unita
 
-                    def registra(inizio):
-                        intervallo = originale(inizio)
-                        richieste.append((dati, intervallo))
-                        return intervallo
+                    def registra():
+                        unita = originale()
+                        richieste.extend((dati, (inizio, fine)) for inizio, (fine, _) in unita.items())
+                        return unita
 
-                    leggi.identificatore = registra
+                    leggi.unita = registra
+                    leggi.apertura = registra
                     yield leggi
 
             scansiona.sorgente = osserva

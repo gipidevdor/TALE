@@ -36,7 +36,8 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
    le prove di `compilatore/avvio.tale` come `prove/test_flusso.py`.
    Per esempio, da `tale/registri.py` raggiungi anche `prove/test_chiamate_native.py`
    attraverso il riscontro e il generatore. Per i processi esterni usa la
-   tabella di `AGENTS.md`. Per isolare un solo caso usa
+   tabella di `AGENTS.md`. Il selettore riconosce anche le stringhe `talec`
+   e `./talec` come dipendenze di `tale/comando.py`. Per isolare un solo caso usa
    `python3 -B -m unittest discover -s prove -p 'test_dimostrazioni.py' -k garanzia_condizionata -v`.
    Verifica che il caso sia stato eseguito e abbia osservato la causa prevista.
    Togli il filtro dopo la correzione. Per la consegna applica tutti
@@ -52,6 +53,51 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   `python3 -B -m unittest -v prove.test_induzione_alberi prove.test_alberi_nativi prove.test_memoria_alberi prove.test_riscontro_alberi`.
   Prova entrambi i versi di sbilanciamento a 10 001 livelli, la discesa
   sui due figli e il rifiuto di un ingresso troncato.
+- Per strutture e varianti nelle chiamate ricorsive esegui
+  `python3 -B -m unittest -v prove.test_ricorsione_composta prove.test_induzione_composti prove.test_riscontro_ricorsivi_composti`.
+  Confronta interprete e binario di consegna a 0, 1 e 2 passi. La scrittura
+  dell’indice nel caso base deve conservare il codice ancora da leggere.
+  Una misura invariata in un solo verso o la copia di un campo sopra i
+  parametri del padre deve bloccare la firma.
+- Per più risultati composti nello stesso passo aggiungi `prove.test_fratelli_nativi`.
+  Confronta `turni(7)` nei due percorsi e attendi `7 49`. Altera soltanto
+  il terzo richiamo e verifica che abbia un obbligo di discesa proprio.
+  Una parola del secondo figlio sopra il primo deve bloccare la firma.
+  Riutilizzare due campi dello stesso legame deve conservare una sola visita.
+- Per guardie o argomenti che leggono un esito ricorsivo esegui
+  `python3 -B -m unittest -v prove.test_induzione_percorsi prove.test_fratelli_condizionali_nativi prove.test_riscontro_percorsi prove.test_ricorsione_composta`.
+  Confronta gradini a 0, 1, 2 e 7. A 1 salta la seconda visita e anche il
+  calcolo del suo argomento. Il salto invertito, la lettura di un campo
+  futuro e il calcolo anticipato di una somma fuori limite devono bloccare la firma.
+- Per richiami nella guardia o nel caso base esegui
+  `python3 -B -m unittest -v prove.test_induzione_guardie`.
+  Un piano che salta una visita con risultato zero deve essere respinto.
+  Con `prove.test_ricorsione` controlla che `azzera` in coda accetti ancora
+  il minimo intero con misura matematica 2⁶³.
+  Per cornici estese controlla `prove.test_ricorsione_composta`,
+  `prove.test_cornici_grandi_native` e `prove.test_riscontro_cornici_grandi`.
+  Altera il passo di 4096 byte e la lettura oltre la parola 4095.
+  Il lettore deve respingere entrambe le immagini prima della firma.
+- Per firme di lunghezze diverse esegui
+  `python3 -B -m unittest -v prove.test_firme_miste prove.test_induzione_firme prove.test_firme_native prove.test_riscontro_firme`.
+  Dimostra la discesa nei due versi. Controlla che la fase selezioni la firma
+  del padre e che la cornice basti alla massima somma locale di parametri e
+  figli. Una lettura alterata deve impedire la firma e un lotto errato deve
+  essere rifiutato per intero.
+- Per tre o quattro interi e misure calcolate esegui
+  `python3 -B -m unittest -v prove.test_misure prove.test_induzione_misure prove.test_riscontro_misure prove.test_ingresso_nativo`.
+  Confronta la riserva di segmento su 999998 e 1000000 con quella su 0 e 2.
+  Un limite calcolato sul primo dato e la perdita del quarto dato fra fratelli
+  devono impedire la firma.
+- Per una funzione pubblica che delega il calcolo ricorsivo esegui
+  `python3 -B -m unittest -v prove.test_induzione_ingresso prove.test_ingresso_nativo prove.test_riscontro_ingresso prove.test_argomenti_ricorsivi prove.test_gruppi`.
+  Un ingresso fuori dal dominio della privata deve dare un controesempio.
+  A parità di precondizione confronta i byte con la versione diretta.
+- Per la ricorsione reciproca o più di due chiamate per passo esegui
+  `python3 -B -m unittest -v prove.test_gruppi prove.test_induzione_gruppi prove.test_gruppi_nativi prove.test_riscontro_gruppi`.
+  Confronta le destinazioni a parità di argomento, il terzo risultato e il
+  passaggio da tre a quattro chiamate che porta la cornice da 32 a 48 byte.
+  Una garanzia privata falsa o una fase alterata deve impedire la firma.
 - Per le chiamate fuori coda esegui
   `python3 -B -m unittest -v prove.test_ricorsione_espressioni prove.test_accumula prove.test_accumulazione_nativa prove.test_sospese prove.test_sospese_native prove.test_riscontro_sospese`.
   Controlla il caso n = 1 di Fibonacci e il rifiuto prima della firma
@@ -79,6 +125,23 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   il risultato errato. Usa l'esperimento sulla funzione a gradini in `docs/sviluppo.md`.
   Distingui sempre controesempio, dominio vuoto, esito inconcluso ed errore
   dello strumento. Una prova inconclusa blocca la firma.
+- Se cambia la durata di una sessione Z3, esegui
+  `python3 -B -m unittest -v prove.test_dimostrazioni prove.test_precedenza`.
+  Confronta gli obblighi di `quadrato` e `precedenza` a processi separati e
+  nella sessione. Una risposta `unknown` sull’ultima garanzia deve impedire
+  la firma anche dopo un testimone valido.
+- Se cambia un operatore infisso, esegui
+  `python3 -B -m unittest -v prove.test_precedenza prove.test_ripeti`.
+  Controlla che il lotto di `compilatore/precedenza.tale` coincida con il primo
+  avvio su entrambe le parole. Altera solo il minimo destro di `implica`
+  da 0 a 1: la prova deve rifiutare la garanzia e il lettore deve respingere
+  il lotto alterato. Verifica anche che `10 - 3 - 2` valga 5.
+- Se cambia la costruzione dei nodi degli operatori, esegui
+  `python3 -B -m unittest -v prove.test_nodi prove.test_avvio`.
+  Con `105 109 1 2` attendi `110 1 0 111 -1 2`. Sostituire −1 con 1 deve
+  produrre un controesempio nel sorgente e fermare il lettore nel lotto.
+  Confronta albero, obblighi e immagine di `nodi.tale` prima della firma
+  dopo la rilettura con il nucleo nativo.
 - Se una scansione cambia, verifica `./talec compilatore/avvio.tale --scansione --piano`.
   Il piano deve comprendere la scansione dei byte. Esegui
   `python3 -B -m unittest -v prove.test_invariante prove.test_riscontro_scansione prove.test_vista_decimale prove.test_identificatori`.
@@ -87,11 +150,49 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   `python3 -B -m unittest -v prove.test_intervalli` controlla la risposta
   vuota e i quattro byte del nome sul limite di 65 536 byte. Un separatore
   senza intervallo deve permettere la ripresa puntuale nella stessa vista.
+  Con `parole` esegui `python3 -B -m unittest -v prove.test_parole_chiave`.
+  Controlla il codice di `se`, l’intervallo libero di `se_2` e la parola
+  sull’ultimo byte. Il riscontro deve rifiutare anche un arco in più.
+  Per i separatori esegui `python3 -B -m unittest -v prove.test_separazione`.
+  La seconda barra di `//` apre il commento, una barra sola deve apparire
+  nella diagnosi. Dopo LF controlla che `>=` arrivi in un solo intervallo.
+  Per la vista Unicode esegui `./talec compilatore/unicode.tale --verifica`,
+  `python3 -B strumenti/coppie_unicode.py --verifica` e
+  `python3 -B -m unittest -v prove.test_unicode`. Con U+0F43 seguito da `+7`
+  verifica la diagnosi sul secondo scalare NFC in colonna 2. Nel corpo di
+  `unicode` cambia `memoria.ultima < dato.classe` in `memoria.ultima <= dato.classe`.
+  La garanzia deve respingere la composizione fra segni di classe uguale.
+  Per la decodifica e i nastri NFC esegui
+  `python3 -B -m unittest -v prove.test_utf8 prove.test_ciclo_nfc prove.test_trasformazioni_nastro prove.test_riscontro_nastro`.
+  La sequenza E2 82 in un modulo privato deve indicare il primo byte errato.
+  Per il riuso dei tratti e dei processi di prova esegui
+  `python3 -B -m unittest -v prove.test_equivalenza_unicode prove.test_dimostrazioni`.
+  Un tratto ripetuto va decodificato una volta e la sequenza troncata che
+  segue deve indicare il byte originale. Controlla che il piano di ogni nucleo
+  coincida fra avvii distinti e contesti azzerati. Dopo `(assert false)` e
+  una risposta `unsat`, la domanda vuota nel nuovo contesto deve dare `sat`.
+  Con `./talec compilatore/utf8.tale --nastro --piano` ripeti la prova su
+  indirizzi e contatore. Un salto oltre il controllo della cella ferma la firma.
+  Con `coordinate` esegui `python3 -B -m unittest -v prove.test_coordinate`.
+  La prima cifra dopo il segno ha una posizione propria. La forma composta
+  e la decomposta devono dare la stessa diagnosi. Alla fine di 65 536 LF
+  attendi riga 65 537 e colonna 1. In una copia di `avvio.tale` sostituisci
+  `byte >= 128` con `byte > 128` nel campo `colonna`. La prova del passo
+  deve respingere il conteggio di un byte di continuazione.
   Verifica `./talec compilatore/carattere.tale --verifica`. In una copia
   privata sostituisci nel corpo `distanza > 0` con `distanza >= 0`.
   La garanzia deve respingere il trattino basso in testa.
   La guardia che legge anche all’indice finale deve fallire nella prova,
   il salto che scavalca il controllo deve fallire nel riscontro.
+- Per la portata ARM64 esegui
+  `python3 -B -m unittest -v prove.test_salti_estesi prove.test_riscontro_salti_estesi`.
+  La seconda parola usa il proprio PC. Un ingresso laterale alla coppia
+  e la perdita di una destinazione durante l’estensione devono fermare la firma.
+- Per il ciclo di modifica con `--continuo` esegui
+  `python3 -B -m unittest -v prove.test_tale prove.test_dimostrazioni`.
+  Dopo una firma valida, rendi la misura costante. Il programma precedente
+  deve sopravvivere al rifiuto. Cambia la cornice e verifica la nuova domanda a Z3.
+
 - Se un salto resta nel codice ma cambia percorso, esegui
   `python3 -B -m unittest -v prove.test_flusso`. Sposta la destinazione di una
   parola prima della composizione del file. Il riscontro deve bloccare la
@@ -100,7 +201,15 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
 - Per la sessione senza argomenti esegui
   `printf 'sia lato = 3\nlato * lato\n' | ./talec` e attendi 3 e 9.
   Per le frecce e Tab usa lo pseudoterminale di `prove/test_sessione.py`
-  e verifica il completamento anche dopo un operatore senza spazi.
+  con una cartella personale temporanea. Verifica il completamento dopo
+  un operatore senza spazi e richiama con ↑ lo stesso blocco dopo `:esci`
+  e Ctrl+D. Al riavvio i nomi restano da dichiarare.
+  Con `:carica esempi/area.tale` controlla `area(4)` e `quadrato(12)`:
+  devono dare 16 e 144. In `prove/test_sessione.py` una garanzia privata
+  falsa deve impedire di registrare anche il nome pubblico.
+  Con `:carica esempi/cammino.tale` controlla la delega alla privata:
+  `cammino(1,5,0,3)` e `avanza(1,5,3,0)` devono dare 12 anche dopo
+  il rifiuto di `cammino(6,5,0,3)`.
   Con un tubo verifica la risposta prima della fine dei dati
   e la conservazione dei nomi dopo un errore.
 - Se fallisce un lotto, ripeti gli stessi dati con
