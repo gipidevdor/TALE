@@ -178,6 +178,37 @@ aritmetica fra gli intervalli da sola lascia aperta la questione della
 [durata delle viste](viste.md). La prova della sicurezza della memoria
 deve giustificare ogni accesso anche se il valore scritto viene poi scartato.
 
+## Dalla regola al programma
+
+La proposta di [sistema assiomatico](https://github.com/gipidevdor/TALE/blob/main/docs/teoria.md)
+descrive il valore di una scelta. La proposta di [semantica operazionale](https://github.com/gipidevdor/TALE/blob/main/docs/semantica.md)
+descrive i passi che portano a quel valore. Le due descrizioni riguardano
+un nucleo di costanti, variabili, somme e scelte. Per tradurre la notazione
+matematica `s(q,u,v)` in TALE scrivi `se q { u } altrimenti { v }`.
+
+```tale
+pubblica funzione passo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
+{
+    se x <= 6 { x + 1 } altrimenti { 9223372036854775807 + 1 }
+}
+```
+
+Per `x = 6` la condizione vale `vero`. Il passo successivo seleziona
+`x + 1` e la somma dà 7. Il contratto rende irraggiungibile il secondo
+ramo per ogni ingresso ammesso. Sostituisci `<=` con `<` e l’ingresso 6
+rende osservabile il superamento dei 64 bit.
+
+```tale rifiuta: Superamento dei 64 bit nel calcolo del risultato
+pubblica funzione passo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
+{
+    se x < 6 { x + 1 } altrimenti { 9223372036854775807 + 1 }
+}
+```
+
+La prova di preservazione nelle proposte riguarda le macchine astratte.
+Per il programma tradotto su Apple Silicon il compilatore esegue i
+[controlli sul codice generato](verifica.md#distinguere-il-piano-di-macchina).
+
 ## Come ripetere i controlli
 
 Dalla radice del progetto, dopo aver preparato le dipendenze del manuale,
