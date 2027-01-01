@@ -223,6 +223,22 @@ Per verificare che sia avvenuta davvero una ricompilazione, modifica
 intenzionalmente il compilatore e osserva se la modifica si propaga alle
 generazioni interessate. Una copia preconfezionata fallirebbe questo controllo.
 
+### Come distinguere un punto fisso da una copia?
+
+**Criterio R1.** Scegli una costante usata nel testo di una diagnosi del
+compilatore e cambia una sola parola, mantenendo valido il sorgente. Fissa
+prima un file che raggiunge proprio quella diagnosi. Se compili con C₁ il
+sorgente modificato, il nuovo C₂ deve emettere la nuova parola sul file
+scelto. Ripeti il controllo con C₃. Ricompila anche il sorgente originario
+e ritrova la diagnosi precedente. Se modifichi soltanto un commento, il
+compilatore può generare gli stessi byte in entrambe le versioni.
+
+Questa prova si applica al compilatore completo. Nel percorso attuale
+[la variazione della guardia](#come-si-ricostruiscono-tre-generazioni-del-lettore)
+controlla una proprietà più circoscritta. Il verificatore deve fermarsi sulla
+garanzia falsa prima che il programma alterato possa diventare un nuovo
+strumento della generazione successiva.
+
 ## Tre garanzie da tenere separate
 
 **Autocompilazione.** C₁ legge e compila S. Se un programma Python continua

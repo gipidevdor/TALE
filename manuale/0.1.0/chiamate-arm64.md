@@ -126,6 +126,43 @@ La traduzione precedente occupava 11 istruzioni (44 byte), contando entrambi
 i rami. Il conteggio esclude lettura, precondizione e stampa. I tempi di
 esecuzione richiedono [misure separate](prestazioni.md).
 
+### Perché serve il confronto con segno?
+
+**Derivazione nel modello ARM64.** Indichiamo con $a,b$ i due valori con
+segno e con $d$ il rappresentante con segno della parola ottenuta sottraendo
+$b$ da $a$ modulo $2^{64}$. Chiamiamo $N$ il bit di segno di $d$, $Z$ il
+test $d=0$ e $V$ l’indicatore che la differenza matematica esce da
+$I_{64}$. Per `GT` il modello richiede $Z=0$ e $N=V$.
+
+Quando la differenza è rappresentabile, $V=0$ e la condizione richiede
+esattamente una differenza positiva. Se $a-b>2^{63}-1$, sottrarre $2^{64}$
+dà un numero strettamente negativo, quindi $N=V=1$ e $Z=0$. Se $a-b<-2^{63}$,
+aggiungere $2^{64}$ dà un numero strettamente positivo, quindi $N=0$ e $V=1$.
+I tre casi sono esaustivi. Infatti la differenza appartiene all’intervallo
+$[-(2^{64}-1),2^{64}-1]$. Di conseguenza `GT` vale esattamente quando $a>b$.
+
+Prova $a=2^{63}-1$ e $b=-1$. La differenza matematica vale $2^{63}$.
+Il segno della parola suggerirebbe di scegliere il secondo parametro.
+Il bit $V$ corregge la scelta e `massimo` restituisce il primo. L’operazione
+serve qui a fissare gli indicatori del confronto. Se scrivessi nel corpo
+TALE la sottrazione a 64 bit con gli stessi argomenti, avresti l’obbligo
+ulteriore di giustificare la rappresentabilità del suo risultato.
+
+**Riscontro sul Mac.** Dopo il [collaudo della compilazione](catena.md#chi-compila-il-primo-programma)
+mantieni aperta la stessa sessione di comandi e inverti l’ordine dei soli
+ingressi.
+
+```sh
+"$cartella/massimo" 9223372036854775807 -1
+"$cartella/massimo" -1 9223372036854775807
+```
+
+Su Darwin 27.3.0 arm64, revisione `75578de`, entrambe le chiamate hanno
+stampato `9223372036854775807`. Solo la prima differenza supera il massimo.
+Con l’ordine invertito la differenza è proprio $-2^{63}$ e $V=0$.
+
+### Quando si possono usare due valori già pronti?
+
 La scelta diretta è possibile quando il confronto usa due parametri e
 ognuna delle alternative restituisce un parametro. Per il solo valore
 logico del confronto basta `CSET`, che scrive 1 o 0.

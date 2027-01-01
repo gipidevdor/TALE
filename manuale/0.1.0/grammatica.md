@@ -9,8 +9,13 @@ produzione successiva o alla fine del riquadro. Scrivi alla lettera ciò
 che trovi fra virgolette. Per ogni nome senza virgolette cerca la regola
 corrispondente e applicala nel punto in cui hai incontrato il nome.
 
-Le produzioni descrivono la [specifica 0.1.0](specifica.md). I due tipi
-interi si distinguono già nella produzione `tipo_intero`.
+Le produzioni descrivono la [specifica 0.1.0](specifica.md). Per leggere
+il profilo eseguibile di `talec` sostituisci la produzione `tipo_intero`
+con la sola alternativa `"Intero"` e attribuiscile i limiti di `Intero64`.
+In una posizione che ammette nomi di tipi dichiarati il lettore dei
+composti può leggere `Intero64` come nome utente. La specifica lo riserva
+al tipo con segno. Per evitare un conflitto fra i due profili segui il
+[lessico](lessico.md).
 
 Scegli il punto di partenza in base al testo che stai leggendo. Usa
 `programma` per il file principale, `dipendenza` per un file importato con
@@ -89,6 +94,23 @@ prima una struttura o una variante. Da quel punto puoi alternare tipi e
 funzioni. Il lettore riconosce le firme generiche anche quando mancano
 dichiarazioni di tipo. In queste firme e nelle dichiarazioni di tipo
 scegli nomi diversi da `struttura` e `variante`.
+
+Per scegliere fra le produzioni rispetta queste condizioni di contesto.
+
+| Profilo di `talec` | Produzioni pertinenti | Controllo che distingue le forme |
+| --- | --- | --- |
+| Interi con eventuali intervalli | `funzione_scalare` | Il lettore riconosce `da` subito dopo la base intera nella firma. |
+| Strutture, varianti o generici | `dichiarazione_tipo` e `funzione_tipata` | Tutte le funzioni del modulo seguono la firma tipata. In `tipo` si ammettono nomi con argomenti di tipo. |
+| Memoria locale | `blocco_locale` e `funzione_con_vista` | Una risorsa `spazio` introduce gli accessi locali. Le parentesi quadre di una lettura contengono un indice intero. |
+| Trasformazione di sequenze | `mappa` e funzione scalare privata | La firma pubblica e gli elenchi hanno una o due posizioni corrispondenti. |
+
+Di conseguenza un file che alterna una struttura e una funzione con
+`x: Intero da 0 a 9` supera la lettura astratta di `programma`. Nel profilo
+dei composti `parametro` termina al tipo e il lettore si arresta su `da`.
+Per limitare il valore in quel profilo scrivi `x: Intero` e poi
+`richiede { 0 <= x e x <= 9 }`. Se il limite concerne l’uscita, serve
+una clausola `garantisce`. Il [controllo dei contratti](contratti.md)
+decide poi se la proprietà vale.
 
 Ogni [direttiva](funzioni.md) individua un file nella stessa cartella.
 Per esempio, con `usa massimo` il compilatore cerca il file `massimo.tale`.
@@ -216,6 +238,15 @@ costruzione   = nome [ tipi ] "{" dato { "," dato } "}"
 dato          = nome ":" espressione
 alternativa   = nome [ tipi ] "." nome [ "(" espressione ")" ]
 ```
+
+La lista `variabili` introduce nomi distinti e `tipi` fornisce altrettanti
+tipi nell’ordine della dichiarazione. La differenza fra un tipo e un valore
+si vede in `Coppia[T, U]`. Nella dichiarazione `T` e `U` legano due nomi
+locali. Nel tipo di un parametro gli stessi nomi devono essere già visibili.
+L’EBNF ammette `Coppia[Intero]` ma, se `Coppia` richiede due argomenti, la
+[formazione del tipo](tipi.md#formare-un-tipo-concreto) lo respinge. Il
+compilatore può leggere anche un terzo argomento prima di segnalare l’errore
+di arità. La produzione descrive le liste utilizzabili.
 
 Nella costruzione di una [struttura](tipi.md) scrivi ogni campo una volta.
 Una [variante](varianti.md) porta un dato solo se l’opzione lo dichiara.
@@ -451,3 +482,289 @@ Nella conversione trasforma `se A, garantisce che B.` in
 `garantisce { A implica B }`. Porta i passi `dimostra` fra le garanzie
 e il corpo. Racchiudi ogni ramo fra graffe e ricontrolla la grafia dei
 nomi, che nella forma corrente distingue le maiuscole.
+
+## Grammatica differenziale di R1
+
+**Proposta di revisione.** Prendi tutte le produzioni dei riquadri EBNF
+di questo capitolo nell’edizione 0.1.0. I nomi sono univoci nell’intero
+capitolo. Elimina le produzioni seguenti, poi sostituisci per nome le
+regole ridefinite qui sotto e aggiungi le nuove. Ogni altro nome conserva
+esattamente la produzione di partenza. I tre simboli iniziali sono
+`programma`, `dipendenza` e `storico`. Seleziona l’edizione e l’ingresso
+prima della lettura. Per `storico` conserva anche il lessico storico.
+
+```text
+funzione_scalare funzione_tipata ingresso uscita corpo
+funzione_con_vista parametro_locale condizione_vista corpo_locale uscita_vista
+chiamata_con_vista argomento_locale fonte_vista
+esame_variante uso_predicato semplice alternativa
+tipo_locale contratto nome_parametro caso
+```
+
+**Lessico R1.** Decodifica UTF-8, riconduci CRLF a LF, normalizza ogni
+identificatore in NFC e confrontalo distinguendo maiuscole e minuscole.
+Segnala entrambe le posizioni originali di due dichiarazioni coincidenti.
+Il commento `//` termina prima di LF. Aggiungi un LF virtuale alla riga
+finale incompleta. Consuma il fine riga nelle produzioni che lo richiedono,
+altrove trattalo come spazio. Alla [lista di base](lessico.md) aggiungi
+`Intero64`, `tipo`, `dove`, `estendi`, `restringi`, `confrontabile` e
+`additivo`. Se un vecchio programma usa una di queste parole come nome,
+rinomina la dichiarazione e tutte le sue occorrenze prima di tradurlo.
+Le parole contestuali valgono come terminali solo nella posizione prevista.
+Riserva `Vista` e `Sequenza` come nomi di tipi predefiniti.
+
+Leggi a ogni passo l’unità lessicale più lunga. Dunque `confrontabile2`
+forma un unico nome e `<=` è un solo confronto. Conserva il fine riga dopo una direttiva,
+una costante, un alias, un legame o una scrittura. Il commento finale può
+occupare il resto di quella riga. I fine riga successivi valgono come spazi.
+Nel programma moderno le cifre dei numerali sono ASCII. Per i nomi di R1
+usa una lettera Unicode di categoria Lu, Ll, Lt, Lm o Lo in testa e poi
+lettere delle stesse categorie, cifre ASCII o `_`. Verifica questa forma dopo
+la normalizzazione del candidato. Durante la scansione includi nel candidato
+anche i segni combinanti successivi alla prima lettera. Un segno rimasto
+isolato dopo NFC dà errore nella sua posizione originale.
+
+```text
+programma = { direttiva } { costante } { predicato } [ scansione ]
+            { dichiarazione } "pubblica" ( funzione | mappa ) { dichiarazione }
+dichiarazione = dichiarazione_tipo | funzione
+dichiarazione_tipo = alias | struttura | variante
+alias = "tipo" nome [ "(" parametro { "," parametro } ")" ] "=" tipo fine_riga
+funzione = "funzione" nome [ variabili ] "(" formale { "," formale } ")"
+           "restituisce" destinazione contratto_con_uscita blocco_locale
+formale = nome ":" destinazione
+destinazione = tipo | "Vista" [ "modificabile" ]
+uscita_locale = espressione | prestito
+blocco_locale = "{" { riga_locale } uscita_locale "}"
+variabili = "[" astratto [ "," astratto ] "]"
+astratto = nome [ ":" ( "confrontabile" | "additivo" ) ]
+tipo = base [ intervallo | "dove" nome "{" espressione "}" ]
+base = tipo_intero | "Logico" | nome [ tipi | "(" indice { "," indice } ")" ]
+estremo = numero_con_segno | nome
+```
+
+La produzione `dipendenza` eredita la nuova `funzione`. Per ogni firma
+ordinaria senza intervallo di ritorno, dopo l’espansione degli alias,
+esigi almeno una garanzia esplicita. Un intervallo genera la sua garanzia.
+Un raffinamento `dove` si controlla sempre e da solo richiede ancora una
+garanzia esplicita. Le private con viste possono omettere le clausole,
+ammettono solo requisiti e garanzie e usano basi intere eventualmente
+raffinate accanto alle viste. La [regola delle sequenze](#sequenze)
+mantiene il contratto sulla privata. Riconosci `mappa` dal primo parametro
+`Sequenza di`. La scansione conserva tutte le sue fasi e richiede
+l’interfaccia numerica descritta [sopra](#scansione-di-byte).
+Una modalità di esecuzione su nastro si seleziona fuori dal sorgente
+e si controlla contro la firma della scansione.
+
+`Vista modificabile` richiede una vista con facoltà di scrittura. Il
+risultato di tipo vista è ammesso solo nella privata che riceve almeno una
+vista. In un corpo con ritorno scalare esigi un’espressione conclusiva
+del tipo dichiarato. Con ritorno in prestito ammetti il nome di una vista,
+una chiamata che la restituisce oppure un prestito diretto. Per esempio
+`{ osserva dati[1, 3] }` richiede `dati` nel contesto e il controllo della
+[durata](viste.md#restituire-una-porzione) del risultato.
+
+```text
+primario = numero | nome | "risultato" | "vero" | "falso"
+         | "(" espressione ")" | "-" atomo | "non" relazione
+         | scelta | esame | ripetizione | costruzione | chiamata | lettura
+         | conversione | caso_tipato
+conversione = ( "estendi" | "restringi" ) "(" espressione ")"
+caso_tipato = nome [ tipi ] "." nome "(" espressione ")" | nome tipi "." nome
+esame = "esamina" espressione "{" ramo { ramo } [ "altrimenti" blocco ] "}"
+ramo = "caso" ( "-" numero | numero | nome [ "(" nome ")" ] ) blocco
+origine_locale = "spazio" "(" quantita ")" | "sposta" nome | prestito
+scelta = "se" espressione blocco_locale "altrimenti" ( blocco_locale | scelta )
+```
+
+**Risoluzione dei conflitti.** In R1 classifica ciascun uso una volta.
+Al primo passaggio raccogli i nomi delle dichiarazioni di modulo e il
+numero dei loro parametri. Conserva gli intervalli di testo delle firme e
+dei corpi. Al secondo passaggio risolvi i nomi nelle firme, poi leggi ogni
+corpo con la tabella delle firme già completa. Per un alias usato prima
+della dichiarazione, visita la definizione alla prima richiesta. Marca
+gli alias in corso di espansione per rilevare i cicli. Ogni ulteriore uso
+può ripartire dalla definizione risolta e sostituire i soli argomenti.
+
+Le regole seguenti scelgono la produzione e fissano i nodi dell’albero.
+Se resta una doppia lettura, segnala un’ambiguità nella prima posizione
+che le distingue. Il risolutore logico riceve soltanto un albero tipato
+univoco. Lo stesso testo deve dare lo stesso albero anche con il risolutore
+spento, prima della dimostrazione dei vincoli.
+
+1. Rappresenta ogni applicazione di un nome di funzione o predicato con
+   un unico nodo di chiamata. La firma decide fra predicato (controlla gli
+   argomenti semplici della [regola originale](#espressioni-e-precedenze)),
+   privata con vista e funzione ordinaria. Un legame con chiamata riceve
+   il tipo dell’uscita.
+   Per `sia x = spazio(3)` riserva `spazio` alla risorsa in questa posizione.
+   `osserva` e `modifica` seguiti da un nome iniziano un prestito, `sposta`
+   introduce il trasferimento. Classifica il valore finale con le stesse
+   regole. Per `sia x = f(d)` crea un legame anche se `f` restituisce una
+   vista. La firma stabilisce il prestito. Limita scritture, prestiti e
+   risorse ai corpi locali, con le
+   [condizioni sulle viste](viste.md). In una scelta pura `blocco_locale`
+   ammette soltanto legami seguiti dall’espressione conclusiva.
+2. Risolvi il nome iniziale prima di consumare il suffisso. Una vista
+   o un proprietario seguiti da `[i]` richiedono un indice. Una funzione
+   generica seguita da `[T]` richiede tipi e poi la chiamata.
+   `T.c` con testa variante denota
+   il costruttore privo di dato, rappresentato dalla stessa produzione
+   `atomo` con proiezione e risolto come costruttore. Per `T[A].c` serve
+   la seconda forma di `caso_tipato`. Con un dato usa la prima forma, vietando
+   le parentesi vuote. Dopo un valore il punto seleziona sempre un campo.
+   Le graffe dopo un nome di struttura aprono la costruzione. Dopo una
+   guardia o il soggetto di un esame aprono invece il blocco se il nome
+   denota un valore. Evita collisioni fra nomi di tipi e di valori.
+3. Il tipo del soggetto seleziona i casi. Su interi esigi costanti distinte
+   e `altrimenti`. Su varianti esigi tutti i casi una volta, con il dato
+   previsto e senza `altrimenti`. In entrambi i casi controlla tutti i rami.
+4. Applica la priorità più alta alla proiezione, poi al meno prefisso,
+   al prodotto, alla somma, ai confronti, a `non`, `e`, `o`, `implica`.
+   Dopo `-` consuma il solo atomo con tutte le proiezioni. Dopo `non`
+   consuma l’intera relazione fino al primo connettivo esterno. Così
+   `-x.dato` calcola l’opposto del campo e `non x < 0` nega la relazione.
+   Raggruppa
+   gli operatori di pari precedenza da sinistra, salvo `implica` che associa
+   a destra. `8 - 3 - 1` dà 4. In
+   `falso implica vero implica falso` ottieni vero, mentre con le prime
+   due proposizioni raggruppate ottieni falso. Un confronto di ordine con
+   un logico fallisce al controllo dei tipi.
+5. Registra le [conversioni](algebra.md#conversioni-esplicite-in-r1) come
+   nodi nell’albero tipato. In posizione di estremo, un segno davanti alle
+   cifre appartiene al numero con segno. Anche nelle espressioni determina
+   prima il valore del letterale con il suo segno e poi la sua base.
+   Distingui `-9223372036854775808` dall’opposto di un parametro che già
+   vale $-2^{63}$. L’opposto di quel parametro supera `Intero64` quando
+   il calcolo avviene sulla base limitata. In una garanzia l’inclusione
+   negli interi matematici precede il cambio di segno.
+   Un nome dopo `da` e dopo `a` si risolve nella costante o nel parametro
+   precedente. Due risoluzioni concorrenti danno errore di nome ambiguo.
+   Per il frammento storico conserva la precedenza delle produzioni storiche.
+
+**Nomi in R1.** Nello stesso file tipi, alias, costanti, predicati e funzioni
+usano nomi distinti. Rifiuta una dichiarazione che nasconde un nome già
+visibile, anche dopo la normalizzazione. `vero` e `falso` sono sempre
+letterali in R1. Quando traduci un [parametro omonimo](lessico.md) dagli
+esempi attuali, rinominalo insieme ai suoi usi prima di leggere la nuova
+forma. I campi e le etichette appartengono alla rispettiva dichiarazione
+e si risolvono in base al tipo del proprietario. In `caso Guasto(c)`
+la variante dichiara `Guasto` e il ramo introduce `c`. In `caso scarto`
+con soggetto intero, `scarto` deve essere una costante del file.
+
+**Moduli.** Una sola funzione pubblica concreta per file. Le firme private
+sono visibili nell’intero file, compresi gruppi ricorsivi provati insieme.
+Un parametro diventa visibile dopo la formazione del proprio tipo, fino
+alla fine della funzione. I parametri di tipo valgono per la dichiarazione
+che li introduce. Gli alias possono richiamare altri alias purché il grafo
+delle espansioni sia aciclico. Un predicato può usare solo costanti, i
+propri parametri, legami locali e predicati precedenti nello stesso file.
+Un legame entra nel contesto dopo il fine riga e termina alla chiusura del
+blocco. Il nome di ramo resta locale. `risultato` è visibile nelle garanzie
+e nei passi di prova. Costanti e predicati precedono le dichiarazioni.
+Una costante deve appartenere alla sua base. Il predicato esprime una
+condizione logica pura senza ricorsione. Una dipendenza esporta la sola
+funzione omonima con firma scalare chiusa e contratto completo. Sono esclusi
+tipi dichiarati, alias, firme generiche, viste e ulteriori importazioni
+nella dipendenza. Valgono i [limiti di caricamento](funzioni.md) correnti.
+Rifiuta collisioni e versioni discordi prima di verificare le chiamate.
+
+Il caricatore cerca il nome di `usa` nella cartella del file principale
+e controlla separatamente ogni dipendenza. Importa anche la base numerica
+di ogni nodo del contratto esportato. Se due moduli usano `soglia` come
+costante privata, la formula esportata conserva il riferimento al modulo
+di origine. Aggiungere una costante omonima nel chiamante lascia invariato
+il contratto già risolto. Sostituire il valore nel file della dipendenza
+richiede invece di verificare di nuovo i suoi chiamanti.
+
+**Controllo della sovrapposizione.** La frase
+`funzione identita(x: Intero64) restituisce Intero64 garantisce { risultato == x } { x }`
+ammette sia `funzione_scalare` sia `funzione_tipata` nella 0.1.0. In R1
+segue solo `funzione` e il corpo è il riferimento al parametro intero.
+Aggiungi in testa `struttura Punto { ascissa: Intero64 }`. L’unico nome
+nuovo non ricorre nella funzione, quindi risoluzione, tipi e obblighi della
+funzione coincidono. Invece in `talec` la presenza del composto seleziona
+un altro lettore per tutto il modulo. Per osservare la differenza usa
+`Intero` e aggiungi `da 0 a 9` al parametro prima di inserire la struttura.
+
+**Comportamento osservato.** In una cartella temporanea salva il sorgente
+seguente in `identita.tale`. Esegui dalla radice `./talec PERCORSO/identita.tale --verifica`
+sostituendo `PERCORSO` con la cartella.
+
+```tale
+pubblica funzione identita(x: Intero da 0 a 9) restituisce Intero garantisce { risultato == x } { x }
+```
+
+```tale rifiuta: qui mi aspetto «)»
+struttura Punto { ascissa: Intero }
+pubblica funzione identita(x: Intero da 0 a 9) restituisce Intero garantisce { risultato == x } { x }
+```
+
+Le due prove danno rispettivamente codice 0 e 1, con arresto sul `da`
+alla colonna 38 della seconda riga. Togliendo l’intervallo in entrambe,
+il comando verifica entrambe le versioni. Il limite viene dal
+[lettore di modulo](../../tale/modello.py) che sceglie la
+[lettura delle firme](../../tale/tipi.py) prima di entrare nella funzione.
+
+**Verifica della grammatica.** Partendo dai tre ingressi marca a ogni passo
+i nomi letti a destra delle produzioni già raggiunte. I terminali e le
+descrizioni lessicali sono foglie. Il controllo dei riferimenti conclude
+quando l’insieme smette di crescere. Il controllo eseguito sulle dipendenze
+delle regole raggiunge tutte le 105 produzioni originarie e tutte le 92
+produzioni di R1. Una produzione mancante o irraggiungibile
+invalida la composizione. Il controllo dei conflitti sopra riguarda le forme
+elencate. Rimane da provare l’unicità per tutte le combinazioni di profili
+mediante un lettore R1 e il confronto degli alberi risolti.
+
+### Come ripetere il controllo delle produzioni
+
+Per provare una modifica alla grammatica, salva questo programma Python
+in una cartella temporanea ed eseguilo dalla radice del progetto. Legge
+l’EBNF della 0.1.0, applica le sostituzioni di R1 e percorre i rimandi
+a partire dai tre simboli iniziali. Si ferma sul primo nome mancante
+o ripetuto e segnala le produzioni rimaste fuori dalla visita.
+
+```python
+from pathlib import Path
+import re
+
+testo = Path("manuale/0.1.0/grammatica.md").read_text(encoding="utf-8")
+base, revisione = testo.split("## Grammatica differenziale di R1", 1)
+blocchi = re.findall(r"```text\n(.*?)\n```", revisione, re.S)
+
+def produzioni(blocchi):
+    regole = {}
+    for blocco in blocchi:
+        frasi = re.split(r"^(\w+)\s*=", blocco, flags=re.M)
+        assert not frasi[0].strip()
+        for nome, corpo in zip(frasi[1::2], frasi[2::2]):
+            assert nome not in regole, nome
+            rinvii = re.sub(r'"[^"]*"|\?[^?]*\?', "", corpo)
+            regole[nome] = set(re.findall(r"\b\w+\b", rinvii))
+    return regole
+
+def visita(regole):
+    visti = set()
+    da_leggere = {"programma", "dipendenza", "storico"}
+    while da_leggere:
+        nome = da_leggere.pop()
+        visti.add(nome)
+        da_leggere.update(regole[nome] - visti)
+    assert visti == set(regole), set(regole) - visti
+    return len(visti)
+
+regole = produzioni(re.findall(r"```ebnf\n(.*?)\n```", base, re.S))
+print(visita(regole))
+for nome in blocchi[0].split():
+    del regole[nome]
+regole.update(produzioni([b for b in blocchi[1:] if "=" in b]))
+print(visita(regole))
+```
+
+Le righe attese sono `105` e `92`. Per mettere alla prova il controllo
+cambia `conversione` in `conversone` soltanto dove la regola di
+`primario` la richiama. Lavora su una copia della grammatica e indica
+il suo percorso all’inizio del programma. La visita cerca
+`conversone` e fallisce anche se il numero delle dichiarazioni è identico.
+L’unicità di lettura richiede un controllo ulteriore sulle frasi. Riprendi
+l’esempio di `identita` e confronta i nodi che restano dopo la risoluzione.

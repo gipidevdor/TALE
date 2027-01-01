@@ -117,6 +117,42 @@ printf '60 0\n60 61\n105 109\n33 0\n' | ./talec compilatore/precedenza.tale
 Le prime due righe danno `3 4`, la terza `0 0`. L’ultima dà `-1 -1` perché `!` richiede un
 secondo carattere per formare `!=`.
 
+### Come si verifica la precedenza senza affidarsi alla tabella?
+
+**Regola R1.** Confronta la radice e i figli ottenuti con la
+[grammatica dichiarata](grammatica.md#grammatica-differenziale-di-r1).
+Ricostruisci prima le associazioni e poi le condizioni che delimitano i
+percorsi di valutazione. Una funzione che legge un albero già costruito
+deve poter rifare la distinzione anche quando le foglie sono costanti.
+
+Prendi `falso implica vero implica falso`. L’implicazione più a destra ha
+come figli `vero` e `falso`. Quella di sinistra riceve `falso` e il risultato
+della prima. La [regola della scelta](semantica.md#estendere-il-calcolo-scalare)
+consegna subito vero, senza valutare l’implicazione interna. Sposta solo
+le parentesi per ottenere `(falso implica vero) implica falso`. Ora il
+figlio sinistro dà vero e il risultato dell’intera frase è falso.
+Entrambi gli alberi hanno due implicazioni. Per distinguere le letture
+contano gli archi e l’ordine dei figli.
+
+Nella rappresentazione espansa conserva il collegamento al segno originario
+e agli intervalli dei due operandi. Se il secondo operando contiene un
+accesso in memoria, registra che la guardia lo protegge. La sua presenza
+nell’albero autorizza il controllo del tipo. L’esecuzione di una lettura
+richiede anche la prova del permesso sul percorso selezionato.
+
+**Confronto riproducibile nel profilo 0.1.0.** Salva in `guardia.tale`
+la funzione seguente e avvia `printf '0\n' | ./talec guardia.tale`.
+
+```tale
+pubblica funzione prova(x: Intero) restituisce Intero
+    garantisce { risultato == 1 }
+{ se falso implica vero implica falso { 1 } altrimenti { 0 } }
+```
+
+Alla revisione `75578de` il comando ha stampato 1. Con le sole parentesi
+intorno a `falso implica vero` ha segnalato una garanzia violata. Basta
+l’ingresso zero a smentirla perché il secondo albero restituisce sempre zero.
+
 ## Chi costruisce i nodi degli operatori?
 
 Su macOS arm64, per ogni operatore esplicito di un’espressione moderna,

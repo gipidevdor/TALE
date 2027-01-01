@@ -51,6 +51,191 @@ e derivazione è sviluppata nei [fondamenti](fondamenti.md).
 
 ## Quali assiomi servono?
 
+La domanda «per ogni intero esiste il successivo?» ha due letture.
+Nella logica del contratto occorre precisare il dominio dei quantificatori.
+Nel programma occorre inoltre dire come calcolare il testimone. Per
+$\mathbb Z$ basta sommare uno. Nell’intervallo degli interi di macchina il
+massimo smentisce l’enunciato. La distinzione si può fare prima di scrivere
+il programma.
+
+### Logica e teoria degli insiemi
+
+**Decisione della revisione.** Qui fissiamo la metateoria per la proposta.
+I richiami alla 0.1.0 descrivono le regole della versione pubblicata. Un
+frammento di codice come `x + 1` appartiene al linguaggio TALE. La frase
+$\forall x\in\mathbb Z\,(x<x+1)$ appartiene al linguaggio matematico con
+cui lo studiamo.
+
+**Base assiomatica.** Usiamo la logica classica del primo ordine con
+uguaglianza e la teoria degli insiemi di Zermelo e Fraenkel (ZF). Nel
+linguaggio di ZF l’unico simbolo di relazione primitivo oltre all’uguaglianza
+è $\in$. Una quantificazione limitata $\forall x\in A\,P(x)$ abbrevia
+$\forall x\,(x\in A\Rightarrow P(x))$. Analogamente $\exists x\in A\,P(x)$
+abbrevia $\exists x\,(x\in A\land P(x))$. Da qui seguono i due esiti per il dominio
+vuoto. L’universale è vero e l’esistenziale è falso. Il controllo di una
+firma chiede separatamente un [ingresso ammesso](specifica.md#come-si-decide-se-un-programma-è-valido).
+
+Assumiamo estensionalità, insieme vuoto, coppia, unione, insieme delle
+parti, infinito, fondazione e gli schemi di separazione e rimpiazzamento.
+Ogni formula del primo ordine ammessa dallo schema dà un’istanza, anche
+con parametri. La separazione seleziona elementi di un insieme già dato.
+Il rimpiazzamento raccoglie le immagini dei suoi elementi mediante una
+relazione definibile e univoca. L’assioma della scelta resta fuori dalle
+premesse. Per i risultati che seguono basta costruire esplicitamente gli
+insiemi e le funzioni impiegati.
+
+**Sintassi del primo ordine.** Una firma distingue simboli di costante,
+funzione e relazione con arità fissata. Una variabile o una costante è
+un termine matematico. Applicare un simbolo di funzione di arità $k$ a
+$k$ termini produce un termine. Le formule atomiche sono uguaglianze fra
+termini e applicazioni di relazioni ad argomenti della giusta arità.
+Negazione, congiunzione e quantificazione esistenziale generano le altre
+formule, usando le consuete abbreviazioni classiche. In ZF puro costanti e
+funzioni abbreviano costruzioni già definite.
+
+Un’occorrenza di $x$ è libera quando cade fuori dalla portata di un
+quantificatore che la lega. Si ottengono le variabili libere di un atomo
+riunendo quelle dei suoi termini. La negazione le conserva. Per la
+congiunzione si prende l’unione dei due insiemi di variabili libere.
+La quantificazione $\exists x$ toglie $x$. Nella formula
+$P(i,n)=(0\le i\land i<n)$ fissiamo $n$ come parametro e facciamo variare
+$i$. La sostituzione $P[t/i]$ cambia le sole occorrenze libere di $i$,
+rinominando prima le variabili legate che catturerebbero nomi liberi di $t$.
+
+**Soddisfacimento.** Un’interpretazione $\mathcal M$ sceglie un dominio
+non vuoto, elementi per le costanti, funzioni totali per i simboli di
+funzione e relazioni di arità assegnata. Un’assegnazione $\rho$ dà un
+elemento a ogni variabile libera. Si valutano i termini per composizione.
+Scriviamo $\mathcal M,\rho\models P$ quando $P$ è vera con questi dati.
+Per un atomo, la tupla dei valori deve appartenere alla relazione interpretata.
+Per un’uguaglianza i termini devono denotare lo stesso elemento. Una
+negazione scambia vero e falso, la congiunzione richiede entrambi i membri,
+$\exists x\,Q$ richiede un elemento $a$ per cui
+$\mathcal M,\rho[x\mapsto a]\models Q$. Nel modello degli interi, per
+$n=3$ e $i=2$ vale $P(i,n)$. Con lo stesso $i$ e $n=2$ la formula è falsa.
+
+**Estensionalità e separazione.** In ZF vale
+$\forall A\,\forall B\,(A=B\leftrightarrow\forall x\,(x\in A\leftrightarrow x\in B))$.
+Da sinistra a destra si usa l’uguaglianza. Da destra a sinistra si applica
+l’assioma di estensionalità.
+Per ogni insieme $D$ e formula $P(x)$ con eventuali parametri scegliamo
+un nome $S$ assente dalla formula e dai parametri. Otteniamo
+
+$$
+\exists! S\,\forall x\,(x\in S\leftrightarrow(x\in D\land P(x))).
+$$
+
+L’esistenza segue dalla separazione e l’unicità dall’estensionalità. Sugli
+interi $0\le x\le255$ e $0\le x<256$ sono formule diverse che individuano
+lo stesso insieme di byte. Fra 255 e 256 non cade alcun intero.
+Per la separazione occorre aver già costruito $D$. Se esistesse l’insieme
+di tutti gli insiemi, separando gli $x$ tali che $x\notin x$ otterremmo $S\in S\leftrightarrow S\notin S$.
+
+Una formula può definire una proprietà per cui manca un algoritmo di
+decisione. Per esempio, codificando i passi si può esprimere la proprietà
+«esiste una traccia finita che porta il programma all’arresto».
+Supponi di avere una procedura che decide sempre se un programma
+si arresta su un dato ingresso. Costruisci un programma che, ricevuto il
+codice di un programma, interroga la procedura su quel codice usato anche
+come ingresso. Se la risposta è positiva, esegue un ciclo infinito. Altrimenti
+termina. Passandogli il suo stesso codice ottieni una contraddizione in
+entrambi i casi. L’argomento presuppone un linguaggio in cui si possa
+programmare questa procedura ed eseguire un ciclo infinito.
+
+### Costruzioni usate nelle firme
+
+| Costruzione in ZF | Uso in TALE |
+| --- | --- |
+| $\varnothing$ è privo di elementi. $A\subseteq B$ significa $\forall x\in A\,(x\in B)$. | Indici di una vista vuota e inclusione fra intervalli. |
+| $A\cup B=\bigcup\{A,B\}$ contiene gli elementi di almeno uno dei due insiemi. $A\cap B=\{x\in A\mid x\in B\}$ raccoglie quelli comuni. | L’unione raccoglie gli ingressi dei rami. L’intersezione aggiunge un requisito. |
+| $A\setminus B=\{x\in A\mid x\notin B\}$ è il complementare di $B$ relativo ad $A$. | Ingressi che prendono il ramo falso fra quelli ammessi. |
+| $(a,b)=\{\{a\},\{a,b\}\}$ e $A\times B=\{(a,b)\mid a\in A,b\in B\}$. | Due campi in ordine fissato. |
+| $A+B=(\{0\}\times A)\cup(\{1\}\times B)$. | Due varianti si distinguono anche a parità di dato. |
+| $R\subseteq A\times B$ è una relazione. $R[a]=\{b\in B\mid(a,b)\in R\}$. | Una garanzia ammette più risultati sullo stesso ingresso. |
+| Nella relazione che descrive una funzione parziale ogni fibra $R[a]$ ha al massimo un elemento. Per una funzione totale ne ha esattamente uno. | Somma limitata e somma su tutti gli interi. |
+| Una famiglia $(B_i)_{i\in J}$ è una funzione su $J$ a valori insiemistici. | Intervallo degli indici per ciascuna lunghezza. |
+| Un ordine parziale è riflessivo, antisimmetrico e transitivo. Un ordine totale rende confrontabili due elementi qualsiasi. | Inclusione fra supporti e confronto fra interi rispettivamente. |
+
+Il prodotto cartesiano si ottiene per separazione da $\mathcal P(\mathcal P(A\cup B))$,
+dove $\mathcal P$ indica l’insieme delle parti. Infatti le due componenti
+$\{a\}$ e $\{a,b\}$ della costruzione appartengono entrambe a $\mathcal P(A\cup B)$. Per una relazione di contratto, dopo aver dimostrato
+$\forall a\in A\,\exists b\in B\,(a,b)\in R$, occorre ancora costruire un
+algoritmo uniforme e provarne il comportamento.
+
+Una relazione $\prec$ su $A$ è **ben fondata** se ogni sottoinsieme
+non vuoto di $A$ possiede un elemento senza predecessori nel sottoinsieme.
+Da $\forall x\in A\,((\forall y\prec x\,P(y))\Rightarrow P(x))$ segue
+$\forall x\in A\,P(x)$, dove $y\prec x$ limita il quantificatore ad $A$.
+Infatti, se esistessero controesempi, per separazione formerebbero un insieme
+non vuoto. Per un elemento minimale di questo insieme la proprietà $P$ varrebbe
+su tutti i predecessori e dunque, per ipotesi, sull’elemento stesso.
+Questo contraddice la scelta di un controesempio. La [misura ricorsiva](ricorsione.md) applica
+questo argomento a ogni richiamo raggiunto.
+
+La formulazione degli assiomi segue la scheda su
+[ZF della Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/set-theory/ZF.html).
+
+**Definizione.** Prendiamo $0=\varnothing$ e $s(n)=n\cup\{n\}$.
+Un insieme induttivo contiene zero ed è chiuso per $s$. L’infinito ne dà
+uno, $J$. Per separazione formiamo $\omega$ con gli elementi di $J$ che
+appartengono a ogni insieme induttivo. Zero vi appartiene e, se vi
+appartiene $n$, anche $s(n)$ appartiene a $J$ e a ogni insieme induttivo.
+Così $\omega$ è il minimo insieme induttivo. Lo usiamo come $\mathbb N$.
+
+**Teorema di induzione.** Se $P(0)$ e per ogni $n\in\omega$ vale
+$P(n)\Rightarrow P(s(n))$, allora $\forall n\in\omega\,P(n)$.
+
+**Dimostrazione.** Per separazione $K=\{n\in\omega\mid P(n)\}$ è un
+insieme. La prima ipotesi dà $0\in K$, la seconda assicura la chiusura
+per successore. Per minimalità $\omega\subseteq K$ e per costruzione
+$K\subseteq\omega$. L’estensionalità dà $K=\omega$. Questo argomento vale
+per ciascuna formula $P$ con i suoi parametri.
+
+Costruiamo $\mathbb Z$ come quoziente di $\omega\times\omega$ per
+$(a,b)\sim(c,d)$ quando $a+d=b+c$. La classe di $(a,b)$ rappresenta
+la differenza. Per ogni coppia la sua classe si ottiene per separazione
+e tutte le classi formano un sottoinsieme dell’insieme delle parti del
+prodotto. La somma opera per componenti. Infatti, da $a+d=b+c$ ed
+$e+h=f+g$ ricaviamo $(a+e)+(d+h)=(b+f)+(c+g)$ per associatività e
+commutatività sui naturali. Quindi i rappresentanti equivalenti danno
+somme equivalenti. È il controllo da ripetere per ogni operazione su
+un [tipo munito di equivalenza](#che-cos-è-un-tipo).
+
+### Dalla firma alle operazioni
+
+In algebra universale una firma assegna a ogni simbolo di operazione una
+lista di tipi di ingresso e un tipo di uscita. Un’algebra a più tipi
+sceglie i supporti e interpreta ciascun simbolo con una funzione sul
+prodotto dei supporti indicati. Un’operazione senza argomenti determina una
+costante. Nell’algebra parziale si precisa per ciascuna operazione anche
+il sottoinsieme del prodotto su cui la funzione è definita. L’ordine può
+essere interpretato come relazione oppure, per il confronto eseguibile,
+tramite una funzione a valori logici.
+
+Per esempio, poniamo $I=[-2^{63},2^{63}-1]\cap\mathbb Z$. La somma di
+macchina ha dominio $\{(a,b)\in I\times I\mid a+b\in I\}$. In C3
+estendiamo questa funzione a tutte le coppie marcando i fallimenti con
+un errore. Così ogni espressione chiusa e ben tipata del frammento ha un esito.
+La prova di sicurezza esclude l’errore sugli ingressi ammessi.
+La [legge di trasferimento](algebra.md#teorema-di-trasferimento) precisa
+le condizioni per usare un’identità fra interi in questo calcolo.
+
+### Distinguere le premesse dalle conclusioni
+
+| Statuto | Che cosa autorizza | Esempio |
+| --- | --- | --- |
+| Definizione | Espandere un nome nella costruzione indicata | Dominio della somma su $I$. |
+| Assioma | Usare una premessa della teoria indicata | Infinito in ZF. |
+| Ipotesi | Ragionare entro il contesto in cui è stata introdotta | $x<2^{63}-1$ nel ramo che aumenta $x$. |
+| Teorema dimostrato | Riutilizzare la conclusione sotto le premesse della derivazione | Induzione in ZF, dimostrata sopra. |
+| Proposta futura | Identificare un’estensione e gli obblighi ancora da soddisfare | [Controllore dei termini di prova](fondamenti.md#che-cosa-dovrà-garantire-il-controllore). |
+
+Le dimostrazioni su carta indicano i passaggi da controllare. Per attribuire
+una verifica meccanica serve anche la derivazione nel formato ammesso dal
+[nucleo](verifica.md#ricontrollare-una-derivazione-con-il-nucleo) e il suo
+esito. La teoria usata dal risolutore per una formula aritmetica può essere
+molto più ristretta della teoria con cui descriviamo il linguaggio.
+
 Fissiamo la teoria di base $T$, un insieme di ipotesi $H$ e una garanzia $G$.
 Supponi che una dimostrazione di $G$ richieda una premessa aggiuntiva $A$.
 Per dichiarare la dipendenza di $G$ da $A$ dobbiamo poter indicare il punto
@@ -69,7 +254,7 @@ un errore oppure impedendolo alla fonte.
 
 | Livello | Che cosa si fissa | Che cosa si deve dimostrare |
 | --- | --- | --- |
-| Fondamenti | Giudizi di tipo, logica, uguaglianza, naturali e induzione nella [teoria di base](fondamenti.md) | Correttezza delle regole rispetto al modello scelto. |
+| Fondamenti | Logica classica del primo ordine, ZF e [giudizi del linguaggio](fondamenti.md) | Correttezza delle regole rispetto al modello scelto. |
 | Calcolo TALE | Equazioni caratteristiche delle espressioni e regole di transizione delle risorse | Determinismo, sicurezza e terminazione nel frammento considerato. |
 | Interpretazione | Stati e passi dell’interprete, relazione fra ambiente e valori interni | L’interprete realizza il calcolo del sorgente. |
 | Compilazione | Traduzione, convenzione di chiamata e semantica delle istruzioni bersaglio | L’esecuzione del codice prodotto realizza lo stesso calcolo. |
@@ -81,11 +266,17 @@ circolare la verifica che ci interessa.
 
 ## Primo nucleo di calcolo
 
-Partiamo dalle espressioni pure, finite e senza chiamate. Assumiamo come
-base matematica i naturali con induzione e l’ordine usuale degli interi.
+Partiamo dalle espressioni pure, finite e senza chiamate. Nel modello
+usiamo letterali già tipati. Qui anche il massimo rappresentabile e la
+costante 1 hanno entrambi base `Intero64` quando appaiono come addendi.
+Prima di leggere l’esempio in [R1](specifica.md#come-si-sceglie-la-base-in-r1)
+fissa quindi il contesto della somma a questa base.
+
+Usiamo i naturali e gli interi costruiti in ZF.
 Nell’[algebra di TALE](algebra.md) il tipo puro `Intero` ha supporto
 $\mathbb Z$. Restringiamo il primo nucleo a `Intero64` e `Logico`.
-Abbreviamo il supporto di `Intero64` con $\mathbb{I}=[-2^{63},2^{63}-1]\cap\mathbb{Z}$. I valori
+Il supporto della base numerica scelta si scrive $I_{64}$ nel [modello
+aritmetico](algebra.md). Per le riduzioni lo abbreviamo con $\mathbb{I}=[-2^{63},2^{63}-1]\cap\mathbb{Z}$. I valori
 logici formano l’insieme $\mathbb{B}=\{\mathrm{vero},\mathrm{falso}\}$. Un **ambiente** $\rho$ è la corrispondenza fra i nomi e i valori che
 essi assumono durante una valutazione. A ogni variabile del contesto
 assegna un valore del tipo dichiarato. Il giudizio
@@ -96,7 +287,9 @@ logici, variabili, somma di interi e scelta fra rami dello stesso tipo.
 
 ### Assiomi equazionali del calcolo scalare
 
-Sia $D_\rho(e)$ l’esito di un’espressione ben tipata $e$. Per il tipo $A$
+La notazione $D_\rho(e)$ indica la denotazione di $e$ nell’ambiente $\rho$.
+Il dominio di una funzione si scrive $D$ senza indice. Per un termine ben
+tipato, $\rho\vdash e\Downarrow v$ significa qui $D_\rho(e)=\mathrm{val}(v)$. Per il tipo $A$
 l’esito appartiene alla somma disgiunta dei valori di $A$ e degli errori
 aritmetici. Scriviamo $\mathrm{val}(v)$ e $\mathrm{errore}(k)$ per le due
 iniezioni. Entrambe contrassegnano un esito, in modo che un errore e un
@@ -108,7 +301,7 @@ Definiamo il concatenamento $r \triangleright f$ per casi. Su
 $\mathrm{val}(v)$ dà $f(v)$, su $\mathrm{errore}(k)$ conserva lo stesso errore.
 
 Fissiamo quattro equazioni per il significato di $D$. Qui $c$ è un letterale,
-$x$ un nome dichiarato e $q$ una guardia logica. In C3 gli operandi $u,v$ sono
+ $x$ un nome dichiarato e $q$ una guardia logica. In C3 gli operandi $u,v$ sono
 interi. In C4 i rami $u,v$ hanno lo stesso tipo, intero oppure logico. La
 scrittura $\mathrm{scelta}(q,u,v)$ indica il condizionale con guardia $q$.
 
@@ -190,25 +383,29 @@ ogni espressione del frammento.
 **Indipendenza relativa.** Per ciascuna riga modifichiamo la sola equazione
 indicata e conserviamo le altre mediante ricorsione strutturale. Otteniamo
 un modello delle equazioni residue che cambia un risultato osservabile.
+Teniamo fissi i tipi dei nodi, gli ambienti, le inclusioni degli esiti e la
+somma controllata $S$. Variamo il modo in cui l’interprete tratta un solo
+costruttore sintattico. Anche nella prova per C3, $S$ resta la medesima.
+L’interpretazione della somma nel programma alternativo evita di applicarla.
 
 | Equazione tolta | Interpretazione alternativa | Espressione che distingue i modelli |
 | --- | --- | --- |
 | C1 | Il letterale intero 1 denota 0. | Il letterale 1 dà 0. |
 | C2 | Ogni variabile intera denota 0. | Con $\rho(x)=1$, $x$ dà 0. |
 | C3 | La somma restituisce sempre il primo operando. | $1+1$ dà 1. |
-| C4 | Si valutano entrambi i rami e si propaga il primo errore. | Con guardia vera, ramo sinistro 7 e ramo destro $(2^{63}-1)+1$ si ottiene un errore. |
+| C4 | Si valuta prima la guardia, poi i due rami da sinistra a destra. Si propaga il primo errore, se presente, altrimenti si restituisce il valore selezionato. | Con guardia vera, ramo sinistro 7 e ramo destro $(2^{63}-1)+1$ si ottiene un errore. |
 
-Considera in particolare l’ultima riga. Se entrambi i rami restituissero
-valori rappresentabili, un interprete che li valutasse entrambi potrebbe
-dare la risposta giusta per tutti gli esempi provati. Inserendo una somma
-fuori limite nel ramo scartato otteniamo un esempio che permette di decidere
-se l’interprete applica davvero C4.
+L’ultima riga distingue C4 dalla particolare variante della tabella con un
+errore nel ramo inattivo. Un interprete che anticipasse entrambe le somme
+pure e scartasse anche l’errore del ramo inattivo potrebbe ancora soddisfare
+C4 sugli esiti. Per escludere un’azione osservabile anticipata, come la
+lettura da un dispositivo, occorre precisare anche la traccia.
 
 Le quattro equazioni sono dunque indipendenti rispetto ai simboli e alle
 interpretazioni ammesse in questo frammento. Per descrivere il linguaggio completo occorrono regole ulteriori per i
 confronti, le chiamate e la ricorsione. Considera per esempio la scelta fra
-due operazioni sulla memoria. C4 stabilisce quale ramo viene eseguito una
-volta noto il valore della guardia. Per dimostrare che ogni prestito è valido,
+due operazioni sulla memoria. La semantica dei passi autorizza a eseguire
+soltanto il ramo selezionato dalla guardia. Per dimostrare che ogni prestito è valido,
 il compilatore deve considerare tutti i rami che un ingresso ammesso potrebbe
 raggiungere.
 
@@ -307,12 +504,20 @@ $$
 [\![A]\!] = (|A|,\; \approx_A).
 $$
 
-- Il **supporto** $|A|$ è l’insieme dei valori ammessi.
+- Il **supporto** $|A|$ è l’insieme dei valori ammessi. Per un tipo chiuso
+  vale $|A|=S_A(\rho)$ in ogni ambiente $\rho$. Per un tipo chiuso
+  vale $|A|=S_A(\rho)$ in ogni ambiente $\rho$.
 - La **relazione di equivalenza** $\approx_A$ stabilisce quando due valori
   sono uguali per quel tipo. Deve essere riflessiva, simmetrica e transitiva.
 - Ogni operazione pura sul tipo deve **rispettare l’equivalenza**.
   Se $x \approx_A y$, una funzione pura e totale $f : A \to B$ deve
   soddisfare $f(x) \approx_B f(y)$.
+
+Per un’operazione parziale anche il dominio deve rispettare l’equivalenza.
+Se $x\approx_A y$, l’operazione è definita su entrambi o su nessuno dei due.
+Nel primo caso le due immagini devono essere equivalenti. Per più argomenti si
+applica il criterio componente per componente. Per esempio, ammettere soltanto le frazioni con denominatore divisibile per
+tre separerebbe $(1,2)$ da $(3,6)$, due rappresentazioni dello stesso razionale.
 
 Una coppia di questo genere si chiama *insieme munito di equivalenza*
 (*setoid*). Possiamo pensare a due frazioni rappresentate da coppie di interi

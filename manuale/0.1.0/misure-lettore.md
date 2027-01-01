@@ -14,7 +14,8 @@ pronto, altre arrivano fino alla pubblicazione del programma firmato.
 Confronta le durate che partono e terminano negli stessi punti.
 
 Per leggere le tabelle, ordina i tempi di ogni versione dal più breve al più
-lungo. La mediana separa le due metà della serie. Il 95º percentile (p95)
+lungo. Calcola la [mediana e il percentile](prestazioni.md#quale-numero-confrontare-con-la-soglia)
+sulla stessa serie. Il 95º percentile (p95)
 è il diciannovesimo tempo su venti, cioè il secondo più alto. Su trenta
 campioni prendi il ventinovesimo. Applica la stessa regola anche quando
 confronti le [misure della scansione](misure-scansione.md).

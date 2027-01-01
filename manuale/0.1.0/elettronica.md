@@ -230,6 +230,24 @@ usa il bit ricevuto per selezionare il ramo. La prova del collegamento fra
 circuito e macchina astratta deve assicurare che quel bit coincida con
 l’esito del confronto.
 
+### Quando il confronto non produce un salto?
+
+Sulla macchina a pila osserviamo il ramo per ricostruire la dimostrazione.
+Nel [programma massimo](chiamate-arm64.md#come-si-sceglie-fra-due-parametri)
+osserviamo invece il valore scelto. L’istruzione `CSEL` può consegnarlo senza
+un salto. Per confrontare le tracce fissa quindi il confine dell’osservazione
+prima di applicare il criterio di raffinamento. Con ingressi uguali i due
+registri offrono lo stesso dato. Cambiare `>` in `>=` conserva quel risultato,
+ma cambia il bit interno in caso di parità. È una differenza rilevante per
+la prova sul confronto e invisibile a chi riceve soltanto il massimo.
+
+La [relazione di trasferimento](correttezza.md#dal-calcolo-alla-macchina)
+richiede in ogni caso accessi sicuri. Se il ramo escluso leggesse un byte
+privo di permesso, la coincidenza del risultato visibile lascerebbe aperto
+l’obbligo sull’accesso anticipato. La modellazione delle osservazioni
+microarchitetturali richiederebbe di precisare anche quali eventi interni
+possano essere rilevati dall’esterno.
+
 ### Che cosa assumiamo su Apple Silicon?
 
 Indichiamo con $B$ la sequenza di byte dell’eseguibile caricato in memoria.

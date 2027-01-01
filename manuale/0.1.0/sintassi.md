@@ -207,7 +207,10 @@ requisiti. La seconda si chiama nel corpo e deve mantenere la sua promessa.
 
 ### Forme proposte per i prossimi programmi
 
-Le righe della tabella sono proposte da valutare per edizioni successive.
+Le righe della tabella sono ipotesi per edizioni successive. R1 propone
+una sintassi precisa per [`Indice(n)`](tipi.md#raffinamenti-componibili-di-r1)
+e per [due vincoli sui parametri generici](tipi.md#generici-di-r1).
+Tratti, cicli e concorrenza rimangono temi aperti.
 La [grammatica dell’edizione](grammatica.md) definisce che cosa puoi già
 scrivere. Per esempio, confronta l’ipotesi `Indice(n)` con gli
 [intervalli dipendenti](grammatica.md#intervalli-dipendenti) già disponibili

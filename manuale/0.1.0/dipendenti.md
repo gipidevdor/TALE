@@ -44,7 +44,10 @@ fuori limite. Le regole dei [prestiti](memoria.md) usano già questa distinzione
 per gli accessi e gli estremi delle viste.
 
 Nelle formule i nomi $\mathrm{Indice}$ e $\mathrm{Taglio}$ servono a parlare
-delle due famiglie. Per un taglio scrivi `p: Intero64 da 0 a lunghezza`.
+delle due famiglie. Per un taglio a 64 bit, nella notazione della
+[specifica](specifica.md#valori-e-rappresentazioni-nella-0-1-0) scrivi
+`p: Intero64 da 0 a lunghezza`. Nel profilo eseguibile della 0.1.0 usa
+`p: Intero da 0 a lunghezza` per il medesimo dominio.
 Per una lettura aggiungi `richiede { p < lunghezza }`. L’espressione
 `lunghezza - 1` è un calcolo. La [grammatica](grammatica.md) degli estremi
 ammette un numero con segno facoltativo, una costante intera o un parametro
@@ -55,7 +58,8 @@ la richiesta di lettura non resta alcuna coppia.
 ## Tre regole per i raffinamenti disponibili
 
 Fissa la [base numerica della firma](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
-Scrivi $I=I_{64}$ per `Intero64` e $I=\mathbb Z$ per `Intero`.
+Per una base $B$ usa $I=S_B$. Nella grafia della specifica ciò dà
+$I=I_{64}$ per `Intero64` e $I=\mathbb Z$ per `Intero`.
 
 Per estremi $a,b\in I$ valutati nello stesso ambiente poniamo
 
@@ -93,14 +97,22 @@ danno garanzie.
 ## Dimostrare un’inclusione
 
 Scriviamo $[a,b]<:[c,d]$ quando ogni valore del primo intervallo è
-utilizzabile al posto di un valore del secondo. Scegli un nome $z$ che non compaia nel contesto.
-Usalo per indicare un elemento arbitrario del primo intervallo. La regola è
+utilizzabile al posto di un valore del secondo sulla stessa base. Per il
+giudizio algoritmico applichiamo qui la **proposta R1**. Nell’esempio un
+controllore d’intervalli può produrre una derivazione con i due estremi. Scegli un nome $z$ che non compaia nel contesto.
+Il quantificatore lo usa per indicare un elemento arbitrario della base. La regola è
 
 $$
-\frac{\Gamma\models\forall z\in I.\ (a\leq z\land z\leq b)
+\frac{\Gamma\vdash_{\mathrm{prova}}\forall z\in I.\ (a\leq z\land z\leq b)
           \Rightarrow(c\leq z\land z\leq d)}
      {\Gamma\vdash [a,b]<:[c,d]}.
 $$
+
+Questa regola distingue la validità nel modello dalla possibilità di
+ricontrollare una derivazione. La [regola di raffinamento](fondamenti.md#dati-e-giudizi-della-revisione)
+chiede la seconda. Se il controllo riesce e il verificatore è corretto,
+allora l’implicazione vale per ogni ambiente. La ricerca inconclusa lascia
+aperta la questione. Il ragionamento seguente si svolge nel modello.
 
 Supponi $a\leq b$. Per provare l’inclusione è sufficiente dimostrare entrambe le disuguaglianze
 $c\leq a$ e $b\leq d$.
@@ -155,6 +167,13 @@ Il contratto pubblico esplicita il valore esatto. Se rimanesse soltanto
 `restituisce Intero64 da 0 a lunghezza`, con $L=3$ e $p=2$ il chiamante
 dovrebbe considerare anche il valore 3. Quel valore è un taglio valido.
 Usandolo come indice per leggere il quarto elemento falliresti.
+
+La prova si può ripetere sul taglio superiore della sequenza. Con lunghezza
+1 il taglio 1 è ammesso, mentre per accedere all’ultimo elemento devi passare
+la posizione 0. Con lunghezza zero il testimone per la sola posizione di
+taglio è ancora 0. L’indice di lettura non ha più un testimone. Una prova
+di inclusione fra intervalli controlla l’uso di un valore disponibile.
+L’esistenza del valore richiede un testimone a parte.
 
 La sostituzione di un’intera funzione segue lo stesso principio. Chi usa
 un contratto con dominio $D$ e risultati ammessi $R(x)$ può delegare a una
@@ -239,7 +258,7 @@ La cancellazione delle due unità nasconderebbe il superamento. Confronta le
 
 ## Interpretare una famiglia su dati equivalenti
 
-Da qui in avanti sviluppiamo una **proposta**. Per ogni lunghezza $n$ scegli
+Da qui in avanti sviluppiamo una **proposta di ricerca futura**. Per ogni lunghezza $n$ scegli
 un tipo $B(n)$. Nel modello con [insiemi muniti di equivalenza](teoria.md#che-cos-è-un-tipo),
 i dati $x\approx_A y$ possono avere rappresentazioni distinte. Per confrontare
 un dato di $B(x)$ con uno di $B(y)$ occorre quindi un’operazione di trasporto
@@ -251,6 +270,11 @@ $$
 \qquad
 \tau_{yz}(\tau_{xy}(b))\approx_{B(z)}\tau_{xz}(b).
 $$
+
+**Conseguenza.** Ogni trasporto ha un inverso a meno di equivalenza.
+Per $x\approx_A y$ applica la seconda legge scegliendo come terzo punto $x$.
+Si ottiene $\tau_{yx}(\tau_{xy}(v))\approx_{B(x)}\tau_{xx}(v)$, che per la
+prima legge equivale a $v$. Scambiando $x,y$ ottieni anche l’altro verso.
 
 In questo modello il trasporto dipende solo dai due valori equivalenti.
 Per le lunghezze naturali con l’uguaglianza ordinaria puoi usare l’identità.
@@ -313,6 +337,8 @@ $$
      {\Gamma\vdash f(a):B(a)}.
 $$
 
+Per introdurre una sezione si presuppone che $B$ sia una famiglia ben
+formata sopra $A$. Nel modello occorre anche rispettare il trasporto.
 La regola di calcolo dà $(\lambda x.\,t)(a)\equiv t[a/x]$ con la
 [sostituzione](fondamenti.md) che evita la cattura dei nomi. Nel modello
 la sezione deve rispettare $\tau_{xy}(f(x))\approx_{B(y)}f(y)$ ogni volta
@@ -375,6 +401,10 @@ soltanto a giustificare l’accesso. Prima di eliminare $p$ occorre dimostrare
 che tutti gli effetti osservabili rimangono gli stessi. Il codice deve quindi
 conservare $i$ o poterlo ricostruire mediante una trasformazione di cui sia
 stata provata la correttezza.
+
+Il [lemma sulla cancellazione](fondamenti.md#firma-dipendente-e-testimone-separato)
+prova questa proprietà su un frammento di letture stabili.
+
 Prendi i tre byte 10, 20 e 30. L’indice 2 seleziona il valore 30. Se il
 compilatore sostituisse l’indice con zero, la lettura rimarrebbe entro i limiti
 ma restituirebbe 10. Questo confronto spiega perché possiamo proporre di

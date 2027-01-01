@@ -113,8 +113,23 @@ Se il compilatore si ferma su una parola, cercala nell’[indice](indice.md)
 e controlla la forma della frase nella [grammatica](grammatica.md).
 
 Per capire quali regole puoi già provare e quali richiedono ipotesi ulteriori,
-consulta le [note all’edizione](edizione.md). La [specifica](specifica.md)
-riunisce i criteri di validità del programma.
+consulta le [note all’edizione](edizione.md). Nella [mappa delle regole](specifica.md#come-leggere-una-regola)
+puoi risalire da un esempio alla regola che lo giustifica.
+
+### Se vuoi scrivere un compilatore
+
+Quando hai finito con `massimo`, prova a contare quanti pezzi rimangono
+in magazzino dopo una consegna. Per un totale di cinque pezzi e due già
+consegnati si può rispondere con un numero solo. Scopri quale clausola lo
+impone nella [specifica di residuo](specifica.md#ingressi-esito-e-controesempio).
+Segui poi [la stessa coppia di dati fino all’eseguibile](revisione.md#dal-sorgente-al-processo).
+
+Il manuale è anche la specifica di TALE. Quando costruisci il lettore,
+la grammatica ti dice quali frasi riconoscere. Quando scrivi il controllore
+dei tipi, segui le regole dei capitoli sui dati. Per confrontare le
+esecuzioni usa la semantica e i capitoli sui canali. Nelle
+[note all’edizione](edizione.md#come-migrare-i-sorgenti) trovi l’ordine
+in cui introdurre le modifiche della revisione proposta, chiamata R1.
 
 ## Percorsi di lettura
 

@@ -13,6 +13,8 @@ Usa la tabella per stabilire se un’operazione produce un numero o una
 condizione. Per riconoscere la base degli interi negli esempi e il tipo dei
 campi consulta [Intero e Logico](tipi.md#intero-e-logico).
 
+Una selezione di campo con il punto si lega prima degli operatori della
+tabella. Per esempio, `-p.x` calcola l’opposto della coordinata `x` di `p`.
 La prima riga della tabella lega più strettamente delle successive.
 
 | Operatore | Operandi | Valore |

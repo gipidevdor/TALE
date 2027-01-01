@@ -68,6 +68,12 @@ di entrambi, `vero` indica il valore logico e la scelta restituisce 1.
 Con `vero: Intero` il compilatore si ferma sul tipo della guardia, che ora
 riceve un intero. La stessa regola vale per `falso`.
 
+**Proposta R1.** Perché il lettore possa riconoscere `vero` e `falso`
+prima di leggere le firme, la [grammatica differenziale](grammatica.md#grammatica-differenziale-di-r1)
+li tratta sempre come letterali. In un file da tradurre cambia per esempio
+`vero: Intero` in `segnale: Intero64` e sostituisci i riferimenti a quel
+parametro. Mantieni `vero` nei punti in cui indicava il valore logico.
+
 ## Numeri e costanti
 
 Scrivi le cifre decimali di seguito, senza separatori. Il compilatore accetta

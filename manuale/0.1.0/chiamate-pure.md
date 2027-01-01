@@ -206,6 +206,75 @@ Il giudizio visita soltanto il corpo corrente. Nella regola di chiamata
 si usa la firma di $g$, quindi la definizione del giudizio è finita anche
 per una chiamata a $f$ stessa.
 
+### Quando posso usare una garanzia per induzione?
+
+**Definizione.** Fissati i contratti e le misure, scriviamo
+$\{P\}\ e\ \{v.R(v)\}_{c}$ per la verifica locale in ogni ambiente tipato
+$\rho$ che soddisfa $P(\rho)$. Il parametro $c$ conserva gli argomenti
+all’ingresso del padre anche durante la valutazione degli argomenti del
+figlio. Per una chiamata con valori già pronti la regola si può leggere
+come una tripla di Hoare.
+
+$$
+\frac{
+ \begin{aligned}
+ &P\Rightarrow P_g(b)\\
+ &P\land P_g(b)\Rightarrow\kappa(g,b)<_{\mathrm{lex}}\kappa(c)\\
+ &\forall w\in B_g.\ (P\land Q_g(b,w))\Rightarrow R(w)
+ \end{aligned}
+}{
+ \{P\}\ g(b)\ \{w.R(w)\}_{c}
+}
+$$
+
+Interpreta la seconda premessa sui dati ammessi dalla prima. Il
+[lemma del corpo](#lemma-del-corpo) collega la tripla all’esecuzione
+sotto l’ipotesi sui ranghi inferiori. Se togli la discesa, il ragionamento
+diventa circolare già sul dominio $\{0\}$. Scegli per corpo la chiamata
+$f(0)$ a sé stessa e per garanzia $Q_f(0,w)\iff w\ne w$. Il requisito è
+soddisfatto. L’ultima premessa vale per ogni seguito, poiché l’antecedente è
+falso. Eppure una derivazione di successo dovrebbe contenere una derivazione di altezza
+minore per la stessa invocazione. Scegliendo una derivazione di altezza
+minima si ottiene una contraddizione. La seconda premessa esclude il caso
+perché richiederebbe $\kappa(f,0)<_{\mathrm{lex}}\kappa(f,0)$.
+
+La [prova sulla discesa](../../prove/test_ricorsione.py) ripete l’esperimento
+su [trasferisci](../../esempi/trasferisci.tale). Lascia invariati gli
+argomenti nel richiamo e rende impossibile la garanzia. Deve emergere
+l’errore sulla misura anche con quella garanzia.
+
+```sh
+python3 -B -m unittest -v prove.test_ricorsione.Ricorsione.test_ipotesi_induttiva_solo_dopo_la_discesa
+```
+
+### Che cosa conserva il passaggio degli argomenti?
+
+**Lemma.** Se la lista restituisce $b\in A_g$ e vale $P_g(b)$, l’ambiente
+$\rho_g^b$ soddisfa la firma d’ingresso. Per ogni formula di contratto $H$
+sui parametri, valutarla in $\rho_g^b$ equivale a sostituire i valori di $b$
+ai rispettivi nomi liberi. Supponiamo le osservazioni definite e
+interpretiamo le clausole sulla base prevista dalla [specifica](specifica.md#in-quale-ordine-valgono-le-clausole).
+
+**Prova.** Procedi nell’ordine della firma. Il primo parametro riceve la
+prima componente, che appartiene alla base prevista e soddisfa il suo
+vincolo. Se i primi $i$ nomi hanno le assegnazioni richieste, gli estremi
+del parametro successivo trovano già tutti i dati da cui dipendono.
+Il vincolo vale per $P_g(b)$ e per la tipatura della tupla. L’estensione
+con un nome nuovo conserva le assegnazioni precedenti. Per induzione su
+$H$ le costanti restano le stesse, ogni parametro designa la componente
+corrispondente e gli operatori ricevono gli stessi dati sui rami selezionati.
+Ne segue l’uguaglianza dell’esito. $\square$
+
+Per [residuo](../../esempi/residuo.tale) la coppia $(5,2)$ associa prima 5
+a `totale`. Il secondo estremo diventa 5 e ammette 2. Scambia soltanto
+le componenti. Ora il secondo estremo vale 2 e la richiesta $5\le2$
+fallisce prima dell’ingresso nel corpo.
+
+Il lemma riguarda gli argomenti già valutati. Sostituire nel corpo
+l’espressione di un argomento potrebbe saltarne il calcolo se il parametro
+non viene usato. In $g(M+1)$ anche una funzione costante richiede il calcolo
+dell’argomento e incontra il superamento sulla base a 64 bit, con $M=2^{63}-1$.
+
 ## Lemma del corpo
 
 Assumiamo che ogni invocazione ammessa di rango strettamente minore di

@@ -8,7 +8,10 @@ passo e vediamo quale modifica basta a invalidarla. Per ripetere gli esempi
 esegui i comandi dalla radice del progetto.
 
 Per le prove sui limiti fissiamo il dominio [Intero64](algebra.md).
-Le identità usate nelle derivazioni valgono in `Intero`.
+Nei profili del nucleo `Intero` è la [grafia dei sorgenti eseguibili](specifica.md#valori-e-rappresentazioni-nella-0-1-0)
+per questa base. Per esempio, quando una prova usa il massimo di `Intero`
+il limite è $2^{63}-1$.
+Le identità usate nelle derivazioni sono uguaglianze fra interi matematici.
 
 In [area](../../esempi/area.tale) servono due prove. La funzione privata
 `quadrato` deve soddisfare il proprio contratto per tutto il dominio
@@ -16,7 +19,10 @@ dichiarato. La funzione pubblica `area` deve dimostrare la
 [validità della chiamata](obblighi.md#quale-contratto-può-usare-chi-chiama)
 per ogni misura che ammette in ingresso.
 
-Oggi `talec` verifica con Z3 ciascuna funzione prima di usarne il contratto.
+In [area](../../esempi/area.tale) `talec` usa il contratto della funzione
+privata dopo averla verificata con Z3. In un [ciclo di chiamate](ricorsione.md)
+l’ipotesi induttiva si usa soltanto dopo aver provato la discesa e il dominio
+su ciascun richiamo.
 Puoi ripetere i [controlli attuali](obblighi.md) passando il file SMT-LIB
 a un risolutore di cui ti fidi. Per `quadrato`, `dispari`, `massimo`, `area`,
 `scegli` e [restanti](#controllare-le-inclusioni-senza-z3) puoi anche
@@ -354,6 +360,13 @@ garanzia indebolita con un lemma esatto.
 
 ## Interi raffinati nelle firme
 
+**Profilo del nucleo disponibile.** Nella tabella scriviamo `Intero` per la
+grafia a 64 bit del compilatore. L’[estensione alla base matematica](dipendenti.md)
+richiede formule giustificate su tutti gli interi e un nuovo criterio per
+accettare i certificati. Per esempio, un controllo che avesse esaminato
+soltanto numeri a 64 bit potrebbe accettare sempre la tesi $x<2^{63}$.
+L’intero matematico $2^{63}$ la smentisce.
+
 Per rappresentare un **taglio** nella sequenza puoi scrivere
 `cursore: Intero da 0 a lunghezza`. I due estremi sono inclusi. A lunghezza
 zero resta il taglio 0 fra due porzioni vuote. Per usare il cursore come
@@ -370,6 +383,11 @@ formula a destra vale per ogni assegnazione ammessa a sinistra.
 | Formazione `Γ ⊢ [a,b] tipo` | Ciascun estremo è un letterale intero con segno facoltativo, una costante intera del modulo o un parametro `Intero` già in Γ. Se entrambi gli estremi sono costanti, il minimo deve essere minore o uguale al massimo. |
 | Introduzione `Γ ⊢ e : [a,b]` | Il calcolo di e produce un `Intero` in sicurezza e `Γ ⊨ a ≤ e ∧ e ≤ b`. |
 | Sottotipo `Γ ⊢ [a,b] <: [c,d]` | `Γ ⊨ ∀x ∈ I. (a ≤ x ∧ x ≤ b) → (c ≤ x ∧ x ≤ d)`, con x nuovo. |
+
+Qui gli estremi valutati appartengono a $I=I_{64}$. Il simbolo `⊨` descrive
+la [condizione semantica](dipendenti.md#dimostrare-un-inclusione) e per
+accettare il giudizio il controllore deve averla giustificata. Se la ricerca
+viene interrotta, la domanda resta aperta.
 
 Perché un intervallo `[a,b]` sia contenuto in `[c,d]` quando a ≤ b, occorre
 e basta che c ≤ a e b ≤ d. Il limite inferiore è quindi controvariante e il
@@ -468,7 +486,7 @@ testimone, il segno di un peso e la sicurezza di un calcolo intermedio.
 
 ## Un nucleo per i tipi dipendenti
 
-**Proposta.** I profili descritti sopra sono utilizzabili con `tale.nucleo`.
+**Ricerca futura.** I profili descritti sopra sono utilizzabili con `tale.nucleo`.
 Le sezioni che seguono specificano le proprietà richieste a un futuro nucleo
 per i tipi dipendenti, i comandi con effetti e le loro dimostrazioni.
 

@@ -329,6 +329,76 @@ Resta da provare che i byte letti o stampati corrispondano ai valori TALE.
 La prova dovrà coprire anche le interruzioni, gli errori di sistema e le
 scritture parziali.
 
+### Dalla firma alla prima istruzione
+
+**Obbligo R1.** Per collegare il [modello di macchina](correttezza.md#dal-calcolo-alla-macchina)
+al processo, indica nel profilo quali ingressi fornisce il caricatore,
+quali regioni risultano leggibili, scrivibili o eseguibili e dove comincia
+la pila disponibile. Per un’immagine rilocata con scostamento $d$,
+associa alla posizione di codice $p$ l’indirizzo $p+d$. Dimostra per
+ciascun indirizzo raggiungibile che il calcolo resta rappresentabile,
+che l’istruzione si trova nella regione eseguibile e che i dati conservano
+il loro contenuto iniziale. Il caricatore, la firma e le risorse sono
+[ipotesi del profilo](elettronica.md) finché manca la prova corrispondente.
+
+**Lemma locale.** Se il salto e la sua meta subiscono lo stesso spostamento,
+la distanza relativa si conserva. Per origine $p$ e meta $q$ vale infatti
+$(q+d)-(p+d)=q-p$. Un ramo da 100 a 112 avanza di tre istruzioni da quattro
+byte. Spostando entrambi gli estremi di 16 si ottiene ancora tre. Spostando
+soltanto la destinazione di quattro byte si ottiene quattro. Il controllo
+dell’appartenenza alla sezione potrebbe accettare entrambe le distanze.
+La [verifica del bersaglio](#quale-ingresso-deve-raggiungere-un-salto)
+deve distinguere la ripresa corretta dalla destinazione adiacente.
+
+## Collaudo del profilo scalare su Apple Silicon
+
+**Regola R1.** Per dichiarare la conformità di un compilatore al profilo
+scalare, fissa l’edizione del sorgente, la base numerica, la destinazione
+e il [protocollo del processo](esecuzione.md). Per una richiesta testuale
+completa registra i byte su ciascuno dei due canali di uscita e il codice
+di terminazione. Confronta ciascun percorso con la regola del suo canale.
+Per confrontare fra loro strumenti diversi, riconduci poi le diagnosi
+alla causa comune e conserva l’ordine dei valori prodotti.
+
+**Collaudo osservato.** Su Darwin 27.3.0 arm64, revisione `75578de`,
+abbiamo compilato [massimo](../../esempi/massimo.tale) e inviato una riga
+per processo. Per ripetere il confronto usa la [cartella temporanea](#chi-compila-il-primo-programma)
+con l’immagine appena firmata. Sostituisci `2 x` con ciascuna riga della
+tabella ed esegui le due prove separatamente.
+
+```sh
+printf '%s\n' '2 x' | ./talec esempi/massimo.tale
+echo $?
+printf '%s\n' '2 x' | "$cartella/massimo"
+echo $?
+```
+
+| Riga | Uscita ordinaria di entrambi | Codici di talec e del processo | Che cosa si controlla |
+| --- | --- | --- | --- |
+| `-7 -2` | `-2` e fine riga | 0 e 0 | Confronto di due negativi |
+| `-7 2` | `2` e fine riga | 0 e 0 | Confronto con segno |
+| `2 -7` | `2` e fine riga | 0 e 0 | Selezione del primo parametro |
+| `2 2` | `2` e fine riga | 0 e 0 | Parità |
+| `-9223372036854775808 9223372036854775807` | `9223372036854775807` e fine riga | 0 e 0 | Estremi e conversione decimale |
+| `2 x` | Vuota | 1 e 65 | Rifiuto del secondo dato |
+
+Nell’ultima riga `talec` localizza la seconda parola nel lotto. Il processo
+nativo richiede due interi. Entrambi scrivono la diagnosi sul canale degli
+errori. Per le righe valide quel canale resta vuoto. Un confronto senza
+segno fallirebbe su `-7 2`, anche se superasse la prima e la quarta riga.
+Per provare direttamente il controllo prima della firma, la
+[prova sul confronto invertito](../../prove/test_riscontro.py) altera
+l’istruzione e richiede il rifiuto dell’immagine.
+
+**Obiettivo di prestazione.** Prima di confrontare due generatori conserva
+gli stessi obblighi, ripeti il collaudo e controlla i
+[registri vivi](chiamate-arm64.md). Poi applica il [protocollo delle misure](prestazioni.md#obiettivi-e-metodo-di-confronto)
+sullo stesso Mac. Registra modello del chip, sistema, opzioni, carico e
+tempi individuali. A processo pronto una modifica reale deve produrre
+l’immagine verificata, firmata e installata in meno di 100 ms al 95º percentile
+per raggiungere il traguardo incrementale. Il tempo dei programmi nativi
+richiede una [misura distinta](prestazioni.md#come-misurare-i-programmi-nativi).
+
 ## Dove si estende la fiducia
 
 Il [sistema assiomatico](teoria.md) distingue gli obblighi di interpretazione

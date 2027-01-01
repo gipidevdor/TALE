@@ -12,6 +12,6 @@
     "Il compilatore": ["autocompilazione", "lettore", "costruzione", "catena", "chiamate-arm64", "canali"],
     "Misure su Apple Silicon": ["prestazioni", "misure-lettore", "misure-scansione", "unita"],
     "Il progetto": ["progetto", "sviluppo", "marchio"],
-    "Riferimenti": ["specifica", "grammatica", "indice", "edizione"]
+    "Riferimenti": ["specifica", "grammatica", "revisione", "indice", "edizione"]
   }
 }

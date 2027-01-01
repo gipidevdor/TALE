@@ -50,8 +50,8 @@ funzione e avviare il programma.
 
 ```sh
 ./talec esempi/massimo.tale --piano | z3 -in -smt2
-./talec esempi/massimo.tale -o build/massimo
-./build/massimo 3 7
+./talec esempi/massimo.tale -o build/massimo &&
+    ./build/massimo 3 7
 ```
 
 L’ultimo comando confronta 3 e 7 e stampa 7. Il capitolo sulla
@@ -59,7 +59,8 @@ L’ultimo comando confronta 3 e 7 e stampa 7. Il capitolo sulla
 delle istruzioni e la firma locale.
 
 Scegli per l’eseguibile un percorso distinto da quello dei sorgenti.
-Prima di avviarlo controlla il codice di uscita del compilatore. Se la nuova
+La shell esegue il comando dopo `&&` soltanto se il compilatore esce con
+codice zero. Prima di un avvio separato controlla il codice del compilatore. Se la nuova
 compilazione fallisce, sul disco può esserci ancora l’eseguibile precedente.
 
 ## Ricompilare dopo una modifica

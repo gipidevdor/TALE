@@ -1,0 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione residuo(totale: Intero da 0 a 100,
+                          usati: Intero da 0 a totale)
+    restituisce Intero da 0 a totale
+    garantisce { risultato + usati == totale }
+{
+    totale - usati
+}

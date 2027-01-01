@@ -45,6 +45,11 @@ vuota, quindi una chiamata incompleta.
 
 ## Tradurre la firma in colonne
 
+**Implementazione documentata.** Qui descriviamo il canale della 0.1.0.
+La [codifica di R1](edizione.md#come-si-legge-un-intero-di-precisione-arbitraria)
+è una proposta per un canale distinto. Sull’ingresso a 64 bit la parola
+`9223372036854775808` viene rifiutata ancora prima del contratto.
+
 Leggi la tabella con la [notazione del compilatore](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
 Per vedere come un valore composto diventa una riga di testo, tieni aperto
 il sorgente di [`esito`](../../esempi/esito.tale).
@@ -124,6 +129,17 @@ i tre limiti seguenti.
 - Al massimo 16 MiB di dati binari in ingresso.
 - Al massimo 16 MiB di dati binari in uscita.
 
+Per $m$ parole di uscita e $n$ parole di ingresso a larghezza fissa, con
+$n,m>0$ il limite complessivo di righe è dunque
+
+$$
+\min\left(2^{20},
+\left\lfloor\frac{2^{24}}{8\max(2,n)}\right\rfloor,
+\left\lfloor\frac{2^{24}}{8m}\right\rfloor\right).
+$$
+
+Per un ingresso e un’uscita scalari si raggiunge il massimo di righe.
+Con la riga successiva si supera di 16 byte anche il limite di ingresso.
 Con 256 parole in ingresso per riga servono 256 × 8 = 2048 byte per chiamata.
 Dividendo 16 MiB per 2048 ottieni al massimo 8192 righe. Con una sola parola
 in ingresso e 128 in uscita è il risultato a fissare il limite. Ogni risposta
@@ -199,6 +215,26 @@ Le firme composte usano la CPU. Per le liste, gli alberi dinamici e le
 [chiamate sospese](ricorsione.md) il comando avvia un processo per riga.
 La misura di terminazione garantisce che il calcolo avanzi verso la fine.
 Per ottenere anche la riserva privata occorre memoria disponibile.
+
+### Una riga, tre lettori
+
+Se vuoi parlare con un processo persistente, parti dal [canale dei
+lotti](canali.md) e usa il formato binario della firma. Per interpretare
+l’esempio seguente con il comando, resta invece sul canale di testo.
+
+```sh
+printf '5\t2\n' | ./talec esempi/residuo.tale --interpreta --lotto -
+printf '5 2' | ./talec esempi/residuo.tale --interpreta --lotto -
+```
+
+Entrambi i comandi stampano 3. Nel primo il lettore di lotti accetta una
+tabulazione fra i campi. Nel secondo riconosce l’ultima parola alla fine
+del file. Ripeti i due invii sull’ingresso ordinario del binario decimale
+della 0.1.0. Il primo fallisce per la tabulazione, il secondo restituisce 3.
+Il [decimale R1](edizione.md#come-si-legge-un-intero-di-precisione-arbitraria)
+richiede sia lo spazio singolo sia LF e respinge entrambe le grafie.
+Scrivi `5 2` con un solo spazio e aggiungi LF. Ora la stessa riga vale
+su tutti e tre i percorsi.
 
 ## Comunicare con una sequenza compilata
 

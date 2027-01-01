@@ -117,6 +117,17 @@ calcola durante l’esecuzione devono rientrare nei 64 bit. Sostituisci
 vale 2. La nuova guardia consentirebbe di leggere un terzo byte e la verifica
 fallisce.
 
+Nel calcolo di `somma` indica con $L$ la lunghezza, con $i$ l’indice,
+con $p$ il prefisso e con $b$ il byte corrente. Con la lunghezza massima il prefisso è al più
+$65\,536\cdot255=16\,711\,680$. Per ogni passo ammesso $i<L$,
+$0\le p\le255i$ e $0\le b\le255$ implicano
+$0\le p+b\le255(i+1)\le255L$. Hai così anche la prova sui valori intermedi
+della somma. La misura $L-i$ cala di uno quando si consuma il byte.
+In `somma`, all’uscita la guardia è falsa. Quindi $i\ge L$, che insieme
+all’invariante dà $i=L$. In una variante che ammetta il blocco `accetta`
+un rifiuto a $i=L-1$ lascia invece un byte disponibile. In quel caso non puoi
+usare $i=L$ per giustificare la clausola di uscita.
+
 Ogni campo ammette 256 nodi. La guardia e l’accettazione condividono lo
 stesso limite. Anche il passo e le dimostrazioni hanno un limite comune.
 

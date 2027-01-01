@@ -34,6 +34,7 @@ L’identificatore nella vecchia vista appartiene al primo blocco. Cercandolo
 nell’elenco dei blocchi vivi possiamo riconoscere il prestito scaduto anche
 quando l’indirizzo è stato riutilizzato.
 
+Qui scriviamo $s$ per lo stato $\sigma$ del [giudizio di esecuzione](fondamenti.md).
 Nello stato $s=(L,m,\Pi)$, la tabella $L$ assegna una lunghezza a ciascun blocco
 ancora in vita, $m$ descrive i contenuti e $\Pi$ raccoglie i permessi.
 Indichiamo con $D(s)$ l’insieme delle celle appartenenti ai blocchi vivi.
@@ -78,6 +79,59 @@ l’esclusività della scrittura. Infatti un altro nodo sulla stessa cella
 sarebbe un antenato sospeso, un discendente che sospende la scrittura,
 oppure un nodo indipendente escluso dalla terza proprietà.
 
+### Dal tipo di vista al diritto di accesso
+
+**Definizione.** Il giudizio $s\vdash V:\mathrm{Vista}(p)$ richiede
+$I(s)$ e la presenza in $\Pi$ del nodo $h$ con esattamente i dati
+$(o,b,e,p)$ di $V$. Ogni nuovo prestito riceve un’identità distinta.
+Le identità di origine e prestito si scelgono fra quelle mai usate nella
+traccia, anche quando si concatenano due tracce. Il contatore progressivo
+serve alla dimostrazione e può restare fuori dal programma eseguito.
+
+Per una cella $\ell\in C(V)$ definiamo $A_s(V,\ell)$ come l’insieme
+delle operazioni del permesso $p$ compatibili con tutti i discendenti
+vivi che coprono $\ell$. Una vista può essere valida e avere temporaneamente
+sospeso il diritto di scrittura. Al momento di ogni accesso controlliamo
+le premesse della tabella.
+
+| Operazione | Premesse aggiuntive, con $\ell=(o,b+i)$ | Esito |
+| --- | --- | --- |
+| Leggere | $0\le i<e-b$, lettura in $A_s(V,\ell)$ e $m(\ell)\ne\bot$ | Copia intera di $m(\ell)$ |
+| Scrivere $z$ | $0\le i<e-b$, modifica in $A_s(V,\ell)$ e $z\in\{0,\ldots,255\}$ | Stato con $m[\ell\mapsto z]$ |
+
+Prendi una vista modificabile su $[2,6)$ e una figlia di lettura sul suo
+intervallo relativo $[1,3)$. La madre può ancora scrivere agli indici 0 e 3.
+All’indice 1 deve attendere la scadenza della figlia, anche per riscrivere il
+byte già presente. All’indice 4 fallisce il controllo del limite anche dopo
+la scadenza. La [prova sui prestiti](../../prove/test_prestiti.py) distingue
+inoltre la scadenza di una vista dal trasferimento della proprietà del blocco.
+
+### Quali usi mantengono vivo un permesso?
+
+**Proposta R1.** Il [contesto delle risorse](fondamenti.md) $\Delta$
+registra il proprietario di ogni blocco, i prestiti con il loro padre e
+le posizioni sicuramente inizializzate. Uno stato realizza il contesto
+quando ogni diritto richiesto corrisponde a un nodo vivo con il permesso
+effettivo richiesto e ogni inizializzazione dichiarata ha un byte in memoria.
+Un prestito sospeso resta nell’albero con le sole operazioni ancora disponibili.
+Sul percorso finito $\pi$ numeriamo gli eventi a partire da 1. Sia $u_\pi(h)$
+il massimo fra il punto di apertura e tutti i punti in cui si usa $h$ o
+un discendente, compresi gli usi nelle garanzie e nell’eventuale risultato.
+Un parametro resta aperto per le osservazioni richieste dal contratto.
+Dopo $u_\pi(h)$ chiudi i nodi in scadenza a partire dalle foglie. Al
+[ritorno di una vista](permessi.md#contratto-di-una-vista-restituita)
+collega il nuovo prestito all’argomento che lo ha generato. Ogni suo uso nel
+chiamante prolunga anche la durata di quel prestito di origine.
+
+Nel ramo con trasferimento in [questa prova](../../prove/test_prestiti.py)
+la vista `v` scade prima di `sposta dati`. Nell’altro ramo serve fino a `v[0]`.
+Se aggiungi la lettura anche nel primo ramo dopo `sposta dati`, il prestito
+resta vivo al momento del trasferimento e lo impedisce. Se più percorsi
+raggiungono uno stesso punto, per usare un diritto senza ulteriori condizioni
+devi ritrovarlo su tutti. Un controllo conservativo può tenere un prestito
+aperto più a lungo. Una chiusura anticipata richiede invece la prova che
+nessun seguito raggiungibile userà il prestito o una vista derivata.
+
 ## Conservazione in un passo
 
 Una traccia $\tau$ è una sequenza finita di operazioni elementari con i
@@ -86,6 +140,31 @@ primo stato di arrivo coincida con il secondo stato di partenza. Scriviamo
 $S(\tau)$ quando ogni passo rispetta le regole seguenti e $W(\tau)$ per
 l’insieme delle celle raggiunte da scritture, anche quando si riscrive il
 valore precedente.
+
+**Definizione degli eventi.** Per ogni passo annota l’operazione, l’origine,
+il nome che la autorizza e, per un accesso, la posizione assoluta e il byte
+letto o scritto. Un’apertura annota anche padre, intervallo e permesso.
+Trasferimento, scadenza, creazione e rilascio hanno eventi propri. Scriviamo
+$\rho,s\vdash e\Downarrow(r,s',\tau)$ per un’esecuzione finita, con valore
+oppure errore in $r$. In caso di errore la traccia conserva gli eventi
+precedenti al passo fallito.
+Per un’esecuzione infinita si conservano tutti i prefissi finiti osservabili
+e si registra la divergenza anche quando la proiezione degli eventi è finita.
+La correttezza totale richiede un valore e un ritorno sicuro per ogni
+esecuzione consentita.
+
+Il chiamante osserva risultato, contenuti raggiungibili, diritti recuperati
+e prestiti restituiti. La proiezione della traccia conserva gli eventi che
+il contratto rende visibili. Nel modello locale sequenziale supponiamo
+assenza di accessi esterni e disponibilità di memoria sufficiente. Supponi
+che allocazioni e accessi privati siano invisibili al chiamante. Una funzione
+scrive i dati locali, li legge, restituisce una copia determinata dagli
+ingressi e rilascia tutti i suoi blocchi. Soddisfa la
+[definizione di purezza](algebra.md#definizione-di-purezza) se termina in
+sicurezza su ogni percorso ammesso, lascia intatti lo stato e i diritti
+pubblici e non produce eventi osservabili. Per un dispositivo
+occorre fissare le risposte ammesse, le condizioni di progresso e gli eventi
+esterni da conservare. La prova qui sotto copre il modello locale.
 
 **Lemma di conservazione.** Ogni passo ammesso a partire da $I(s)$ porta
 a uno stato $s'$ con $I(s')$. Soltanto una scrittura può cambiare il
@@ -131,10 +210,53 @@ tutta la traccia. Per la traccia vuota vale l’identità. Aggiungendo un
 passo che non scrive $\ell$, il lemma di conservazione lascia intatto
 il suo contenuto. La tesi segue per induzione sulla lunghezza. $\square$
 
+### Quali affermazioni restano vere?
+
+**Definizione.** Sia $F$ un insieme fissato di celle e sia $H$ una proprietà
+che dipende soltanto dalla restrizione di $m$ a $F$. Se in due stati le
+celle di $F$ sono vive e hanno gli stessi contenuti, compreso $\bot$, la
+proprietà $H$ ha lo stesso valore di verità.
+
+**Regola di Hoare derivata.** Supponi di aver dimostrato la tripla totale
+$\{P\}\ e\ \{v.Q(v)\}$ con le regole di questo capitolo. Per ogni traccia
+da $s$ a $s'$ ammessa sotto $P\land H$ verifica le seguenti condizioni.
+
+$$
+F\subseteq D(s)\cap D(s')\qquad\land\qquad F\cap W(\tau)=\varnothing.
+$$
+
+Puoi concludere $\{P\land H\}\ e\ \{v.Q(v)\land H\}$. Infatti $P$
+assicura il ritorno sicuro e la garanzia. Il lemma di stabilità, applicato
+a ogni cella di $F$, dà l’uguaglianza delle restrizioni di $m$, dunque $H$
+all’uscita. Il controllo del dominio ammesso richiede a parte un testimone
+di $P\land H$.
+
+Per vedere perché la regola richiede che $H$ dipenda soltanto dai contenuti,
+restituisci una vista di lettura sul byte 2.
+Si conserva la proprietà «il byte 2 contiene 30» se nessuno vi ha scritto.
+La proprietà «il proprietario può scrivere il byte 2» dipende anche da
+$\Pi$ e può diventare falsa pur con traccia di scritture vuota. Per usarla
+dopo il ritorno occorre verificare la scadenza del prestito restituito.
+
 ## Dal requisito al ritorno
 
 Per una funzione $g$ indichiamo con $U_g$ l’unione delle celle dei suoi
-parametri modificabili all’ingresso. Distinguiamo gli stati
+parametri modificabili all’ingresso. Il permesso fissa un limite superiore
+alle scritture sulle celle del chiamante. Per stabilire quale promessa
+aggiungere confrontiamo tre corpi con lo stesso parametro modificabile
+e una cella $\ell$ inizializzata a 2.
+
+| Corpo | $\ell\in W(\tau)$ | Contenuto all’uscita | Che cosa si può dedurre |
+| --- | --- | --- | --- |
+| Copia il byte e ritorna | Falso | 2 | Una lettura può rendere il valore dipendente dalla memoria. |
+| Copia il byte e riscrive la copia | Vero | 2 | La traccia registra la scrittura anche a contenuto invariato. |
+| Copia il byte e ne aumenta il valore di uno | Vero | 3 | Il cambiamento del byte prova che vi è stata almeno una scrittura. |
+
+Se il dispositivo osserva anche scritture identiche, il secondo corpo
+richiede una garanzia sulla traccia. Se invece vuoi certificare l’aumento,
+devi confrontare i due stati e ammettere solo byte iniziali sotto 255.
+
+Distinguiamo gli stati
 
 $$
 s_0\xrightarrow{\tau_a}s_a
@@ -160,7 +282,8 @@ legge il requisito $P_g(a,s_e)$. Dopo il corpo si legge la garanzia
 $Q_g(a,s_e,v,s_b)$ mentre le viste necessarie sono ancora vive. Le due
 formule sono osservazioni pure e devono avere letture definite. Il
 riferimento allo stato iniziale nella relazione matematica permette di
-descrivere il cambiamento di un byte.
+descrivere il cambiamento di un byte. Tale riferimento appartiene al modello.
+Una lettura nella garanzia eseguibile osserva lo stato dopo il corpo.
 
 Definiamo la relazione di ritorno $T_g(a,s_e,v,s_r,\tau)$ per
 $\tau=\tau_b\tau_u$. Deve esistere uno stato intermedio $s_b$ che
@@ -171,6 +294,13 @@ S(\tau)\land I(s_r)\land
 W(\tau)\cap D(s_e)\subseteq U_g
 \land D(s_r)=D(s_e).
 $$
+
+La traccia $\tau_b$ deve iniziare proprio in $s_e$ e terminare in $s_b$,
+mentre $\tau_u$ collega $s_b$ a $s_r$. Il chiamato può usare soltanto i
+diritti che ha ricevuto e quelli sulle proprie allocazioni. Deve lasciare
+intatti proprietari e prestiti del chiamante ancora necessari. Questa clausola
+è indispensabile. L’uguaglianza dei domini da sola permetterebbe di cambiare
+il proprietario di un blocco senza alterarne lunghezza o contenuti.
 
 La traccia di uscita $\tau_u$ rilascia gli spazi locali e chiude i prestiti
 del chiamato. Per un risultato scalare restituisce i permessi al chiamante
@@ -224,6 +354,28 @@ R(v,s_r,\tau_a\tau_e\tau).
 $$
 
 Il chiamante deve quindi saper proseguire per ogni ritorno consentito.
+Per rendere esplicita la valutazione di una lista, considera due espressioni
+consecutive $e_1,e_2$. La seconda riceve lo stato lasciato dalla prima.
+
+$$
+\frac{
+\rho,s\vdash e_1\Downarrow(u,s_1,\tau_1)
+\qquad
+\rho,s_1\vdash e_2\Downarrow(v,s_2,\tau_2)
+}{
+\rho,s\vdash [e_1,e_2]\Downarrow((u,v),s_2,\tau_1\tau_2)
+}
+$$
+
+Qui $u$ e $v$ sono valori. Se la prima operazione fallisce, si conserva
+il suo stato di arresto e la sua sola traccia. Se fallisce la seconda,
+la conclusione contiene il suo errore e lo stato raggiunto con la traccia
+concatenata. In entrambi i casi il corpo a cui erano destinati gli argomenti
+resta escluso. Ogni espressione successiva richiede ancora la validità dei
+permessi necessari. Se il primo argomento produce una vista temporanea su
+una cella, il compilatore deve rilevare una scrittura incompatibile durante
+il secondo argomento anche se i prestiti dei parametri devono ancora aprirsi.
+
 La dimostrazione seguente fornisce un ritorno effettivo.
 
 ## Teorema di correttezza totale con viste

@@ -204,6 +204,13 @@ ipotesi e le prove descritte nelle sezioni seguenti.
 
 ## Quanto spazio occupa la ricorsione?
 
+Il costo descritto qui riguarda l’implementazione ARM64 della 0.1.0.
+Una misura naturale garantisce la discesa delle chiamate. Per passare al
+programma nativo servono anche limiti sulla pila, sulla riserva privata
+e sui calcoli che ne determinano le dimensioni. In R1 un calcolo con base
+`Intero` potrebbe usare più parole per dato. I conteggi seguenti valgono per
+la [rappresentazione fissa](esecuzione.md) dei programmi eseguibili.
+
 La [ripresa in coda](chiamate-arm64.md#come-si-riparte-senza-aggiungere-una-cornice)
 riusa la cornice corrente. Per una [lista dinamica](../../esempi/conta.tale)
 la lettura segue l’ordine dei nodi. La funzione possiede il tratto ancora da
@@ -480,6 +487,132 @@ Per autorizzare la lettura occorre sapere chi controlla lo spazio, per quanto
 tempo resta valido e quali byte il lettore ha davvero inizializzato. Se il
 lettore riceve una seconda richiesta, potrebbe sovrascrivere i dati mentre il
 decodificatore usa ancora una vista sulla prima risposta.
+
+## Contratto di una vista restituita
+
+**Modello.** Considera lo [stato dei prestiti](chiamate-viste.md#stato-celle-e-diritti).
+Una vista $V=(h,o,b,e,p)$ ha capacità relativa $n=e-b$. Per lo stato $s$
+di questo modello scriviamo $s=\sigma$ come nel [glossario](revisione.md).
+Assumiamo $0\le b\le e\le L(o)$ e un’origine ancora viva. Il proprietario
+del blocco di origine dispone fisicamente di $L(o)$ byte. La porzione
+consegnata a chi chiama può essere più corta. Distingui il limite fisico,
+le posizioni inizializzate e la lunghezza del prefisso leggibile.
+
+1. Gli [indici e i tagli](dipendenti.md#indice-e-taglio) dipendono da $n$.
+   Gli indici appartengono a $\mathrm{Indice}(n)=\{i\in\mathbb Z\mid 0\le i<n\}$,
+   gli estremi a $\mathrm{Taglio}(n)=\{i\in\mathbb Z\mid 0\le i\le n\}$.
+2. L’insieme $J_s(V)=\{i\in\mathrm{Indice}(n)\mid m(o,b+i)\ne\bot\}$
+   registra le posizioni inizializzate. Una scrittura autorizzata alla
+   posizione $i$ lo aggiorna in $J_s(V)\cup\{i\}$.
+3. La lunghezza leggibile consecutiva dall’inizio è il massimo taglio $k$
+   per cui ogni $i<k$ in $\mathrm{Indice}(n)$ appartiene a $J_s(V)$ e
+   ha il [diritto di lettura](chiamate-viste.md#dal-tipo-di-vista-al-diritto-di-accesso).
+   Il massimo esiste perché zero è ammesso e i tagli sono finiti.
+
+Con tre celle e la sola scrittura in posizione 2 abbiamo capacità 3,
+$J_s(V)=\{2\}$ e prefisso leggibile lungo zero. Possiamo leggere 2 con
+un permesso attivo. Con $n=0$ resta il solo taglio 0 e l’insieme degli
+indici è vuoto. Nel dominio delle coppie $(n,i)$ con $0\le n\le3$ e
+$i\in\mathrm{Indice}(n)$ la fibra a zero è vuota, ma la coppia $(1,0)$
+testimonia che il dominio è abitato.
+Se si impone anche $n=0$, il dominio intero diventa vuoto.
+
+Per autorizzare il passaggio a un parametro usa l’[inclusione fra
+intervalli](dipendenti.md#tre-regole-per-i-raffinamenti-disponibili) sulla
+stessa base. Ad esempio, per $n>0$ entrambi gli estremi 0 e $n-1$
+appartengono a $\mathrm{Indice}(n)$ e li puoi usare come testimoni.
+Per $n=0$ ogni vincolo sul valore di un indice è vacuamente vero.
+Per estremi matematici esterni alla base occorre calcolare l’intersezione
+con il supporto prima di confrontare gli estremi. Per esempio $[-1,256]$
+ristretto alla base dei byte ha estremi effettivi 0 e 255. Un letterale
+rifiutato in sede di formazione della firma resta un errore statico.
+
+**Proposta R1.** Descriviamo la firma di una funzione privata che restituisce
+la porzione $[1,3)$ mediante un contratto matematico. La notazione permette
+di valutare un’estensione delle firme di [TALE 0.1.0](viste.md#restituire-una-porzione).
+
+| Componente | Obbligo |
+| --- | --- |
+| Ingresso | Il parametro fonte $V$ ammette la lettura condivisa della regione e ha $n\ge3$. Per offrire due byte leggibili richiedi anche $\{1,2\}\subseteq J_s(V)$. |
+| Risultato | $V'=(h',o,b+1,b+3,\mathrm{lettura})$ con $h'$ fresco derivato dal prestito del parametro fonte. L’origine resta la stessa anche se un altro parametro indica gli stessi byte. |
+| Durata | Su ogni percorso conta come uso di $h'$ anche ogni uso di una vista derivata. Il prestito riaperto nel chiamante deriva dall’argomento effettivo. Il blocco e la catena dei suoi permessi devono sopravvivere fino alla fine di questi usi. |
+| Effetti | Il corpo si limita a derivare la vista. Nessuna scrittura, tutti i contenuti conservati. Il chiamante conserva la proprietà se la possedeva e recupera i diritti sospesi alla scadenza, nei limiti degli altri prestiti ancora vivi. |
+
+**Derivazione.** Da $3\le n=e-b$ segue $b\le b+1\le b+3\le e$.
+La differenza degli estremi vale 2. Gli indici 0 e 1 leggono rispettivamente
+le celle $b+1$ e $b+2$ nell’origine $o$. L’indice 2 fallisce anche se $n=4$.
+Se ometti soltanto l’inizializzazione della seconda cella, la lettura a 1
+fallisce pur entro i limiti. Una scrittura attraverso $V'$ fallisce già
+per il permesso. Due lettori della stessa regione sono compatibili. Per esempio, con
+$n=3$ e $J_s(V)=\{1,2\}$ il prefisso leggibile di $V$ ha lunghezza zero
+perché manca la cella 0. Il risultato $V'$ può avere prefisso 2. Gli indici
+vanno rinumerati con la nuova base, perciò $J_{s'}(V')=\{0,1\}$.
+Usare soltanto la lunghezza del prefisso del parametro perderebbe questo caso. Il
+proprietario di un blocco più ampio può intanto scrivere a $b+3$ se
+autorizzato. Chi restituisce una vista di un blocco nato nel corpo perde
+invece la prova di durata al rilascio del blocco.
+
+**Riscontro sul profilo eseguibile.** Le [prove sugli indici](../../prove/test_indici_viste.py)
+spostano una vista su un byte privo di valore e poi fanno sovrapporre due
+prestiti di un solo byte. Le [prove di durata](../../prove/test_durate.py)
+tentano di restituire un riferimento locale. Dalla radice del progetto esegui
+
+```sh
+python3 -B -m unittest -v prove.test_indici_viste prove.test_durate
+```
+
+Il successo delle due serie richiede il rifiuto delle tre alterazioni, oltre
+all’accettazione delle versioni ammesse. Il parametro formale di una firma
+storica acquista le informazioni sul blocco alla specializzazione della
+chiamata. La [proposta di firma](#contratto-di-una-vista-restituita)
+mette a disposizione del chiamante le stesse dipendenze in forma esplicita.
+
+## Prova simbolica su 65 byte
+
+Parti dalla [funzione byte](viste.md#separare-un-indice-illegale-da-un-limite-del-compilatore)
+e aumenta lo spazio a 65 byte. Salva il sorgente in `byte.tale`.
+
+```tale
+pubblica funzione byte(posizione: Intero da 0 a 63) restituisce Intero
+    garantisce { risultato == posizione }
+{
+    sia dati = spazio(65)
+    scrivi dati[posizione] = posizione
+    dati[posizione]
+}
+```
+
+**Modello e dimostrazione.** Chiamiamo $i$ il valore di `posizione`.
+Estendiamo il requisito a $0\le i\le64$ per coprire tutte le celle.
+Il blocco appena creato ha un unico proprietario e nessun prestito.
+Per la vista del proprietario $V$ vale $J_s(V)=\varnothing$. Da $i\le64$
+segue $i<65$ e da $0\le i\le64\le255$ segue che il dato è un byte.
+Perciò la scrittura è ammessa. La nuova memoria è $m'=m[(o,i)\mapsto i]$,
+quindi $J_{s'}(V)=\{i\}$ e $m'(o,i)=i$. Il diritto esclusivo resta attivo e la
+lettura consegna $i$. Si conserva la copia, si libera il blocco, si ottiene
+la garanzia. Questa derivazione vale per un indice arbitrario ammesso.
+Ammettendo anche $i=65$ fallisce già $i<65$ per la prima scrittura.
+
+**Comportamento osservato.** Su Darwin 27.3.0 arm64, revisione `75578de`,
+abbiamo eseguito il comando seguente dopo ogni modifica alla sola firma.
+
+```sh
+./talec byte.tale --verifica
+```
+
+| Estremi di `posizione` nella grafia eseguibile | Esito osservato | Conclusione |
+| --- | --- | --- |
+| `Intero da 0 a 63` | Codice 0, contratto verificato | 64 valori specializzati |
+| `Intero da 0 a 64` | Codice 1, richiesta di un intervallo con almeno 1 e al massimo 64 valori | Limite dell’analisi per un programma sicuro |
+| `Intero da 0 a 65` | Codice 1, stessa richiesta | Il limite di analisi precede la ricerca dell’accesso illegale |
+| `Intero da 65 a 65` | Codice 1, indice 65 fuori dai limiti di `dati` | Controesempio isolato |
+
+**Proposta R1.** Quando la specializzazione supera il limite, genera un
+obbligo simbolico per i limiti, uno per il byte e uno per la lettura dopo
+la scrittura. Accetta la seconda riga dopo aver controllato le tre prove,
+la proprietà esclusiva e la corrispondenza fra l’indice dimostrato e quello
+eseguito. Per la terza riga esigi il controesempio 65. Un obbligo rimasto
+aperto impedisce l’accesso e richiede una diagnosi di verifica inconclusa.
 
 ## Quali informazioni conservare nei tipi
 

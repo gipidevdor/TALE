@@ -31,6 +31,19 @@ Con il testo ASCII i byte del file sono già la vista richiesta.
 Per gli altri sorgenti si usa il [passo Unicode](../../compilatore/unicode.tale)
 prima di inviare la vista al [nucleo](../../compilatore/avvio.tale).
 
+**Regola per chi implementa R1.** Conserva distinti l’intervallo nel file
+e la chiave usata per la risoluzione dei nomi. Registra anche il profilo e
+la versione dei dati Unicode. Due identificatori che danno la stessa chiave
+sono lo stesso nome. Se due dichiarazioni nello stesso ambito richiedono
+quel nome libero, localizza entrambe nel testo originale secondo la
+[regola lessicale di R1](grammatica.md#grammatica-differenziale-di-r1).
+
+Nel caso iniziale la parentesi si trova alla colonna 10 contando da 1 sul
+testo NFC. La sua posizione in byte parte invece da zero. Un controllo
+che restituisse sempre la posizione 10 troverebbe la parentesi nella prima
+grafia e il carattere `2` nella seconda. La canonizzazione dei nomi da sola
+lascerebbe quindi passare un errore nella diagnosi.
+
 ## Chi prepara il testo NFC?
 
 Prima di confrontare i nomi il lettore ricompone le sequenze equivalenti

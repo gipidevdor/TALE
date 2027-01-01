@@ -94,27 +94,36 @@ il confine prima di classificare la funzione.
 
 ### Definizione di purezza
 
-Sia $A$ l’insieme dei dati espliciti, $B$ quello dei risultati e $\Sigma$
-lo stato osservabile oltre lo spazio di calcolo. Sia $E$ l’insieme degli
+Fissiamo i supporti $A$ degli argomenti e $B$ dei risultati. Indichiamo con
+$\Sigma$ l’insieme degli stati osservabili e con $\sigma$ lo stato corrente.
+Sia $E$ l’insieme degli
 eventi osservabili. Una traccia è una parola di $E^*$, con parola vuota
 $\varepsilon$ e concatenazione in ordine temporale. Registriamo anche le
 interazioni di ingresso e le modifiche intermedie osservabili. Le scritture
 private scompaiono nella proiezione della [traccia degli accessi](chiamate-viste.md)
 sulle osservazioni pubbliche.
 
-Per ogni coppia ammessa $(a,s)$ indichiamo con $\mathcal C_f(a,s)$
-l’insieme degli esiti osservabili $(v,s',t)$ su tutte le esecuzioni
-consentite. Nel frammento di correttezza totale ogni esecuzione deve
-terminare in sicurezza e tale insieme deve essere abitato. In presenza
-di un ambiente, il contratto esplicita le ipotesi necessarie alla risposta
-dell’ambiente. Un errore restituito come dato appartiene al tipo di esito.
+Per ogni coppia ammessa $(a,\sigma)$ indichiamo con $\mathcal C_f(a,\sigma)$
+l’insieme degli esiti osservabili $(v,\sigma',\tau)$ su tutte le esecuzioni
+consentite. Qui $\tau$ è la traccia visibile al chiamante. Nel frammento di
+correttezza totale richiediamo almeno un’esecuzione per coppia ammessa e
+la terminazione sicura di **ogni** esecuzione. Il contratto indica anche
+quali risposte si possono attendere dall’ambiente. Un errore restituito
+come dato appartiene al tipo di esito.
 
-Una **funzione pura** ammette una funzione matematica $F:D\to B$ sul
-dominio $D$ degli argomenti ammessi, tale che per ogni coppia ammessa
+Nel frammento di correttezza totale, per ciascun ingresso del dominio
+richiediamo almeno uno stato iniziale ammesso. Una **funzione pura**
+ammette una funzione matematica $F:D\to B$ sul dominio $D$ degli
+argomenti ammessi, tale che per ogni coppia ammessa
 
 $$
-\mathcal C_f(a,s)=\{(F(a),s,\varepsilon)\}.
+\mathcal C_f(a,\sigma)=\{(F(a),\sigma,\varepsilon)\}.
 $$
+
+La stessa $F$ deve funzionare per tutti gli stati compatibili con gli
+argomenti e i diritti richiesti. La terminazione è essenziale. Se una
+scelta dell’ambiente produce un risultato e un’altra genera un’attesa
+infinita, il solo insieme dei ritorni finiti nasconde la seconda esecuzione.
 
 L’ammissibilità logica del calcolo puro dipende dai dati espliciti.
 Gli eventuali permessi per consegnare quei dati si verificano al confine.
@@ -142,35 +151,57 @@ con effetti.
 
 ## Comporre due chiamate
 
-Siano $f$ e $g$ due funzioni. Indichiamo con $g\circ f$ il calcolo che
-consegna a $g$ il valore prodotto da $f$. Ogni esito ammesso di $f$ deve
-soddisfare il requisito di $g$ nello stato raggiunto. Definiamo
+Siano $f$ e $g$ due funzioni con correttezza totale, con lo stesso confine
+di osservazione e lo stesso modello di memoria. Indichiamo con $g\circ f$
+il calcolo che consegna a $g$ il valore prodotto da $f$. Nel dominio della
+composizione includiamo le coppie $(a,\sigma)$ ammesse da $f$ per cui
+**ogni** esito $(v,\sigma_1,\tau)$ di $f$ rende ammissibile $(v,\sigma_1)$
+per $g$. Le ipotesi sull’ambiente devono valere anche alla ripresa.
+Il modello deve registrare nello stato ogni informazione sul passato
+necessaria a decidere quali esecuzioni restano possibili. Definiamo
 
 $$
-\mathcal C_{g\circ f}(a,s)=
-\{(w,s_2,tu)\mid (v,s_1,t)\in\mathcal C_f(a,s),
-\ (w,s_2,u)\in\mathcal C_g(v,s_1)\}.
+\mathcal C_{g\circ f}(a,\sigma)=
+\{(w,\sigma_2,\tau\nu)\mid (v,\sigma_1,\tau)\in\mathcal C_f(a,\sigma),
+\ (w,\sigma_2,\nu)\in\mathcal C_g(v,\sigma_1)\}.
 $$
 
 **Proposizione.** La composizione è associativa sui percorsi per i quali
-le chiamate sono ammesse. La funzione identità pura è elemento neutro.
-Due funzioni pure componibili danno una funzione pura.
+le chiamate sono ammesse. L’identità pura ammessa in ogni stato del suo tipo è elemento neutro.
+Due funzioni pure componibili danno una funzione pura. Per quest’ultima
+tesi supponiamo che l’ammissibilità della seconda dipenda solo dal dato
+consegnato e che gli eventuali permessi di consegna siano disponibili in
+ciascuno degli stati raggiunti.
 
 **Dimostrazione.** Sviluppando i due raggruppamenti di tre chiamate
+si impongono gli stessi requisiti. Il primo deve valere all’ingresso, il
+secondo per ogni uscita della prima chiamata e il terzo per ogni uscita
+della seconda da ciascuno degli stati raggiunti. In entrambi i casi
 si quantifica sulle stesse coppie intermedie di valore e stato, nello
-stesso ordine. Per tre tracce $t,u,r$ si ha $(tu)r=t(ur)$ per associatività
+stesso ordine. Per tre tracce $\tau,\nu,\eta$ si ha $(\tau\nu)\eta=\tau(\nu\eta)$ per associatività
 della concatenazione. L’identità restituisce il dato, conserva lo stato e
 aggiunge la parola vuota, neutra da entrambi i lati. Per due funzioni pure
 sostituiamo le rispettive definizioni nella formula. L’unico esito è
-$(G(F(a)),s,\varepsilon)$ poiché $\varepsilon\varepsilon=\varepsilon$.
-La terminazione segue componendo le due valutazioni finite. $\square$
+$(G(F(a)),\sigma,\varepsilon)$ poiché $\varepsilon\varepsilon=\varepsilon$.
+Ogni esecuzione completa consta della prima valutazione e della seconda,
+entrambe finite per ipotesi. La funzione composta termina quindi su ogni
+percorso ammesso. $\square$
 
 **Corollario di sostituzione.** Per dati già valutati, due chiamate pure
 alla stessa funzione sullo stesso argomento ammesso possono condividere il
 risultato. Infatti entrambe restituiscono $F(a)$ e lasciano intatti stato
 e traccia, anche se fra le due chiamate cambia una cella estranea ai dati.
-Restano da giustificare la valutazione degli argomenti e gli eventuali
-vincoli sulle risorse.
+La regola vale quando le osservazioni ammesse ignorano il tempo risparmiato
+e il valore si può riusare con gli stessi diritti. In ogni caso devi
+giustificare la valutazione degli argomenti, preservare la durata dei dati
+condivisi e rispettare i limiti sulle risorse.
+
+Se la firma di $f$ ammette 0 e 1 sullo stesso ingresso e $g$ richiede
+un valore positivo, osservare una volta il risultato 1 lascia aperto il
+caso 0. Per giustificare la composizione mediante le sole firme serve una
+promessa più precisa di $f$ oppure un ramo che tratti zero prima di chiamare
+$g$. Se il corpo di $f$ restituisce sempre 1, puoi dimostrare la promessa
+aggiuntiva direttamente sul corpo.
 
 Riprendiamo la stampante. Se ogni invocazione produce l’evento $p$,
 due chiamate producono $pp$ e una sola produce $p$. Le lunghezze 2 e 1
@@ -183,8 +214,9 @@ inoltre una relazione che ne specifichi le risposte ammesse.
 
 ## Sottoinsiemi e inclusioni
 
-Per un predicato definito $P$ su un tipo $A$ scriviamo
-$A[P]=\{x\in A\mid P(x)\}$. Per una larghezza matematica $k\ge1$ poniamo
+Per un predicato totale $P$ su una base $B$ il raffinamento $B[P]$ ha
+supporto $\{x\in S_B\mid P(x)\}$. Qui usiamo anche il nome di una base
+numerica per il suo supporto quando scriviamo insiemi. Per una larghezza intera $k\ge1$ poniamo
 
 $$
 I_k=\{x\in\mathbb Z\mid -2^{k-1}\le x<2^{k-1}\},
@@ -232,7 +264,7 @@ $$
 $$
 
 Per restringere un valore in un contesto $\Gamma$ sul percorso $C$
-si dimostra $\Gamma\land C\models -2^{63}\le z<2^{63}$.
+si dimostra $\Gamma,C\models -2^{63}\le z<2^{63}$.
 Leggi la formula tenendo conto del percorso. Le ipotesi in $\Gamma$
 valgono già prima di prendere una decisione. La condizione $C$ raccoglie
 ciò che hai appreso dalle decisioni che ti hanno condotto fino a quel punto.
@@ -247,13 +279,15 @@ possono imporre controlli diversi durante il calcolo.
 
 ## Operazioni e contesto
 
-Quando $D=\mathbb Z$, la funzione $\pi_D$ restituisce sempre l’intero che riceve. Per $D=I_{64}$
-usiamo la restrizione appena definita. Data un’operazione matematica
-$\omega$ su interi, la corrispondente operazione eseguibile sulla base $D$
-è la funzione parziale
+Indichiamo con $S_B$ il supporto della base numerica scelta e poniamo
+$K=S_B$. Quando $K=\mathbb Z$, la funzione $\pi_K$ restituisce sempre
+l’intero che riceve. Per $K=I_{64}$ usiamo la restrizione appena definita.
+Data un’operazione matematica totale $\omega$ su interi, la corrispondente
+operazione eseguibile sulla base scelta è la funzione parziale
 
 $$
-\omega_D(x_1,\ldots,x_n)=\pi_D(\omega(x_1,\ldots,x_n)).
+\omega_K:K^n\rightharpoonup K,\qquad
+\omega_K(x_1,\ldots,x_n)=\pi_K(\omega(x_1,\ldots,x_n)).
 $$
 
 Per opposto, somma, differenza e prodotto la base pura garantisce la
@@ -265,9 +299,9 @@ sottoanello. Anche $-(-2^{63})$ e $2^{62}\cdot 2$ escono dal supporto.
 
 Per capire quale controllo applicare, parti dall’operazione più interna.
 Il tipo del parametro che riceverà il risultato finale, da solo, non basta
-per stabilire quale addizione venga eseguita dentro le parentesi. Le regole
-seguenti precisano come ricavare la base aritmetica di ogni operazione nella
-specifica 0.1.0.
+per stabilire quale addizione venga eseguita dentro le parentesi. La [specifica](specifica.md#valori-e-rappresentazioni-nella-0-1-0) della
+0.1.0 distingue già le due basi. Per rendere univoca la scelta nei casi
+annidati usiamo qui la **proposta R1**, riassunta in cinque regole.
 
 1. Un nome conserva la base dichiarata. Un letterale privo di contesto
    ha base `Intero`. In un contesto limitato assume la base richiesta
@@ -279,9 +313,11 @@ specifica 0.1.0.
    un operando già tipato ne assume la base se vi appartiene. Se il
    letterale è esterno a quella base, ha base pura. Con basi diverse
    si includono i valori nella base pura prima dell’operazione.
-3. Un calcolo formato da soli letterali riceve la base attesa dalla
-   dichiarazione o dal risultato, propagata agli operandi. Una scelta
-   trasmette la base attesa ai due rami. Il controllo di sicurezza usa
+3. Se un solo figlio di un’operazione binaria è formato da soli letterali
+   e operazioni aritmetiche, riceve il contesto dall’altro figlio già
+   tipato. Se entrambi hanno questa forma, ricevono il contesto atteso
+   alla radice dell’operazione. I confronti non danno una base numerica
+   attesa. Una scelta trasmette la base attesa ai due rami. Il controllo di sicurezza usa
    la guardia del ramo raggiunto. Un legame locale fissa la base della
    propria espressione prima degli usi.
 4. Una destinazione più ampia include il risultato già calcolato.
@@ -292,11 +328,95 @@ specifica 0.1.0.
    eseguibili. Nelle garanzie, nelle dimostrazioni e nelle misure si
    includono gli operandi interi in $\mathbb Z$ prima di calcolare.
    I confronti usano l’ordine e l’uguaglianza dei valori inclusi.
+   In R1 anche nelle formule `restringi(e)` conserva il vincolo esplicito
+   $-2^{63}\le v<2^{63}$ sul valore $v$ dell’argomento nel percorso raggiunto.
+   Per esempio, con $x$ di base `Intero64` e $x=M$, il membro sinistro di
+   `restringi(estendi(x) + 1) == x + 1` manca del valore richiesto. Con
+   $x=M-1$ la restrizione è definita e l’uguaglianza è vera.
 
 Per esempio, con $x$ di base `Intero64` e $y$ di base `Intero`, la somma
 $x+y$ ha base pura. In $(x+1)+y$ la prima somma richiede $x<M$ anche se
 $y=-1$. Per calcolare tutto in $\mathbb Z$ basta chiamare una funzione
 il cui parametro abbia base `Intero` e svolgere la somma nel suo corpo.
+
+## Conversioni esplicite in R1
+
+**Proposta R1.** La [regola di scelta della base](specifica.md#come-si-sceglie-la-base-in-r1)
+precisa come trattare i casi annidati. Per esempio, con $x$ di base
+`Intero64` e $x=M$, in `x + (1 + 1)` la parentesi riceve la base limitata
+dal vicino $x$. Calcola 2 in quella base. La somma esterna fallisce. In
+`estendi(x) + (1 + 1)` il vicino ha base matematica e il risultato è $M+2$.
+Il segno meno prefisso più vicino al numerale conta nel valore del letterale, anche
+se il numerale è racchiuso fra parentesi. L’opposto di un parametro richiede
+invece la prova di sicurezza dell’operazione.
+
+La [produzione delle conversioni](grammatica.md#grammatica-differenziale-di-r1)
+consente anche di fissare il punto in cui cambia. Usiamo $C$ per le
+ipotesi del percorso e $\iota$ per l’inclusione. Nelle regole seguenti
+il tipo dell’argomento può avere un raffinamento della base indicata.
+
+| Premesse | Tipo e significato | Obbligo |
+| --- | --- | --- |
+| `e` ha base `Intero64` | `estendi(e)` ha base `Intero` e valore $\iota(v)$ | Giustificare la valutazione di `e` fino a $v$. |
+| `e` ha base `Intero` | `restringi(e)` ha base `Intero64` e valore $\pi_{64}(v)$ | Provare inoltre $\Gamma,C\models -2^{63}\le v<2^{63}$. |
+
+La conversione valuta una sola volta l’argomento e conserva la traccia
+che esso produce. Il controllore registra le inclusioni implicite fra basi
+diverse e le restrizioni alle destinazioni nel medesimo albero tipato.
+Un operando logico dà un errore di tipo. Una restrizione smentita indica
+il valore e il limite violato. Se la ricerca resta inconclusa, l’obbligo
+rimane aperto. Su una base già coincidente il traduttore può omettere il
+passaggio implicito. Una conversione esplicita richiede la base sorgente
+indicata in tabella.
+
+Con $x$ di base `Intero64` e $x=M$ confronta queste due espressioni.
+
+| Espressione R1 | Primo nodo aritmetico | Esito |
+| --- | --- | --- |
+| `estendi(x) + 1` | Somma in $\mathbb Z$ | $2^{63}$ |
+| `estendi(x + 1)` | Somma in $I_{64}$ | Il calcolo dell’argomento viola il limite. |
+
+Nel secondo caso il contesto della conversione richiede un operando
+limitato. Nella prima riga puoi applicare `restringi` al risultato solo
+dopo aver escluso $M$ o aver sottratto uno sulla base matematica.
+
+**Come si usa una garanzia.** Alla chiamata lega a nomi nuovi i valori
+degli argomenti dopo le conversioni ai tipi dei parametri. Dimostra i
+requisiti su quei valori e introduci un nome nuovo $z$ nella base del
+ritorno. Sostituisci simultaneamente i nomi degli argomenti ai parametri
+formali e $z$ a `risultato` nelle garanzie e negli estremi di uscita.
+Nelle garanzie le operazioni aritmetiche si interpretano in $\mathbb Z$.
+Per esempio, se la funzione restituisce un `Intero64` e promette
+`risultato == x + 1`, l’istanza per $x=M$ imporrebbe insieme
+$z\in I_{64}$ e $z=2^{63}$. Nessun corpo può mantenere questa promessa
+su tutto $I_{64}$. Escludere $M$ salva la firma e lascia da provare il
+corpo. Al ritorno il chiamante conserva la base dichiarata di $z$. La promessa
+astratta sul risultato è quindi `z == x + 1` in aritmetica matematica,
+mentre l’istruzione successiva `z + 1` nel corpo del chiamante opera
+ancora a 64 bit. Con $x=M-1$ il richiamo è ammesso e restituisce $M$,
+ma la seconda somma supererebbe il limite.
+
+**Regola per chi espande le chiamate.** Risolvi i nomi senza catture,
+conserva le basi e le conversioni alle frontiere della chiamata e valuta
+gli argomenti con lo stesso ordine e la stessa frequenza. Per esempio,
+l’espansione della funzione pura `successivo`, definita più avanti, con un
+argomento limitato deve
+produrre `estendi(x) + 1`. Se si sostituisce il nome direttamente con
+`x` e si ridetermina la base, si perde proprio il caso $M$. Nel frammento
+puro il [teorema di trasferimento](#teorema-di-trasferimento) giustifica
+l’espansione quando entrambe le forme sono sicure e hanno lo stesso valore.
+In presenza di effetti servono anche le stesse osservazioni e gli stessi
+diritti al ritorno.
+
+### Quali leggi sopravvivono alla restrizione
+
+**Controesempio.** Prendi $M,1,-1$. La somma $(M+1)+(-1)$ è indefinita
+sui 64 bit, mentre $M+(1+(-1))$ vale $M$. Una legge di associatività che
+promettesse la stessa definitezza sui due lati sarebbe falsa. Dove entrambe
+le espressioni sono definite, l’inclusione conserva ciascun intermedio
+e l’associatività in $\mathbb Z$ prova l’uguaglianza dei valori.
+Per una riscrittura su un programma già verificato basta provare sul
+percorso la sicurezza della nuova espressione e l’uguaglianza dei risultati.
 
 ## Tre firme per il successivo
 
@@ -309,7 +429,7 @@ funzione successivo(x: Intero) restituisce Intero
     garantisce { risultato == x + 1 }
 { x + 1 }
 
-funzione estendi(x: Intero64) restituisce Intero
+funzione successivo_esteso(x: Intero64) restituisce Intero
     garantisce { risultato == x + 1 }
 { successivo(x) }
 
@@ -319,10 +439,10 @@ funzione successivo_limitato(x: Intero64) restituisce Intero64
 { x + 1 }
 ```
 
-In `successivo`, $x+1\in\mathbb Z$ per chiusura. In `estendi`,
+In `successivo`, $x+1\in\mathbb Z$ per chiusura. In `successivo_esteso`,
 l’inclusione avviene al passaggio dell’argomento a `successivo`. Per
 $x=M$ entrambe restituiscono $2^{63}$. Se sostituiamo il corpo di
-`estendi` con `{ x + 1 }`, la somma ha base `Intero64` e il dato $M$ impedisce
+`successivo_esteso` con `{ x + 1 }`, la somma ha base `Intero64` e il dato $M$ impedisce
 di dimostrare la sicurezza del corpo.
 
 In `successivo_limitato`, dal requisito e dal fatto che $x$ sia un intero
@@ -345,40 +465,54 @@ Per precisare la differenza usiamo due giudizi distinti.
 
 $$
 \begin{aligned}
-\Gamma\vdash A\subseteq B
-&\iff \forall\rho\models\Gamma.\ \forall x\in A(\rho),\ x\in B(\rho),\\
-\Gamma\vdash A\equiv B
+\Gamma\models A\subseteq B
+&\iff \forall\rho\models\Gamma.\ S_A(\rho)\subseteq S_B(\rho),\\
+\Gamma\models A\simeq B
 &\iff \operatorname{base}(A)=\operatorname{base}(B)
-\land\Gamma\vdash A\subseteq B
-\land\Gamma\vdash B\subseteq A.
+\land(\Gamma\models A\subseteq B)
+\land(\Gamma\models B\subseteq A).
 \end{aligned}
 $$
 
 Qui $A,B$ sono raffinamenti interi con estremi definiti. L’inclusione
-autorizza il passaggio del valore già ottenuto. L’equivalenza conserva
-anche la scelta delle operazioni durante la sostituzione del tipo in
-un’espressione. Per transitività dell’inclusione e dell’uguaglianza
-delle basi, l’equivalenza è transitiva. Riflessività e simmetria seguono
-direttamente dalla definizione.
+riguarda il supporto dei dati. Per passare un valore già ottenuto serve una
+[prova di sottotipaggio](fondamenti.md#quando-due-tipi-si-possono-scambiare)
+sulla stessa base oppure una conversione giustificata seguita dalla prova
+del vincolo di arrivo. L’equivalenza contestuale conserva anche la base delle operazioni.
+Per transitività dell’inclusione e dell’uguaglianza delle basi, l’equivalenza
+è transitiva. Riflessività e simmetria seguono direttamente dalla definizione.
+Per esempio, sotto $n=3$ gli intervalli $[0,n]$ e $[0,3]$ sulla stessa base
+sono equivalenti. Per il [giudizio di sottotipaggio](fondamenti.md#quando-due-tipi-si-possono-scambiare)
+occorre una derivazione dell’implicazione nel verso richiesto. Per
+l’uguaglianza definizionale $\equiv$ confrontiamo le forme ottenute per
+calcolo. L’ipotesi $n=3$ da sola lascia $n$ come parametro in quella forma.
 
 ## Teorema di trasferimento
 
-Consideriamo espressioni pure con variabili, letterali, operazioni
-aritmetiche, confronti e scelte. Indichiamo con $E(e,\rho)$ il valore
-matematico dopo l’inclusione in $\mathbb Z$ e con $S(e,\rho)$ la condizione
-che ogni passaggio eseguito sia definito. Per variabili e letterali del
-tipo dichiarato $S$ vale. Per un’operazione di base $D$ richiediamo
+**Modello e ipotesi.** Fissiamo un albero puro già tipato con variabili,
+letterali, opposto, somma, differenza, prodotto, conversioni fra basi,
+confronti interi e scelte. Ogni conversione, anche implicita, occupa un nodo.
+Supponiamo che l’ambiente rispetti il contesto, che le risorse bastino
+per valutare questo albero finito e che il calcolo di riferimento usi
+interi matematici esatti.
+
+Scriviamo $E(e,\rho)$ per il valore ottenuto sostituendo ogni operazione
+limitata con l’operazione matematica e ogni conversione con l’identità.
+Per un confronto conserviamo il valore logico. Scriviamo $S(e,\rho)$
+per la sicurezza delle operazioni raggiunte. Per una foglia del tipo
+dichiarato $S$ vale. Per un’operazione con supporto $K$ chiediamo
 
 $$
-S(\omega_D(\bar e),\rho)
+S(\omega_K(\bar e),\rho)
 \iff
 \left(\bigwedge_i S(e_i,\rho)\right)
-\land \omega(E(e_1,\rho),\ldots,E(e_n,\rho))\in D.
+\land \omega(E(e_1,\rho),\ldots,E(e_n,\rho))\in K.
 $$
 
-Per un confronto basta la sicurezza degli operandi. Per la scelta $s(q,u,v)$
-richiediamo $S(q,\rho)$ e la sicurezza di $u$ se $E(q,\rho)$ è vero,
-di $v$ altrimenti.
+L’estensione richiede soltanto la sicurezza del figlio. La restrizione
+richiede anche $E(e_1,\rho)\in I_{64}$. Per un confronto basta la
+sicurezza dei due operandi. Per la scelta $s(q,u,v)$ richiediamo
+$S(q,\rho)$ e la sicurezza di $u$ se $E(q,\rho)$ è vero, di $v$ altrimenti.
 
 **Teorema.** Su ogni ambiente ben tipato, il calcolo termina con un valore
 senza errori se e solo se $S(e,\rho)$. In tal caso il valore incluso nel
@@ -388,9 +522,12 @@ dominio matematico coincide con $E(e,\rho)$.
 dell’ambiente o le costanti. Se un’operazione termina con successo,
 ciascun operando ha avuto successo e l’ultima restrizione è definita.
 Per induzione gli operandi hanno i valori matematici e per definizione
-della restrizione il risultato appartiene a $D$ e conserva il valore.
+della restrizione il risultato appartiene a $K$ e conserva il valore.
 Viceversa, da $S$ otteniamo per induzione i valori degli operandi e
-dall’ultima appartenenza la definizione della restrizione. Per un confronto
+dal controllo di appartenenza ricaviamo che la restrizione è definita.
+Nelle conversioni, per induzione, il valore di ingresso coincide con il
+valore matematico. L’inclusione lo conserva sempre e la restrizione lo
+conserva esattamente quando supera il controllo dei limiti. Per un confronto
 l’inclusione conserva e riflette l’ordine. Per una scelta l’induzione sulla
 guardia determina lo stesso ramo nei due calcoli. Applichiamo l’induzione
 soltanto a quel ramo, in entrambi i versi. $\square$

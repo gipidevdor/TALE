@@ -34,6 +34,33 @@ esattamente quali proprietà dimostra ciascuna catena. Il confronto con LLVM
 riguarda le prestazioni degli eseguibili. I due confronti richiedono programmi
 di dimensioni e struttura paragonabili. Sono traguardi ancora da misurare.
 
+### Quale numero confrontare con la soglia
+
+Ordina i tempi validi di una sola configurazione, dal più breve al più
+lungo. Con $n>0$ indica con $t_i$ l’osservazione al posto $i$, contando da
+uno. Per il percentile di ordine $p$, con $0<p\le1$, scegli
+$t_{\lceil np\rceil}$. Per la mediana usa il tempo centrale se $n$ è
+dispari e la media aritmetica dei due centrali se è pari. Con venti misure
+il p95 è il diciannovesimo valore. Dunque diciannove tempi di 99 ms e uno
+di 200 ms soddisfano la soglia stretta dei 100 ms. Cambia soltanto il
+diciannovesimo da 99 a 100. La mediana resta identica e l’obiettivo fallisce.
+
+Per il confronto fra due catene usa le stesse unità di tempo. Per ogni
+carico $i$ ricava dalle mediane un rapporto $r_i=t_i^{\mathrm{rif}}/t_i^{\mathrm{TALE}}$
+quando misuri l’accelerazione. Inverti il rapporto quando la regola limita
+il tempo relativo di TALE. Considera ogni carico dichiarato una volta.
+Su $k>0$ rapporti strettamente positivi il fattore complessivo è
+$(\prod_{i=1}^{k} r_i)^{1/k}$. Se guadagni un fattore due su una prova
+e perdi lo stesso fattore sull’altra, ottieni 1. La media aritmetica 1,25
+suggerirebbe invece un vantaggio. Un tempo sotto la risoluzione dello
+strumento richiede un’altra misura con abbastanza ripetizioni.
+
+Se una verifica fallisce o l’uscita cambia, conserva il caso e sospendi
+il confronto. Scartare soltanto la riga lenta o errata cambierebbe la
+popolazione a cui si riferisce il numero. Le durate dei capitoli seguenti valgono per
+le sessioni descritte. Prima di attribuire il guadagno a una riscrittura su
+tutto il dominio, controlla le [ipotesi di equivalenza](correttezza.md).
+
 ## Quando si scende sotto 100 ms dalla modifica alla firma?
 
 Su Apple M4, macOS 27.3.1, Python 3.9.6 e Z3 5.5.0, apri un processo

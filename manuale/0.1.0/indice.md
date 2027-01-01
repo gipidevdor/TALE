@@ -6,6 +6,10 @@ La prima tabella raccoglie le parole e i simboli che puoi incontrare nel
 sorgente. Per cercare un concetto come «prestito» usa le voci alfabetiche.
 Premi `/` per cercare un’espressione nell’intera edizione.
 
+Per controllare un compilatore parti dalla [firma di residuo](specifica.md#ingressi-esito-e-controesempio)
+e segui i due parametri fino alle [prove di conformità](revisione.md#matrice-di-tracciabilità).
+Le parole della proposta R1 si trovano nel [lessico della revisione](grammatica.md#grammatica-differenziale-di-r1).
+
 ## Parole e simboli del sorgente
 
 Per distinguere due simboli simili, guarda dove compaiono. Nella dichiarazione
@@ -106,7 +110,7 @@ e `calcola` introduce la funzione che riceve ciascun elemento.
 | Identificatore | [Accenti e parole riservate](lessico.md) |
 | Identità | [Trasportare un termine lungo un’uguaglianza](fondamenti.md#identità-e-trasporto) |
 | Indice | [Posizioni nelle viste](viste.md) |
-| Intero | [Nome nella specifica e nei sorgenti](specifica.md#valori-e-rappresentazioni-nella-0-1-0) |
+| Intero | [Scelta della base in R1](specifica.md#come-si-sceglie-la-base-in-r1) e [nome nella specifica e nei sorgenti](specifica.md#valori-e-rappresentazioni-nella-0-1-0) |
 | Intero64 | [Sottoinsieme con segno a 64 bit](algebra.md) e [intervalli nelle firme](grammatica.md#intervalli-dipendenti) |
 | Interprete | [Sessione](sessione.md) e [file](esecuzione.md) |
 | Intervallo dipendente | [Estremi inclusi](grammatica.md#intervalli-dipendenti) e [contratto implicito](contratti.md#leggere-il-contratto-nella-firma) |
@@ -134,6 +138,7 @@ e `calcola` introduce la funzione che riceve ciascun elemento.
 | Raffinamento | [Regole di tipizzazione](specifica.md#regole-di-tipizzazione) e [certificato di inclusione](verifica.md#seguire-una-prova-con-estremi-dipendenti) |
 | Registri | [Convenzione di chiamata](chiamate-arm64.md) |
 | Requisito | [Precondizione](contratti.md) |
+| Revisione R1 | [Confronto con la 0.1.0](revisione.md#riscontro-con-la-0-1-0) e [migrazione](edizione.md#come-migrare-i-sorgenti) |
 | Ricorsione | [Coda, rientro, gruppi e misure](ricorsione.md) |
 | Ripetizione | [Numero fisso di passi](funzioni.md) |
 | Scansione | [Stato, prefisso e coordinate](scansione.md) |

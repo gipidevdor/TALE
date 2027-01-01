@@ -195,6 +195,17 @@ I rami producono valori dello stesso tipo? Per ogni dato ammesso, le operazioni
 che verranno eseguite rientrano nei limiti? Fra i risultati rappresentabili,
 il programma sceglie proprio quello richiesto dal contratto?
 
+**Controllo a mano della proposta R1.** Riprendi la seconda versione
+errata con gli estremi originari. Per $x=M$ il programma che dichiara
+`Intero64` su parametro e risultato supera il limite nella somma.
+Dichiarando `Intero` in entrambe le posizioni in R1 ottieni invece $2^{63}$.
+Questo valore viola l’intervallo di ritorno e la promessa di azzerare il
+contatore. Il corpo errato sbaglia anche a zero. Per isolare la causa
+all’estremo superiore restringi l’ingresso al solo $M$ conservando i limiti
+di uscita. Ripeti la [scelta della base](specifica.md#come-si-sceglie-la-base-in-r1)
+su ogni nodo. La [grafia eseguibile della 0.1.0](specifica.md#valori-e-rappresentazioni-nella-0-1-0)
+attribuisce alla parola `Intero` il significato limitato a 64 bit.
+
 ## Dall’esempio al teorema
 
 La [teoria dei tipi](fondamenti.md) giustifica l’uso delle dichiarazioni

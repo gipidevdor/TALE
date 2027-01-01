@@ -272,8 +272,9 @@ printf '7 6\n7 7\n7 10\n0 0\n' | ./talec build/laboratorio/cassa.tale
 | `0 0 0` | Ingresso gratuito e nessuna moneta versata. |
 
 Per interpretare la prima colonna consulta la [codifica delle varianti](varianti.md).
-Le ultime due righe hanno ingressi diversi e lo stesso risultato. Dal solo
-resto puoi dedurre che il pagamento è esatto, ma quanto è stato versato?
+La seconda e la quarta riga hanno ingressi diversi e producono entrambe
+`0 0 0`. Il caso `Resto(0)` indica un pagamento esatto. Puoi ricavare
+anche la somma versata da quelle tre parole?
 
 **Prova.** Cambia nel corpo `versato >= prezzo` in `versato > prezzo`.
 Poi prova ad allentare `m > 0` in `m >= 0` nella garanzia. Esegui dopo

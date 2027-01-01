@@ -620,8 +620,10 @@ del separatore. Imporre sempre `fermato` la fa fallire a fine vista.
 
 ## Quando si valuta un’espressione introdotta da `sia`?
 
-Un legame `sia` dà un nome a un’espressione. Il lettore la sostituisce
-nel punto in cui compare il nome. Salva questo esempio in `build/riduci.tale`.
+Nel frammento scalare puro il lettore sostituisce l’espressione di `sia`
+nel punto in cui compare il nome. Mantieni l’identità dei nomi e la base
+delle operazioni stabilita prima dell’uso. Se la chiamata scrive attraverso
+una vista, vale l’[ordine dei comandi](semantica.md#quando-avviene-una-scrittura-dentro-un-legame). Salva questo esempio in `build/riduci.tale`.
 
 ```tale
 pubblica funzione riduci(x: Intero) restituisce Intero
@@ -649,8 +651,14 @@ da `area` soddisfa il requisito di `quadrato`. Se la chiamata è in un ramo,
 l’obbligo vale solo quando si entra in quel ramo.
 
 Per una chiamata scalare ordinaria il verificatore introduce un valore del tipo
-di ritorno. Nelle garanzie dichiarate sostituisce i parametri con gli argomenti
-effettivi. Applica la stessa sostituzione agli estremi di ritorno della firma.
+di ritorno. Nelle garanzie dichiarate sostituisce i parametri con i valori degli argomenti
+effettivi già calcolati e assegna a `risultato` il nome nuovo del ritorno.
+Applica la stessa sostituzione agli estremi di ritorno della firma.
+Per esempio, per `quadrato(misura + 1)` devi giustificare `misura + 1` nella
+base del corpo prima di usare la promessa $z=(\mathrm{misura}+1)^2$ in
+aritmetica matematica. Se `misura` vale $2^{63}-1$ nella grafia eseguibile,
+fallisce già il passaggio dell’argomento. La formula del quadrato in
+$\mathbb Z$ ha ancora un significato.
 I passi `dimostra` restano a disposizione della sola funzione che li ha provati.
 
 Con misura 2 la garanzia originale impone l’uguaglianza $r=2\times 2$.
@@ -714,8 +722,7 @@ Sul percorso di ogni chiamata verifica i calcoli intermedi, la precondizione
 sui nuovi parametri e la discesa stretta della misura fra interi naturali.
 Solo allora usa la garanzia della chiamata come ipotesi induttiva.
 
-La misura
-è un’espressione matematica. Il programma esegue le operazioni del corpo
+La misura è un’espressione matematica. Il programma esegue le operazioni del corpo
 su interi con segno a 64 bit. Se sostituisci `origine - 1` con `origine`,
 la [prova di terminazione](../../prove/test_ricorsione.py) fallisce anche se
 la garanzia è impossibile. Se togli l’incremento della destinazione, la
@@ -814,14 +821,25 @@ ammessi dai contratti, TALE controlla le espressioni del ramo, il rispetto
 dei 64 bit, i lemmi e la garanzia del padre. Un risultato inventato o una
 chiamata sul padre invalidano la [prova per induzione](../../prove/test_induzione_alberi.py).
 
-La [riduzione](../../tale/memoria_alberi.py) termina anche quando l’ingresso finito
-è malformato. Indica con n il numero di rami dichiarati, con r quelli che devi
+La [riduzione](../../tale/memoria_alberi.py) termina anche quando l’ingresso
+è malformato, se la lettura restituisce ogni volta un dato, la fine o un
+errore in tempo finito. Indica con n il numero di rami dichiarati, con r quelli che devi
 ancora combinare e con k il numero di celle vive. Considera la misura
 2r + n + 1 − k e calcola di quanto cambia dopo ogni operazione.
 
 - Una foglia occupa una cella in più. k aumenta di uno e la misura cala di uno.
 - Per comporre un ramo il lettore consuma due celle e ne deposita una.
   r e k calano entrambi di uno. La variazione totale è quindi −2 + 1 = −1.
+
+Prima di impegnare un ramo servono $r>0$ e $k\ge2$. Per una foglia si
+richiede $k\le n$ prima del deposito. Restano quindi $r\ge0$ e $k\le n+1$,
+da cui la misura è sempre non negativa. Se si raggiunge lo zero si ha
+$r=0$ e $k=n+1$. Un prefisso malformato può contenere troppe foglie, per esempio due
+foglie seguite da un ramo e poi da un’altra foglia per $n=1$. Alla fine
+$r=0$ e $k=2$. La riga è respinta perché restano due alberi.
+Su una riga valida $r=0$ e $k=1$, quindi alla fine la misura vale $n$.
+La dimostrazione esclude una successione infinita di passi riusciti.
+Le verifiche di formato decidono poi se il calcolo possa restituire un dato.
 
 Ogni dato aggiuntivo segue necessariamente il suo indice, poi il lettore
 controlla di nuovo il numero di celle. Un dato mancante o di forma errata
@@ -833,7 +851,13 @@ Il verificatore dimostra prima la funzione scritta, compresi caso base,
 discesa e garanzie. Poi deve provare che la forma scelta per ARM64 è
 equivalente. In [somma](../../esempi/somma.tale), per ogni prefisso a che può
 essere sommato all’esito, il nuovo corpo deve restituire a più quell’esito.
-L’elemento neutro è 0 per somma e differenza, 1 per prodotto. Un calcolo
+Per la somma si parte da 0 e per il prodotto da 1.
+Per una differenza `richiamo - t` si parte da 0 e si aggiorna il prefisso
+additivo con $a-t$. Infatti $a+(r-t)=(a-t)+r$ sugli interi.
+Questa dimostrazione presuppone che le operazioni eseguite su ciascun lato
+rispettino i limiti. Se il richiamo è a destra, come in $t-r$, la stessa
+trasformazione cambierebbe il segno del suo contributo. Con $a=0,t=3,r=1$
+darebbe $-2$ al posto di 2. Un calcolo
 originario che rientra nei 64 bit può traboccare dopo un riordinamento.
 La [prova sull’accumulatore](../../prove/test_ricorsione_espressioni.py) lo intercetta.
 
@@ -900,29 +924,51 @@ costante. La misura del primo cala di uno e il secondo resta nel dominio.
 Le [prove sugli argomenti](../../prove/test_induzione_ingresso.py) alterano anche
 il secondo argomento lasciando intatta la discesa.
 
-Ogni occorrenza riceve un risultato distinto. Per [tribonacci](../../esempi/tribonacci.tale)
+Ogni occorrenza raggiunta riceve un nome distinto per il risultato.
+Questo lascia aperta l’eventualità che due risultati siano uguali. Per [tribonacci](../../esempi/tribonacci.tale)
 servono tre verifiche di dominio e tre di discesa. I valori iniziali sono
 0, 1 e 2. Il contratto dimostra inoltre la non negatività e un limite
 superiore sul dominio da 0 a 10. Il confronto con la successione calcolata
 in modo iterativo copre tutti gli undici ingressi.
 
 La profondità cresce a ogni discesa e cala a ogni ritorno. Per dimostrare la
-terminazione devi contare anche il lavoro in attesa. Chiama M il numero
-massimo di chiamate per passo in tutto il gruppo. Assegna a un ingresso di
-misura n il peso matematico C(n) = (M + 1)^(n + 1). Per ogni cornice conta
-un’unità per il ritorno in corso e C(argomento) + 1 per ciascuna chiamata
-ancora da avviare.
+terminazione contiamo anche il lavoro in attesa. Considera un gruppo in cui
+il numero di chiamate possibili per passo è al più $m\ge1$. Alla visita con
+misura $n$ assegna il peso matematico $w(n)=(m+1)^{n+1}$. Il peso di una
+cornice sospesa è un’unità per la ripresa e $w(d)+1$ per ogni ulteriore
+chiamata in attesa di misura $d$. Se gli argomenti di un fratello dipendono
+da un risultato ancora ignoto, prenota il peso massimo $w(n-1)+1$.
+Il totale è la somma dei pesi di tutte le cornici e della visita attiva.
+Per le visite ancora condizionate conta il credito prenotato fino alla
+decisione della guardia. Per una visita già esclusa basta una sola unità.
 
-Ogni figlio ha misura al più n − 1, quindi pesa al massimo C(n)/(M + 1).
-Alla discesa il figlio attivo e la cornice pesano insieme al massimo
-M × (C(n)/(M + 1) + 1). Per n positivo questa quantità è minore di C(n).
-Per esempio, con M = 2 e n = 1, il padre pesa 9. I due figli pesano al più 3
-ciascuno. Anche aggiungendo due unità per le riprese si arriva al massimo a 8.
+**Discesa.** Con $n>0$, il primo figlio pesa al massimo $w(n-1)$.
+Aggiungi una ripresa e al più $m-1$ chiamate future. Chiamiamo $p$ il peso
+del nuovo tratto di pila. Vale
 
-Con misura zero la prova del dominio esclude ogni discesa. Se il programma
-salta tutte le visite, ciascuna consuma solo l’unità della sua fase. Restano
-al più M unità, meno delle M + 1 iniziali. Il caso terminale consegna il
-risultato, ogni ripresa consuma un’unità e l’ultimo ritorno elimina la cornice.
+$$
+p\le m(w(n-1)+1)<w(n)
+$$
+
+perché $w(n)-m(w(n-1)+1)=w(n-1)-m\ge1$. Per $m=2$ e $n=1$ il peso
+scende da 9 ad al più 8. Le cornici esterne conservano il loro contributo.
+
+**Ripresa.** Avviare il figlio seguente di misura $d$ sostituisce il credito
+$w(d)+1$ col peso $w(d)$ del figlio attivo. Se il credito era una stima per
+eccesso, il calo può essere maggiore. Saltare una visita esclusa dalla guardia
+consuma il relativo credito. L’ultimo ritorno consuma l’unità di ripresa.
+A misura zero la stretta discesa fra naturali esclude ogni figlio eseguito.
+Le guardie a misura zero si risolvono senza discese. Il modello conta
+direttamente i gettoni dei figli scartati.
+Se il piano elenca anche $m$ visite poi escluse dalla guardia, per ciascuna
+conta un solo gettone, senza alcun $w(d)$. Anche il totale di $m$ gettoni
+è minore del peso iniziale $w(0)=m+1$.
+Un caso base che restituisce subito il risultato consuma il peso
+della visita attiva. In questo conteggio astratto raggruppiamo i passi
+locali fino alla prossima discesa o al prossimo ritorno.
+Fra questi passaggi il corpo residuo è un’espressione finita senza altre
+chiamate. Per induzione sul peso ogni visita termina oppure raggiunge
+un errore di risorse disciplinato dal canale.
 
 Il [modello delle cornici](../../tale/memoria_sospese.py) controlla con Z3 i singoli
 passaggi. Il peso serve soltanto alla dimostrazione. Il numero di visite può

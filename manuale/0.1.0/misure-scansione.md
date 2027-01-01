@@ -12,6 +12,14 @@ testi. Prova gli [estremi di un intero](lettore.md) e confronta le coordinate
 dell’errore. Una lettura più rapida che perde la posizione di un segno cambia
 il comportamento del compilatore.
 
+Nelle tabelle che confrontano una durata iniziale $a>0$ e una successiva
+$b$, la **variazione** in percentuale vale $100(b-a)/a$. Una **riduzione**
+usa invece $100(a-b)/a$. Per distinguere i due segni, se passi da 10 a 7 ms
+la variazione è −30% e la riduzione è 30%. Quando una cella riporta due
+tempi, confronta tra loro le mediane e poi tra loro i percentili. Le
+[regole di calcolo](prestazioni.md#quale-numero-confrontare-con-la-soglia)
+valgono prima di arrotondare i valori per la stampa.
+
 ## Quanto si guadagna inviando solo gli intervalli?
 
 Sul modulo da 1 024 legami la risposta di [avvio](../../compilatore/avvio.tale)

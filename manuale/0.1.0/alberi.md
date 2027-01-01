@@ -36,7 +36,10 @@ e l’intero valore deve stare in 128 parole da 64 bit. Alla profondità zero
 resta soltanto l’indice di `Fine`, che vale zero. Ogni ulteriore livello
 di questa lista richiede due parole, una per l’indice e una per la testa.
 Per k livelli servono quindi 2k + 1 parole.
-Con una testa intera il massimo effettivo è 63 nodi.
+Con una testa intera il massimo effettivo è 63 nodi. Infatti
+$2\cdot63+1=127$ mentre $2\cdot64+1=129$. Il primo vincolo riguarda
+la profondità che puoi dichiarare per la variante, il secondo riguarda
+il numero di parole richiesto dal tipo dopo aver scelto `T`.
 
 | Valore | Parole di `Lista[Intero] fino a 2` |
 | --- | --- |
@@ -94,7 +97,10 @@ il compilatore rifiuta la visita perché la misura resta invariata.
 
 `lunghezza(dati)` conta i nodi residui. A zero si restituisce il totale.
 Con n positivo il requisito lascia posto a un incremento. La nuova coppia
-ha totale aumentato di uno e lunghezza n − 1. La somma rimane invariata.
+ha totale aumentato di uno e lunghezza n − 1. La somma rimane invariata. In particolare, per $M=2^{63}-1$ e $n=1$
+basta un accumulatore iniziale $M-1$. Su $M$ fallisce il requisito
+prima dell’incremento. Con l’accumulatore minimo $-2^{63}$ il primo
+incremento vale $-2^{63}+1$ e rimane rappresentabile.
 Se aggiungi `diminuisce { lunghezza(dati) }`, TALE controlla anche la misura
 esplicita secondo le regole della [ricorsione](ricorsione.md).
 
@@ -143,7 +149,12 @@ misura strettamente minore del padre e devono soddisfare i requisiti.
 Puoi quindi usare le rispettive garanzie. Il primo contribuisce al più
 `s + 1`, il secondo al più `d + 1`. La somma arriva a `s + d + 2`, cioè
 al numero di rami del padre più uno. I due contributi sono inoltre non
-negativi. Hai dimostrato entrambi i limiti per induzione. La stessa prova
+negativi. Per completare l’induzione devi giustificare la somma nel
+corpo. Il [limite d’ingresso](#spazio-e-confini-dell-ingresso) impone
+$n=1+s+d\le 2^{59}-2$. Quindi $s+d+2=n+1\le 2^{59}-1$.
+La somma è rappresentabile anche con tutte le foglie positive.
+La formula `nodi(dati) + 1` nella garanzia usa gli interi matematici.
+Hai così giustificato entrambi i limiti e il calcolo. La stessa prova
 vale se ometti la misura strutturale esplicita.
 
 Usa `esamina` sul parametro. Puoi invertire i casi nel corpo. Il ramo
@@ -191,12 +202,32 @@ sconosciuto o un numero di rami diverso da quello dichiarato invalida la riga.
 
 ## Spazio e confini dell’ingresso
 
+Dopo aver letto $f$ foglie e $r$ rami, il lettore deve avere
+$k=f-r$ celle vive. All’inizio i tre contatori valgono zero.
+La foglia aumenta $f$ e $k$ di uno. La combinazione di due figli
+aumenta $r$ di uno e riduce $k$ di uno. Il controllo richiede due celle
+prima di combinare e spazio per una cella prima di accettare una foglia.
+Al termine di una riga valida $k=1$ e $r=n$, da cui $f=n+1$.
+
 Il riduttore conserva per ciascun sottoalbero il risultato e il numero
 di rami. Un terminale aggiunge una cella. Un ramo ne consuma due e ne
 produce una. Per n rami interni occorrono al massimo n + 1 celle perché
 un albero inclinato a destra può presentare tutte le foglie prima del
 primo ramo. La riserva nativa è di 16 × (n + 1) byte. Il limite aritmetico
-è 2⁵⁹ − 2 rami, soggetto anche alla memoria disponibile.
+è $2^{59}-2$ rami. Infatti il prodotto $16(n+1)$ deve essere al più
+$2^{63}-1$. Al primo valore escluso $n=2^{59}-1$ servirebbero
+$2^{63}$ byte. Già prima contano la memoria disponibile e, per l’ingresso
+in lotto, la dimensione della riga. L’albero a destra raggiunge il massimo
+di celle vive. Un albero altrettanto profondo che cresce a sinistra può
+invece combinare le foglie a coppie appena lette e richiedere soltanto
+due celle vive, a parità di riserva iniziale. Per tre rami confronta gli
+ordini `0 0 0 0 1 1 1` e `0 0 1 0 1 0 1` in un albero senza dati associati
+ai due casi. Nel primo il picco è 4, nel secondo è 2.
+
+Per $n=0$ la riserva è di 16 byte e basta una foglia. Se dichiari un
+ramo, la riga `1 0 42 0 11` per `positivi` riempie la riserva di 32 byte
+senza completare la radice. Il lettore deve respingerla pur avendo rispettato
+la capienza. Aggiungendo il marcatore finale 1 completi l’albero con esito 2.
 
 Per liste e alberi dinamici separa le parole con un singolo spazio. I
 lotti accettano complessivamente 16 MiB di testo e 1 048 576 righe. Basta

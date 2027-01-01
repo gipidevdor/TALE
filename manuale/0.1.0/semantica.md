@@ -12,7 +12,7 @@ Usiamo soltanto `Logico` e `Intero64`. Scriviamo $I=I_{64}$ per l’insieme degl
 [interi rappresentabili](algebra.md#sottoinsiemi-e-inclusioni). Anche la seconda somma ha
 tipo $I$, ma il suo risultato matematico supera il massimo di $I$.
 
-I [quattro assiomi C1–C4](teoria.md#assiomi-equazionali-del-calcolo-scalare)
+Le [quattro equazioni C1–C4](teoria.md#assiomi-equazionali-del-calcolo-scalare)
 assegnano a ogni espressione $e$ un esito $D_\rho(e)$, detto **denotazione**,
 una volta fissati i valori dei nomi nell’ambiente $\rho$. Possiamo quindi
 calcolare la risposta attesa prima di esaminare le istruzioni generate.
@@ -21,7 +21,7 @@ Per ricostruire il percorso che porta a quell’esito, seguiamo un passo alla
 volta la riduzione dell’espressione sorgente. Ripetiamo poi il calcolo prima
 nell’interprete astratto e infine sulla macchina che esegue il codice tradotto.
 Per ciascuno dei tre percorsi dimostriamo che l’esito finale coincide con
-quello assegnato dagli assiomi.
+quello assegnato dalle equazioni.
 
 La dimostrazione riguarda le macchine astratte definite in questo capitolo.
 Nella [sezione conclusiva](#obblighi-di-una-realizzazione) vedremo che cosa
@@ -122,8 +122,9 @@ sottoespressione ha già prodotto il proprio risultato.
 
 **Inversione.** Una derivazione per una somma termina necessariamente con T3.
 Possiamo quindi ricavarne le due premesse. Lo stesso vale per ciascuna delle
-altre forme, perché le quattro conclusioni hanno costruttori distinti. Ne
-segue per induzione l’unicità del tipo. In T4 la scelta può restituire anche
+altre forme, perché le quattro conclusioni hanno costruttori distinti.
+Ne segue per induzione l’unicità del tipo delle espressioni sorgente. In T4
+la scelta può restituire anche
 un valore logico. Cambiare il solo secondo ramo da un intero a un valore
 logico rende impossibile concludere T4, anche sotto una guardia costante vera.
 
@@ -270,6 +271,183 @@ T4 chiede il tipo di $v$, mentre la derivazione del risultato può ignorarne
 il calcolo. Inverti il valore della guardia e ripeti il ragionamento con
 $v$ come seconda premessa. Per una somma la cornice di destra si apre solo
 dopo il ritorno di un intero a sinistra.
+
+### Dal passo al contratto
+
+Come trovi il requisito che protegge tutte le somme eseguite? Partiamo da
+ciò che deve valere alla fine e risaliamo l’albero. Lavoriamo nel frammento
+T1–T4, con ambienti ben tipati e un predicato $Q$ sui valori del risultato.
+
+**Definizione.** La tripla di Hoare totale $\{P\}\ e\ \{a.Q(a)\}$ vale
+quando, per ogni $\rho$ che soddisfa $P$, la valutazione termina con un
+valore $V(a)$ per cui vale $Q(a)$. L’errore $E$ è un esito finale e viola
+la tripla. Scriviamo $W(e,Q)$ per la seguente condizione sull’ambiente.
+Nelle formule $a\mapsto F(a)$ indica il predicato che chiede $F$ sul valore
+appena ottenuto.
+
+$$
+\begin{aligned}
+W(c,Q) &= Q(c),\\
+W(x,Q) &= Q(\rho(x)),\\
+W(u+v,Q) &= W(u,a\mapsto W(v,b\mapsto
+  (m\le a+b\le M\land Q(a+b)))),\\
+W(s(q,u,v),Q) &= W(q,b\mapsto
+  ((b=\mathrm{vero}\Rightarrow W(u,Q))\\
+  &\qquad\land (b=\mathrm{falso}\Rightarrow W(v,Q)))).
+\end{aligned}
+$$
+
+La somma della formula si calcola in $\mathbb Z$. Interpretiamo $Q$
+come falso sui numeri fuori dal tipo atteso. Ogni $W$ della formula usa
+lo stesso ambiente, perché nessuna delle quattro forme può modificarlo.
+
+**Teorema della precondizione più debole.** La tripla vale se e solo se
+ogni ambiente che soddisfa $P$ soddisfa $W(e,Q)$.
+
+**Dimostrazione.** Per induzione su $e$ mostriamo che $W(e,Q)$ equivale
+all’esistenza di un valore $a$ con $D_\rho(e)=V(a)$ e $Q(a)$, per ogni
+predicato finale. Le foglie seguono da C1 e C2. Per la somma applichiamo
+l’ipotesi prima a sinistra e poi a destra. Otteniamo due valori, il vincolo
+sulla loro somma e la proprietà del risultato. C3 dà esattamente queste
+condizioni per un successo. Nella scelta l’ipotesi sulla guardia impone
+un valore logico. Una sola delle due implicazioni richiede la proprietà
+del ramo corrispondente. L’ipotesi su quel ramo e C4 concludono il caso.
+Il teorema 1 traduce l’equivalenza in passi di esecuzione. Quindi $W$ basta
+come requisito e ogni altro requisito sufficiente lo implica. $\square$
+
+Per $s(q,x+1,M+1)$ chiediamo soltanto di ottenere un valore. Il ramo falso
+richiede $M+1\le M$, impossibile. Il ramo vero richiede $\rho(x)<M$.
+La condizione più debole è dunque $\rho(q)=\mathrm{vero}\land\rho(x)<M$.
+Con $x=M-1$ la guardia vera ammette l’ultima somma sicura. Con $x=M$
+entrambi i rami falliscono. Un requisito sempre falso soddisfa l’implicazione
+del teorema, ma fallisce il controllo separato di esistenza di un ingresso.
+
+Per le [chiamate scalari](chiamate-pure.md#verificare-un-espressione-per-ogni-seguito)
+il seguito usa le garanzie dichiarate. Con le [viste](chiamate-viste.md#regola-di-composizione)
+riceve anche lo stato e la traccia degli accessi. In entrambi i casi
+la prova di sufficienza continua a servire anche quando il contratto
+descrive soltanto una parte delle proprietà del corpo.
+
+## Estendere il calcolo scalare
+
+**Proposta di revisione R1.** Conserva C1–C4 sulla base a 64 bit. Per
+ogni altra operazione stretta fissa la [base di calcolo](algebra.md) e
+la sua funzione parziale $\delta$. Distingui valore $V(a)$, errore $E(k)$
+con causa $k$ e divergenza $\uparrow$. Usiamo qui $V$ anche per i nuovi
+tipi di valore. In C3 l’esito $E$ ha causa «superamento».
+La divergenza designa una sequenza infinita di passi.
+Nel modello con memoria un accesso privo di permesso è una violazione
+di sicurezza. Il controllore deve escluderlo prima dell’esecuzione.
+
+| Forma | Regola operazionale | Caso che distingue le letture |
+| --- | --- | --- |
+| $\delta(e_1,\ldots,e_n)$ | Valuta da sinistra a destra. Un errore si propaga e una divergenza impedisce di proseguire. Quando hai tutti i valori applica $\delta$ se la tupla è nel dominio. Fuori dal dominio segnala la causa dell’errore. | Per il minimo $m$ di `Intero64`, l’opposto supera il massimo. |
+| `q e u` | $s(q,u,\mathrm{falso})$ | A sinistra falso esclude $u$. |
+| `q o u` | $s(q,\mathrm{vero},u)$ | A sinistra vero esclude $u$. |
+| `q implica u` | $s(q,u,\mathrm{vero})$ | A sinistra falso esclude $u$ e dà vero. |
+| Chiamata scalare | Valuta gli argomenti in ordine. Entra nel [corpo con i parametri associati ai valori](chiamate-pure.md#come-si-valuta-un-corpo). L’esito del corpo diventa l’esito della chiamata. | In $g(f(x))$ un errore in $f$ impedisce l’avvio di $g$. |
+
+**Ordine ed errori.** Fissati $a_1,\ldots,a_{i-1}$, se l’operando $e_i$
+compie un passo, si sostituisce soltanto quel figlio. Se produce $E(k)$,
+l’intero nodo produce $E(k)$ e gli operandi successivi restano esclusi.
+Se produce un valore, si passa al successivo. Applica la stessa disciplina
+agli argomenti di una chiamata. Per esempio, con $M=2^{63}-1$ e $m=-2^{63}$,
+il calcolo $(M+1)+(-x)$ con $x=m$ fallisce sulla somma a sinistra.
+Invertendo gli operandi fallisce sul cambio di segno. Una diagnosi
+che attribuisce il guasto alla seconda operazione contraddice quest’ordine.
+
+**Lemma di estensione.** Per alberi finiti ben tipati di operatori
+deterministici, con primitive che decidono valore o errore in tempo finito,
+si conservano determinismo e corrispondenza fra equazioni e passi. Nella
+nuova equazione denotazionale di ciascun operatore stretto si concatenano
+gli esiti nell’ordine della tabella e si propaga il primo errore.
+La prima posizione priva di valore determina l’unica cornice aperta.
+Per induzione strutturale il figlio in quella posizione termina con l’esito
+previsto. Si procede per induzione sul numero di operandi rimasti. Se la
+valutazione del figlio fallisce, la propagazione chiude il calcolo. Se
+riesce, resta una posizione in meno.
+Esaurite le posizioni, la funzione parziale e il controllo del dominio stabiliscono
+lo stesso esito. Le tre forme logiche si riducono a C4. $\square$
+
+Per chiamate pure senza cicli si aggiunge l’induzione sul rango del gruppo.
+L’ipotesi sui gruppi di rango inferiore si applica al corpo chiamato. Nella ricorsione
+si può invece definire il grafo degli esiti finiti come unione delle
+approssimazioni a profondità $d\in\mathbb N$. A profondità zero una richiesta
+di entrare in un corpo rimane in sospeso. A $d+1$ il corpo dispone di $d$
+livelli residui. Ogni derivazione finita ha profondità massima e compare
+quindi nell’unione. Viceversa una risposta apparsa a profondità finita
+fornisce per induzione una derivazione finita. Le risposte già ottenute
+restano identiche aumentando il limite, per determinismo a ogni passo.
+In un modello sequenziale chiuso con progresso, risorse astratte sufficienti
+e primitive terminanti, l’assenza di un esito finito implica una sequenza
+infinita. Un arresto del verificatore per limite di ricerca lascia la questione
+aperta. La [prova di discesa](chiamate-pure.md#ordinare-le-invocazioni)
+esclude la divergenza sui richiami verificati.
+
+### Quando si può anticipare un legame?
+
+**Regola.** Nel frammento scalare puro interpreta `sia x = u` seguito da
+$v$ mediante $v[u/x]$, sostituzione delle sole occorrenze libere con nomi
+locali rinominati per evitare catture. Il controllo statico visita anche
+gli usi nei rami esclusi. La valutazione raggiunge solo le copie selezionate.
+Per i [blocchi locali](memoria.md#copiare-un-valore-o-trasferire-la-proprietà)
+la lettura conserva il byte osservato al punto di copia. Spostamenti,
+prestiti e [chiamate con effetti](chiamate-viste.md) producono gli eventi
+nel punto stabilito dalle rispettive regole.
+
+**Condizione sufficiente per una trasformazione.** Su ogni percorso
+interessato, i calcoli che si vogliono condividere devono consegnare lo
+stesso valore, conservare stato osservabile e diritti e non produrre eventi
+visibili. Per eliminarne uno o spostarlo prima di una guardia occorre anche
+la terminazione sicura in ogni stato in cui la trasformazione ne cambia
+l’esecuzione. Restano da rispettare i limiti di risorse osservabili.
+Infatti, sostituendo un singolo calcolo con il suo valore, il seguito
+riceve lo stesso dato e lo stesso stato osservabile. Si applica questa
+argomentazione a ogni sostituzione, con le ipotesi di
+[purezza](algebra.md#definizione-di-purezza) anche sugli argomenti.
+La [somma protetta](specifica.md#ordine-di-valutazione-e-sicurezza)
+fallisce anticipandola al massimo intero. Riutilizzare la prima lettura
+dopo una scrittura cambierebbe invece [235 in 225](chiamate-viste.md#perché-il-primo-argomento-vede-l-ultima-scrittura)
+se il secondo incremento usasse la copia 2 come valore restituito pur
+scrivendo 5.
+
+### Quando avviene una scrittura dentro un legame?
+
+**Comportamento osservato, profilo eseguibile 0.1.0.** Salva in `usa.tale`
+il programma che segue. Il ramo vero legge `dati[0]`. Dal byte letto puoi
+dedurre se la chiamata ad `avanza` ha già scritto nella stessa cella.
+
+```tale
+pubblica funzione prova(n: Intero) restituisce Intero
+    richiede { 0 <= n e n <= 6 }
+    garantisce { risultato == n + 1 }
+{
+    sia dati = spazio(1)
+    scrivi dati[0] = n
+    sia prima = avanza(dati)
+    se vero { dati[0] } altrimenti { prima }
+}
+funzione avanza(m: Vista modificabile) restituisce Intero
+{
+    sia copia = m[0]
+    scrivi m[0] = copia + 1
+    copia
+}
+```
+
+Su Darwin 27.3.0 arm64, revisione `75578de`, `printf '3\n' | ./talec usa.tale`
+ha restituito 4. Cambiando soltanto la garanzia in `risultato == n` si ottiene
+un controesempio. Con la guardia falsa la seconda garanzia viene verificata
+e si stampa 3. La prima garanzia fallisce. Se sostituissimo la chiamata nel solo ramo
+che usa `prima`, il ramo vero troverebbe ancora 3.
+
+**Proposta R1.** Distingui durante l’elaborazione l’abbreviazione scalare
+pura dal legame che legge o modifica una risorsa. Per quest’ultimo esegui
+una volta l’inizializzatore quando il percorso raggiunge la dichiarazione,
+poi conserva il valore o il diritto acquisito. L’ordine degli eventi è
+lettura di 3, scrittura di 4 e, solo nel ramo vero, nuova lettura di 4.
+La regola preserva le due osservazioni e rende esplicito il limite della
+[regola generale per `sia`](specifica.md#regole-di-tipizzazione).
 
 ## Interprete a continuazioni
 
@@ -540,7 +718,9 @@ Non richiediamo che $H$ sia corretto. La prova termina alla sua entrata.
   Per ogni $a\in |I|$ vale $d(\widehat a)=a$, per definizione del resto
   e distinzione dei due segni. Dunque $z=a+b$. Le due regole di somma
   producono la codifica del risultato di $S$ oppure l’arresto $X_M$.
-- **G4.** L’ipotesi su $Q$ lascia il bit della guardia in cima alla pila e
+- **G4.** Applichiamo l’ipotesi a $Q$ con tutto il codice della scelta e $H$
+  come seguito. Se la guardia fallisce, otteniamo $X_M$ prima della decisione,
+  in accordo con C4. Altrimenti la guardia lascia il suo bit in cima alla pila e
   il controllo davanti alla decisione. L’istruzione consuma il bit. Se è 1,
   l’ipotesi su $U$ usa come seguito $\mathrm{salta}(|W|)\cdot W\cdot H$.
   In caso di successo il salto supera esattamente $W$ lasciando intatta

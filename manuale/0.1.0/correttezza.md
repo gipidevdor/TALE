@@ -165,6 +165,33 @@ l’inclusione dei dati ammessi. Se espone una rappresentazione estensibile,
 deve descrivere l’esaurimento delle risorse e gli effetti già visibili.
 Il teorema precedente vale sotto l’ipotesi di sufficienza dichiarata.
 
+### Quali esecuzioni copre la prova quando interviene il sistema operativo?
+
+**Estensione condizionale.** Una lettura può ricevere la stessa riga in
+una sola consegna o in due. Per coprire tutte le risposte ammesse
+dall’ambiente considera ogni esecuzione massimale del processo, comprese
+quelle che si bloccano o divergono. Definisci la
+[proiezione delle tracce](elettronica.md#dal-segnale-al-risultato-osservabile)
+e fissa prima le ipotesi di progresso del canale.
+
+Per un sorgente deterministico a cui restano $n>0$ passi, chiedi che **ogni**
+esecuzione massimale ammessa da $M$ con $R(s,M)$ raggiunga, dopo un
+prefisso finito e sicuro, uno stato $N$ con $R(t,N)$, dove $s\to t$.
+Quel prefisso deve produrre gli stessi eventi osservabili del passo. Per
+$n=0$ richiedi che ogni esecuzione massimale ammessa dallo stato correlato
+termini in sicurezza con l’esito prescritto. L’induzione
+precedente vale ora scegliendo una qualunque esecuzione e applicando
+l’ipotesi alla sua coda, purché le ipotesi sull’ambiente rimangano valide
+dopo il prefisso. Così ogni esecuzione ammessa conserva l’osservazione.
+
+Supponi che una lettura richiesta per otto byte consegni prima tre byte e
+poi cinque. Il processo deve conservare i primi tre e riprendere dal quarto.
+Se dall’esterno si osservano solo le parole complete, il modello può
+nascondere questa divisione. Se il canale osserva ciascun trasferimento, la
+specifica deve ammettere la sequenza 3 e 5. Se l’ambiente può attendere
+indefinitamente dopo i primi tre, manca l’ipotesi di progresso che autorizza
+la conclusione di correttezza totale.
+
 ## Comporre i risultati
 
 Per un programma del frammento coperto, supponiamo che il testo sia stato
@@ -187,6 +214,34 @@ segno `-`, tutti i passaggi successivi potrebbero essere corretti rispetto
 all’albero sbagliato. La prova sulla lettura lega la conclusione al testo
 consegnato da chi ha scritto il programma. La [semantica del nucleo scalare](semantica.md#obblighi-di-una-realizzazione)
 elenca i collegamenti da giustificare per una traduzione concreta.
+
+## Quando il controllore può autorizzare la consegna?
+
+**Regola di conformità R1.** Una realizzazione dichiara quali forme tratta,
+quali verifiche ripete indipendentemente e quali componenti assume corretti.
+Per ogni risultato deve essere possibile risalire dal file destinato alla
+firma al testo e alle dipendenze esatte. Registra il profilo, la versione
+delle regole, i nodi tipati con le basi scelte, gli obblighi attesi, gli
+esiti controllati e i byte che il riscontro ha letto. Un obbligo mancante
+o rimasto aperto impedisce la consegna. Conserva la destinazione precedente.
+
+Per collaudare un nuovo compilatore cambia una sola premessa per volta.
+
+| Variazione | Controllo che deve accorgersene |
+| --- | --- |
+| Sostituisci una somma con una differenza nel testo, conservando il vecchio albero. | Rilettura del testo e associazione degli operatori. |
+| Togli l’obbligo sul primo intermedio di $(x+1)-1$ al massimo di `Intero64`. | Ricostruzione degli obblighi dall’albero. Il certificato della sola identità finale resta insufficiente. |
+| Riusa una prova valida dopo aver cambiato il dominio. | Confronto delle premesse e della conclusione col giudizio richiesto. |
+| Inverti il confronto con segno nel codice. | Riscontro delle istruzioni e [confronto su ingressi di segno opposto](catena.md#collaudo-del-profilo-scalare-su-apple-silicon). |
+
+Se il controllore riceve solo l’albero già elaborato, deve dichiarare la
+lettura del sorgente fra le ipotesi. Se si affida a un verdetto del
+risolutore, la validità di quel verdetto resta fra le ipotesi. Un
+[certificato controllato](prove.md) giustifica la conclusione entro il
+profilo coperto. Restano da giustificare la scelta delle formule, il nucleo
+che controlla il certificato e il passaggio alla macchina. Dichiara
+separatamente i collaudi superati e le proprietà dimostrate per ogni
+ingresso ammesso.
 
 ## Due criteri di autonomia
 
@@ -213,3 +268,12 @@ esterno. Per ogni teoria si dichiarano le formule trattate, le derivazioni
 controllabili e gli esiti inconclusi. Il criterio comprende le prove del
 risolutore stesso. Per dichiarare la compatibilità generale con una versione
 di Z3 serve inoltre la copertura documentata delle sue funzionalità.
+
+**Criterio di collaudo R1.** Per il primo traguardo conserva il confronto
+integrale fra [C₂ e C₃](autocompilazione.md#quando-possiamo-dire-che-tale-si-ricompila),
+la prova su un sorgente nuovo e l’esito di una ricostruzione indipendente.
+Per il secondo ripeti il collaudo nell’[ambiente senza Z3 esterno](risolutore.md#prova-di-indipendenza-su-macos)
+e fai ricontrollare da zero anche le prove usate per costruire il risolutore.
+Una prova mutilata deve fermare la consegna. La relazione di collaudo
+indica per ciascun traguardo quali passaggi richiedono ancora strumenti
+esterni e quale parte della catena si è riusciti a ricostruire.

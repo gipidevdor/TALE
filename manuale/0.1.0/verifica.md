@@ -71,7 +71,7 @@ chiama altre funzioni.
    Se la firma dichiara un intervallo di ritorno, controlla anche che il
    risultato ne rispetti entrambi gli estremi.
 
-Per una prova sul massimo di `Intero` individua l’operazione che il corpo
+Per una prova sul massimo di `Intero64` nella [grafia eseguibile](specifica.md#valori-e-rappresentazioni-nella-0-1-0) individua l’operazione che il corpo
 deve effettivamente eseguire. Una garanzia può descrivere un quadrato anche
 quando il programma evita di calcolarlo. Riprendi il [caso al limite](espressioni.md#percorsi-e-limiti-degli-interi)
 per distinguere il valore di una formula dalla sicurezza di ogni passaggio.
@@ -85,7 +85,10 @@ gli obblighi di terminazione delle [chiamate ricorsive](obblighi.md#perché-una-
 Chi chiama una funzione deve dimostrare che gli argomenti effettivi soddisfano
 i requisiti della funzione chiamata. Per completare la propria prova può poi
 usare le garanzie dichiarate. Il ragionamento deve valere per ogni risultato
-che le soddisfa.
+ammesso dalla firma con le sue garanzie. Se il requisito è raggiungibile,
+il corpo della funzione chiamata deve essere già stato giustificato.
+Nello stesso gruppo ricorsivo occorre invece provare la discesa su
+quell’arco per applicare l’ipotesi induttiva.
 
 Nell’[esercizio su `area`](sintassi.md#una-chiamata-con-contratto) chiediti
 dove nasce il primo obbligo che fallisce. Se la misura supera il massimo
@@ -112,7 +115,7 @@ che all’uscita valga la proprietà richiesta.
 | --- | --- |
 | Contratto verificato | Cambia il corpo in un modo che dovrebbe essere impossibile per controllare la precisione della specifica. |
 | Controesempio | Sostituisci i dati nei requisiti, segui la guardia e identifica il primo valore che smentisce la proprietà. Più ingressi possono essere validi testimoni dello stesso errore. |
-| Dominio vuoto | Trova un ingresso concreto ammesso da tutti i requisiti insieme. |
+| Dominio vuoto | Verifica se i vincoli ammettono una tupla intera. Per esempio, con $0\le i<n$ e $n=0$ manca un indice. Se volevi indicare il confine, usa $0\le i\le n$. |
 | Prova inconclusa | Isola la domanda, riduci il calcolo o aggiungi un lemma da dimostrare. Il risolutore potrebbe aver esaurito il tempo. |
 | Errore dello strumento | Verifica `z3 --version`, i percorsi e l’integrità delle risposte. Un esito mancante impedisce la firma. |
 

@@ -86,7 +86,14 @@ confronti fra nomi. L’ordine dei due ingressi determina quindi sia il ramo
 eseguito sia la validità di ciascuna garanzia.
 
 Tutte le coppie di interi con segno a 64 bit ricadono in tre casi disgiunti.
-Il risolutore esamina un rappresentante per caso. Prova prima `1 0` per
+Il risolutore esamina un rappresentante per caso. La completezza su queste tre coppie dipende dalla stabilità di ogni
+confronto al variare dei valori entro un caso. Per esempio, sostituire
+`primo >= secondo` con `primo >= 0` romperebbe questa proprietà.
+Sulle coppie $(1,0)$ e $(-1,-2)$ il primo intero supera il secondo.
+Il nuovo confronto cambia tuttavia da vero a falso. Il profilo rifiuta
+quel tipo di confronto prima di iniziare la ricerca.
+
+Prova prima `1 0` per
 `primo > secondo`, poi `0 1` per `primo < secondo` e infine `0 0` per
 `primo == secondo`.
 
@@ -112,10 +119,22 @@ garanzia. Termina con codice 0 perché il nucleo conferma la violazione.
 
 ## Interfaccia che ci serve oggi
 
-Per i contratti il traduttore genera formule SMT-LIB prive di quantificatori
-nella logica `QF_NIA`. Il primo parametro prende il nome `dato` e il secondo,
-se presente, `dato2`. Ciascun parametro deve rientrare fra gli interi con segno
-a 64 bit. I termini intermedi usano gli interi matematici.
+Nel profilo scalare ordinario il [traduttore](../../tale/dimostra.py)
+genera formule SMT-LIB prive di quantificatori nella logica `QF_NIA`.
+Per esempio, negli obblighi di `area` il risultato di `quadrato` è un
+intero vincolato dal contratto. Per le proiezioni di
+[risultati composti](obblighi.md) da funzioni private già verificate e
+senza calcoli sospesi può servire `QF_UFNIA`, che aggiunge simboli di
+funzione. Il cambio di logica richiede di conservare l’uguaglianza dei risultati delle funzioni
+pure su argomenti uguali. Per esempio, da $x=y$ e dalla dichiarazione del
+simbolo $f$ deduci $f(x)=f(y)$ anche quando la formula non definisce il corpo
+di $f$. Per modellare una lettura che può cambiare occorre esprimere anche
+lo stato da cui dipende.
+
+Nel caso di `area` il primo parametro prende il nome `dato`. Per una
+[funzione con due parametri](../../esempi/massimo.tale) il secondo prende
+il nome `dato2`. Negli esempi eseguibili di questo capitolo i parametri scalari interi
+appartengono al dominio con segno a 64 bit. I termini intermedi usano gli interi matematici.
 
 Considera ancora il lato 3 037 000 500. Il verificatore deve stabilire se
 il prodotto matematico supera il massimo. Troncare il prodotto a 64 bit

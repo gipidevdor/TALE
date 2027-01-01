@@ -125,6 +125,31 @@ intervalli, la capienza del blocco e la diminuzione delle righe da elaborare.
 La [prova del limite](../../prove/test_lotto.py) respinge un limite ridotto
 che escluderebbe l’ultima parola utilizzabile.
 
+### In quale momento un risultato diventa utilizzabile?
+
+**Regola per chi implementa il canale.** Fissati $n$ righe e $k$ parole
+di uscita per riga, attendi $8nk$ byte di risposta sul canale binario.
+Per `sequenza` vale $k=1$. Dopo aver ricevuto $b$ byte, con
+$0\le b\le8nk$, mantieni il prefisso ordinato e attendi ancora $8nk-b$
+byte. Ogni trasferimento riuscito di $j$ byte soddisfa
+$1\le j\le8nk-b$. La quantità residua diminuisce di $j$, quindi bastano al
+più $8nk$ trasferimenti riusciti. Per dedurne un tempo finito occorre anche
+il [progresso del canale](correttezza.md#quali-esecuzioni-copre-la-prova-quando-interviene-il-sistema-operativo).
+
+Per evitare un’attesa reciproca, il mittente deve leggere le risposte
+mentre trasmette le righe. Supponi di aver ricevuto il primo blocco di
+risultati per una richiesta lunga. Conservalo in memoria e continua
+a svuotare il canale mentre invii il resto. Se entrambi i processi
+attendessero di completare le proprie scritture prima di iniziare le letture,
+due canali pieni potrebbero arrestare lo scambio.
+
+Prendi $n=2$ e $k=1$. Ricevendo 3 e poi 5 byte si ricostruisce la prima
+parola. Il chiamante attende ancora la seconda. Se seguono otto byte validi
+può consegnare entrambe le parole. Se invece sopraggiunge la chiusura del
+canale, scarta l’intera risposta. Le righe di una richiesta precedente
+completata restano valide. Il comando testuale che unisce più richieste
+deve inoltre rispettare il vincolo più ampio sull’[intero invio](esecuzione.md#rifiutare-l-intero-invio).
+
 ## Come si controlla un nastro?
 
 Con `./talec compilatore/utf8.tale --nastro --piano` si ottengono gli obblighi
