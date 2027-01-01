@@ -73,8 +73,8 @@ prima di qualunque confronto tra byte.
 
 ## Seguire la durata attraverso una chiamata
 
-1. Il chiamante valuta gli argomenti da sinistra a destra. Calcola prima
-   con `sia` gli interi che contengono chiamate. Prima dell’ingresso nel
+1. Il chiamante valuta gli argomenti da sinistra a destra. Una chiamata
+   con viste che restituisce un intero può produrre un argomento scalare. Prima dell’ingresso nel
    corpo si aprono insieme i prestiti dei parametri.
 2. Durante la chiamata due parametri di lettura possono indicare gli
    stessi byte. Se uno dei due è modificabile, gli intervalli dello stesso
@@ -181,6 +181,11 @@ diretti, comprese le combinazioni escluse da condizioni più complesse.
 La prova successiva verifica che i casi coprano gli ingressi ammessi e
 che ogni indice corrisponda al calcolo originale.
 
+Segui la [ricostruzione delle posizioni assolute](permessi.md#quali-byte-restano-liberi-se-la-posizione-cambia)
+per vedere come si controllano la copertura degli ingressi, la precisione degli
+indici e l’ultima scrittura. La [prova della durata](permessi.md#come-si-deduce-la-durata-oltre-una-chiamata)
+risale al parametro d’origine anche quando due viste indicano gli stessi byte.
+
 ## Riprodurre tre errori diversi
 
 Riparti ogni volta da `finestra` e cambia una sola riga.
@@ -195,3 +200,120 @@ Per localizzare un errore, traduci prima ogni intervallo in posizioni
 del blocco proprietario. Controlla poi le scritture che inizializzano
 ciascun byte e segui le viste fino all’ultimo uso. Resta da confrontare
 il valore letto con il contratto.
+
+## Scambiare due byte senza confondere le origini
+
+Nel blocco con i byte 12 e 90, lo scambio deve lasciare 90 nella prima
+posizione e 12 nella seconda. La pubblica legge la differenza attraverso
+il risultato della privata. Salva il modulo come `differenza.tale`.
+
+```tale
+pubblica funzione differenza(a: Intero da 0 a 255, b: Intero da 0 a 255) restituisce Intero
+    garantisce { risultato == b - a }
+{
+    sia dati = spazio(2)
+    scrivi dati[0] = a
+    scrivi dati[1] = b
+    sia primo = modifica dati[0, 1]
+    sia secondo = modifica dati[1, 2]
+    scambia(primo, secondo)
+}
+
+funzione scambia(x: Vista modificabile, y: Vista modificabile) restituisce Intero
+{
+    sia prima = x[0]
+    scrivi x[0] = y[0]
+    scrivi y[0] = prima
+    x[0] - y[0]
+}
+```
+
+```sh
+printf '12 90\n90 12\n7 7\n' | ./talec differenza.tale
+```
+
+Attendi 78, −78 e 0. La tabella usa gli indici assoluti del blocco.
+Nel corpo di `scambia` entrambi gli indici locali valgono zero.
+
+| Passo | Byte 0 | Byte 1 | Copia `prima` |
+| --- | ---: | ---: | ---: |
+| Ingresso nella privata | 12 | 90 | |
+| Lettura di `x[0]` | 12 | 90 | 12 |
+| Scrittura su `x[0]` | 90 | 90 | 12 |
+| Scrittura su `y[0]` | 90 | 12 | 12 |
+
+Il confine 1 appartiene alla seconda porzione. Le due scritture riguardano
+byte distinti. Togli la riga `sia prima = x[0]` e cambia l’ultima scrittura
+in `scrivi y[0] = x[0]`. Entrambi i byte valgono 90 e ottieni 0. Con due ingressi uguali questo
+difetto resta invisibile. Il contratto richiede anche il caso 12 e 90.
+
+Nella variante seguente il chiamante ripete il primo argomento. I due
+parametri concederebbero accesso esclusivo alla stessa posizione.
+
+```tale rifiuta: si sovrappongono
+pubblica funzione differenza(a: Intero da 0 a 255, b: Intero da 0 a 255) restituisce Intero
+    garantisce { risultato == b - a }
+{
+    sia dati = spazio(2)
+    scrivi dati[0] = a
+    scrivi dati[1] = b
+    sia primo = modifica dati[0, 1]
+    scambia(primo, primo)
+}
+
+funzione scambia(x: Vista modificabile, y: Vista modificabile) restituisce Intero
+{
+    sia prima = x[0]
+    scrivi x[0] = y[0]
+    scrivi y[0] = prima
+    x[0] - y[0]
+}
+```
+
+La diagnosi riguarda la chiamata e precede la prova della differenza.
+Con `a == b` le due copie avrebbero lo stesso valore. Anche in quel caso
+è necessario distinguere i [permessi](permessi.md) dalle uguaglianze
+sui valori.
+
+## Separare un indice illegale da un limite del compilatore
+
+A volte basta inizializzare il solo byte che leggerai. Usa lo stesso nome
+per la posizione nella scrittura e nella lettura.
+
+```tale
+pubblica funzione byte(posizione: Intero da 0 a 3) restituisce Intero
+    garantisce { risultato == posizione }
+{
+    sia dati = spazio(4)
+    scrivi dati[posizione] = posizione
+    dati[posizione]
+}
+```
+
+Rispetto alla funzione `finestra` cambia la sorgente della prova di
+inizializzazione. In `byte` il verificatore ritrova una sola scrittura
+precedente in ciascuno dei quattro percorsi. A posizione 3 il byte 0 resta
+illeggibile ma il byte 3 è inizializzato.
+
+```tale rifiuta: indice 4 fuori dai limiti
+pubblica funzione byte(posizione: Intero da 0 a 4) restituisce Intero
+    garantisce { risultato == posizione }
+{
+    sia dati = spazio(4)
+    scrivi dati[posizione] = posizione
+    dati[posizione]
+}
+```
+
+L’estremo 4 si può usare come fine di una porzione. Per leggere o scrivere
+il byte 4 occorre aumentare la capienza a 5. Con 65 byte e posizioni da
+0 a 64, invece, ciascun accesso sarebbe entro i limiti e il verificatore
+chiederebbe di ridurre il numero di posizioni. Confronta la capienza massima
+di 4096 byte con il limite di 64 percorsi. Puoi usare l’ultimo byte di un
+blocco grande passando un indice costante 4095 oppure limitando la scelta
+a `Intero da 4092 a 4095`.
+
+La [semantica delle operazioni](semantica.md) e il modello dei prestiti
+pongono due domande diverse. Per dimostrare quale valore si legge serve
+conoscere la scrittura che lo precede. Per autorizzare l’accesso serve anche
+stabilire chi conserva il diritto di leggere quel byte e fino a quando.

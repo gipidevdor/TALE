@@ -21,6 +21,21 @@ deve valere prima e dopo il calcolo usa le regole seguenti.
 | Rappresentazione esterna | [Ingressi e lotti](esecuzione.md) e [codici di uscita](comando.md#interpretare-gli-esiti) |
 | Obblighi e prove indipendenti | [Verifica](verifica.md) e [nucleo](verifica.md#ricontrollare-una-derivazione-con-il-nucleo) |
 
+## Come collegare il sorgente alle dimostrazioni
+
+| Domanda | Regola disponibile | Trattazione matematica |
+| --- | --- | --- |
+| Che tipo ha il risultato? | [Scalari, strutture e generici](tipi.md) | [Giudizi, contesti e derivazioni](fondamenti.md) |
+| Che cosa cambia se una firma dipende da un dato? | [Intervalli e inclusioni](contratti.md#leggere-il-contratto-nella-firma) | [Raffinamenti e famiglie di tipi](dipendenti.md) |
+| Una somma nel ramo scartato può fallire? | [Tre diagnosi da riprodurre](laboratorio.md) | [Equazioni del calcolo](teoria.md) e [riduzioni](semantica.md) |
+| Quando posso riscrivere un byte? | [Durata delle viste](viste.md) | [Permessi ed esclusività](permessi.md) |
+| Quale risultato si osserva sulla macchina? | [Processo e uscita](esecuzione.md) | [Modello dei segnali](elettronica.md) e [obblighi di traduzione](catena.md) |
+
+Il modello scalare considera costanti, nomi, somme e scelte. La teoria
+proposta estende il ragionamento a famiglie di tipi e oggetti di prova.
+Per decidere se una firma si può scrivere oggi usa le produzioni della
+[grammatica](grammatica.md) insieme ai vincoli contestuali di questa edizione.
+
 ## Come si decide se un programma è valido
 
 1. **Lettura.** Il sorgente deve rispettare il [lessico](lessico.md) e le produzioni della forma scelta. La forma corrente e la forma storica hanno ingressi distinti nella grammatica.
@@ -180,8 +195,8 @@ deve giustificare ogni accesso anche se il valore scritto viene poi scartato.
 
 ## Dalla regola al programma
 
-La proposta di [sistema assiomatico](https://github.com/gipidevdor/TALE/blob/main/docs/teoria.md)
-descrive il valore di una scelta. La proposta di [semantica operazionale](https://github.com/gipidevdor/TALE/blob/main/docs/semantica.md)
+La proposta di [sistema assiomatico](teoria.md)
+descrive il valore di una scelta. La proposta di [semantica operazionale](semantica.md)
 descrive i passi che portano a quel valore. Le due descrizioni riguardano
 un nucleo di costanti, variabili, somme e scelte. Per tradurre la notazione
 matematica `s(q,u,v)` in TALE scrivi `se q { u } altrimenti { v }`.
@@ -219,7 +234,7 @@ build/venv-manuale/bin/python -B manuale/verifica.py
 build/venv-manuale/bin/python -B manuale/genera.py
 ```
 
-Per preparare l’ambiente consulta le [istruzioni di composizione](https://github.com/gipidevdor/TALE/blob/main/manuale/README.md).
+Per preparare l’ambiente consulta le [istruzioni di composizione](sviluppo.md#comporre-il-manuale).
 Il primo comando passa i moduli completi dell’edizione corrente a `talec`,
 controlla la causa del rifiuto per le varianti errate e cerca riferimenti
 a produzioni mancanti nella grammatica. I frammenti di un corpo richiedono

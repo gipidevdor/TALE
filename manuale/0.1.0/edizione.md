@@ -18,6 +18,14 @@ I contratti già scritti con `richiede` e `garantisce` restano validi.
 I casi di [accettazione e rifiuto](specifica.md#ingressi-esito-e-controesempio)
 permettono di distinguere una garanzia sul risultato da un controllo sui dati.
 
+## Come leggere gli approfondimenti
+
+Per seguire una garanzia dal sorgente ai byte, parti dagli [obblighi](obblighi.md),
+leggi come si [controlla la prova](prove.md) e confronta il risultato con la
+[catena nativa](catena.md). Il [progetto](progetto.md) distingue ciò che il
+compilatore verifica oggi dai traguardi di autonomia. Il [sistema assiomatico](teoria.md)
+e la [semantica operazionale](semantica.md) sono proposte matematiche.
+
 ## Criteri per le revisioni
 
 Una modifica alla specifica deve indicare a quale programma si applica, in quale ordine valuta i dati, quale risultato è osservabile e in quali casi la verifica si ferma. Se due interpretazioni coincidono sugli esempi pubblicati, serve almeno un nuovo ingresso che le distingua.

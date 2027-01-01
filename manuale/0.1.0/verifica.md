@@ -69,6 +69,10 @@ fallisce per il massimo anche se la formula si semplifica in x. Garanzie,
 misure e lemmi usano interi matematici. Una loro moltiplicazione può così
 descrivere un quadrato che il programma evita di calcolare.
 
+Per ricostruire la domanda matematica su un prodotto intermedio leggi
+[un obbligo alla volta](obblighi.md#un-obbligo-alla-volta). Troverai anche
+gli obblighi di terminazione delle [chiamate ricorsive](obblighi.md#perché-una-chiamata-ricorsiva-termina).
+
 ## Usare il contratto di un’altra funzione
 
 Il chiamante deve dimostrare i requisiti del destinatario sui dati effettivi.
@@ -161,6 +165,10 @@ il massimo a 3037000500 e passa `--controesempio 3037000500`. Il prodotto
 precedente resta rappresentabile e viene respinto come controesempio.
 Un profilo fuori dalla copertura del nucleo richiede la verifica ordinaria.
 
+Per confrontare le derivazioni, segui [i passi del nucleo](prove.md)
+da un calcolo aritmetico fino alle [chiamate annidate](prove.md#come-controllare-le-chiamate-annidate-senza-z3).
+Ogni profilo precisa le informazioni che possono attraversare una chiamata.
+
 ## Seguire una prova con estremi dipendenti
 
 In `esempi/restanti.tale` vuoi sapere quanti elementi rimangono da leggere.
@@ -195,10 +203,6 @@ una costante maggiore o uguale a zero.
 | Limite superiore promesso | L − (L − N) | `somma 0 0 1 0` |
 
 Per il massimo sommi M − L e N. Per l’ultimo limite basta N.
-Su una copia della prova sostituisci l’ultima riga con `somma 1 0 0 0`.
-Rimane N − L, che per (3, 0) vale −3. Il nucleo respinge la copia.
-Anche cambiare il testimone in `0 1` basta a far fallire il controllo.
-
 Questo profilo accetta una sola funzione scalare senza ricorsione né chiamate.
 I requisiti confrontano direttamente parametri e numeri e si uniscono con
 `e`. Il corpo usa nomi, numeri, somme e sottrazioni. Il nucleo verifica
@@ -220,3 +224,69 @@ indipendente legge i byte, controlla operandi e destinazioni dei salti e
 può impedire la firma anche quando il contratto è valido. Al sistema operativo
 restano la mappatura, la disponibilità delle risorse e l’esecuzione della
 versione firmata.
+
+## Controllare anche il dato che smentisce il programma
+
+Prendi una copia in cui la guardia del massimo sceglie sistematicamente il
+minore. Il programma seguente merita una diagnosi precisa.
+
+```tale rifiuta: Garanzia violata
+pubblica funzione invertito(primo: Intero, secondo: Intero) restituisce Intero
+    garantisce { risultato >= primo }
+    garantisce { risultato >= secondo }
+    garantisce { risultato == primo o risultato == secondo }
+{
+    se primo < secondo { primo } altrimenti { secondo }
+}
+```
+
+Salva il testo come `invertito.tale`. Il risolutore generale può scegliere una
+coppia diversa a ogni verifica. Per costruire a mano un caso ripetibile scegli
+1 e 0. La guardia è falsa. Il secondo ramo produce 0. Confronta 0 con il
+primo dato, 1. La prima garanzia è già falsa.
+
+```sh
+python3 -B -m tale.nucleo invertito.tale --controesempio 1 0
+python3 -B -m tale.nucleo invertito.tale --controesempio 1 1
+```
+
+Nel primo comando il codice 0 indica che il nucleo ha **confermato l’errore**.
+Nel secondo il codice 1 indica il rifiuto del testimone perché la parità
+soddisfa tutte le garanzie. La funzione resta sbagliata. Ripetere la verifica
+su 1 e 1 dimostra soltanto che quel singolo ingresso non separa le due guardie.
+
+## Diagnosticare una derivazione alterata
+
+Per scoprire che cosa controlla una regola, cambia l’ultima riga della
+derivazione di `restanti` da `somma 0 0 1 0` a `somma 1 0 0 0`. Lascia intatti il sorgente,
+il testimone e le altre combinazioni.
+
+```sh
+cartella=$(mktemp -d)
+sed 's/^somma 0 0 1 0$/somma 1 0 0 0/' esempi/restanti.prova > "$cartella/errata.prova"
+python3 -B -m tale.nucleo esempi/restanti.tale "$cartella/errata.prova"
+```
+
+Il coefficiente 1 ora seleziona L invece di N. Sottraendo L alla tesi N
+rimane N − L, che per (3, 0) vale −3. Leggi la diagnosi
+`La somma non dimostra il limite richiesto.` L’errore riguarda il
+tentativo di derivazione. Puoi distinguerlo da una funzione errata ripetendo
+il controllo di `esempi/restanti.prova` sullo stesso sorgente. Il rifiuto
+di una derivazione e la presenza di un controesempio al programma rispondono
+a domande diverse.
+
+## Seguire la catena dei controlli
+
+| Se devi sapere… | Prima operazione | Riferimento |
+| --- | --- | --- |
+| Che cosa hai effettivamente promesso | Calcola dominio e conseguenze di ciascuna clausola | [Contratti](contratti.md) |
+| Che cosa sta cercando di escludere il compilatore | Individua il percorso e leggi le ipotesi disponibili | [Obblighi](obblighi.md) |
+| Quale conclusione puoi ricostruire da una derivazione | Confronta la regola e le premesse col profilo del nucleo | [Prove](prove.md) |
+| Quale valutazione prescrive il modello proposto | Segui una riduzione, compresa l’eventuale uscita per errore | [Semantica](semantica.md) |
+| Quali ipotesi separano un enunciato dal risultato osservabile | Elenca le regole del calcolo, le assunzioni della macchina e quelle di esecuzione | [Sistema assiomatico proposto](teoria.md) |
+
+Il successo di `--verifica` vale per il contratto del modulo letto.
+Per un’asserzione sull’eseguibile occorrono anche una corrispondenza
+tra sorgente e istruzioni e le ipotesi sul sistema ospite. Il piano
+espone i controlli disponibili per il calcolo scelto. Il capitolo sui [fondamenti](fondamenti.md) precisa il livello a cui si colloca ogni
+ulteriore affermazione.

@@ -47,7 +47,8 @@ byte attende una scrittura. Leggere `dati[1]` subito dopo aver inizializzato
 `dati[0]` dà un errore. Una scrittura inizializza soltanto il byte indicato.
 
 Scrivi `scrivi nome[indice] = espressione` su una riga e vai a capo.
-Usa un’espressione scalare senza chiamate. Il verificatore deve provare
+Le letture e le [chiamate con viste](viste.md#seguire-la-durata-attraverso-una-chiamata)
+sul lato destro avvengono prima della scrittura. Il verificatore deve provare
 che ogni scrittura produce un intero tra 0 e 255, anche se la scrittura
 successiva lo sostituisce senza averlo letto. Alza il massimo del requisito
 a 256 per vedere quale ingresso rende impossibile la prima scrittura.
@@ -99,6 +100,11 @@ diagnosi la posizione del conflitto, la nascita del prestito e il suo ultimo
 uso. Per correggere il programma usa lo stesso permesso per la scrittura
 e la lettura oppure anticipa l’ultima lettura e conservane una copia.
 
+Per ricostruire il conflitto byte per byte consulta i
+[permessi associati a ciascun nome](permessi.md#quali-diritti-ha-un-nome).
+Per capire come Z3 controlla i percorsi segui la
+[prova di inizializzazione e rilascio](permessi.md#quali-proprietà-dimostra-z3).
+
 ## Controllare i percorsi
 
 Usa gli spazi locali nelle funzioni scalari. Un byte deve essere inizializzato
@@ -131,3 +137,85 @@ Le scelte e il corto circuito degli operatori logici consumano parte dei
 64 percorsi locali disponibili. Anche gli [indici variabili](viste.md)
 contribuiscono al conteggio. Per passare una porzione a un’altra funzione
 usa una [vista nella firma](viste.md).
+
+## Scegliere quando trasferire il blocco
+
+Hai due percorsi. A zero vuoi consegnare il blocco a un altro proprietario.
+Negli altri casi vuoi conservare la vista di sola lettura. Dichiara una sola
+vista prima della scelta e segui i due percorsi separatamente.
+
+```tale
+pubblica funzione scegli(n: Intero da 0 a 255) restituisce Intero
+    garantisce { risultato == n }
+{
+    sia dati = spazio(2)
+    scrivi dati[0] = n
+    sia vista = osserva dati[0, 1]
+    se n == 0 {
+        sia altro = sposta dati
+        altro[0]
+    } altrimenti {
+        vista[0]
+    }
+}
+```
+
+| Punto del calcolo | Con n uguale a 0 | Con n uguale a 17 |
+| --- | --- | --- |
+| Dopo la scrittura | Il byte 0 contiene 0 | Il byte 0 contiene 17 |
+| Prima del trasferimento | Nessun uso futuro del prestito nel ramo | La vista sarà letta nel secondo ramo |
+| Lettura | `altro[0]` legge 0 | `vista[0]` legge 17 |
+| Uscita | `altro` rilascia lo spazio | `dati` rilascia lo spazio |
+
+Aggiungi nella prima uscita una lettura che contribuirebbe al risultato con
+zero. Si conserva lo stesso valore per tutti gli ingressi. Cambia però il
+diritto necessario a eseguire il trasferimento.
+
+```tale rifiuta: non puoi spostare «dati»
+pubblica funzione scegli(n: Intero da 0 a 255) restituisce Intero
+    garantisce { risultato == n }
+{
+    sia dati = spazio(2)
+    scrivi dati[0] = n
+    sia vista = osserva dati[0, 1]
+    se n == 0 {
+        sia altro = sposta dati
+        altro[0] + vista[0]
+    } altrimenti {
+        vista[0]
+    }
+}
+```
+
+Il lettore mostra tre punti. La riga di `osserva` apre il prestito. La riga
+di `sposta` richiede la proprietà libera. Il nuovo termine `vista[0]`
+prolunga il prestito oltre quel trasferimento. Per conservare una somma
+di due letture, copia prima la lettura in un intero con `sia prima = vista[0]`
+e usa `altro[0] + prima`. La copia può attraversare il trasferimento.
+
+## Riconoscere il controllo che blocca la compilazione
+
+Una scrittura deve depositare un byte valido anche se la prossima istruzione
+lo cancella. In `negativo` aggiungi, subito dopo `sia dati = spazio(8)`,
+la riga `scrivi dati[0] = tono + 1`. La scrittura originale subito dopo
+la coprirebbe. A tono 255 il valore provvisorio vale 256. La prova respinge
+la nuova versione prima che il generatore possa eliminare la scrittura.
+
+| Domanda | Come controllarla sul foglio |
+| --- | --- |
+| Chi possiede il blocco? | Segui i trasferimenti dal nome introdotto da `spazio`. Su ogni uscita rilascia soltanto l’ultimo proprietario. |
+| Quale prestito è vivo? | Parti dall’ultimo accesso e risali fino all’origine, includendo le viste figlie. |
+| Quale valore leggo? | Fissa un percorso e un byte assoluto. Cerca all’indietro la prima scrittura su quel byte dello stesso blocco. |
+| Il valore può diventare un byte? | Usa [i requisiti](contratti.md) e le guardie necessarie per arrivare alla scrittura. Controlla prima ogni operazione, poi l’intervallo da 0 a 255. |
+
+Il compilatore sostituisce le letture con i valori scalari visibili in quel
+punto. Una seconda lettura della traccia controlla questa sostituzione. Per
+esaminare il piano usa `./talec esempi/prestito.tale --piano`. La riserva
+logica di otto byte può scomparire dal calcolo ARM64. I controlli sui percorsi
+si svolgono anche in questo caso.
+
+La [semantica proposta](semantica.md) permette di distinguere l’esito di
+un’espressione dal percorso che la produce. Il [controllo dei permessi](permessi.md)
+spiega perché due scritture indipendenti richiedono intervalli disgiunti.
+La sintassi disponibile oggi delimita i prestiti con nomi, porzioni e usi
+nel modulo.

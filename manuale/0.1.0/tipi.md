@@ -172,3 +172,130 @@ chiamata. Ripeti i nomi locali nello stesso ordine anche se la funzione
 privata usa altri nomi. Scrivi i requisiti e le garanzie sulla privata,
 che riceve un intero per colonna e produce un intero. La verifica riguarda
 una posizione alla volta. Il risultato conserva lunghezza e ordine.
+
+## Scegliere fra una condizione e un importo
+
+Supponi di dover arrotondare una frazione di euro alla moneta intera più
+vicina, con i cinquanta centesimi arrotondati in alto. La decisione della
+privata è logica. L’operazione pubblica restituisce la quantità da aggiungere
+alla parte intera. Salva il modulo come `arrotonda.tale`.
+
+```tale
+pubblica funzione arrotonda(centesimi: Intero da 0 a 99) restituisce Intero da 0 a 1
+    garantisce { risultato == se centesimi >= 50 { 1 } altrimenti { 0 } }
+{
+    se metà(centesimi) { 1 } altrimenti { 0 }
+}
+
+funzione metà(x: Intero) restituisce Logico
+    garantisce { risultato == (x >= 50) }
+{
+    x >= 50
+}
+```
+
+```sh
+printf '0\n49\n50\n99\n' | ./talec arrotonda.tale
+```
+
+Attendi 0, 0, 1 e 1. L’intervallo `Intero da 0 a 1` contiene esattamente due
+valori. Per ciascuno puoi fare somme o prodotti. Usare direttamente un tale
+numero come guardia produce lo stesso errore che ottieni togliendo la chiamata
+in questo esempio.
+
+```tale rifiuta: serve una condizione
+pubblica funzione arrotonda(centesimi: Intero da 0 a 99) restituisce Intero da 0 a 1
+    garantisce { risultato == se centesimi >= 50 { 1 } altrimenti { 0 } }
+{
+    se centesimi { 1 } altrimenti { 0 }
+}
+```
+
+La diagnosi indica il dato dopo `se`. Cambia la guardia in `centesimi >= 50`
+oppure riusa `metà` insieme alla sua dichiarazione. Un confronto tra due
+logici, per esempio `risultato == (x >= 50)` nella privata, esprime
+l’uguaglianza dei valori di verità.
+
+## Che cosa distingue due tipi con gli stessi campi?
+
+In un preventivo la quantità e il costo possono occupare una sola parola
+ciascuno. Per impedire di scambiarli prima del calcolo assegna un nome a
+ogni struttura. Con prezzo unitario pari a uno il costo ripete la quantità.
+
+```tale
+struttura Quota { numero: Intero }
+struttura Costo { numero: Intero }
+
+pubblica funzione preventivo(q: Quota) restituisce Costo
+    garantisce { risultato.numero == q.numero }
+{
+    Costo { numero: q.numero }
+}
+```
+
+Il costruttore rende visibile il passaggio da una quantità a un prezzo.
+Il nome del tipo fa parte dell’identità del valore. Anche a parità di nome
+del campo, dimensione e contenuto, il risultato deve avere il tipo della firma.
+
+```tale rifiuta: qui serve «Costo»
+struttura Quota { numero: Intero }
+struttura Costo { numero: Intero }
+
+pubblica funzione preventivo(q: Quota) restituisce Costo
+    garantisce { risultato.numero == q.numero }
+{
+    q
+}
+```
+
+Il controllo si arresta su `q`. Z3 non deve decidere se due nomi di
+struttura sono intercambiabili. Se invece costruisci il tipo corretto ma
+scrivi `numero: 0`, il corpo è ben tipato e serve la garanzia per escludere
+l’errore. Per due unità diverse in una funzione generica segui il tipo
+assegnato a ciascun parametro prima di contare le parole.
+
+## Estremi che cambiano con l’ingresso
+
+Per tre posti esistono quattro confini. Prima di leggere il primo elemento
+il cursore vale 0 e dopo aver letto l’ultimo vale 3. Con una fila vuota
+rimane solo il confine 0. La funzione seguente calcola il numero di posti
+che separano il cursore dalla fine.
+
+```tale
+pubblica funzione posizioni(n: Intero da 0 a 4, p: Intero da 0 a n)
+    restituisce Intero da 0 a n
+{
+    n - p
+}
+```
+
+| Lunghezza n | Cursori ammessi p | Risultati nello stesso ordine |
+| --- | --- | --- |
+| 0 | 0 | 0 |
+| 1 | 0, 1 | 1, 0 |
+| 4 | 0, 1, 2, 3, 4 | 4, 3, 2, 1, 0 |
+
+Il tipo di `p` si forma dopo aver introdotto `n`. Anche il risultato può
+usare `n` perché la firma lo ha già introdotto. Inverti la dipendenza
+lasciando fermi i nomi.
+
+```tale rifiuta: parametro precedente
+pubblica funzione posizioni(n: Intero da 0 a p, p: Intero da 0 a n)
+    restituisce Intero da 0 a n
+{
+    n - p
+}
+```
+
+Davanti a un numero puoi scrivere un segno facoltativo.
+Per una costante negativa dichiara `costante minimo: Intero = -3` e usa
+`da minimo a 0`. Il prefisso `-minimo` e il calcolo `n - 1` non rientrano
+nella sintassi degli estremi. Per limitare una posizione a quelle
+effettivamente leggibili aggiungi `richiede { p < n }`. Ora n uguale a
+zero non ammette posizioni, ma (1, 0) resta nel dominio.
+
+Gli [intervalli dipendenti](dipendenti.md) interpretano questo esempio
+come una famiglia di insiemi, uno per lunghezza. I nomi matematici per
+indici e confini appartengono alla teoria proposta. Per il programma
+corrente scrivi `Intero da` e usa i [contratti](contratti.md) per
+precisare il calcolo.

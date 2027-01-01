@@ -16,7 +16,7 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
 ## Trova la prova che decide la modifica
 
 1. Leggi `git status -sb` e identifica le modifiche già presenti. In parallelo
-   cerca la proprietà in `docs/progetto.md`, nei sorgenti e nelle prove.
+   cerca la proprietà in `manuale/0.1.0/progetto.md`, nei sorgenti e nelle prove.
    Per «continua», verifica il primo passo aperto sul codice attuale.
    Se l'esempio indicato è già accettato, prova il suo caso limite prima
    di scegliere il passo successivo.
@@ -24,7 +24,8 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
    che lo smentirebbe. Riproduci entrambi con `./talec` in una cartella
    temporanea privata. Per una revisione usa il caso per verificare il rilievo.
    Per la sola redazione controlla i riferimenti e i comandi interessati.
-   Per le Pages usa l’[ambiente del manuale](../../../manuale/README.md).
+   Scrivi le guide tematiche nei capitoli di `manuale/0.1.0/` e registra ogni
+   capitolo in `manuale/0.1.0/indice.json`. Per le Pages usa l’[ambiente del manuale](../../../manuale/0.1.0/sviluppo.md#comporre-il-manuale).
    Esegui `build/venv-manuale/bin/python -B manuale/verifica.py` per controllare
    produzioni, programmi e diagnosi di rifiuto, poi
    `build/venv-manuale/bin/python -B manuale/genera.py` per i rimandi interni.
@@ -161,7 +162,7 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   deve confermare la prima garanzia violata. Togli solo la parità nella
   disgiunzione di `prove.test_ordine_concreto` e controlla il rifiuto di `insieme`.
 - Se passa una promessa falsa, controlla prima che il contratto escluda
-  il risultato errato. Usa l'esperimento sulla funzione a gradini in `docs/sviluppo.md`.
+  il risultato errato. Usa l'esperimento sulla funzione a gradini in `manuale/0.1.0/sviluppo.md`.
   Distingui sempre controesempio, dominio vuoto, esito inconcluso ed errore
   dello strumento. Una prova inconclusa blocca la firma.
 - Se cambia la durata di una sessione Z3, esegui
@@ -307,7 +308,7 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   la modifica e il riscontro indipendente. Concorda i file e la proprietà
   prima di scrivere. Chi integra ripete le prove sul risultato complessivo.
 - Per accelerare il ciclo modifica-firma, misura in isolamento lo stesso
-  carico prima e dopo secondo `docs/prestazioni.md`. Individua la fase
+  carico prima e dopo secondo `manuale/0.1.0/prestazioni.md`. Individua la fase
   dominante e intervieni su quella. Verifica equivalenza e registri, poi
   confronta il tempo complessivo al 95º percentile a parità di controlli.
 

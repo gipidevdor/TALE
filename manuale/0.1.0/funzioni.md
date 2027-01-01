@@ -102,34 +102,14 @@ una risposta vera a zero e la prova di `ingresso` fallirebbe.
 
 ## Usare una funzione di un altro file
 
-Salva la prima funzione in `maggiore.tale`.
-
-```tale
-pubblica funzione maggiore(a: Intero, b: Intero) restituisce Intero
-    garantisce { risultato >= a e risultato >= b }
-    garantisce { risultato == a o risultato == b }
-{ se a > b { a } altrimenti { b } }
-```
-
-Accanto a quel file salva `minimo_ordine.tale`.
-
-```tale
-usa maggiore
-
-pubblica funzione minimo_ordine(pezzi: Intero) restituisce Intero
-    garantisce { risultato >= 10 }
-    garantisce { risultato == pezzi o risultato == 10 }
-{ maggiore(pezzi, 10) }
-```
-
-Esegui `./talec minimo_ordine.tale --verifica` dalla cartella del compilatore
-se i due file sono lì. In un’altra cartella passa il percorso del principale.
-Il compilatore verifica prima `maggiore`, che diventa privata per questa
-compilazione, e poi `minimo_ordine`. Con 9, 10 e 11 pezzi gli ordini sono
-rispettivamente di 10, 10 e 11 pezzi.
+Puoi usare la scelta del maggiore per imporre una soglia di dieci unità.
+Prepara [il modulo `fascia`](sintassi.md#usare-una-funzione-di-un-altro-file)
+accanto a `massimo.tale`. Da sola, `massimo` è pubblica. Nell’unità di
+`fascia` diventa privata e il compilatore ne verifica il contratto prima
+di quello della funzione che la chiama.
 
 Scrivi una sola direttiva per riga. Dopo `usa` serve un nome semplice.
-Con `usa maggiore.tale` il punto rende la direttiva invalida. Il compilatore
+Con `usa massimo.tale` il punto rende la direttiva invalida. Il compilatore
 aggiunge l’estensione e cerca nella cartella del principale un file ordinario
 leggibile, senza seguire collegamenti simbolici. In quel file dichiara una
 sola funzione pubblica omonima con la sintassi corrente. Puoi affiancarle
@@ -137,9 +117,13 @@ costanti e predicati locali. Elenca tutte le dipendenze una volta sola nel
 principale. Un’altra direttiva in un file importato provoca un errore.
 
 Sono ammessi al massimo 15 file esterni. L’intera unità ha un limite di
-16 funzioni e [65 536 byte](lessico.md). L’impronta delle prove include
-il principale e i file nell’ordine delle direttive, compresi commenti e
-fine riga.
+16 funzioni e [65 536 byte](lessico.md). Per l’impronta delle prove conta il testo originale, compresi commenti
+e fine riga. Senza direttive l’impronta considera soltanto i byte del file
+principale. Con `usa`, la sequenza comincia con `ff 54 41 4c 45 01` in
+esadecimale. Seguono il principale e i file nell’ordine delle direttive.
+Ogni file è preceduto dalla lunghezza in byte su 32 bit a partire dal byte
+più significativo. Se cambi anche un solo commento in un modulo, rigenera
+gli [obblighi](verifica.md) per collegarli al nuovo testo.
 
 ## Ripetere un passo
 

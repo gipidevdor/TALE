@@ -14,12 +14,12 @@ macOS su Apple Silicon. Una modifica è utile quando permette di scrivere
 più programmi, dimostrare più proprietà o ottenere prima una risposta affidabile.
 
 **Requisito fondamentale.** Ottimizza il codice per Apple Silicon a
-ogni passo verso [l’autocompilazione](docs/autocompilazione.md). Applica il
-[modello di esecuzione](docs/prestazioni.md#scelta-delle-unità-su-apple-silicon).
+ogni passo verso [l’autocompilazione](manuale/0.1.0/autocompilazione.md). Applica il
+[modello di esecuzione](manuale/0.1.0/unita.md).
 Rendi conto di tutti i registri, verifica l’equivalenza e misura il costo.
 Valuta selezioni senza salti, vettori, parallelismo, GPU e Neural Engine
 secondo il calcolo. Una trasformazione con prova inconclusa blocca la firma.
-Controlla i [sorgenti di avvio in TALE](docs/autocompilazione.md) a ogni modifica
+Controlla i [sorgenti di avvio in TALE](manuale/0.1.0/autocompilazione.md) a ogni modifica
 del lettore di costanti o del generatore di istruzioni.
 
 **Ciclo quotidiano.** Leggi la frase ad alta voce, prova una modifica con
@@ -31,7 +31,7 @@ evita piani, nuovi moduli e documenti separati quando basta una prova.
 
 1. Compilatore scritto in TALE. Prima di dichiarare l’autocompilazione, ricostruisci
    da sorgenti e confronta le immagini delle due ultime generazioni prima della firma.
-2. [Riscrittura di Z3 in TALE](docs/risolutore.md). Dichiara la copertura di ogni
+2. [Riscrittura di Z3 in TALE](manuale/0.1.0/risolutore.md). Dichiara la copertura di ogni
    teoria. Pretendi una costruzione pulita senza Z3 esterno anche per compilatore,
    librerie e risolutore. Il nucleo deve ricontrollare testimoni e derivazioni.
 
@@ -43,7 +43,7 @@ firmato. L’obiettivo incrementale è meno di 100 ms al 95º percentile.
 ## Prima di intervenire
 
 1. Leggi `git status -sb` e individua i file coinvolti, compresi quelli fuori dall’indice.
-   Preserva il lavoro altrui. Usa la [mappa del progetto](docs/progetto.md) per
+   Preserva il lavoro altrui. Usa la [mappa del progetto](manuale/0.1.0/progetto.md) per
    distinguere ciò che funziona dai requisiti ancora da soddisfare.
 2. Scegli un esempio piccolo che mostri il comportamento richiesto e una sua
    variante che debba fallire. Riproduci il problema con il comando pubblico.
@@ -59,11 +59,11 @@ Esegui i comandi dalla radice. Servono Python 3.9 o successivo e `z3` nel
 
 | Se tocchi | Controlla prima | Prova mirata |
 | --- | --- | --- |
-| Lessico, grammatica, tipi | [Lingua](docs/lingua.md), `tale/modello.py` | `./talec esempi/gradino.tale --verifica` e un errore localizzato |
-| Contratti e lemmi | [Verifica](docs/verifica.md), `tale/dimostra.py` | `python3 -B -m unittest discover -s prove -p 'test_dimostrazioni.py'` |
-| Macchina e salti | [Catena](docs/catena.md), `tale/nativo.py`, `tale/riscontro.py` | `python3 -B -m unittest discover -s prove -p 'test_riscontro.py'` e un’esecuzione nativa |
+| Lessico, grammatica, tipi | [Lingua](manuale/0.1.0/lingua.md), `tale/modello.py` | `./talec esempi/gradino.tale --verifica` e un errore localizzato |
+| Contratti e lemmi | [Verifica](manuale/0.1.0/obblighi.md), `tale/dimostra.py` | `python3 -B -m unittest discover -s prove -p 'test_dimostrazioni.py'` |
+| Macchina e salti | [Catena](manuale/0.1.0/catena.md), `tale/nativo.py`, `tale/riscontro.py` | `python3 -B -m unittest discover -s prove -p 'test_riscontro.py'` e un’esecuzione nativa |
 | Comando, file, firma | `tale/comando.py`, `talec` | `python3 -B -m unittest discover -s prove -p 'test_tale.py'` |
-| Durata di sviluppo o esecuzione | [Misure](docs/prestazioni.md) | Ripeti lo stesso carico prima e dopo, a verifica equivalente |
+| Durata di sviluppo o esecuzione | [Misure](manuale/0.1.0/prestazioni.md) | Ripeti lo stesso carico prima e dopo, a verifica equivalente |
 
 Per le modifiche funzionali concludi con `make prova`. Se una prova nativa
 viene saltata, dichiarala e ripetila su un Mac compatibile prima di attestare
@@ -73,7 +73,7 @@ forma completa o impronta viola il progetto.
 
 ## Una forma per ogni costrutto
 
-Usa la [grammatica italiana](docs/lingua.md) in tutti i nuovi esempi.
+Usa la [grammatica italiana](manuale/0.1.0/grammatica.md) in tutti i nuovi esempi.
 La firma di riferimento è `pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero`.
 Scrivi i requisiti, le garanzie e i lemmi in blocchi separati prima del
 calcolo. L’ultima espressione dà il valore. La forma storica serve solo a
@@ -88,7 +88,7 @@ manca una prova pubblica di accettazione.
 ## Regole che proteggono la dimostrazione
 
 - Scrivi in italiano parole del linguaggio, nomi interni nuovi, esempi,
-  commenti, diagnosi e documentazione. Usa le forme del [lessico](docs/lingua.md).
+  commenti, diagnosi e documentazione. Usa le forme del [lessico](manuale/0.1.0/lessico.md).
   Conserva nomi tecnici imposti da strumenti, formati, istruzioni macchina e licenze.
 - Quando cambi una frase, precisa sintassi, tipi, ordine di valutazione,
   errore atteso e conseguenza matematica. Aggiorna nello stesso intervento
@@ -117,7 +117,7 @@ rilevante. Parti dal calcolo più piccolo che può smentirla. Riusa la stessa
 prova per la diagnosi e per prevenire regressioni. Esegui in parallelo i
 controlli indipendenti, isola i file temporanei e misura i tempi senza altri
 lavori concorrenti. Per diagnosticare una lentezza separa lettura, ricerca
-della prova, generazione, riscontro e firma. Segui il [metodo di sviluppo](docs/sviluppo.md).
+della prova, generazione, riscontro e firma. Segui il [metodo di sviluppo](manuale/0.1.0/sviluppo.md).
 
 Una decisione che cambia il linguaggio, una garanzia o la fiducia richiesta
 va annotata nel documento competente con motivazione, conseguenza e criterio

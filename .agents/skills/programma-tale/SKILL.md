@@ -16,8 +16,8 @@ programma distingui i risultati dedotti da quelli osservati.
 - Scegli un ingresso che distingua due letture della richiesta. Per una
   soglia prova il valore precedente, il confine e il successivo. Chiarisci
   con chi programma le ambiguità che cambiano il risultato.
-- Parti dalla forma più vicina in `esempi/`. Consulta `docs/lingua.md` per
-  tipi e precedenze e `docs/sintassi.md` per le chiamate. Per una direttiva
+- Parti dalla forma più vicina in `esempi/`. Consulta `manuale/0.1.0/lingua.md` per
+  tipi e precedenze e `manuale/0.1.0/sintassi.md` per le chiamate. Per una direttiva
   `usa` mantieni il modulo accanto al sorgente anche nelle copie di prova.
 - Delimita con `richiede` gli ingressi ammessi. Con `garantisce` esprimi
   il risultato osservabile. In `esempi/massimo.tale` le sole disuguaglianze
@@ -54,7 +54,7 @@ della privata. Per più chiamate nello stesso passo vedi `esempi/tribonacci.tale
 Riduci di uno la soglia del caso base e verifica che la terza chiamata
 produca un controesempio a n = 2.
 
-Per una guardia ricorsiva usa il [caso con due misure](../../../docs/lingua.md#come-richiamo-una-funzione-nella-guardia-o-nel-caso-base).
+Per una guardia ricorsiva usa il [caso con due misure](../../../manuale/0.1.0/ricorsione.md#richiami-nella-guardia-e-nel-caso-base).
 Controlla 0, 1 e 2. Inverti gli operandi di `o` per esporre la chiamata
 fuori dominio a zero. Anche nel caso base dimostra la discesa.
 
@@ -109,7 +109,7 @@ garantisce { (indice >= 6 e indice < 18) implica risultato == 7 }
 
 Ripeti su entrambe le versioni. L'originale deve passare e la variante
 deve produrre un controesempio con un indice fra 6 e 17. Per dominio vuoto,
-prova inconclusa o errore dello strumento consulta `docs/verifica.md`
+prova inconclusa o errore dello strumento consulta `manuale/0.1.0/obblighi.md`
 e riporta la diagnosi effettiva.
 
 ## Controlla i risultati su macOS arm64

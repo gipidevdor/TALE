@@ -12,7 +12,9 @@ from urllib.parse import unquote, urlsplit
 
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
+from latex2mathml.converter import convert
 from markdown_it import MarkdownIt
+from mdit_py_plugins.dollarmath import dollarmath_plugin
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import BashLexer
@@ -50,7 +52,23 @@ def evidenzia(testo, lingua, attributi):
     return escape(testo)
 
 
+def formula(testo, opzioni):
+    """Componi le derivazioni in MathML prima della pubblicazione."""
+    blocco = opzioni["display_mode"]
+    # Il convertitore allinea le colonne di array, ma ignora quelle di aligned.
+    if r"\begin{aligned}" in testo:
+        colonne = max(riga.count("&") for riga in testo.split(r"\\")) + 1
+        schema = ("rl" * colonne)[:colonne]
+        testo = testo.replace(r"\begin{aligned}", r"\begin{array}{" + schema + "}")
+        testo = testo.replace(r"\end{aligned}", r"\end{array}")
+    esito = convert(testo, display="block" if blocco else "inline")
+    if "\\" in esito:
+        raise ValueError(f"Comando matematico non composto: {testo}")
+    return esito
+
+
 markdown = MarkdownIt("commonmark", {"highlight": evidenzia, "html": False}).enable("table")
+markdown.use(dollarmath_plugin, renderer=formula, allow_labels=False)
 
 
 def ancora(titolo):
@@ -75,9 +93,24 @@ def capitolo(edizione, nome, numero, parte):
         voce["id"] = chiave
         if voce.name == "h2":
             sezioni.append((chiave, testo))
-    for link in doc.select("a[href]"):
-        url = urlsplit(link["href"])
-        if not url.scheme and url.path.endswith(".md"):
+    for link in doc.select("a[href], img[src]"):
+        chiave = "href" if link.name == "a" else "src"
+        url = urlsplit(link[chiave])
+        if url.scheme or url.netloc:
+            continue
+        if url.path.startswith("../../"):
+            risorsa = (sorgente.parent / unquote(url.path)).resolve()
+            percorso = risorsa.relative_to(BASE.parent.resolve())
+            if not risorsa.exists():
+                raise ValueError(f"{sorgente}: file mancante {percorso}")
+            azione = "tree" if risorsa.is_dir() else "blob"
+            base = ambiente.globals["repository"]
+            link[chiave] = f"{base}/{azione}/main/{link[chiave][6:]}"
+            if chiave == "src":
+                link[chiave] += "?raw=true"
+        elif url.path.endswith(".md"):
+            if "/" in url.path:
+                raise ValueError(f"{sorgente}: rimando esterno all’edizione {url.path}")
             link["href"] = "../" + url.path[:-3] + "/" + ("#" + url.fragment if url.fragment else "")
     for tabella in doc.select("table"):
         tabella.wrap(doc.new_tag("div", attrs={"class": "tabella", "tabindex": "0"}))
@@ -152,6 +185,8 @@ def genera():
                 blocco = BeautifulSoup(sezione, "html.parser")
                 voce = blocco.h2
                 id_sezione = "#" + voce["id"] if voce else ""
+                for espressione in blocco.select("math"):
+                    espressione.replace_with(espressione.get_text())
                 ricerca.append([cap["url"] + id_sezione, cap["titolo"],
                                 voce.get_text() if voce else "", blocco.get_text(" ", strip=True)])
         (USCITA / prefisso / "ricerca.json").write_text(

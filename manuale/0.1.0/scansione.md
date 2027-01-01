@@ -79,6 +79,74 @@ Gli interi iniziano dal byte meno significativo. Invia la lunghezza su quattro b
 
 Le ultime due risposte iniziano con la lunghezza in byte del corpo. Il formato compatto degli intervalli appartiene al lettore di avvio. Per consultare una vista richiedi una base fra zero incluso e la lunghezza esclusa. Una nuova richiesta ordinaria sostituisce la vista.
 
+## Risposta con coordinate
+
+Con il campo `coordinate` il comando moderno
+invia `262144 + lunghezza` insieme alla vista UTF-8. Il conteggio iniziale
+di quattro byte include l’intero corpo della risposta. Dopo ogni record
+del [profilo a intervalli](#risposta-per-intervalli) seguono due campi senza
+segno di sedici bit, nell'ordine `riga - 1` e `colonna - 1`. I record decimali
+con segno adiacente, anche in caso di superamento, hanno una seconda coppia
+per la prima cifra. La risposta termina sempre con `riga`, `colonna` della
+fine esclusiva a partire da uno, su 32 bit ciascuna. Per esempio 65 536 LF
+danno solo la coda (65 537, 1). Resta disponibile il profilo privo di posizioni.
+
+Una colonna misura uno scalare nella forma NFC del testo. La tabulazione
+e CR valgono uno ciascuno, LF apre la riga successiva alla colonna 1.
+Le due grafie `città` e `citta` seguita da U+0300 occupano sei e sette byte.
+In entrambe il segno successivo è alla colonna 6. Il [conteggio delle posizioni](obblighi.md#come-si-contano-righe-e-colonne)
+comprende anche l’ultima riga vuota.
+
+## Risposta per intervalli
+
+La richiesta `196608 + lunghezza` introduce il documento e conserva la vista.
+Il nucleo antepone al corpo la sua lunghezza in byte su 32 bit senza segno.
+Un documento di soli spazi dà zero. Tutti i campi partono dal byte meno
+significativo.
+
+| Esito della scansione di avvio | Contenuto della risposta |
+| --- | --- |
+| Parola completa, stato 3, `base < 65472` | `65535 - codice`, `base` |
+| Parola completa, stato 3, `base >= 65472` | `65535`, `1 + 64 × (65535 - base) + codice` |
+| Altro nome, stato 3 | Due interi senza segno su 16 bit, `base` e `indice - 1` |
+| Costante, stato 0 | Marcatore `65535, 0` su due campi di 16 bit, intervallo come sopra e valore con segno su 64 bit |
+| Superamento, stato 1 con `parole` | Marcatore `65535, 1` e intervallo senza valore |
+| Segno, stato 4 con `parole` | Marcatore `65535, risultato` e intervallo del segno |
+| Nessun byte consumato o altro stato | Nessun intervallo |
+
+La fine inclusa permette di indicare anche il nome di un solo byte in
+posizione 65 535. Il lettore aggiunge uno al secondo campo per recuperare la
+fine esclusiva 65 536. Il marcatore decimale avrebbe la fine inclusa prima
+della base, impossibile per un intervallo valido.
+
+Con `parole`, un segno di un byte ha valore `8192 + primo`. Un confronto
+di due byte ha valore `8448 + primo`. I codici da 8 192 a 8 703 sono separati
+da quelli delle parole nella coda, che arrivano a 4 096. Il profilo di
+avvio salta i byte da 9 a 13 e da 28 a 32
+e la classe 193 delle spaziature Unicode. Il salto di riga è LF. La scansione
+unisce solo `==`, `!=`, `<=` e `>=`.
+Per esempio `x>=7` confronta due interi e dà un valore logico. In `x> =7`
+i segni restano distinti e manca l’espressione a destra di `>`.
+Una barra isolata arriva alla diagnosi. Due barre aprono un commento
+che finisce prima di LF o alla fine della vista. Gli spazi e i commenti
+lasciano vuota la risposta. Un numero con segno adiacente occupa un solo
+record. Il lettore espone alla grammatica anche il segno, così `a-2` conserva
+la sottrazione e il limite inferiore resta rappresentabile.
+
+Per una parola il primo campo supera il secondo. La lunghezza si ricava
+dal dizionario. Nelle ultime 64 posizioni, tolto uno dal secondo campo,
+il quoziente per 64 è la distanza dall’ultimo byte e il resto è il codice.
+Per esempio `se` seguito da uno spazio dà il codice di `se`. Se lo spazio è
+sostituito da `2`, il nucleo emette l’intervallo di `se2` come nome libero.
+
+Dopo una lettura il ciclo riparte dalla fine. Se il primo byte è respinto
+avanza di uno. La [prova del blocco](obblighi.md#quanto-spazio-può-occupare-la-risposta)
+limita i byte emessi e mantiene gli intervalli disgiunti. La vista resta
+disponibile per una richiesta puntuale. Ad esempio, in `a2_b` la posizione 1
+è una cifra interna. Il nucleo la respinge come inizio del nome e sa leggerla
+come costante. Le prove del canale confrontano
+gli esiti in blocco e quelli puntuali.
+
 ## Iterare una transizione
 
 Con `--nastro` ogni cella contiene quattro interi a 64 bit. La funzione riceve stato, cella e lunghezza in celle. Restituisce nuovo stato, indice di lettura, indice di scrittura e cella da depositare. Lo stato iniziale comprende da 1 a 122 parole a zero. Il primo passo legge la cella 0.

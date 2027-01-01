@@ -19,7 +19,7 @@
   <div class="parti">
   {% for nome, gruppo in ed.capitoli | groupby('parte') | sort(attribute='list.0.numero') %}
     <section>
-      <h3><span>{{ ['I','II','III','IV','V','VI','VII','VIII'][loop.index0] }}.</span> {{ nome }}</h3>
+      <h3><span>{{ ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][loop.index0] }}.</span> {{ nome }}</h3>
       {% for c in gruppo %}
       <a href="{{ radice }}{{ c.url }}"><small>{{ c.numero }}</small>{{ c.titolo }}</a>
       {% endfor %}

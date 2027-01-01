@@ -29,14 +29,14 @@ garanzia richiede almeno 7. Z3 può trovare un’altra coppia.
 
 | Modifica | Punto di partenza |
 | --- | --- |
-| Una parola o una regola di precedenza | [Grammatica](docs/lingua.md) e un esempio che distingua le due letture |
-| Una garanzia o un lemma | [Verifica](docs/verifica.md) e un controesempio minimo |
-| Una nuova istruzione ARM64 | [Catena nativa](docs/catena.md) e una parola macchina alterata che il riscontro deve rifiutare |
-| Tempi di compilazione | [Misure](docs/prestazioni.md) sullo stesso carico prima e dopo |
+| Una parola o una regola di precedenza | [Grammatica](https://gipidevdor.github.io/TALE/0.1.0/grammatica/) e un esempio che distingua le due letture |
+| Una garanzia o un lemma | [Verifica](https://gipidevdor.github.io/TALE/0.1.0/obblighi/) e un controesempio minimo |
+| Una nuova istruzione ARM64 | [Catena nativa](https://gipidevdor.github.io/TALE/0.1.0/catena/) e una parola macchina alterata che il riscontro deve rifiutare |
+| Tempi di compilazione | [Misure](https://gipidevdor.github.io/TALE/0.1.0/prestazioni/) sullo stesso carico prima e dopo |
 | Una guida o un esempio | Esegui i comandi citati e controlla i collegamenti |
 
 Scrivi in italiano diagnosi, esempi e documentazione. Prima di introdurre
-una nuova forma, confrontala con la [grammatica](docs/lingua.md) e descrivi
+una nuova forma, confrontala con la [grammatica](https://gipidevdor.github.io/TALE/0.1.0/grammatica/) e descrivi
 la proposta con un programma valido e una variante da respingere.
 
 ## Proponi la modifica
@@ -49,7 +49,7 @@ e indica eventuali prove saltate. Controlla `git diff --check` e
 Controlla che gli esempi e le diagnosi condivise usino percorsi relativi
 e dati fittizi.
 
-La [guida allo sviluppo](docs/sviluppo.md) descrive un esperimento completo
+La [guida allo sviluppo](https://gipidevdor.github.io/TALE/0.1.0/sviluppo/) descrive un esperimento completo
 su una funzione a gradini e spiega come interpretare gli esiti.
 
 ## Licenza e attribuzione
@@ -65,4 +65,4 @@ dopo la prima riga e [avvio.tale](compilatore/avvio.tale) usa
 `// SPDX-License-Identifier: Apache-2.0` in apertura.
 
 Se includi codice di terzi, indica la fonte e la licenza nella pull request,
-conserva gli avvisi originali e verifica le [condizioni di ridistribuzione](docs/sviluppo.md#consegna-e-licenza).
+conserva gli avvisi originali e verifica le [condizioni di ridistribuzione](https://gipidevdor.github.io/TALE/0.1.0/sviluppo/#consegna-e-licenza).

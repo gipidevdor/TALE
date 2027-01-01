@@ -112,17 +112,20 @@ di una [variante](varianti.md) scrivi invece un ramo per ogni caso dichiarato.
 
 ```tale
 pubblica funzione riduci(x: Intero) restituisce Intero
-    garantisce { risultato >= 0 }
+    garantisce { risultato <= x }
 {
     sia precedente = x - 1
-    se x > 0 { precedente } altrimenti { 0 }
+    se x <= 0 { x } altrimenti se x == 1 { 1 } altrimenti { precedente }
 }
 ```
 
-`sia` introduce un’abbreviazione immutabile. Il lettore sostituisce
-l’espressione fra parentesi a ogni uso del nome. Quando `x` è l’intero
-minimo il calcolo restituisce 0. Sostituisci quel ramo con
-`altrimenti { precedente }` e la sottrazione scende sotto il minimo.
+Con −2 il risultato vale −2. Con 0 e 1 conserva il dato. A 2 e 3 dà
+rispettivamente 1 e 2. `sia` introduce un’abbreviazione immutabile.
+Il lettore sostituisce a ogni uso del nome l’espressione fra parentesi.
+Con il minimo intero si sceglie `x` e la sottrazione resta ineseguita.
+Sostituendo la sola espressione del primo ramo con `precedente`, la
+sottrazione scende sotto il minimo. La [prova del percorso](obblighi.md)
+controlla dove compare il legame espanso.
 
 Scrivi i legami all’inizio di un blocco, anche in un ramo o in una clausola,
 uno per riga. Vai a capo prima dell’espressione finale. Ogni nome dev’essere

@@ -51,7 +51,7 @@ class Skill(unittest.TestCase):
 
     def test_percorsi_locali(self):
         for esempio in ESEMPI:
-            if esempio.startswith(("./", ".agents/", "docs/", "tale/", "prove/",
+            if esempio.startswith(("./", ".agents/", "manuale/", "tale/", "prove/",
                                    "compilatore/", "esempi/", "AGENTS.md", "strumenti/")):
                 percorso = shlex.split(esempio)[0]
                 with self.subTest(percorso=percorso):

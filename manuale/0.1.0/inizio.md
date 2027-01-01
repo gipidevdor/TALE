@@ -72,3 +72,20 @@ Se cambi invece `>` in `>=`, la verifica riesce. Il solo caso in cui cambia il r
 L’edizione 0.1.0 della specifica descrive il linguaggio riconosciuto da `talec` al momento della redazione. Per ogni regola distingui la forma ammessa, il valore prodotto e gli obblighi che il compilatore deve dimostrare. Le restrizioni quantitative e i profili nativi riguardano questa implementazione. La [specifica](specifica.md) raccoglie i criteri di validità. La [grammatica](grammatica.md) riunisce le produzioni e l’[indice analitico](indice.md) conduce alle regole di dettaglio.
 
 Per mettere alla prova un’altra ipotesi apri la [sessione](sessione.md). Per precisare quali risultati ammettere passa ai [contratti](contratti.md).
+
+## Percorsi di lettura
+
+| Se vuoi… | Parti da qui | Prova a rispondere |
+| --- | --- | --- |
+| Scrivere un programma | [Espressioni](espressioni.md), [funzioni](funzioni.md) e [contratti](contratti.md) | Quale promessa esclude un valore estraneo ai due ingressi di `massimo`? |
+| Scegliere una rappresentazione | [Tipi](tipi.md), [varianti](varianti.md) e [viste](viste.md) | Come distingui un dato assente da un dato che vale zero? |
+| Controllare una prova | [Obblighi](obblighi.md) e [derivazioni](prove.md) | Quali ipotesi servono al chiamante per usare il risultato di una funzione privata? |
+| Capire la teoria dei tipi | [Laboratorio sugli interi](laboratorio.md), [giudizi](fondamenti.md) e [dipendenza](dipendenti.md) | Quando due termini di tipo intero possono avere limiti diversi? |
+| Leggere una dimostrazione di correttezza | [Assiomi](teoria.md), [passi di esecuzione](semantica.md) e [segnali fisici](elettronica.md) | Che cosa devi assumere per collegare il significato di una scelta al valore letto in uscita? |
+| Seguire la compilazione | [Lettore](lettore.md), [albero](costruzione.md) e [codice nativo](catena.md) | Quale controllo può ancora impedire la firma dopo la prova del contratto? |
+
+Nelle parti matematiche trovi sia programmi per `talec` sia modelli proposti.
+I riquadri con un sorgente completo specificano il programma da provare.
+Le lettere greche e le barre di inferenza servono a ragionare sui programmi.
+Per stabilire quali costrutti puoi usare nell’edizione 0.1.0 consulta la
+[specifica](specifica.md).

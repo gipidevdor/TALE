@@ -17,9 +17,10 @@
 
 <p align="center">
   <a href="#prima-verifica">Prova TALE</a> ·
-  <a href="docs/lingua.md">Linguaggio</a> ·
+  <a href="https://gipidevdor.github.io/TALE/0.1.0/lingua/">Linguaggio</a> ·
+  <a href="https://gipidevdor.github.io/TALE/0.1.0/">Manuale</a> ·
   <a href="#esempi">Esempi</a> ·
-  <a href="docs/progetto.md">Progetto</a> ·
+  <a href="https://gipidevdor.github.io/TALE/0.1.0/progetto/">Progetto</a> ·
   <a href="CONTRIBUTING.md">Contribuisci</a>
 </p>
 
@@ -106,7 +107,7 @@ prima del corpo della funzione.
 garantisce { (indice >= 6 e indice < 18) implica risultato == 7 }
 ```
 
-La [guida alla verifica](docs/verifica.md) spiega come leggere un controesempio,
+La [guida alla verifica](https://gipidevdor.github.io/TALE/0.1.0/obblighi/) spiega come leggere un controesempio,
 riconoscere una prova inconclusa e controllare che il dominio ammetta ingressi.
 
 </details>
@@ -142,7 +143,7 @@ tale> quadrato(12)
 Con **↑** e **↓** richiami le istruzioni anche dopo aver riaperto `./talec`.
 Con **Tab** completi un nome. La cronologia resta in `~/.talec_cronologia`.
 Usa `:aiuto` per vedere i comandi e `:azzera` per ripartire con una
-[sessione](docs/lingua.md#sessione-interattiva) vuota. Puoi uscire anche con Ctrl+D.
+[sessione](https://gipidevdor.github.io/TALE/0.1.0/sessione/) vuota. Puoi uscire anche con Ctrl+D.
 
 ### Interpreta il programma
 
@@ -184,7 +185,7 @@ L’eseguibile ARM64 è autonomo. Con `121` termina con codice 65.
 | [Positivi](esempi/positivi.tale) | Contare le foglie con valore positivo |
 | [Somma](esempi/somma.tale) | Trasformare una chiamata fuori coda in un ciclo con accumulatore |
 | [Segmento](esempi/segmento.tale) | Aumentare due dei tre parametri mentre diminuisce la distanza fra gli estremi |
-| [Guardie ricorsive](docs/lingua.md#come-richiamo-una-funzione-nella-guardia-o-nel-caso-base) | Decidere con un richiamo e delegare il caso base a una funzione con misura minore |
+| [Guardie ricorsive](https://gipidevdor.github.io/TALE/0.1.0/ricorsione/#richiami-nella-guardia-e-nel-caso-base) | Decidere con un richiamo e delegare il caso base a una funzione con misura minore |
 | [Gradini](esempi/gradini.tale) | Decidere dal primo risultato se fare un secondo richiamo e quale argomento passargli |
 | [Turni](esempi/turni.tale) | Dimostrare per ricorsione che la somma dei primi `n` interi dispari positivi vale `n * n` |
 | [Consegna](esempi/consegna.tale) | Dimostrare che due funzioni ricorsive conservano il codice mentre il numero di passi scende a zero |
@@ -219,7 +220,7 @@ printf '3 7\n0 4\n500 -500\n' | ./talec esempi/sequenza.tale
 ```
 
 L’uscita ordinaria contiene `2`, `0` e `1503` su tre righe.
-Per [misurare il lotto nativo](docs/prestazioni.md) su un Mac con Apple
+Per [misurare il lotto nativo](https://gipidevdor.github.io/TALE/0.1.0/prestazioni/) su un Mac con Apple
 Silicon e Clang, aggiungi `--compila --lotto -`. Il comando compila un
 eseguibile temporaneo e invia le misure sul flusso di errore.
 
@@ -229,7 +230,7 @@ Con `-o build/massimo` scegli la destinazione.
 Per lavorare sullo stesso sorgente esegui `./talec esempi/massimo.tale --continuo`.
 Il compilatore genera subito il programma. Dopo ogni salvataggio premi Invio
 nel terminale per ricompilare. Un errore lascia disponibile l’ultimo eseguibile
-firmato. Ctrl+D chiude la sessione. Vedi i [tempi dalla modifica alla firma](docs/prestazioni.md).
+firmato. Ctrl+D chiude la sessione. Vedi i [tempi dalla modifica alla firma](https://gipidevdor.github.io/TALE/0.1.0/prestazioni/).
 
 </details>
 
@@ -249,8 +250,8 @@ z3 -smt2 build/massimo.smt2
 
 Z3 risponde sei volte `unsat` per il contratto e una volta per il piano.
 Con gli operandi nei registri, `CMP` confronta i valori e `CSEL` seleziona
-il maggiore. La [catena nativa](docs/catena.md) descrive il riscontro dei byte
-prima della firma. La [guida alle prove](docs/prove.md) spiega quali controlli
+il maggiore. La [catena nativa](https://gipidevdor.github.io/TALE/0.1.0/catena/) descrive il riscontro dei byte
+prima della firma. La [guida alle prove](https://gipidevdor.github.io/TALE/0.1.0/prove/) spiega quali controlli
 dipendono da Z3. Per tutte le opzioni usa `./talec --aiuto`.
 
 </details>
@@ -264,18 +265,18 @@ Il compilatore principale è in [Python](tale/). Su macOS arm64 il
 [leggere le costanti decimali](compilatore/scorri.tale) e
 [codificare una scelta fra registri](compilatore/seleziona.tale).
 
-1. **[Compilare TALE con TALE](docs/autocompilazione.md)** — Il primo traguardo
+1. **[Compilare TALE con TALE](https://gipidevdor.github.io/TALE/0.1.0/autocompilazione/)** — Il primo traguardo
    è ottenere due generazioni consecutive del compilatore identiche prima della firma.
-2. **[Riscrivere Z3 in TALE](docs/risolutore.md)** — Il secondo è costruire
+2. **[Riscrivere Z3 in TALE](https://gipidevdor.github.io/TALE/0.1.0/risolutore/)** — Il secondo è costruire
    e verificare l’intera catena senza un risolutore esterno.
 
 ## Sviluppare TALE
 
 | Per iniziare | Letture |
 | :--- | :--- |
-| Scrivere un programma | [Grammatica](docs/lingua.md) · [Chiamate](docs/sintassi.md) · [Esempi](esempi/) |
-| Capire le scelte del linguaggio | [Progetto](docs/progetto.md) · [Sistema assiomatico](docs/teoria.md) · [Proprietà, prestiti e durate](docs/memoria.md) |
-| Modificare il compilatore | [Contributi](CONTRIBUTING.md) · [Primo esperimento](docs/sviluppo.md) · [Prove](prove/) |
+| Scrivere un programma | [Grammatica](https://gipidevdor.github.io/TALE/0.1.0/grammatica/) · [Chiamate](https://gipidevdor.github.io/TALE/0.1.0/sintassi/) · [Esempi](esempi/) |
+| Capire le scelte del linguaggio | [Progetto](https://gipidevdor.github.io/TALE/0.1.0/progetto/) · [Sistema assiomatico](https://gipidevdor.github.io/TALE/0.1.0/teoria/) · [Proprietà, prestiti e durate](https://gipidevdor.github.io/TALE/0.1.0/permessi/) |
+| Modificare il compilatore | [Contributi](CONTRIBUTING.md) · [Primo esperimento](https://gipidevdor.github.io/TALE/0.1.0/sviluppo/) · [Prove](prove/) |
 
 Su macOS arm64 usa `make prova` per eseguire le [prove](prove/) e
 `make -j4 compilatore` per compilare i sorgenti di avvio. Il
@@ -299,7 +300,7 @@ della licenza.
   Puoi includere il file nel pacchetto o riportarne il testo nella documentazione.
 
 La sezione 3 disciplina i brevetti concessi dai contributori. Per l’uso
-del nome e del [marchio di TALE](docs/identita/) consulta la sezione 6.
+del nome e del [marchio di TALE](https://gipidevdor.github.io/TALE/0.1.0/marchio/) consulta la sezione 6.
 
 ---
 
@@ -311,6 +312,6 @@ del nome e del [marchio di TALE](docs/identita/) consulta la sezione 6.
   <a href="CONTRIBUTORS">TALE Contributors</a> ·
   <a href="LICENSE">Apache 2.0</a> ·
   <a href="NOTICE">Avvisi</a> ·
-  <a href="docs/identita/">Marchio e tipografia</a> ·
+  <a href="https://gipidevdor.github.io/TALE/0.1.0/marchio/">Marchio e tipografia</a> ·
   <a href="AGENTS.md">Istruzioni per gli agenti</a>
 </p>

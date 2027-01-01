@@ -93,6 +93,14 @@ article h2 a,article h3 a{text-decoration:none}
 article h2 a:hover:after,article h3 a:hover:after{content:" §";color:var(--rosso)}
 article blockquote{margin:1.4em 0;border-left:3px solid var(--rosso);padding-left:1em;font-style:italic}
 .tabella{overflow:auto}
+.math.block{overflow-x:auto;padding:.75em .4em;margin:1.2em 0;background:#f3f0e7;border-block:1px solid var(--bordo)}
+.math.block math{width:max-content;margin:auto}
+math{font-family:"STIX Two Math","Cambria Math",math;font-size:1.02em}
+math mtext{font-family:Testo,Georgia,serif}
+math mtd[columnalign=right]{text-align:right}
+math mtd[columnalign=left]{text-align:left}
+math mtd{padding:.24em}
+@media print{.math.block{break-inside:avoid;overflow:visible;font-size:9pt}}
 table{width:100%;border-collapse:collapse;font:17px/1.45 var(--interfaccia);text-align:left}
 th,td{border-bottom:1px solid var(--bordo);padding:9px 14px 9px 0;vertical-align:top}
 th{color:var(--verde);border-color:currentColor}

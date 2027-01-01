@@ -182,3 +182,117 @@ aperto impedisce la firma. Una verifica riuscita copre tutte le promesse
 scritte. Per controllarne la precisione, altera una soglia nel calcolo
 lasciando fisse le clausole e cerca il primo ingresso su cui la risposta
 dovrebbe cambiare.
+
+## Proteggere il controllo all’ingresso
+
+Un contatore deve poter avanzare di una posizione e, dopo l’avanzamento,
+essere positivo. Prova con −1, 0 e l’intero massimo. Il primo e l’ultimo dato
+devono essere respinti in sicurezza.
+
+```tale
+pubblica funzione incremento(n: Intero) restituisce Intero
+    richiede { n < 9223372036854775807 }
+    richiede { n + 1 > 0 }
+    garantisce { risultato > n }
+{ n + 1 }
+```
+
+Il secondo requisito si valuta per n minore del massimo. Per −1 calcola
+0 ed esclude il dato. Per 0 calcola 1 e ammette il dato. Per il massimo
+il primo requisito interrompe il controllo prima dell’addizione.
+
+```tale rifiuta: Superamento dei 64 bit nella precondizione
+pubblica funzione incremento(n: Intero) restituisce Intero
+    richiede { n + 1 > 0 }
+    richiede { n < 9223372036854775807 }
+    garantisce { risultato > n }
+{ n + 1 }
+```
+
+Scambiando le righe il dominio matematico rimane da 0 a 9223372036854775806.
+Il nuovo programma fallisce sul massimo prima di sapere che va escluso.
+Usa un [raffinamento](tipi.md) sul parametro per esprimere il confine
+prima di qualunque calcolo nel requisito.
+
+## Distinguere il contratto dal corpo
+
+Per registrare una durata ricevi due istanti in secondi dall’inizio di un
+quarto d’ora. Il secondo può coincidere col primo. Il risultato deve
+ricostruire il secondo quando lo sommi al primo.
+
+```tale
+pubblica funzione durata(prima: Intero da 0 a 900, dopo: Intero da prima a 900)
+    restituisce Intero da 0 a 900
+    garantisce { risultato + prima == dopo }
+{
+    intervallo(prima, dopo)
+}
+
+funzione intervallo(inizio: Intero da 0 a 900, fine: Intero da inizio a 900)
+    restituisce Intero da 0 a 900
+    garantisce { risultato == fine - inizio }
+{ fine - inizio }
+```
+
+Per `60 90` la privata riceve inizio 60 e fine 90. L’intervallo del ritorno
+le consente ogni valore da 0 a 900. L’uguaglianza le impone 30. La pubblica
+usa questa uguaglianza sostituendo insieme i due argomenti e prova 30 + 60 = 90.
+
+Togli soltanto la garanzia esplicita di `intervallo`. Il corpo restituisce
+ancora 30, ma chi chiama deve accettare qualunque esito del contratto ridotto.
+
+```tale rifiuta: Garanzia violata
+pubblica funzione durata(prima: Intero da 0 a 900, dopo: Intero da prima a 900)
+    restituisce Intero da 0 a 900
+    garantisce { risultato + prima == dopo }
+{
+    intervallo(prima, dopo)
+}
+
+funzione intervallo(inizio: Intero da 0 a 900, fine: Intero da inizio a 900)
+    restituisce Intero da 0 a 900
+{ fine - inizio }
+```
+
+Per esempio, a `0 900` la sola garanzia di tipo della privata ammetterebbe
+0, insufficiente per la pubblica. Il controesempio riguarda ciò che si può
+dedurre dalla chiamata. Per riparare la prova ripristina la relazione fra
+l’esito e gli estremi.
+
+## Decidere se tenere un passo di dimostrazione
+
+Per il quadrato di n puoi partire dal quadrato successivo e sottrarre la
+differenza fra quadrati consecutivi. Il primo passo espande il quadrato, il
+secondo riconosce il risultato calcolato. Il verificatore ricava infine la
+promessa eliminando i termini uguali di segno opposto.
+
+```tale
+pubblica funzione scarto(n: Intero da 0 a 100) restituisce Intero
+    garantisce { risultato == n * n }
+    dimostra { (n + 1) * (n + 1) == n * n + 2 * n + 1 }
+    dimostra { risultato == (n + 1) * (n + 1) - 2 * n - 1 }
+{
+    (n + 1) * (n + 1) - (2 * n + 1)
+}
+```
+
+A n uguale a 3 si ottiene 16 − 7, cioè 9. Nella variante seguente il corpo
+e la garanzia sono identici, ma il primo passo vorrebbe 16 uguale a 17.
+
+```tale rifiuta: Passo di prova falso
+pubblica funzione scarto(n: Intero da 0 a 100) restituisce Intero
+    garantisce { risultato == n * n }
+    dimostra { (n + 1) * (n + 1) == n * n + 2 * n + 2 }
+    dimostra { risultato == (n + 1) * (n + 1) - 2 * n - 1 }
+{
+    (n + 1) * (n + 1) - (2 * n + 1)
+}
+```
+
+La diagnosi precede l’esame della garanzia perché un lemma entra fra le
+ipotesi solo dopo la sua prova. Ripeti senza i due passi. Se il risolutore
+chiude comunque la domanda, puoi scegliere se mantenere le due righe per
+rendere leggibile il ragionamento. Per vedere quali formule vengono escluse
+segui gli [obblighi di verifica](verifica.md). Per confrontare l’implicazione
+del contratto con le regole della teoria proposta leggi i
+[fondamenti](fondamenti.md).

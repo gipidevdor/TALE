@@ -176,6 +176,25 @@ altri. Le ipotesi ottenute valgono solo dove è avvenuta la visita.
 Il lettore respinge dipendenze circolari fra guardie. Nei contratti le
 chiamate a funzioni restano escluse.
 
+## Richiami nella guardia e nel caso base
+
+Supponi che la misura di `conta(n)` sia `2 * n + 1` e quella di
+`prepara(n)` sia `2 * n`, entrambe per `n >= 0`. La scelta può attendere
+un risultato anche quando tutti i valori sono interi.
+
+```tale frammento
+se n == 0 o conta(n - 1) == 0 { prepara(n) }
+altrimenti { conta(n - 2) + 2 }
+```
+
+Con `n = 0` il primo confronto chiude la guardia e si visita soltanto
+`prepara(0)`. La misura passa da 1 a 0. Se `conta` garantisce
+`risultato == n`, a 1 il richiamo nella guardia produce zero e si visita
+`prepara(1)`. Di nuovo la misura cala, questa volta da 3 a 2.
+Per entrare nel ramo finale occorre che `n` sia positivo e `n - 1`
+diverso da zero. Quindi `n >= 2` e il nuovo argomento è nel dominio.
+Scambia i due operandi di `o`. Già a zero la prima chiamata passerebbe −1.
+
 ## Controllare il percorso nativo
 
 ```sh
