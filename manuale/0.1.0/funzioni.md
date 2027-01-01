@@ -31,11 +31,11 @@ e infine il corpo. L’ultima espressione del corpo fornisce il risultato.
 Nel corpo ordinario puoi introdurre [nomi locali](espressioni.md) prima
 dell’espressione finale.
 
-La firma pubblica di un calcolo singolo accetta interi o [tipi composti](tipi.md) concreti.
-Un campo può essere logico. Dopo aver separato i campi, l’ingresso dispone
-di 256 parole a 64 bit complessive e il risultato di 128. Per esempio,
-due interi occupano due parole. Le funzioni private possono anche restituire
-direttamente un `Logico`.
+Nel calcolo singolo la firma pubblica accetta interi o [tipi composti](tipi.md)
+concreti. Qui `livello` e il risultato occupano una parola ciascuno.
+Per applicare i limiti di 256 parole in ingresso e 128 in uscita, segui
+il [conteggio dei campi](tipi.md#contare-le-parole-di-una-firma). La privata
+`attivo` può restituire direttamente un `Logico`.
 
 ## Passare una posizione a una funzione privata
 
@@ -182,10 +182,10 @@ byte finché vale una guardia usa la [scansione](scansione.md).
 
 ## Dimensione dei calcoli
 
-Per funzione sono disponibili 256 nodi di calcolo. Si contano a parte
-fino a 256 radici degli argomenti di chiamata. Il lavoro interno a ciascun
-argomento consuma il bilancio ordinario. La profondità massima è 48 durante
-la lettura, contando anche le parentesi, e nell’albero finale.
+Per ogni funzione puoi usare fino a 256 nodi di calcolo. Le radici degli
+argomenti delle chiamate si contano a parte, fino a 256 per funzione.
+Le operazioni interne agli argomenti consumano i nodi ordinari. La profondità
+massima è 48 sia durante la lettura, parentesi comprese, sia nell’albero finale.
 
 Contano anche le forme implicite. Ogni intervallo nella firma introduce
 due confronti e una congiunzione. I requisiti degli ingressi, seguiti dai

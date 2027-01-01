@@ -45,8 +45,9 @@ vuota, quindi una chiamata incompleta.
 
 ## Tradurre la firma in colonne
 
-La tabella riporta i tipi nella grafia del compilatore.
-In questo esempio scegliamo la base [Intero64](algebra.md).
+Leggi la tabella con la [notazione del compilatore](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Per vedere come un valore composto diventa una riga di testo, tieni aperto
+il sorgente di [`esito`](../../esempi/esito.tale).
 
 Ogni parola rappresenta un intero con segno a 64 bit. Scrivilo in cifre
 decimali, precedute dal segno meno se il valore è negativo. Gli estremi
@@ -64,7 +65,7 @@ Ometti il segno `+`, i separatori delle migliaia e i nomi dei costruttori.
 | `Sequenza di Intero` | Una colonna di interi. La riga riunisce i parametri della stessa posizione |
 | Lista o albero dinamico | Usa il formato a lunghezza variabile di [Liste e alberi](alberi.md) |
 
-Il risultato occupa una riga con uno spazio fra le parole. In `esempi/esito.tale`
+Il risultato occupa una riga con uno spazio fra le parole. In `esito`
 un sensore misura un intero fra −100 e 100 e dichiara con un logico se è acceso.
 Il risultato distingue `Valore(Intero)` da `Assente`.
 
@@ -201,11 +202,11 @@ Per ottenere anche la riserva privata occorre memoria disponibile.
 
 ## Comunicare con una sequenza compilata
 
-Quando compili una sequenza con `-o` ottieni un eseguibile ARM64 che può
-elaborare più richieste nello stesso processo. Per continuare a inviare
-testo usa `talec --compila --lotto -` indicando il percorso del sorgente.
-Se avvii l’eseguibile direttamente, componi i messaggi binari scrivendo
-gli interi a partire dal byte meno significativo.
+Con `-o` ottieni un eseguibile ARM64 che può elaborare più richieste nello
+stesso processo. Per continuare a inviare testo usa `talec --compila --lotto -`
+indicando il percorso del sorgente. Se avvii l’eseguibile direttamente, usa
+il [canale binario del lotto](canali.md#come-si-trasmette-un-lotto).
+Scrivi ciascun intero a partire dal byte meno significativo.
 
 1. Invia il numero di righe come intero senza segno a 32 bit. Zero lascia il
    processo in attesa. Chiudi l’ingresso fra richieste per terminare.

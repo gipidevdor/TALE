@@ -3,16 +3,20 @@
 # Laboratorio di esempi
 
 Un bambino compie sei anni e passa dalla gratuità alla tariffa di 7 euro.
-Come accorgersi che il programma chiede 8 euro anche quando il verificatore
-accetta il calcolo? Nei primi due esercizi provi i confini della tariffa e
+Se il programma chiede 8 euro, perché il verificatore potrebbe accettarlo?
+Come puoi fargli riconoscere l’errore? Nei primi due esercizi esamini i cambi di tariffa e
 controlli quali prezzi consente davvero il contratto. Negli altri tre
-calcoli lo sconto di un gruppo, travasi dell’acqua e distingui il resto
-zero da un pagamento insufficiente.
+calcoli uno sconto di gruppo, travasi dell’acqua e distingui un pagamento
+esatto da uno insufficiente.
 
 ## Preparare le prove
 
-Anche i prodotti intermedi nel corpo devono rientrare nei 64 bit con segno.
-In questo esempio scegliamo la base [Intero64](algebra.md).
+Nei file degli esercizi usa `Intero` secondo la
+[notazione del compilatore](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Nell’esercizio sui biglietti il gruppo conta al massimo trenta persone
+e il prezzo unitario arriva a 12 euro. Il prodotto più grande è quindi
+360. Questo limite ti permette di escludere un errore aritmetico quando
+confronterai due formule per lo sconto.
 
 Apri il terminale nella cartella che contiene `talec`. Crea una cartella
 per le tue copie e verifica il primo sorgente.
@@ -162,8 +166,10 @@ anche 19 nel secondo caso.
 **Prova.** Togli le parentesi nel solo corpo. Quale riga del lotto nasconde
 l’errore? Trova due modi di riscrivere il calcolo corretto.
 
-**Soluzione.** Per una persona i due calcoli danno 5. Con almeno due persone
-la garanzia sul totale fallisce. Ripristina le parentesi oppure scrivi
+**Soluzione.** La prima riga nasconde l’errore. Con un solo biglietto da
+7 euro entrambe le formule danno 5. Nella seconda riga la formula alterata
+calcola `3 * 7 - 2` e dà 19. Il contratto richiede che, sommando 6 al
+risultato, si ottenga 21. Ripristina le parentesi oppure scrivi
 `persone * prezzo - persone * 2` e verifica di nuovo.
 
 ```sh
@@ -265,9 +271,9 @@ printf '7 6\n7 7\n7 10\n0 0\n' | ./talec build/laboratorio/cassa.tale
 | `0 3 0` | Tre euro di resto. |
 | `0 0 0` | Ingresso gratuito e nessuna moneta versata. |
 
-La prima parola sceglie il caso. Seguono il posto del resto e quello del
-denaro mancante. Il posto inattivo vale zero. Per questa codifica vedi
-[Varianti](varianti.md).
+Per interpretare la prima colonna consulta la [codifica delle varianti](varianti.md).
+Le ultime due righe hanno ingressi diversi e lo stesso risultato. Dal solo
+resto puoi dedurre che il pagamento è esatto, ma quanto è stato versato?
 
 **Prova.** Cambia nel corpo `versato >= prezzo` in `versato > prezzo`.
 Poi prova ad allentare `m > 0` in `m >= 0` nella garanzia. Esegui dopo

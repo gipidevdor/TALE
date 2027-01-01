@@ -28,13 +28,12 @@ sed 's/se indice < 6/se indice < 5/' esempi/gradino.tale > build/anticipato.tale
 ./talec build/anticipato.tale --verifica
 ```
 
-Dopo il nome del file compare questa diagnosi.
+Confronta il messaggio con la [diagnosi per la stessa soglia](verifica.md#costruire-un-controesempio-piccolo).
+Perché compare proprio 5? Per raggiungere il ramo modificato serve
+`indice >= 5`. Per smentire la prima alternativa della clausola serve invece
+`indice < 6`. L’unico intero nell’intersezione è 5. Su quel dato `gradino`
+restituisce 7, quindi risulta falsa anche la seconda alternativa.
 
-```text
-Garanzia violata alla riga 4. Controesempio: indice = 5.
-```
-
-Con la nuova soglia, `gradino(5)` vale 7 e viola la garanzia.
 Ora riparti dal sorgente originale e sostituisci 12 con 11 nell’ultimo
 ramo. Tutte le garanzie restano vere perché per gli indici da 18 a 120
 il contratto ammette qualsiasi intero da 1 a 12. Per imporre il valore 12
@@ -44,9 +43,10 @@ mostra come ripetere l’esperimento.
 
 ## Un obbligo alla volta
 
-Qui fissiamo il caso `Intero64` con $I=I_{64}$. Per `Intero` si prende
-$I=\mathbb Z$. Con basi diverse si usa il prodotto dei domini e si controlla
-ciascuna operazione nella [sua base](algebra.md). Per una funzione
+Per i [programmi eseguibili](specifica.md#valori-e-rappresentazioni-nella-0-1-0) poniamo $I=I_{64}$,
+il dominio di `Intero64` nella specifica. Per l’intero matematico `Intero`
+si prende $I=\mathbb Z$. Con basi diverse si usa il prodotto dei domini e si
+controlla ogni operazione nella [sua base](algebra.md). Per una funzione
 con $k$ parametri interi, $x\in I^k$ indica la tupla dei loro valori. Chiamiamo
 $P$ la precondizione, $F$ il calcolo e $G$ ciascuna garanzia. Il
 [dominio della funzione](specifica.md#significato-di-una-chiamata) è
@@ -653,16 +653,13 @@ di ritorno. Nelle garanzie dichiarate sostituisce i parametri con gli argomenti
 effettivi. Applica la stessa sostituzione agli estremi di ritorno della firma.
 I passi `dimostra` restano a disposizione della sola funzione che li ha provati.
 
-In questo esempio l’uguaglianza con il quadrato della misura basta per
-concludere che l’area è fra 0 e 10 000. Indebolisci la garanzia privata in
-`risultato >= 0`. La prova del limite superiore di `area` fallisce anche se
-mantieni intatti il corpo e i lemmi di `quadrato`.
-
-Per capire il motivo, considera la misura 2. Il calcolo effettivo restituisce 4.
-La garanzia indebolita ammette però anche 10 001, che basta a smentire il
-limite superiore nel ragionamento del chiamante. Il controesempio riporta la
-misura. Quando lo leggi, confronta la garanzia di `quadrato` con quella
-che `area` deve a sua volta dimostrare.
+Con misura 2 la garanzia originale impone l’uguaglianza $r=2\times 2$.
+La [seconda modifica dell’esempio](sintassi.md#una-chiamata-con-contratto)
+lascia soltanto $r\ge 0$. Scrivi allora l’obbligo del chiamante. Devi escludere
+un valore $r$ tale che $r\ge 0$ e $r>10000$. Il valore 10 001 soddisfa entrambi
+i vincoli. È sufficiente a respingere la prova anche se il corpo restituisce 4.
+Il controesempio riporta la misura. Ricostruisci i risultati ammessi dal
+contratto per capire che cosa manca.
 
 Prima di usare il contratto di una funzione, il verificatore controlla
 anche la sicurezza aritmetica degli argomenti. Le
@@ -966,12 +963,12 @@ servono [controlli distinti](catena.md).
 
 ## Una coppia che smentisce il calcolo
 
-La funzione [massimo](../../esempi/massimo.tale) accetta tutte le coppie di
-interi a 64 bit con segno. Le prime due garanzie impongono che il risultato
-sia almeno pari a ciascun ingresso. La terza impone che sia uno dei due.
-Senza la terza, restituire sempre 9 223 372 036 854 775 807 sarebbe lecito.
-
-Prova a invertire il confronto solo nel corpo, lasciando intatte le garanzie.
+Riparti da [massimo](../../esempi/massimo.tale) con le sue
+[tre garanzie](sintassi.md#perché-servono-tre-garanzie). Fra tutti gli interi
+a 64 bit con segno, 9 223 372 036 854 775 807 è l’unico risultato costante
+che soddisfa le prime due su ogni coppia. La terza lo esclude appena entrambi
+gli ingressi sono inferiori. Ora lascia fisse le tre clausole e inverti il
+confronto nel corpo.
 
 ```sh
 mkdir -p build
@@ -995,12 +992,12 @@ mkdir -p build
 z3 -smt2 build/dispari.smt2
 ```
 
-Per [dispari](../../esempi/dispari.tale) sono attese sei risposte `unsat`.
-Le prime tre riguardano sicurezza della precondizione, testimone e sicurezza
-del corpo. Seguono due passi di prova e una garanzia. Anche `massimo` produce
-sei risposte. Dopo i primi tre controlli vengono le tre garanzie.
-Per il testimone di `massimo` la seconda domanda fissa simultaneamente
-i due valori prima di negare la precondizione.
+Allinea le sei risposte di [dispari](../../esempi/dispari.tale) alle
+[sei domande](verifica.md#ripetere-le-domande-smt-lib). Anche `massimo` produce
+sei risposte `unsat`. Che cosa cambia? Dopo i primi tre controlli trovi
+tre garanzie al posto dei due lemmi e della garanzia di `dispari`. Nella
+seconda domanda, quella del testimone, il compilatore fissa entrambi i valori
+della coppia prima di negare la precondizione.
 
 Per `area` ripeti la verifica con questi comandi.
 

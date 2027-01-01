@@ -9,11 +9,9 @@ quando controlli una formula.
 
 ## Tipi e precedenze
 
-La specifica 0.1.0 distingue l’intero matematico `Intero` dal suo
-[sottoinsieme con segno a 64 bit](tipi.md), `Intero64`. Un `Logico` vale
-`vero` oppure `falso`. Per trasformare una condizione in un numero scegli
-i due valori esplicitamente, per esempio `se x > 0 { 1 } altrimenti { 0 }`.
-Per i campi e gli altri valori composti vedi [Tipi](tipi.md).
+Usa la tabella per stabilire se un’operazione produce un numero o una
+condizione. Per riconoscere la base degli interi negli esempi e il tipo dei
+campi consulta [Intero e Logico](tipi.md#intero-e-logico).
 
 La prima riga della tabella lega più strettamente delle successive.
 
@@ -48,8 +46,8 @@ una scrittura.
 
 Il secondo operando di `e` si valuta solo se il primo è vero. Quello di
 `o` si valuta solo se il primo è falso. In `A implica B` si valuta `B`
-solo quando `A` è vera. Questa regola permette di proteggere un calcolo
-che su alcuni dati uscirebbe dall’intervallo di [Intero64](lessico.md).
+solo quando `A` è vera. Questa regola permette di evitare un calcolo che
+su alcuni dati uscirebbe dall’intervallo [a 64 bit](lessico.md#numeri-e-costanti).
 
 ```tale
 pubblica funzione avanza(x: Intero) restituisce Intero
@@ -67,14 +65,14 @@ il requisito è soddisfatto.
 | 0 | Vero | Vero | Il risultato è 1 |
 | 9 223 372 036 854 775 807 | Falso | Il confronto viene saltato | Ingresso respinto |
 
-Inverti i confronti. Sul massimo di `Intero64` ora occorre sommare 1 per
+Inverti i confronti. Sul massimo rappresentabile occorre ora sommare 1 per
 decidere se accettare il dato. La somma supera il limite e la verifica
-fallisce già nel requisito. Anche in `(x + 1) - 1` nel corpo ogni operazione
-su `Intero64` deve rispettare i limiti sul percorso eseguito.
+fallisce già nel requisito.
 
-Nella specifica, per garanzie, misure e passi di prova vale l’aritmetica di
-`Intero`. Per $x=2^{63}-1$ la formula $x+1=2^{63}$ è vera. Per restituire
-quella somma come `Intero64` occorre invece provare $x<2^{63}-1$.
+Se `x` vale $2^{63}-1$, la [formula matematica](tipi.md) $x+1=2^{63}$ è vera.
+Che cosa accade nel corpo `(x + 1) - 1`? Per restituire `x` il programma deve
+prima poter rappresentare `x + 1`. Il requisito `x < 9223372036854775807`
+basta a rendere sicuri entrambi i passaggi.
 
 ## Scegliere fra due valori
 

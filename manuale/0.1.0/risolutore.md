@@ -20,13 +20,9 @@ Per stabilire a che punto siamo, distinguiamo due risultati.
 
 Il programma [quadrato](../../esempi/quadrato.tale) accetta lati interi da 0
 a 3 037 000 499. Esiste un lato ammesso il cui quadrato supera 2⁶³ − 1?
-Il [nucleo Python](../../tale/nucleo.py) ricontrolla la
-[prova per tutto il dominio](prove.md#quanto-può-valere-il-quadrato)
-con l’aritmetica esatta degli interi, senza avviare Z3.
-
-```sh
-python3 -B -m tale.nucleo esempi/quadrato.tale esempi/quadrato.prova
-```
+Segui la [verifica del quadrato su tutto il dominio](prove.md#quanto-può-valere-il-quadrato).
+Il [nucleo Python](../../tale/nucleo.py) controlla la prova con aritmetica
+esatta senza avviare Z3. Per il limite dichiarato la risposta è negativa.
 
 Ora alza di uno il limite in una copia privata e controlla il nuovo estremo.
 
@@ -53,13 +49,10 @@ parametri come `letti <= lunghezza` richiede un altro metodo. Il profilo
 [`intervalli 1`](prove.md#controllare-le-inclusioni-senza-z3) può controllare
 la derivazione di `restanti` su tutte le coppie ammesse.
 
-Il nucleo controlla ogni operazione prima di usarne il risultato. Una
-sottrazione successiva può riportare un valore nei limiti, ma l’operazione
-precedente deve già essere sicura. Per smentire la sicurezza aritmetica
-l’ingresso deve appartenere al dominio e il calcolo deve oltrepassare almeno
-una volta l’intervallo degli interi con segno a 64 bit. Il compilatore attuale
-chiama questo tipo `Intero`. La [specifica](specifica.md) lo chiama `Intero64`
-e usa `Intero` per tutti gli interi matematici.
+Una sottrazione può riportare un risultato entro i limiti dopo un prodotto
+troppo grande. Per questo il nucleo controlla [ogni operazione eseguita](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Per smentire la sicurezza aritmetica basta un ingresso ammesso che porti
+almeno un risultato intermedio o finale fuori dai 64 bit con segno.
 
 Per provare il confine, lancia il controllo sul più grande ingresso ammesso
 dalla funzione originale.
@@ -69,13 +62,13 @@ python3 -B -m tale.nucleo esempi/quadrato.tale --controesempio 3037000499
 ```
 
 Il nucleo termina con codice 1 perché quel quadrato rientra nei 64 bit con segno.
-Il controllo aritmetico cerca
-un’operazione fuori limite. Il controllo delle garanzie di ordine segue
-un’altra regola, descritta sotto.
+Per `massimo` cambia la proprietà da smentire. Anche se tutti i valori
+rientrano nei limiti, il risultato può violare una garanzia.
 
-La [regola del quadrato](prove.md#quando-posso-usare-la-regola-del-quadrato)
-permette anche di dimostrare la non negatività quando il dominio attraversa
-lo zero. Il nucleo ricontrolla che i fattori siano lo stesso polinomio.
+Se il dominio attraversa lo zero, usa la
+[regola del quadrato](prove.md#quando-posso-usare-la-regola-del-quadrato)
+per dimostrare che il prodotto è non negativo. Il nucleo verifica che i due
+fattori rappresentino lo stesso polinomio.
 
 ### Come si cerca un controesempio per massimo?
 
@@ -87,11 +80,10 @@ sull’uscita ordinaria dopo il controllo del nucleo.
 python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine
 ```
 
-Per cercare il controesempio, il profilo `ordine 1` sfrutta la forma di
-`massimo`. La guardia confronta i due parametri e ciascun ramo restituisce uno
-dei due. Sostituisci nelle garanzie `risultato` con il parametro scelto.
-Restano soltanto confronti fra nomi. Conoscere l’ordine dei due valori basta
-quindi a stabilire quale ramo viene eseguito e se le garanzie valgono.
+Per cercare un controesempio, sostituisci nelle garanzie `risultato` con
+il parametro restituito dal ramo. Con il profilo `ordine 1` restano soltanto
+confronti fra nomi. L’ordine dei due ingressi determina quindi sia il ramo
+eseguito sia la validità di ciascuna garanzia.
 
 Tutte le coppie di interi con segno a 64 bit ricadono in tre casi disgiunti.
 Il risolutore esamina un rappresentante per caso. Prova prima `1 0` per

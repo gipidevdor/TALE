@@ -9,8 +9,9 @@ in ogni punto del calcolo.
 
 ## Riservare, scrivere e leggere
 
-Il parametro e il risultato occupano una parola ciascuno.
-In questo esempio scegliamo la base [Intero64](algebra.md).
+Nel programma eseguibile il parametro e il risultato occupano ciascuno
+una [parola da 64 bit](specifica.md#valori-e-rappresentazioni-nella-0-1-0). I dati locali
+occupano invece otto byte, che puoi inizializzare separatamente.
 
 Salva in `negativo.tale`. I nomi `ingresso` e `uscita` indicano due
 porzioni dello spazio riservato. L’ultima espressione restituisce un intero.
@@ -54,7 +55,8 @@ sia blocco = sposta dati
 ```
 
 Il compilatore indica che il byte 1 di `dati` non è inizializzato.
-Per riprendere l’esempio togli la prima delle due righe. Una scrittura inizializza soltanto il byte indicato.
+Una scrittura inizializza soltanto il byte indicato. Per riprendere l’esempio
+togli la prima delle due righe.
 
 Scrivi `scrivi nome[indice] = espressione` su una riga e vai a capo.
 Le letture e le [chiamate con viste](viste.md#seguire-la-durata-attraverso-una-chiamata)
@@ -99,10 +101,10 @@ byte comune per generare un conflitto fra due scrittori nello stesso blocco.
 
 ## Individuare l’ultimo uso
 
-Segui il byte 4. La vista `uscita` parte da quel byte, quindi `uscita[0]`
-e `blocco[4]` indicano la stessa posizione. La scrittura che precede
-il bivio usa la vista. Per capire quando il proprietario può riprendere
-il controllo, cerca l’ultima operazione che usa `uscita` in ciascun ramo.
+La scrittura prima del bivio usa `uscita[0]`. Quando puoi riprendere lo stesso
+byte attraverso il proprietario? Cerca l’ultima operazione che usa `uscita`
+in ciascun ramo. Se passi la vista a una funzione, segui anche
+[le letture dopo la chiamata](viste.md#seguire-la-durata-attraverso-una-chiamata).
 
 - Con `tono` uguale a 0 la scrittura precedente al bivio è già l’ultimo uso.
   Il proprietario può scrivere 255 in `blocco[4]` e rileggerlo.

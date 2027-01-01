@@ -2,11 +2,9 @@
 
 # Indice analitico
 
-Quando incontri un simbolo nel sorgente, cercalo nella prima tabella. La
-domanda accanto al simbolo ti aiuta a scegliere quale regola consultare.
-Per un concetto come «prestito» usa le voci alfabetiche. Premi `/` per
-cercare una parola o un’espressione in tutta l’edizione. Per ricostruire la forma di una dichiarazione, consulta le regole della
-[grammatica](grammatica.md).
+La prima tabella raccoglie le parole e i simboli che puoi incontrare nel
+sorgente. Per cercare un concetto come «prestito» usa le voci alfabetiche.
+Premi `/` per cercare un’espressione nell’intera edizione.
 
 ## Parole e simboli del sorgente
 
@@ -28,7 +26,7 @@ soltanto in alcuni contesti.
 | `costante` | Come dai un nome a un numero da usare in tutto il file? | [Numeri e costanti](lessico.md#numeri-e-costanti) |
 | `sia`, `=` | Dove puoi usare il nome appena introdotto? | [Legami locali](espressioni.md#dare-un-nome-a-un-espressione) |
 | `pubblica`, `funzione`, `restituisce` | Chi può chiamare la funzione e quale valore riceve? | [Firma e corpo](funzioni.md#firma-e-corpo) |
-| `Intero`, `Intero64` | Su quali valori puoi calcolare e quali limiti devi dimostrare? | [Algebra di TALE](algebra.md) e [firme](grammatica.md#firme-e-contratti) |
+| `Intero`, `Intero64` | Su quali valori puoi calcolare e quali limiti devi dimostrare? | [Tipi nella specifica e nei programmi](specifica.md#valori-e-rappresentazioni-nella-0-1-0) e [firme](grammatica.md#firme-e-contratti) |
 | `Logico`, `vero`, `falso` | Quali valori può assumere una condizione? | [Tipi scalari](tipi.md) |
 | `da`, `a` | Quali estremi sono inclusi nella firma? | [Intervalli dipendenti](grammatica.md#intervalli-dipendenti) |
 | `richiede` | Quali ingressi deve fornire chi chiama? | [Dominio](contratti.md#stabilire-il-dominio) |
@@ -74,7 +72,6 @@ e `calcola` introduce la funzione che riceve ciascun elemento.
 | Blocco | [Legami locali](espressioni.md) e [proprietà dei byte](memoria.md) |
 | Byte | [Scansione](scansione.md) e [prestiti](memoria.md) |
 | Campi | [Strutture](tipi.md) |
-| Correttezza totale | [Chiamate pure](chiamate-pure.md), [stato](chiamate-viste.md) e [traduzione](correttezza.md) |
 | Catena nativa | [Dal sorgente al processo](catena.md) |
 | Chiamata | [Firma e visibilità](funzioni.md), [discesa](ricorsione.md) |
 | Chiamata con viste | [Conservazione dei permessi e dei byte](chiamate-viste.md) |
@@ -86,6 +83,7 @@ e `calcola` introduce la funzione che riceve ciascun elemento.
 | Contesto di tipo | [Giudizi e ambienti](fondamenti.md#leggere-un-giudizio) |
 | Contratto | [Dominio e promesse](contratti.md) |
 | Controesempio | [Individuare il primo errore](verifica.md) |
+| Correttezza totale | [Chiamate pure](chiamate-pure.md), [stato](chiamate-viste.md) e [traduzione](correttezza.md) |
 | Costante | [Dichiarazioni di file](funzioni.md) |
 
 ## D – L
@@ -108,7 +106,7 @@ e `calcola` introduce la funzione che riceve ciascun elemento.
 | Identificatore | [Accenti e parole riservate](lessico.md) |
 | Identità | [Trasportare un termine lungo un’uguaglianza](fondamenti.md#identità-e-trasporto) |
 | Indice | [Posizioni nelle viste](viste.md) |
-| Intero | [Tipo astratto sugli interi matematici](algebra.md) |
+| Intero | [Nome nella specifica e nei sorgenti](specifica.md#valori-e-rappresentazioni-nella-0-1-0) |
 | Intero64 | [Sottoinsieme con segno a 64 bit](algebra.md) e [intervalli nelle firme](grammatica.md#intervalli-dipendenti) |
 | Interprete | [Sessione](sessione.md) e [file](esecuzione.md) |
 | Intervallo dipendente | [Estremi inclusi](grammatica.md#intervalli-dipendenti) e [contratto implicito](contratti.md#leggere-il-contratto-nella-firma) |
@@ -142,11 +140,11 @@ e `calcola` introduce la funzione che riceve ciascun elemento.
 | Semantica operazionale | [Regole e preservazione](semantica.md) |
 | Sequenza | [Operazione per elemento](scansione.md) |
 | Sottotipo | [Inclusione fra intervalli](specifica.md#regole-di-tipizzazione) |
+| Spazio di calcolo | [Confine della chiamata](algebra.md#il-confine-del-calcolo) |
 | Specifica | [Criteri di validità](specifica.md) e [grammatica di riferimento](grammatica.md) |
 | Struttura | [Campi e costruzione](tipi.md) |
 | Sviluppo | [Esperimento sul contratto](sviluppo.md) |
 | Terminazione | [Misura](ricorsione.md) e [struttura dei dati](alberi.md) |
-| Spazio di calcolo | [Confine della chiamata](algebra.md#il-confine-del-calcolo) |
 | Tipo dipendente | [Intervalli nelle firme e famiglie della teoria proposta](dipendenti.md) |
 | Trasporto | [Identità e sostituzione](fondamenti.md#identità-e-trasporto) |
 | Unicode | [UTF-8 e NFC](lessico.md) |

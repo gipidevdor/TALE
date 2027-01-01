@@ -126,26 +126,27 @@ applicate a un dispositivo Apple.
 
 ## Dal segnale al risultato osservabile
 
-Una **traccia** descrive ciò che accade nel tempo. Nel circuito possiamo
-registrare una sequenza di tensioni con gli istanti di campionamento. Nel
-modello del registro interessa quale bit è stato memorizzato. Nel programma
-interessa il ramo scelto e, infine, il risultato. Decidere che cosa osservare
-a ogni livello è il primo passo per confrontarli.
+Per confrontare un circuito con il programma che esegue usiamo le
+[tracce delle esecuzioni massimali](teoria.md#come-si-esegue-un-calcolo).
+Nel circuito registriamo le tensioni e gli istanti di campionamento.
+Nel registro osserviamo il bit acquisito. Nel programma osserviamo il ramo
+scelto e il risultato.
 
-Chiediamo che ogni comportamento del livello più concreto, una volta
-tradotto nelle osservazioni del livello superiore, sia ammesso dalle regole
-di quest’ultimo. Questa relazione prende il nome di **raffinamento**.
-Scriviamo $Tr(X)$ per le tracce massimali ammesse dal modello $X$, comprensive
-dell’esito, e $\alpha$ per la funzione che traduce una traccia concreta negli
-eventi visibili al livello superiore. L’obbligo è $\alpha(Tr(X)) \subseteq Tr(Y)$.
-Qui $\alpha(Tr(X))$ indica l’immagine di tutto l’insieme delle tracce
-sotto $\alpha$. La parola *massimale* indica che la traccia descrive l’intera esecuzione.
-Può essere finita, per esempio quando il dispositivo consegna il risultato,
-oppure infinita. Se un dispositivo continua a compiere passi interni senza
-mai consegnare il risultato, osserviamo una **divergenza silenziosa**. Una
-proiezione che cancellasse quei passi e trattasse la traccia come una breve
-attesa nasconderebbe la mancata terminazione. Per questo la proiezione deve
-conservare sia la divergenza sia gli errori.
+Il livello più concreto $X$ **raffina** il livello astratto $Y$ se ogni
+comportamento di $X$, tradotto nelle osservazioni di $Y$, è consentito da $Y$.
+Scriviamo $Tr(X)$ per le tracce complete di $X$, comprensive dell’esito, e
+$\alpha$ per la proiezione che conserva gli eventi visibili al livello superiore.
+L’obbligo è
+
+$$
+\alpha(Tr(X))\subseteq Tr(Y).
+$$
+
+Qui $\alpha(Tr(X))$ è l’insieme delle proiezioni di tutte le tracce di $X$.
+Se il dispositivo continua a compiere passi interni senza consegnare il bit,
+la proiezione deve conservare la divergenza. Altrimenti una lettura che
+attende per sempre potrebbe apparire come una lettura terminata senza
+produrre eventi. Per la stessa ragione conserviamo anche gli errori.
 
 ### Quali assiomi elettronici usa una prova?
 
@@ -233,8 +234,7 @@ l’esito del confronto.
 
 Indichiamo con $B$ la sequenza di byte dell’eseguibile caricato in memoria.
 Fissiamo un insieme $U$ di ingressi e scegliamo un dato $y$ in questo insieme.
-Sul Mac
-possono cambiare l’ordine delle operazioni interne e il tempo necessario a
+Sul Mac possono cambiare l’ordine delle operazioni interne e il tempo necessario a
 completarle. Per confrontare due esecuzioni ci interessa sapere quali effetti
 diventano visibili al programma. Indichiamo con $\alpha_{arch}$ la proiezione
 che trattiene proprio questi effetti.

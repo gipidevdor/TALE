@@ -24,14 +24,12 @@ Per la firma di `sequenza` il [lettore](../../tale/lotto.py) accetta fino a
 compreso l’eventuale fine riga. Con più di undici parole in ingresso cambia
 la soglia per riga. Per le firme larghe conta anche il
 [limite di 16 MiB per direzione](esecuzione.md#calcolare-la-dimensione-ammessa).
-Per una firma composta usa una colonna per parola dopo aver separato i
-campi. Per una sequenza usa una colonna per parametro, nell’ordine della firma. Ogni campo contiene
-cifre decimali con un eventuale meno iniziale, entro i limiti dell’intero
-con segno a 64 bit. Gli spazi ripetuti e le tabulazioni separano i campi.
-Un file di zero byte contiene zero richieste e produce zero risultati.
-Un file con un solo fine riga contiene una richiesta vuota e provoca un errore.
-TALE controlla tutto il lotto prima di pubblicare i risultati. Consulta anche
-il [confronto fra unità](unita.md#un-lotto-quattro-percorsi-di-calcolo).
+Per comporre una riga di `sequenza`, scrivi una colonna per parametro
+nell’ordine della firma. Per i tipi composti segui la
+[traduzione della firma in colonne](esecuzione.md#tradurre-la-firma-in-colonne).
+Il comando [controlla l’intero invio](esecuzione.md#rifiutare-l-intero-invio)
+prima di pubblicare i risultati. Per seguire gli stessi dati durante il calcolo
+consulta il [confronto fra unità](unita.md#un-lotto-quattro-percorsi-di-calcolo).
 
 Con `--compila --lotto -` o `--compila --lotto FILE` il comando genera un
 eseguibile arm64 temporaneo, lo firma localmente con `codesign` e

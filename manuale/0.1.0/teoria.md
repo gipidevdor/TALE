@@ -214,45 +214,36 @@ raggiungere.
 
 ## Come si esegue un calcolo?
 
-La [semantica operazionale](semantica.md) sviluppa C1–C4 con quattro regole
-di inferenza per i tipi, una riduzione del sorgente e due macchine astratte.
-Il [teorema di preservazione](semantica.md#teorema-di-preservazione)
-dimostra che, per il frammento puro e finito, il significato dato da $D$
-coincide con l’esito di ciascuna macchina, inclusi gli errori aritmetici.
+Le equazioni C1–C4 fissano il significato di un’espressione. La
+[semantica operazionale](semantica.md) permette di seguire il calcolo
+nel sorgente, nell’interprete e su una macchina a pila. Nella
+[derivazione completa](semantica.md#una-derivazione-completa) puoi
+individuare il passo che esclude il ramo pericoloso in ciascuno dei tre
+percorsi. Il [teorema di preservazione](semantica.md#teorema-di-preservazione)
+estende il confronto a tutte le espressioni ben tipate del nucleo,
+anche quando il calcolo termina con un errore aritmetico.
 
-Il **lemma della continuazione** consente di interpretare un operando mentre
-il resto del calcolo è sospeso. Il **lemma del seguito** dimostra che il
-codice di un operando, in caso di successo, aggiunge un valore sulla pila
-senza alterare i dati precedenti. In caso di errore il calcolo si arresta
-prima di eseguire il seguito. Applicando i due lemmi all’espressione otteniamo
-la stessa risposta per due vie indipendenti.
+Una funzione può restituire il valore giusto e scrivere sul byte sbagliato.
+Come estendere il confronto alle operazioni sulla memoria?
 
-La [derivazione completa](semantica.md#una-derivazione-completa) segue una scelta
-in cui il ramo escluso contiene una somma fuori dai limiti di «Intero64».
-Propagare il superamento del ramo escluso produce un errore osservabile.
-Accorciare di un’istruzione il salto del ramo falso porta a un blocco
-con pila vuota. Entrambe le varianti violano il teorema.
+Una **traccia** elenca gli eventi osservabili nell’ordine in cui avvengono.
+Per esempio, una chiamata può leggere il byte di un dispositivo e restituirlo.
+Chi controlla l’interfaccia del dispositivo può osservare la lettura, mentre
+chi riceve soltanto il risultato conosce il valore restituito. Il
+[confine del calcolo](algebra.md#il-confine-del-calcolo) determina quali
+eventi conservare. Le [chiamate con viste](chiamate-viste.md#conservazione-in-un-passo)
+registrano anche gli accessi interni che servono per la prova di sicurezza.
 
-Per i profili con memoria, chiamate e interazione esterna avremo bisogno di
-configurazioni con stato e passi etichettati da eventi. La prova scalare
-considera soltanto passi interni.
-
-Chi chiama una funzione vede quali dati invia e quale risposta riceve.
-Durante il calcolo l’interprete può creare e consumare cornici. Il codice
-compilato può spostare valori fra registri. Per confrontare le esecuzioni
-precisiamo prima che cosa il chiamante ha il diritto di osservare.
-
-Una **traccia** elenca, nell’ordine in cui si verificano, gli eventi visibili
-a chi osserva l’esecuzione. Per una funzione che legge un byte e poi lo
-restituisce, la traccia può registrare la lettura e la consegna del risultato.
-Le operazioni interne che non producono effetti visibili rimangono nascoste. Un’esecuzione si dice **massimale** quando è infinita oppure arriva a uno
-stato da cui non può più avanzare. Per ogni esecuzione massimale registriamo
-la traccia e l’esito. Distinguiamo il ritorno di un valore, l’errore, il blocco
+Un’esecuzione è **massimale** quando è infinita oppure arriva a uno stato
+da cui non può più avanzare. Per descriverla registriamo la traccia e l’esito. Distinguiamo il ritorno di un valore, l’errore, il blocco
 imprevisto e la divergenza. Un programma diverge quando continua a eseguire
-passi senza mai concludere il calcolo. Una divergenza
-silenziosa resta tale anche quando la traccia visibile è vuota. La sicurezza
-richiede che ogni prefisso dell’esecuzione rispetti i permessi. La terminazione
-richiede che tutti i percorsi ammessi raggiungano un esito finale consentito.
+passi senza mai concludere il calcolo. Se i passi sono tutti interni,
+la traccia visibile è vuota come per la restituzione immediata di una costante.
+È l’esito a distinguere i due comportamenti.
+
+Per la sicurezza controlliamo ogni prefisso dell’esecuzione. Per la
+terminazione chiediamo che tutti i percorsi ammessi raggiungano un esito
+finale consentito.
 
 ### Perché interpretazione e compilazione devono concordare?
 
@@ -281,12 +272,10 @@ l’esistenza della traduzione e la terminazione dei due modelli. Il
 [passaggio al codice ARM64](semantica.md#obblighi-di-una-realizzazione)
 richiede ulteriori lemmi di rappresentazione e di simulazione.
 
-**Caso decisivo.** Consideriamo una scelta fra il valore 7 e una somma che
-supera il limite di un intero. Se la guardia è vera, C4 dà 7. Un interprete
-che propagasse il superamento del ramo escluso darebbe invece un errore. Un compilatore che emettesse
-un ciclo infinito violerebbe la terminazione, anche se la frase «quando
-entrambi terminano i risultati coincidono» restasse vera. Un’istruzione
-macchina può anticipare un calcolo soltanto se la sua esecuzione preserva
+**Caso decisivo.** Riprendi la scelta che deve restituire 7. Un compilatore
+che emettesse un ciclo infinito violerebbe la terminazione, anche se la frase
+«quando entrambi terminano i risultati coincidono» restasse vera.
+Un’istruzione macchina può anticipare un calcolo soltanto se preserva
 la sicurezza e le osservazioni richieste.
 
 L’[interprete](../../tale/interprete.py) opera già su una rappresentazione
@@ -345,19 +334,17 @@ ogni precisione naturale $p$ un razionale $q_p$ tale che
 $|x-q_p| \le 2^{-p}$. La radice di 2 è calcolabile. L’uguaglianza esatta di due
 reali calcolabili dati mediante tali algoritmi è in generale indecidibile.
 
-Il supporto di `Intero` è tutto $\mathbb Z$. Quello di `Intero64`
-è il sottoinsieme $\mathbb I$. Per $x=2^{63}-1$ l’identità
-$(x+1)-1=x$ vale in `Intero`. Se scegli entrambe le operazioni in
-`Intero64`, il primo passaggio supera il limite. Per la sola operazione
-finale in `Intero64` puoi invece calcolare l’espressione in `Intero`
-e poi dimostrare che il valore finale appartiene a $\mathbb I$.
-La posizione di ogni restrizione determina quali prove occorrono.
+Per i numeri, il [teorema di trasferimento](algebra.md#teorema-di-trasferimento)
+indica quando puoi passare da un calcolo in $\mathbb Z$ alle operazioni su
+$\mathbb I$. Come per le frazioni, devi prima scegliere quali operazioni
+fanno parte dell’interpretazione del tipo.
 
 ### Come può un tipo dipendere da un valore?
 
-Il capitolo sui [tipi dipendenti](dipendenti.md) segue una firma completa.
-Qui interessa la differenza fra due modi di contare le posizioni della
-stessa sequenza.
+Considera la [firma di restanti](dipendenti.md#ricavare-una-garanzia-esatta-da-una-relazione).
+Se la lunghezza è 3, il numero di elementi già letti è compreso fra 0 e 3.
+Se la lunghezza è 0, l’unica possibilità è 0. La stessa firma descrive
+entrambe le situazioni.
 
 Un **predicato** $P$ su $A$ è una proprietà di un elemento di $A$.
 Un **tipo di raffinamento** raccoglie i valori di $A$ che la soddisfano.
@@ -365,27 +352,15 @@ La distinzione permette di passare dalla domanda «questo intero è un indice
 valido?» al dato «possiedo un indice valido».
 
 Un **tipo dipendente** si interpreta come una famiglia di tipi indicizzata
-da un dato. Fissata una lunghezza naturale $n$, distinguiamo
+da un dato. Le due famiglie [Indice e Taglio](dipendenti.md#indice-e-taglio)
+rispondono a domande diverse sulla stessa lunghezza. Puoi usare la posizione
+finale per separare due porzioni di una sequenza. Per leggere un elemento
+devi dimostrare di essere ancora prima della fine.
 
-$$
-\begin{aligned}
-\mathrm{Indice}(n) &= \{i \in \mathbb{Z} \mid 0 \leq i < n\},\\
-\mathrm{Taglio}(n) &= \{p \in \mathbb{Z} \mid 0 \leq p \leq n\}.
-\end{aligned}
-$$
-
-Un indice sceglie un elemento. Un taglio sceglie un confine. Per una sequenza
-di tre byte ci sono tre indici e quattro tagli. Per la sequenza vuota
-$\mathrm{Indice}(0)=\varnothing$ e $\mathrm{Taglio}(0)=\{0\}$.
-La proposizione «ogni indice valido di una sequenza vuota è pari» è vera
-per vacuità. Un contratto eseguibile di TALE deve invece ammettere almeno
-un ingresso.
-
-La [firma di restanti](dipendenti.md#ricavare-una-garanzia-esatta-da-una-relazione)
-usa già un intervallo che dipende dal parametro precedente. Le famiglie $\mathrm{Indice}(n)$ e $\mathrm{Taglio}(n)$ servono nel modello
-matematico. Per un dato lungo $n>0$ il taglio $n$ è ammesso, mentre l’ultimo
-indice è $n-1$. Il [caso vuoto](dipendenti.md#indice-e-taglio) spiega perché
-la lettura richiede un vincolo ulteriore.
+Per una sequenza vuota la proposizione «ogni indice valido è pari» è vera
+per vacuità. Un contratto eseguibile che richiedesse un indice di quella
+sequenza fallirebbe il [controllo del dominio](specifica.md#come-si-decide-se-un-programma-è-valido)
+perché mancherebbe un ingresso ammesso.
 
 ### Quali costruzioni entrano nella teoria?
 
@@ -400,12 +375,11 @@ la lettura richiede un vincolo ulteriore.
 | Somma dipendente | $\sum_{x:A} B(x)$ | Una coppia in cui il tipo del secondo valore dipende dal primo. |
 | Prodotto dipendente | $\prod_{x:A} B(x)$ | Una funzione che per ogni $x$ produce un valore del tipo corrispondente $B(x)$. |
 
-Il tipo delle sequenze finite di elementi di $A$ si descrive con la somma dipendente
-$\sum_{n:\mathbb{N}}(\mathrm{Indice}(n) \to A)$. La prima componente della coppia indica la lunghezza $n$. La seconda
-è una funzione che, per ciascuna posizione valida, restituisce l’elemento
-che vi si trova. Per la sequenza di lettere ABC, la prima componente vale 3
-e la seconda associa alle posizioni 0, 1 e 2 rispettivamente A, B e C. Questa definizione
-lascia aperta la scelta della rappresentazione in memoria.
+Per rappresentare la sequenza di lettere ABC scegli la coppia formata
+dalla lunghezza 3 e dalla funzione che alle posizioni 0, 1 e 2 associa
+rispettivamente A, B e C. È un esempio di
+[coppia dipendente](dipendenti.md#costruire-e-usare-una-coppia-dipendente).
+La definizione lascia aperta la scelta della rappresentazione in memoria.
 
 Per un contesto variabile scriviamo $[\![A]\!]_\rho$ per il tipo
 ottenuto assegnando valori $\rho$ alle variabili di $\Gamma$. La sostituzione di un
@@ -415,11 +389,10 @@ nell’ambiente. Se $x \approx_A y$, la famiglia $B$ deve specificare un
 lungo l’identità è l’identità e quello lungo due passi è la loro composizione,
 a meno di equivalenza e indipendentemente da come si è provato $x\approx_A y$.
 
-Nella somma dipendente $(x,b)$ e $(y,c)$ sono equivalenti quando
-$x\approx_A y$ e $\tau_{xy}(b)\approx_{B(y)} c$. Nel prodotto dipendente una
-sezione $f$ soddisfa $\tau_{xy}(f(x))\approx_{B(y)} f(y)$ per ogni $x\approx_A y$.
-Due sezioni sono equivalenti se lo sono punto per punto. Per le lunghezze naturali con
-l’uguaglianza ordinaria basta il trasporto identico.
+Le [leggi del trasporto](dipendenti.md#interpretare-una-famiglia-su-dati-equivalenti)
+permettono di confrontare le seconde componenti di due coppie nella stessa
+fibra. Per una [sezione](dipendenti.md#costruire-e-applicare-una-funzione-dipendente)
+il confronto si fa punto per punto.
 
 ## Che cosa si può dedurre dagli assiomi?
 
@@ -514,14 +487,14 @@ pubblica funzione taglio(tono: Intero da 0 a 255) restituisce Intero da 0 a 255
 
 Con tono 17 il secondo byte vale 238. La lettura conclusiva avviene dopo
 l’ultimo uso di `resto`. Sposta l’estremo iniziale della seconda vista
-da 1 a 0 e mantieni tutte le altre righe. Le due viste coprono allora il
-primo byte proprio mentre la scrittura ha bisogno di leggerlo attraverso
-`primo`. Il [controllo dei prestiti](viste.md) rifiuta la sovrapposizione.
-Osserva la numerazione delle due viste. La posizione zero della prima
-corrisponde al byte 0 del blocco. La posizione zero della seconda corrisponde
-al byte 1. La prova deve dunque confrontare le posizioni nel blocco di origine.
-Il teorema seguente spiega perché un solo punto di taglio basta a garantire
-che le due porzioni siano disgiunte.
+da 1 a 0 e mantieni tutte le altre righe. Le viste ora condividono il primo
+byte mentre la scrittura deve ancora leggerlo attraverso `primo`.
+Il [controllo dei prestiti](viste.md) rifiuta la sovrapposizione.
+
+Per spiegare il rifiuto conta le viste che coprono ogni posizione del
+blocco. Nella versione iniziale ciascuna posizione appartiene a una
+sola vista. Nella versione modificata la posizione zero appartiene a due
+viste, una delle quali richiede accesso esclusivo.
 
 ### Il teorema di bipartizione
 

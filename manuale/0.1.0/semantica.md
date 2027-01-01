@@ -8,12 +8,9 @@ intero rappresentabile con segno a 64 bit. Se la condizione è vera e `x` vale
 6, ci aspettiamo 7. Come si dimostra che, anche dopo aver tradotto il programma,
 la macchina evita di eseguire la seconda somma?
 
-Ragioniamo sul frammento della specifica in cui compaiono soltanto `Intero64`
-e `Logico`. Come nell’[algebra di TALE](algebra.md), indichiamo con $I=I_{64}$
-l’insieme dei valori di `Intero64`. Questo insieme è contenuto in $\mathbb Z$,
-il dominio di `Intero`. La seconda somma ha il tipo previsto dalla regola
-aritmetica. Per eseguirla in sicurezza dovremmo però rappresentare un valore
-che esce da $I$.
+Usiamo soltanto `Logico` e `Intero64`. Scriviamo $I=I_{64}$ per l’insieme degli
+[interi rappresentabili](algebra.md#sottoinsiemi-e-inclusioni). Anche la seconda somma ha
+tipo $I$, ma il suo risultato matematico supera il massimo di $I$.
 
 I [quattro assiomi C1–C4](teoria.md#assiomi-equazionali-del-calcolo-scalare)
 assegnano a ogni espressione $e$ un esito $D_\rho(e)$, detto **denotazione**,
@@ -39,11 +36,9 @@ per eseguire gli esempi.
 
 ## Dal programma all’espressione
 
-Considera la funzione seguente. La firma vincola l’ingresso
-e il risultato. Nel riquadro puoi copiare il sorgente così come lo accetta il compilatore.
-Negli esempi eseguibili `Intero` indica il calcolo con segno a 64 bit. Nella notazione del modello, lo stesso insieme di valori si indica con
-`Intero64`. La scelta nel corpo rientra
-interamente nel frammento che stiamo studiando.
+Per `successivo` scegliamo la [base a 64 bit](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+La firma ammette gli ingressi da 0 a 6 e i risultati da 1 a 7. La scelta
+nel corpo appartiene interamente al frammento che stiamo studiando.
 
 ```tale
 pubblica funzione successivo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
@@ -53,14 +48,12 @@ pubblica funzione successivo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
 }
 ```
 
-Per 0 e 6 ottieni 1 e 7. Sostituisci solo `vero` con `falso`.
-Ora il ramo selezionato supera il limite di `Intero64` per entrambi i dati.
-Nella [specifica](specifica.md) trovi una versione in cui la guardia è un
-confronto. Qui fissiamo quel valore logico nell’ambiente. Possiamo così
-studiare separatamente le due scelte senza aggiungere una regola per
-i confronti. In un programma ammesso la verifica esclude il percorso
-pericoloso. La derivazione matematica studia anche cosa accadrebbe se
-la guardia lo selezionasse.
+Con 0 e 6 ottieni rispettivamente 1 e 7. Sostituisci soltanto `vero` con `falso`.
+Il ramo selezionato supera ora il limite per ogni ingresso ammesso.
+La [specifica](specifica.md#ordine-di-valutazione-e-sicurezza) mostra
+un esempio con un confronto. Per seguire entrambi i percorsi con lo
+stesso albero useremo qui una variabile logica al posto del letterale
+e cambieremo il valore che le assegna l’ambiente.
 
 Riprendi la notazione dei [fondamenti](fondamenti.md). Scriviamo $s(q,u,v)$
 per $\mathrm{scelta}(q,u,v)$ del capitolo sugli [assiomi](teoria.md).
@@ -95,12 +88,10 @@ sostituisci la lettera con il caso che stai studiando.
 I valori di `Intero64` e `Logico` sono distinti anche quando
 la macchina li rappresenta con gli stessi bit.
 
-Per vedere come collaborano i due ambienti, considera il nome `x` nella
-funzione `successivo`. Nel contesto $\Gamma$ compare la dichiarazione
-$x:I$. La puoi usare per derivare $\Gamma\vdash x+1:I$ una volta per tutte.
-Nelle due esecuzioni di `successivo` la dichiarazione di `x` resta
-la stessa. Cambia l’ambiente dei valori. Nel primo caso $\rho(x)=0$, nel secondo $\rho(x)=6$. Nelle due chiamate la stessa espressione dà rispettivamente 1 e 7. Il
-giudizio di tipo rimane valido in entrambe le chiamate.
+Nella funzione `successivo` il contesto contiene $x:I$. Le regole T2 e T1
+assegnano il tipo $I$ a $x$ e a 1. Con T3 puoi quindi derivare
+$\Gamma\vdash x+1:I$ una volta per tutte. Nelle due chiamate cambia
+soltanto il valore di `x`. Con $\rho(x)=0$ la somma dà 1 e con $\rho(x)=6$ dà 7.
 
 Ogni regola si legge come un’implicazione. Se valgono tutti i giudizi
 scritti sopra la barra, puoi derivare il giudizio scritto sotto la barra. Il giudizio
@@ -585,12 +576,8 @@ Chiamiamo $\mathrm{interpreta}(e,\rho)$ lo stato finale da
 $\mathsf{L}(e,\varepsilon)$ e $\mathrm{esegui}(B,R)$ quello da
 $\langle B,[]\rangle_R$.
 
-Per confrontare le tre esecuzioni osserviamo che cosa rimane al termine.
-Nel sorgente troviamo direttamente un esito. Nell’interprete leggiamo il
-valore restituito alla continuazione vuota. Nella macchina a pila dobbiamo
-anche decodificare la parola che contiene il risultato. Le funzioni di
-osservazione traducono queste tre rappresentazioni nella stessa notazione
-$V(a)$ oppure $E$.
+Nel sorgente l’esito è già nella forma $V(a)$ oppure $E$. Possiamo dunque
+confrontarlo direttamente con le due osservazioni appena definite.
 
 Fissiamo ora un’espressione $\Gamma \vdash e:A$, un ambiente $\rho \models \Gamma$,
 una tabella $R$ che rappresenta quell’ambiente e una traduzione

@@ -13,19 +13,16 @@ una traccia degli accessi.
 
 Il frammento con stato di TALE 0.1.0 comprende blocchi locali, prestiti, scelte e
 [chiamate private con viste](viste.md#restituire-una-porzione) senza cicli.
-Assumiamo esecuzione sequenziale e spazio astratto sufficiente. Nella dimostrazione calcoliamo gli estremi degli intervalli in
-$\mathbb Z$, l’insieme dei valori del tipo puro `Intero` definito
-nell’[algebra](algebra.md). Quando il corpo esegue un’operazione su
-`Intero64`, dobbiamo anche dimostrare che il risultato di quella singola
-operazione rientra nei limiti del tipo.
+Assumiamo che il programma esegua un passo alla volta e disponga di spazio
+astratto sufficiente. Nella dimostrazione calcoliamo gli estremi in
+$\mathbb Z$. Nel corpo valgono gli obblighi della base scelta per ciascuna
+operazione.
 
-Una chiamata che modifica una cella del chiamante è una
-[funzione applicativa](algebra.md#funzioni-pure-e-funzioni-applicative).
-Per riconoscere una funzione pura con memoria locale dobbiamo dimostrare
-anche l’indipendenza del risultato dallo stato esterno. Una funzione potrebbe, per esempio, leggere un byte esterno e restituirlo
-senza scrivere nulla. La memoria alla fine sarebbe identica a quella iniziale,
-ma due chiamate con gli stessi parametri potrebbero dare risposte diverse
-a seconda del byte letto.
+Applica la [definizione di purezza](algebra.md#definizione-di-purezza)
+al caso iniziale. Ripeti la chiamata a parità di vista e di permessi, cambiando
+soltanto il contenuto iniziale della cella da 2 a 5. Il valore restituito
+passa da 2 a 5. La lettura fa dipendere il risultato dallo stato del chiamante.
+La scrittura produce un secondo effetto che il chiamante può osservare.
 
 ## Stato, celle e diritti
 
@@ -33,9 +30,9 @@ Per leggere la formula che segue, immagina di assegnare un numero progressivo
 a ogni blocco di memoria al momento della sua creazione. Chiamiamo $o$ questo
 identificatore. Se il programma libera un blocco e la macchina ne riutilizza
 l’indirizzo per un nuovo blocco, il secondo riceve un identificatore diverso.
-Una vista del primo blocco conserva l’identificatore originale. Per capire se il prestito autorizza ancora l’accesso, cerchiamo il numero del
-blocco nell’elenco dei blocchi vivi. Il riuso dello stesso indirizzo fisico
-non riattiva un prestito già scaduto.
+L’identificatore nella vecchia vista appartiene al primo blocco. Cercandolo
+nell’elenco dei blocchi vivi possiamo riconoscere il prestito scaduto anche
+quando l’indirizzo è stato riutilizzato.
 
 Nello stato $s=(L,m,\Pi)$, la tabella $L$ assegna una lunghezza a ciascun blocco
 ancora in vita, $m$ descrive i contenuti e $\Pi$ raccoglie i permessi.
@@ -153,7 +150,9 @@ descrive il ritorno. Se un argomento contiene a sua volta una chiamata,
 quella chiamata si conclude prima che inizi il prestito relativo ai parametri
 della funzione esterna.
 
-Gli argomenti si valutano da sinistra a destra. Quando un argomento designa un blocco, ne conserva l’identità. Una vista temporanea già prodotta conserva
+Nell’[ordine di valutazione degli argomenti](funzioni.md#chiamare-una-funzione)
+occorre tenere traccia del blocco a cui si riferisce ciascuna vista.
+Una vista temporanea già prodotta conserva
 i vincoli del suo prestito. Quando tutti gli argomenti sono pronti, si aprono insieme i prestiti
 corrispondenti ai parametri della funzione. Il controllo riguarda anche
 i parametri che il corpo non utilizzerà. In $s_e$ si
@@ -311,19 +310,17 @@ $$
 | Secondo `avanza` | 3 | 5 |
 | Apertura dei parametri di `unisci` | Vista di lettura | 5 |
 
-Segui le cifre del risultato. Il primo `avanza` legge 2, ne conserva una
-copia e porta il byte a 3. Il secondo legge 3 e porta il byte a 5. Quando
-inizia il corpo di `unisci`, le due copie contengono ancora 2 e 3. La vista
-sulla stessa cella consente di leggere il valore aggiornato, cioè 5. Il corpo combina i tre valori e restituisce
-$100\cdot2+10\cdot3+5=235$.
+Il corpo di `unisci` combina le copie 2 e 3 con il byte che legge attraverso
+la vista. Ottiene $100\cdot2+10\cdot3+5=235$.
 
 Se conservassimo fin dall’inizio una copia del byte al posto dell’identità
 del blocco, l’ultima cifra sarebbe 2 e otterremmo 232. Se aprissimo subito
 il prestito di lettura per il primo parametro, la prima chiamata ad `avanza`
 perderebbe il diritto di scrivere. Infine il lemma di stabilità applicato
 al corpo di `unisci` conserva 5 perché $U_{\mathrm{unisci}}=\varnothing$.
-Il momento da cui osservi il byte è importante. Quando inizia il corpo di `unisci`, le due scritture eseguite
-durante la preparazione degli argomenti sono già avvenute.
+Il lemma confronta il byte all’ingresso e all’uscita del corpo.
+Le due modifiche appartengono alla traccia degli argomenti e precedono
+entrambi i punti di osservazione.
 
 Il [caso di prova sull’ordine](../../prove/test_effetti_viste.py) ripete il
 calcolo cambiando soltanto l’ordine degli incrementi. Prova prima ad aggiungere

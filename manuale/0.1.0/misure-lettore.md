@@ -13,6 +13,12 @@ operatore ai suoi operandi. Alcune prove si fermano quando l’albero è
 pronto, altre arrivano fino alla pubblicazione del programma firmato.
 Confronta le durate che partono e terminano negli stessi punti.
 
+Per leggere le tabelle, ordina i tempi di ogni versione dal più breve al più
+lungo. La mediana separa le due metà della serie. Il 95º percentile (p95)
+è il diciannovesimo tempo su venti, cioè il secondo più alto. Su trenta
+campioni prendi il ventinovesimo. Applica la stessa regola anche quando
+confronti le [misure della scansione](misure-scansione.md).
+
 ## Quanto costa far avanzare il lettore in TALE?
 
 Su Apple M4 abbiamo isolato il passaggio a `ruoli`, `delimitatori`, `confini`
@@ -34,9 +40,8 @@ dei confini si apre alla prima lettura di un modulo composto.
 | quadrato | Canali pronti | 68,25 → 69,49 | 115,77 → 117,79 |
 | 24 casi | Canali pronti | 69,10 → 74,53 | 76,56 → 104,06 |
 
-Per ogni riga abbiamo eseguito cinque coppie di riscaldamento e venti
-coppie di misura, alternando l’ordine delle versioni. Per ricavare il p95
-prendi il diciannovesimo tempo dopo averli ordinati dal minore al maggiore.
+Per ogni riga abbiamo alternato l’ordine delle versioni per cinque coppie
+di riscaldamento e venti coppie di misura.
 Al primo avvio le mediane crescono rispettivamente dell’11,19% e del 13,77%.
 Sul Mac erano attive altre prove e questo limita la precisione della stima.
 
@@ -91,8 +96,8 @@ quando i nuclei sono già pronti.
 
 Abbiamo usato gli stessi due sorgenti descritti nella sezione successiva.
 Per ogni riga abbiamo ruotato i sei ordini delle tre versioni, scartato
-cinque terne e misurato venti terne. Il p95 è il diciannovesimo valore
-ordinato. All’avvio della misura erano in esecuzione altre tre suite di prova.
+cinque terne e misurato venti terne. All’avvio della misura erano in corso
+altre tre suite di prova.
 Il confronto vale entro questa serie. Il processo nuovo ricostruisce tutti
 i nuclei in una cartella vuota. A canali pronti si riusa `strumenti()` e si
 ripetono le prove del programma a ogni modifica. Fuori dal cronometro, per
@@ -122,8 +127,7 @@ Su Apple M4 abbiamo confrontato due copie isolate di `3de0c9c`. La seconda
 aggiunge [atomi](../../compilatore/atomi.tale), [impliciti](../../compilatore/impliciti.tale)
 e il collegamento al lettore. Il cronometro parte dalla scrittura del file e
 si ferma dopo la pubblicazione firmata. Per ogni riga abbiamo alternato
-l’ordine, scartato cinque coppie e misurato venti coppie. Il p95 è il
-diciannovesimo tempo in ordine crescente.
+l’ordine, scartato cinque coppie e misurato venti coppie.
 
 | Sorgente | Preparazione | Mediana prima → dopo (ms) | p95 prima → dopo (ms) |
 |---|---|---:|---:|
@@ -232,8 +236,7 @@ altre misure, vista la dispersione fra le serie.
 Abbiamo ripetuto il [carico di otto funzioni](#quanto-costa-il-ciclo-nfc-fino-alla-firma)
 sullo stesso Apple M4 con 20 coppie alternate per grafia e modalità, dopo
 una coppia di riscaldamento. Il cronometro include la scrittura del sorgente
-e termina alla pubblicazione firmata. Il p95 è il diciannovesimo valore
-in ordine crescente. Per ogni avvio nuovo il comando
+e termina alla pubblicazione firmata. A ogni nuovo avvio il comando
 `./talec scegli.tale -o scegli` ricostruisce, dimostra, riscontra e firma
 i nuclei richiesti in una cartella temporanea vuota. La seconda serie tiene
 aperti i canali in `strumenti(anticipa_unicode=True)` per tutta la sessione.
@@ -294,8 +297,7 @@ vista Unicode precedente con il [decodificatore](../../compilatore/utf8.tale)
 e i tre passi di normalizzazione sul nastro. Le due copie isolate differiscono
 solo nei sorgenti di questi passi, nel profilo nativo e nella loro integrazione.
 Per ogni grafia e modalità abbiamo scartato una coppia di riscaldamento e
-alternato l’ordine delle due versioni per 20 coppie. Il p95 è il diciannovesimo
-tempo in ordine crescente.
+alternato l’ordine delle due versioni per 20 coppie.
 
 Il sorgente contiene otto funzioni con 24 assegnazioni ciascuna. A ogni giro
 cambiano il numero nei commenti e il confronto fra interi (`>=` oppure `<`).
@@ -353,7 +355,7 @@ il medesimo eseguibile firmato in entrambe le versioni e nelle tre grafie.
 Otto funzioni con 24 legami ciascuna confrontano `quantità >= limite` oppure
 `quantità < limite`. Ogni legame ha un commento. Con `>=` le dimensioni sono
 36 105 byte in ASCII, 37 281 in NFC e 38 457 in NFD. Con `<` si risparmiano
-192 byte. Per ASCII sostituiamo `à` con `a`. Il p95 è il secondo valore più alto.
+192 byte. Per la versione ASCII sostituiamo `à` con `a`.
 
 | Sorgente | Mediana prima → dopo (ms) | Variazione | p95 prima → dopo (ms) | Variazione |
 | --- | ---: | ---: | ---: | ---: |
@@ -381,14 +383,10 @@ anche [riga e colonna](obblighi.md#come-si-contano-righe-e-colonne). Su Apple M4
 abbiamo isolato le modifiche alla scansione in due copie del compilatore.
 Per ciascun carico abbiamo alternato l’ordine per 20 coppie dopo il riscaldamento.
 
-Il lotto contiene otto funzioni con 24 legami ciascuna. Ogni legame ha un
-commento e usa `quantità >= limite` oppure `quantità < limite`. Con `>=` il file
-occupa 36 105 byte in ASCII, 37 281 in NFC e 38 457 in NFD. Per la versione
-ASCII sostituiamo `à` con `a`.
-
-Con `<` si risparmia un byte a ogni confronto. Ripeti il prodotto fra otto
-funzioni e 24 legami per verificare la differenza di 192 byte fra le due
-versioni. Il p95 è il secondo tempo più alto.
+Abbiamo ripreso il [sorgente della prova sulla vista Unicode](#quanto-cambia-il-tempo-fino-alla-firma-con-la-vista-unicode-in-tale).
+Ogni legame ha un commento e confronta `quantità >= limite` oppure `quantità < limite`.
+Il secondo operatore occupa un byte in meno. Moltiplica le otto funzioni per
+i 24 legami di ciascuna e ritrovi i 192 byte di differenza in tutte e tre le grafie.
 
 La lettura parte dai byte e termina con l’albero tipato a compilatore pronto.
 La misura fino alla firma comprende la scrittura, un nuovo processo
@@ -431,8 +429,8 @@ per carico. Con il lettore già pronto cronometriamo il percorso dai byte
 all’albero tipato. Fino alla firma contiamo anche scrittura, avvio di un
 nuovo `talec`, dimostrazioni, generazione, riscontro e firma.
 
-I tempi in tabella indicano **mediana / p95 in millisecondi**. Il p95 è il
-secondo tempo più alto. Le due versioni producono lo stesso albero, gli stessi
+I tempi in tabella indicano **mediana / p95 in millisecondi**.
+Le due versioni producono lo stesso albero, gli stessi
 byte prima della firma e gli stessi programmi firmati. Con gli argomenti
 `7 3` otteniamo 7 oppure 3 su entrambe le versioni.
 
@@ -482,8 +480,7 @@ dimostriamo i contratti, rileggiamo l’immagine e firmiamo.
 
 A cronometro fermo confrontiamo gli alberi e il codice macchina prima della
 firma. Verifichiamo poi che gli eseguibili firmati coincidano e che gli argomenti
-`7 3` diano gli esiti 7 e 3. La tabella riporta in millisecondi la mediana
-e il secondo tempo più alto.
+`7 3` diano gli esiti 7 e 3. La tabella riporta in millisecondi la mediana e il p95.
 
 | Carico | Intervalli | Codici TALE | Mediana | p95 |
 | --- | ---: | ---: | ---: | ---: |

@@ -104,9 +104,9 @@ secondo valore per leggere l’espressione alla sua destra.
 Il primo avvio e la grammatica storica usano ancora le rispettive tabelle Python.
 
 Su macOS arm64 la [prova di rilettura](../../prove/test_avvio.py) usa la tabella
-prodotta da TALE per leggere di nuovo `precedenza.tale`. Confronta l’albero,
-gli obblighi di prova e i byte dell’immagine a lotti prima della firma con
-quelli del primo avvio. Il confronto riguarda questo nucleo del compilatore.
+prodotta da TALE per leggere di nuovo `precedenza.tale`. Confronta con il primo
+avvio tre risultati per lo stesso nucleo. Devono coincidere l’albero, gli
+obblighi di prova e i byte dell’immagine a lotti prima della firma.
 
 Per confrontare `<`, `<=`, `implica` e `!` da solo, esegui
 
@@ -162,9 +162,8 @@ operando di `non` con sei zeri.
 Il lettore confronta la risposta con quella del primo avvio prima di
 costruire i nodi. Una differenza ferma la compilazione. Python conserva
 la posizione dell’operatore e applica i limiti dell’espressione.
-La [prova di rilettura](../../prove/test_avvio.py) usa il nucleo nativo per
-leggere di nuovo `nodi.tale`. Confronta l’albero, gli obblighi di prova
-e i byte dell’immagine a lotti prima della firma con quelli del primo avvio.
+Per `nodi.tale` la [prova di rilettura](../../prove/test_avvio.py) ripete con
+il nucleo nativo i [tre confronti usati per le precedenze](#come-si-raggruppano-le-espressioni).
 
 ## Dove si chiude il corpo di una funzione generica?
 
@@ -301,8 +300,8 @@ locale della grammatica storica. Una forma con un figlio mancante, per esempio
 
 Il lettore Python decide quanti passi di `ripeti` richiedere e in quale ordine
 riunire i casi di `esamina`. Ogni risposta descrive al massimo due nodi.
-La [prova di rilettura](../../prove/test_avvio.py) confronta per ciascun nucleo
-l’albero, gli obblighi e l’immagine prima della firma con quelli del primo avvio.
+La [prova di rilettura](../../prove/test_avvio.py) ripete per ciascun nucleo
+[i tre confronti con il primo avvio](#come-si-raggruppano-le-espressioni).
 
 ## Dove si conservano le espressioni?
 

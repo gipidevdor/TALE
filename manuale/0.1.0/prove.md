@@ -192,13 +192,12 @@ coppia soddisfa una e una sola delle due.
 | Vero | `primo > secondo` | `primo` | `=` | `>` | sinistra |
 | Falso | `primo <= secondo` | `secondo` | `>=` | `=` | destra |
 
-A parità il programma entra nel ramo falso. Scrivere soltanto `primo < secondo`
-per quel ramo lascerebbe scoperta proprio la coppia del testimone. Con la guardia
-invertita, [la ricerca trova una coppia](risolutore.md#come-si-cerca-un-controesempio-per-massimo)
-che smentisce la prima garanzia. Per `primo = 1` e `secondo = 0` il ramo
-falso restituisce 0 e viola `risultato >= primo`.
-Puoi ripetere il [caso di rifiuto](obblighi.md#una-coppia-che-smentisce-il-calcolo)
-con il compilatore.
+A parità il programma entra nel ramo falso. L’ipotesi `primo < secondo`
+escluderebbe da quel ramo proprio la coppia del testimone. Per vedere come
+il risolutore [trova una coppia che viola la prima garanzia](risolutore.md#come-si-cerca-un-controesempio-per-massimo),
+inverti la guardia. Con `primo = 1` e `secondo = 0` il ramo falso restituisce 0
+e viola `risultato >= primo`. Ripeti il [caso di rifiuto](obblighi.md#una-coppia-che-smentisce-il-calcolo)
+con il compilatore e confrontare il ramo eseguito nei due programmi.
 
 ### Le regole di `ordine 1`
 

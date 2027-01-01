@@ -33,10 +33,9 @@ prima di inviare la vista al [nucleo](../../compilatore/avvio.tale).
 
 ## Chi prepara il testo NFC?
 
-Due grafie dello stesso nome possono corrispondere a sequenze diverse
-di caratteri Unicode. Prima di confrontare i nomi, TALE ricompone le
-sequenze equivalenti nella forma canonica NFC. Per controllare le regole
-di scomposizione, ordinamento e ricomposizione, esegui
+Prima di confrontare i nomi il lettore ricompone le sequenze equivalenti
+nella forma canonica NFC. Per controllare le regole di scomposizione,
+ordinamento e ricomposizione, esegui
 `./talec compilatore/unicode.tale --verifica`.
 
 Il controllo riguarda la scomposizione canonica, la chiave di ordinamento,
@@ -54,8 +53,7 @@ byte quanti ne occupa il carattere appena riconosciuto. Se la sequenza è
 errata, si ferma sul primo byte della sequenza. Il ponte ricostruisce il
 testo e riporta gli errori alle posizioni in byte del file originale.
 
-Per un file ASCII entrambe le rappresentazioni coincidono con l’ingresso e il
-comando passa direttamente alla scansione. Per ogni altro sorgente il
+Il testo ASCII passa direttamente alla scansione. Per gli altri sorgenti il
 [passo Unicode](../../compilatore/unicode.tale) sceglie la mappa, la classe,
 la testa e l’allineamento. Riceve 17 parole per scalare e ne restituisce nove.
 

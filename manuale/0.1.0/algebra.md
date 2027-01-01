@@ -6,11 +6,10 @@ Aggiungi un’unità a 9 223 372 036 854 775 807. Il risultato matematico è
 9 223 372 036 854 775 808. Puoi usarlo in TALE? Per rispondere, guarda il tipo
 con cui esegui l’addizione.
 
-Nell’edizione 0.1.0, `Intero` comprende tutti gli interi matematici.
-`Intero64` comprende quelli rappresentabili con segno su 64 bit.
-Il numero da cui siamo partiti è $2^{63}-1$, il massimo di `Intero64`.
-Il successivo, $2^{63}$, appartiene a `Intero`. Per dimostrare che appartiene
-anche a `Intero64` dovresti dimostrare $2^{63}<2^{63}$, che è falso.
+La [specifica della 0.1.0](specifica.md#valori-e-rappresentazioni-nella-0-1-0)
+distingue il dominio di `Intero` da quello di `Intero64`. Il primo contiene
+sia il numero di partenza sia il suo successivo. Il secondo esige che ogni
+valore sia strettamente minore di $2^{63}$. La somma vale proprio $2^{63}$ e quindi cade fuori dal secondo dominio.
 
 Seguiremo questa stessa somma nelle [tre firme](#tre-firme-per-il-successivo).
 Vedremo quali ipotesi servono in ciascuna firma e come cambia la dimostrazione
@@ -215,12 +214,12 @@ $$
 \operatorname{Taglio}(n)=\mathbb Z[0,n].
 $$
 
-Quindi $\operatorname{Indice}(0)=\varnothing$ e
-$\operatorname{Taglio}(0)=\{0\}$. In un file vuoto puoi ancora posizionare il cursore prima del primo byte.
+In un file vuoto puoi ancora posizionare il cursore prima del primo byte.
+Puoi quindi indicare il [taglio zero](dipendenti.md#indice-e-taglio).
 Se tenti di leggere in quella posizione, però, manca il byte da restituire.
-Questo è il motivo per cui l’insieme dei tagli contiene zero anche quando
-l’insieme degli indici è vuoto. Per escludere un dominio
-pubblico vuoto si esige separatamente un testimone dell’intera firma.
+Per escludere un dominio pubblico vuoto occorre un testimone dell’intera
+firma. Nel caso del cursore devi scegliere insieme una lunghezza e una
+posizione che rispettino tutti i vincoli.
 
 L’inclusione $\iota:I_{64}\hookrightarrow\mathbb Z$ manda $x$ in $x$.
 È totale, iniettiva e conserva e riflette l’ordine. La restrizione
@@ -422,7 +421,7 @@ di $x$ modulo $2^{64}$. Per $x\ge0$ il bit alto è zero e $u(c(x))=x$.
 Per $x<0$ il bit alto è uno e $u(c(x))=x+2^{64}$. In entrambi i casi
 $d(c(x))=x$. L’unicità dell’espansione binaria dà anche $c(d(b))=b$.
 
-La somma delle parole con riporto finale scartato realizza la somma
+L’addizione fra parole, scartato il riporto finale, realizza la somma
 nel quoziente $\mathbb Z/2^{64}\mathbb Z$. Poiché $M+1$ e $-2^{63}$
 hanno lo stesso resto, una parola da sola non distingue i due calcoli.
 La prova di appartenenza a $I_{64}$ permette di risalire dal resto

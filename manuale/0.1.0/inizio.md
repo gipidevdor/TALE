@@ -3,9 +3,10 @@
 # Il primo programma
 
 Qual è il maggiore fra 3 e 7? La risposta è 7. Eppure un programma che
-promette soltanto di restituire un intero grande almeno quanto i due dati
+promette soltanto di restituire un intero maggiore o uguale a entrambi i dati
 potrebbe rispondere 100. In questo primo esempio scriverai la condizione
-che esclude 100, verificherai il calcolo e proverai a ingannare il verificatore.
+che esclude 100. Poi verificherai il calcolo e osserverai che cosa accade
+quando il programma viola il contratto.
 
 ## Preparare la cartella
 
@@ -29,14 +30,14 @@ Per generare un eseguibile ARM64 serve anche un Mac con Apple Silicon e gli stru
 
 ## Scrivere la scelta
 
-Apri `esempi/massimo.tale` e cerca il nome `massimo`. La riga in cui
-compare è la firma. I nomi `primo` e `secondo` fissano l’ordine dei dati.
+Apri `esempi/massimo.tale` e cerca la dichiarazione della funzione
+`massimo`. La prima riga ne specifica la firma. I nomi `primo` e `secondo` fissano l’ordine dei dati.
 Le tre righe successive specificano come riconoscere una risposta corretta.
 Il corpo tra graffe calcola la risposta.
 
-Nel file `Intero` indica un intero con segno su 64 bit. Quando passi
-alla [specifica](sviluppo.md#dalla-firma-al-file-eseguibile), troverai
-il nome `Intero64` per questo intervallo e `Intero` per gli interi matematici.
+Per eseguire questo esempio scrivi `Intero`. Il compilatore attuale usa
+interi con segno a 64 bit. Quando passi alle formule, consulta la
+[corrispondenza fra i tipi della specifica e quelli del compilatore](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
 
 ```tale
 pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero
@@ -68,9 +69,9 @@ la terza garanzia ammette un solo valore già da sola.
 printf '3 7\n7 3\n5 5\n' | ./talec esempi/massimo.tale
 ```
 
-Il primo comando stampa `Contratto verificato per massimo.`. Il secondo
-legge tre coppie, una per riga. Le prime due righe scambiano l’ordine degli
-ingressi. La terza mette alla prova la parità. Ottieni questi tre valori.
+Se la verifica riesce, il primo comando stampa `Contratto verificato per massimo.`
+Il secondo legge tre coppie, una per riga. Nelle prime due righe trovi gli
+stessi numeri in ordine inverso. Nella terza i due argomenti sono uguali. Ottieni questi tre valori.
 
 ```text
 7
@@ -94,25 +95,26 @@ sed 's/primo > secondo/primo < secondo/' esempi/massimo.tale > build/minore.tale
 ./talec build/minore.tale --verifica
 ```
 
-Con 3 e 7 la nuova funzione sceglie 3. La seconda garanzia richiede almeno 7. Il verificatore può mostrare un’altra coppia di interi diversi. Il comando termina con codice 1.
+Con 3 e 7 la nuova funzione sceglie 3. La seconda garanzia impone un
+risultato maggiore o uguale a 7. Il comando termina con codice 1. Anche
+se il verificatore mostra un’altra coppia, puoi controllare a mano quale
+garanzia è stata violata sostituendo i due numeri al posto dei parametri.
 
-Se cambi invece `>` in `>=`, la verifica riesce. Il solo caso in cui cambia il ramo è la parità e allora i due risultati coincidono. Questo confronto distingue la proprietà del risultato dal procedimento scelto per calcolarlo.
+Riparti dal sorgente originale e sostituisci `>` con `>=`. La verifica
+riesce. Il programma sceglie un ramo diverso soltanto quando i due
+argomenti sono uguali. In quel caso i due rami restituiscono lo stesso valore.
 
 ## Come leggere questa edizione
 
-Questa edizione descrive il linguaggio riconosciuto da `talec` al momento
-della redazione. Per ogni regola chiediti come scrivere il programma, che
-valore produce e quali proprietà deve dimostrare il compilatore. Per
-esempio, la parola `se` introduce una condizione, la condizione sceglie
-un ramo e il valore del ramo deve rispettare tutte le garanzie.
+Se vuoi cambiare la funzione, scegli anzitutto che cosa vuoi ottenere.
+Per ammettere altri risultati modifica il [contratto](contratti.md).
+Per provare una nuova espressione apri la [sessione](sessione.md).
+Se il compilatore si ferma su una parola, cercala nell’[indice](indice.md)
+e controlla la forma della frase nella [grammatica](grammatica.md).
 
-La [specifica](specifica.md) raccoglie i criteri di validità. La
-[grammatica](grammatica.md) elenca le forme ammesse. Se cerchi una parola,
-parti dall’[indice analitico](indice.md). I limiti numerici sulla grandezza
-dei sorgenti e le modalità di esecuzione nativa riguardano il compilatore
-di questa edizione.
-
-Per mettere alla prova un’altra ipotesi apri la [sessione](sessione.md). Per precisare quali risultati ammettere passa ai [contratti](contratti.md).
+Per capire quali regole puoi già provare e quali richiedono ipotesi ulteriori,
+consulta le [note all’edizione](edizione.md). La [specifica](specifica.md)
+riunisce i criteri di validità del programma.
 
 ## Percorsi di lettura
 
@@ -124,8 +126,4 @@ Per mettere alla prova un’altra ipotesi apri la [sessione](sessione.md). Per p
 | Capire la teoria dei tipi | [Laboratorio sugli interi](laboratorio.md), [giudizi](fondamenti.md) e [dipendenza](dipendenti.md) | Quando due termini di tipo intero possono avere limiti diversi? |
 | Leggere una dimostrazione di correttezza | [Assiomi](teoria.md), [passi di esecuzione](semantica.md) e [segnali fisici](elettronica.md) | Che cosa devi assumere per collegare il significato di una scelta al valore letto in uscita? |
 | Seguire la compilazione | [Lettore](lettore.md), [albero](costruzione.md) e [codice nativo](catena.md) | Quale controllo può ancora impedire la firma dopo la prova del contratto? |
-
-La [specifica 0.1.0](specifica.md) assegna a `Intero` tutti gli interi
-matematici e a `Intero64` quelli compresi fra $-2^{63}$ e $2^{63}-1$.
-Segui nell’ordine l’[algebra](algebra.md), le [chiamate pure](chiamate-pure.md),
-le [viste](chiamate-viste.md) e la [correttezza della traduzione](correttezza.md).
+| Seguire una chiamata dal contratto al codice tradotto | [Algebra](algebra.md), [chiamate pure](chiamate-pure.md), [chiamate con viste](chiamate-viste.md) e [correttezza](correttezza.md) | Che cosa può cambiare nella memoria del chiamante? |

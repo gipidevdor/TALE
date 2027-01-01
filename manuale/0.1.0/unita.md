@@ -2,14 +2,15 @@
 
 # Scelta delle unità su Apple Silicon
 
-Supponi di aver scritto una funzione che elabora una coppia di numeri.
-Per un solo ingresso segui le istruzioni nel [piano di macchina](obblighi.md).
-Se hai un file pieno di coppie indipendenti, confronta l’uscita del
-[lotto nativo](canali.md) con quella del [lotto interpretato](esecuzione.md).
+Quale tempo ti interessa? Per una coppia di numeri segui le istruzioni nel
+[piano di macchina](obblighi.md). Per un file di coppie indipendenti confronta
+prima le risposte del [lotto nativo](canali.md) con quelle del
+[lotto interpretato](esecuzione.md).
 
-Al primo invio misura anche quanto serve per preparare il calcolo.
-Tenendo aperto il processo puoi poi misurare quanto costa ogni altro invio
-della stessa dimensione.
+Misura separatamente il primo invio e gli invii successivi della stessa
+dimensione. Per decidere se tenere aperto il processo, confronta il tempo
+risparmiato a ogni riuso con il costo di preparazione. Controlla
+[quando parte e si ferma il cronometro](#come-leggere-i-tempi-del-lotto).
 
 **Criterio di scelta.** Su un dato Mac, per uno specifico carico, confronta
 le alternative che rispettano i limiti di memoria e di energia. Conserva una
@@ -17,10 +18,10 @@ versione scalare di riferimento. Ogni ottimizzazione deve dare gli stessi
 risultati e riconoscere gli stessi errori. Scegli la variante più veloce
 fra quelle che superano il confronto.
 
-Registra il modello del Mac, la versione di macOS, la quantità e la distribuzione
-dei dati, il costo di preparazione, il tempo totale e l’incertezza della misura.
-Per sostenere che la scelta è ottimale occorre dichiarare quali alternative
-hai considerato, in numero finito, e con quale funzione ne hai calcolato il costo.
+Annota il modello del Mac, la versione di macOS, la quantità e la distribuzione
+dei dati, il tempo di preparazione, la durata totale e l’incertezza della misura.
+Specifica anche l’insieme finito delle alternative e la funzione di costo.
+Se devi elaborare un solo lotto, per esempio, il tempo di avvio conta per intero.
 
 | Calcolo | Decisione da verificare |
 | --- | --- |
@@ -231,8 +232,8 @@ python3 -B -m unittest -v prove.test_neon
 
 ## Come leggere i tempi del lotto
 
-La prima esecuzione comprende la preparazione, la compilazione e il primo
-scambio. Per NEON il compilatore è Clang, per Metal e Core ML è Swift.
+Al primo invio il tempo comprende anche la compilazione e la preparazione
+del canale. Per NEON si usa Clang, per Metal e Core ML si usa Swift.
 Ogni risposta deve coincidere byte per byte con quella nativa.
 
 A regime il comando esegue cinque giri alternando l’ordine di partenza.
@@ -261,7 +262,7 @@ La coincidenza dei risultati riguarda le richieste osservate. Per dimostrarla
 su ogni ingresso ammesso occorrerebbe modellare anche le traduzioni e le
 librerie usate.
 
-Per stimare quando convenga cambiare unità misura sullo stesso Mac lotti di
+Per stimare quando convenga cambiare unità, misura sullo stesso Mac lotti di
 1, 1024, 1025, 65 536 e 65 539 coppie. Registra separatamente la durata totale
 del comando, che comprende anche l’avvio e le dimostrazioni. Per ripetere
 molte volte un unico calcolo conta soprattutto il tempo a regime. Per una

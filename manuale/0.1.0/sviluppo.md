@@ -350,12 +350,8 @@ WOFF2 provengono da Fontsource e conservano le rispettive licenze in
 
 ### Dalla firma al file eseguibile
 
-| Valori | Nella specifica | Nel file per il compilatore attuale |
-| --- | --- | --- |
-| Tutti gli interi matematici | `Intero` | Le formule di prova usano questi valori. Manca una firma eseguibile per interi di grandezza arbitraria. |
-| Interi con segno su 64 bit | `Intero64` | Scrivi `Intero` nei parametri e nel ritorno. Il verificatore controlla anche i risultati intermedi raggiunti nel calcolo. |
-
-Per esempio, nella specifica il successivo di $2^{63}-1$ esiste in
-`Intero`. Se salvi una funzione con parametro e risultato `Intero` e corpo
-`{ x + 1 }`, il `talec` attuale respinge il calcolo per quel dato.
-Per ripetere le prove copia i programmi contrassegnati per `talec`.
+Quando il testo presenta più firme, copia insieme la dichiarazione e il
+corpo della versione destinata a `talec`. Confronta i tipi che compaiono nel
+file con la [tabella della specifica](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Cambiare il nome di un tipo può restringere gli ingressi ammessi e alterare
+la proprietà che volevi mettere alla prova.

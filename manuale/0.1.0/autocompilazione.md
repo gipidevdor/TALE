@@ -11,12 +11,10 @@ emette direttamente le istruzioni AArch64 di un programma autonomo.
 Per costruirlo, il compilatore usa anche Z3 e gli strumenti di firma di
 macOS. Ogni modulo ammette una funzione pubblica e fino a quindici private.
 
-Il primo traguardo riguarda il compilatore. Una volta scritto in TALE,
-potrà ancora affidare a Z3 la ricerca delle prove. Il [secondo traguardo](risolutore.md)
-è scrivere in TALE anche il risolutore. Prima di affidare la verifica
-a questa nuova versione, un nucleo indipendente dovrà ricontrollarne
-le prove. In questo modo il risolutore potrà contribuire alla verifica
-del proprio codice senza essere l’unico giudice della sua correttezza.
+Il compilatore scritto in TALE potrà ancora affidare a Z3 la ricerca delle
+prove. Per raggiungere il [secondo traguardo](risolutore.md#prova-di-indipendenza-su-macos)
+occorrerà riscrivere il risolutore in TALE. Potrà contribuire alla verifica
+del proprio codice se un nucleo indipendente ne ricontrollerà le prove.
 
 Per seguire una compilazione sul Mac, comincia dall’ultima cifra di un
 intero. Segui il [lettore](lettore.md) fino alla [costruzione dell’albero](costruzione.md)

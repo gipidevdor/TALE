@@ -2,18 +2,19 @@
 
 # Fondamenti della teoria dei tipi
 
-Che cosa cambia fra una somma in `Intero` e una in `Intero64`?
-Nell’[algebra di TALE](algebra.md) il primo tipo ha supporto $\mathbb Z$.
-Il secondo raccoglie gli interi $x$ tali che $-2^{63}\le x<2^{63}$.
-La somma di due interi è sempre un intero. Se scegli `Intero64` per
-l’operazione, devi anche provare che il risultato vi appartenga.
-Per $x=2^{63}-1$ la somma matematica $x+1$ vale $2^{63}$. Questo valore
-appartiene a `Intero` e supera il massimo di `Intero64`.
+Quale informazione ti dà il tipo di una somma? Riprendi il
+[calcolo del successivo](algebra.md#tre-firme-per-il-successivo).
+Per `Intero64` sappiamo quali valori possono avere gli operandi. Per
+escludere un errore dobbiamo anche controllare il risultato. Costruiamo
+l’albero che assegna un tipo al calcolo e poi cerchiamo nella firma i
+vincoli che ne garantiscono la sicurezza.
 
 ## Leggere un giudizio
 
 Considera una funzione che somma un’unità soltanto ai valori positivi.
-La firma esclude il massimo di `Intero64` e promette un intero positivo.
+Nell’esempio scegliamo la base `Intero64`. La firma ne esclude il massimo
+e promette un intero positivo. Per leggere la grafia degli esempi eseguibili
+vedi la [specifica](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
 
 ```tale
 pubblica funzione aumenta(x: Intero da 0 a 9223372036854775806)
@@ -26,7 +27,8 @@ pubblica funzione aumenta(x: Intero da 0 a 9223372036854775806)
 
 Per 0, 1 e 9223372036854775806 ottieni 1, 2 e 9223372036854775807.
 Alza il massimo di ingresso a 9223372036854775807. Per questo nuovo
-ingresso il ramo positivo calcola un valore fuori dal tipo di ritorno.
+ingresso la somma ha ancora tipo intero. Il compilatore rifiuta il programma
+perché il risultato matematico supera il massimo rappresentabile.
 
 Un **giudizio** è un’affermazione fatta secondo le regole di una teoria.
 Pensa alla differenza fra dichiarare `x: Intero64` e osservare che, in

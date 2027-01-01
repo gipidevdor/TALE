@@ -9,53 +9,47 @@ nel contratto.
 
 ## Intero e Logico
 
-Nell’[algebra di TALE](algebra.md) della specifica 0.1.0, `Intero` è il tipo
-puro astratto degli interi matematici $\mathbb Z$. Puoi sempre aggiungere
-uno a un intero. `Intero64` è il sottoinsieme degli interi da
+Nell’[algebra di TALE](algebra.md), `Intero` comprende tutti gli interi
+matematici $\mathbb Z$. Il sottoinsieme `Intero64` va da
 −9 223 372 036 854 775 808 a 9 223 372 036 854 775 807 inclusi.
-Ogni suo valore ha una rappresentazione in una parola a 64 bit con segno.
+Ogni suo valore occupa una parola a 64 bit con segno.
 
-Nelle garanzie, nelle misure e nelle prove, un valore di `Intero64` si usa in `Intero`
-per inclusione. Per assegnare un valore di `Intero` a `Intero64` occorre
-dimostrare che appartiene all’intervallo. Nel corpo, ogni operazione
-aritmetica su `Intero64` deve produrre un valore rappresentabile lungo
-ogni percorso eseguito. In `(x + 1) - 1` con `x` al massimo di `Intero64`
-la prima somma esce dall’intervallo, anche se la formula matematica vale `x`.
+Per passare da `Intero64` a `Intero` basta l’inclusione. Nel verso opposto
+devi provare che il valore rientra nell’intervallo. Quando leggi una firma
+in un esempio eseguibile, tieni presente che `talec` usa la grafia `Intero`
+per il [tipo a 64 bit](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
 
-Anche nei requisiti eseguibili ogni operazione su `Intero64` deve essere
-sicura per tutti gli ingressi che la raggiungono. Vedi il
-[caso al limite](espressioni.md#percorsi-e-limiti-degli-interi).
+Nel corpo e nei requisiti eseguibili anche i risultati intermedi devono
+rientrare nei limiti su ogni percorso che li calcola. Nelle garanzie,
+nelle misure e nei passi di prova puoi ragionare sugli interi matematici.
+Segui lo stesso calcolo nei diversi [percorsi](espressioni.md#percorsi-e-limiti-degli-interi).
 
 `Logico` ha due valori, `vero` e `falso`. Un confronto come `dato > 0`
 produce un logico. Una condizione richiede proprio questo tipo. Per testare
 un intero diverso da zero scrivi `dato != 0`. Per ottenere un intero da un
 logico scegli esplicitamente i due risultati con `se acceso { 1 } altrimenti { 0 }`.
 
-Nella firma pubblica di un calcolo singolo usa interi o tipi composti
-concreti. Per esporre un logico racchiudilo in un campo o nel dato di una
-[variante](varianti.md). Una funzione privata può restituire direttamente
-un `Logico`. Per riceverlo come parametro usa una [firma tipata](grammatica.md)
-in un modulo con tipi composti o generici. Nelle firme scalari ordinarie
-ogni parametro ha base `Intero` o `Intero64`.
+Per esporre un logico nella firma pubblica racchiudilo in un campo o nel
+dato di una [variante](varianti.md). Una funzione privata può restituire
+direttamente un `Logico`. Per riceverlo come parametro segui le
+[regole delle firme tipate](grammatica.md#firme-e-contratti).
 
 ## Delimitare un intero nella firma
 
 Per una base intera `T`, la firma `T da minimo a massimo` seleziona i valori di
 `T` compresi fra gli estremi inclusi. La base delle operazioni resta `T`.
-Un estremo può essere un numero intero con segno facoltativo, una costante intera del
-modulo oppure un parametro intero che lo precede nella firma. Sul risultato
-puoi riferirti a tutti i parametri interi. Per esempio, con
-`lunghezza: Intero da 1 a 1024` puoi poi scrivere
-`posizione: Intero da 1 a lunghezza`, come in [indice](funzioni.md).
+Per esempio, `lunghezza: Intero da 1 a 1024` rende disponibile `lunghezza`
+nell’intervallo `posizione: Intero da 1 a lunghezza`. Nella funzione
+[indice](funzioni.md) puoi quindi provare che `posizione - 1` resta fra zero
+e il numero di elementi meno uno.
 
 Per un solo valore usa due estremi uguali, per esempio `Intero da -3 a -3`.
 Se due estremi costanti sono invertiti, il lettore segnala un intervallo
 vuoto. Il segno si applica al numero. Per un estremo calcolato come
 `lunghezza - 1` esprimi invece il confronto in una [clausola](contratti.md).
 
-Gli intervalli si scrivono nei parametri interi e sul risultato intero
-delle funzioni scalari ordinarie. Le firme con viste, i generici, i tipi
-composti e le sequenze conservano la propria sintassi.
+Per sapere quali firme accettano questi estremi, segui la produzione
+[intervallo](grammatica.md#intervalli-dipendenti).
 
 ## Dichiarare e costruire una struttura
 
@@ -312,12 +306,11 @@ pubblica funzione posizioni(n: Intero da 0 a p, p: Intero da 0 a n)
 }
 ```
 
-Davanti a un numero puoi scrivere un segno facoltativo.
-Per una costante negativa dichiara `costante minimo: Intero = -3` e usa
-`da minimo a 0`. Il prefisso `-minimo` e il calcolo `n - 1` non rientrano
-nella sintassi degli estremi. Per limitare una posizione a quelle
-effettivamente leggibili aggiungi `richiede { p < n }`. Ora n uguale a
-zero non ammette posizioni, ma (1, 0) resta nel dominio.
+Come passi dai confini alle posizioni leggibili? Aggiungi `richiede { p < n }`.
+Con `n = 0` manca una posizione ammessa, mentre la coppia (1, 0) resta nel
+dominio. Per usare un estremo negativo, dichiara `costante minimo: Intero = -3`
+e scrivi `da minimo a 0`. Il [segno dell’estremo](grammatica.md#intervalli-dipendenti)
+può precedere un numero, per esempio `-3`. Il lettore rifiuta `-minimo`.
 
 Gli [intervalli dipendenti](dipendenti.md) interpretano questo esempio
 come una famiglia di insiemi, uno per lunghezza. I nomi matematici per

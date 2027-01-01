@@ -55,7 +55,8 @@ stessi quattro sorgenti e le stesse due varianti di ciascuno, in due copie
 isolate su Apple M4 con macOS 27.3.1, Python 3.9.6 e Z3 5.5.0. Le modifiche
 concorrenti estranee alla lettura sono comuni alle due copie. Dopo il
 riscaldamento abbiamo alternato l’ordine di 20 coppie. Le colonne indicano
-**mediana / p95 in millisecondi**. Il p95 è il secondo tempo più alto.
+**mediana / p95 in millisecondi**. Per calcolare il [p95](misure-lettore.md)
+su venti tempi ordinati dal più breve al più lungo prendi il diciannovesimo.
 
 | Carico | Celle per byte | Intervalli | Mediana | p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -138,8 +139,7 @@ lettore precedente faceva tutto il lavoro in Python. Oggi la variante più
 lunga invia 26 317 byte e ne riceve 421 008.
 
 Il costo della tabella si avverte anche nei programmi piccoli. Misurando
-fino alla firma, il p95 resta sopra il traguardo dei 100 ms. Per ricavarlo
-da venti campioni prendi il secondo tempo più alto.
+fino alla firma, il p95 resta sopra il traguardo dei 100 ms.
 
 La CPU scalare usa un indice e si ferma sul primo separatore. L’uscita per
 ogni prefisso influenza la base seguente. Il contratto distingue il primo
@@ -195,8 +195,7 @@ del separatore si paga su ogni cifra della costante isolata. Con sole due
 costanti il caricamento aggiunge circa 11 µs alla mediana della lettura e
 il p95 fino alla firma cresce del 12,16%. Con 256 costanti lunghe quel p95
 scende del 15,28% e resta sopra il traguardo di 100 ms. Le variazioni
-comprendono anche il cambio di attesa sul canale. Su 20 coppie il p95
-corrisponde al secondo tempo più alto.
+comprendono anche il cambio di attesa sul canale. Ogni serie comprende 20 coppie.
 
 ## Quanto costa il ciclo scritto in TALE?
 

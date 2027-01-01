@@ -20,10 +20,10 @@ Ai lati della losanga, due filetti richiamano il tricolore.
 
 ## File del marchio
 
-Scegli il formato in base alla destinazione. Per una pagina che si adatta
+Per una pagina che si adatta
 alla larghezza dello schermo usa il file SVG. Il disegno conserva i contorni
-anche quando lo ingrandisci. Per un servizio che richiede un’immagine di
-dimensioni prestabilite scegli il PNG e controlla le misure nella tabella.
+anche quando lo ingrandisci. Se il servizio richiede un’immagine di dimensioni fisse, scegli il PNG
+e controlla le misure nella tabella.
 La prima misura indica la larghezza in pixel, la seconda l’altezza.
 
 Prima di riusare il nome o il simbolo, consulta la sezione 6 della
@@ -65,11 +65,10 @@ percorso dei tuoi sorgenti.
 [![Scritto in TALE](docs/badge.svg)](esempi/)
 ```
 
-Il badge nel README di TALE apre il nucleo di avvio. Il disegno del badge è contenuto interamente nel file SVG.
-Dopo averlo scaricato puoi visualizzarlo anche senza connessione.
-Il collegamento si trova nel testo Markdown che avvolge l’immagine.
-Per farlo puntare a un singolo esempio, sostituisci `esempi/` con il
-percorso del relativo file `.tale`.
+Nel README di TALE un clic sul badge apre il sorgente del nucleo di avvio.
+Il file SVG contiene l’intero disegno, che puoi visualizzare anche senza connessione.
+Le ultime parentesi tonde racchiudono la destinazione del collegamento.
+Puoi indicarvi anche il percorso di un singolo file `.tale`.
 
 ## Frontespizio e anteprima
 
@@ -96,7 +95,7 @@ rsvg-convert docs/identita/github.svg -o docs/identita/github.png
 
 ## Composizione
 
-Per i titoli scegli il carattere Bodoni Moda nel peso Regular. Per stabilire quanto spazio lasciare
+Per i titoli usa la versione Regular di Bodoni Moda. Per stabilire quanto spazio lasciare
 intorno al marchio, misura la T dopo aver scelto le dimensioni definitive.
 Se, per esempio, la T è alta 80 pixel, lascia almeno 40 pixel liberi su
 ciascun lato. Mantieni il verde a sinistra e il rosso a destra sia nella

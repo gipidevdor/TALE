@@ -123,13 +123,11 @@ blocco      = "{" { legame } espressione "}"
 legame      = "sia" nome "=" espressione fine_riga
 ```
 
-Nella specifica 0.1.0 la produzione `tipo_intero` distingue il tipo puro
-`Intero`, che comprende tutti gli elementi di $\mathbb Z$, dal sottoinsieme
-`Intero64` degli interi rappresentabili con segno su 64 bit.
-L’[algebra di TALE](algebra.md) stabilisce quando un valore del primo
-tipo può essere usato nel secondo. Il nome predefinito `Intero64` ha
-precedenza su `nome` in posizione di tipo. Una dichiarazione di tipo con
-quel nome è esclusa per mantenere univoca la lettura delle firme.
+In posizione di tipo, `tipo_intero` ha precedenza su `nome`. La specifica
+riserva perciò `Intero64` al tipo predefinito ed esclude una dichiarazione
+di tipo con quel nome. L’[algebra](algebra.md) descrive il passaggio da una
+base all’altra. Prima di copiare la firma in un programma verifica la
+[corrispondenza con la grafia di `talec`](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
 
 Scegli `funzione_scalare` per le firme ordinarie su interi. Per i moduli
 con tipi composti e le funzioni generiche usa `funzione_tipata`.
@@ -177,16 +175,15 @@ Per ciascun ingresso `x` di tipo `Intero da basso a alto` il compilatore aggiung
 `richiede { x >= basso e x <= alto }`. Controlla questi requisiti nell’ordine
 della firma prima di valutare i requisiti espliciti.
 
-Nella specifica gli estremi si interpretano in $\mathbb Z$. L’intervallo seleziona i valori
-del tipo dichiarato compresi fra i due estremi. Per esempio,
-`Intero da 0 a 9223372036854775808` include l’estremo superiore.
-Con `Intero64` e gli stessi estremi il massimo ammesso è 9223372036854775807,
-perché si interseca l’intervallo con il supporto di `Intero64`.
+Per stabilire quali valori ammette una firma, interseca l’intervallo con
+la base. Nella specifica, `Intero da 0 a 9223372036854775808` comprende
+$2^{63}$. Con `Intero64` come base il massimo scende a $2^{63}-1$.
 
-Il lettore respinge il letterale 9223372036854775808 già nella firma.
-Il massimo che puoi scrivere come estremo è 9223372036854775807.
-Puoi usare anche una costante del file o un parametro intero precedente. Per l’uscita sono
-visibili tutti i parametri interi. Il segno esplicito precede solo le cifre.
+Quando scrivi il sorgente per `talec` devi poter esprimere anche gli estremi.
+Il lettore respinge 9223372036854775808 già nella firma. Il massimo che
+puoi scrivere è 9223372036854775807. Puoi usare una costante del file o un
+parametro intero precedente. Per l’uscita sono visibili tutti i parametri
+interi. Il segno esplicito precede solo le cifre.
 Sono validi `da -1 a +2` e `da 0 a capienza`. Il lettore rifiuta
 `da 0 a -capienza`, `da 0 a lunghezza - 1` e due estremi numerici invertiti,
 anche se provengono da costanti. Quando gli estremi dipendono dai dati,
@@ -261,7 +258,7 @@ Dopo il nome di una variante introduce invece un’alternativa.
 
 Le parentesi di raggruppamento conservano il valore semplice di un argomento
 di predicato. Per esempio, se `positivo` ha un parametro, `positivo((x))`
-è ammesso. Un legame locale si espande prima di questo controllo. Con
+è ammesso. Per i nomi locali vale la [regola di espansione](contratti.md#dare-un-nome-a-una-condizione). Con
 `sia prossimo = x + 1` la forma `positivo(prossimo)` contiene ancora una
 somma. Per questa condizione scrivi direttamente `prossimo > 0`.
 
@@ -355,12 +352,10 @@ argomento_locale = espressione | fonte_vista
 fonte_vista      = nome | chiamata_con_vista
 ```
 
-Le [firme con viste](viste.md) sono private e hanno almeno un parametro
-`Vista` o `Vista modificabile`. Ogni clausola contiene una sola condizione
-pura. Nelle garanzie su una vista restituita puoi leggere `risultato[0]`
-se il primo byte è disponibile. Una firma con viste può omettere tutte le
-clausole. Il compilatore controlla il corpo per ciascun uso e respinge
-le chiamate cicliche.
+Una firma con viste è privata e ha almeno un parametro `Vista` o
+`Vista modificabile`. Le clausole sono facoltative. Il capitolo sulle
+[viste](viste.md) precisa quali letture sono ammesse in ciascuna condizione
+e come si controllano le chiamate.
 
 Puoi calcolare un argomento intero anche con una [chiamata con
 viste](viste.md#seguire-la-durata-attraverso-una-chiamata). In questo profilo

@@ -7,9 +7,10 @@ Parti dal caso in cui la sottrazione darebbe la risposta sbagliata.
 La funzione seguente calcola il precedente dei numeri positivi e lascia
 fermo lo zero.
 
-Il [tipo puro](algebra.md) `Intero` comprende tutti gli interi matematici.
-Il requisito limita gli ingressi ai naturali. Anche per $2^{63}$ il precedente
-è definito e vale $2^{63}-1$.
+Nell’[algebra](algebra.md) il precedente esiste anche per $2^{63}$ e vale
+$2^{63}-1$. Per eseguire il programma con `talec` scegli un valore fra 0 e
+$2^{63}-1$. La [tabella delle rappresentazioni](specifica.md#valori-e-rappresentazioni-nella-0-1-0)
+spiega il significato di `Intero` nella specifica e nei programmi eseguibili.
 
 ```tale
 pubblica funzione precedente(numero: Intero) restituisce Intero
@@ -49,10 +50,9 @@ vero
 
 Prova `precedente(-1)`, poi ripeti `precedente(numero)`. Il programma
 respinge il numero negativo e conserva il legame. La seconda chiamata dà 1.
-Per valutare una frase con due letture possibili, prova un dato che le
-distingue. Con `numero` uguale a 2, `2 * numero + 1` vale 5 e
-`2 * (numero + 1)` vale 6. Le [precedenze](espressioni.md) fissano il
-raggruppamento e la [grammatica](grammatica.md) elenca le forme ammesse.
+Nella sessione prova anche `2 * numero + 1` e `2 * (numero + 1)`. Ottieni 5 e 6.
+Le [precedenze](espressioni.md) spiegano il raggruppamento. La [grammatica](grammatica.md)
+indica in quali punti puoi scrivere un’espressione.
 
 ## Usare una soglia
 
@@ -230,10 +230,10 @@ funzione ritorno(m: Intero) restituisce Intero
 
 Per 2 il calcolo visita `andata(2)`, `ritorno(1)`, `andata(0)`. Risalendo
 trovi 0, −1 e 2. A 1 000 001 l’ingresso pubblico respinge il dato anche
-se il dominio di `andata` lo ammetterebbe. La misura deve scendere su
-entrambi i versi della [ricorsione reciproca](ricorsione.md).
-Cambia `ritorno(n - 1)` in `ritorno(n)`. Già per 1 il nuovo richiamo
-ha misura identica a quella del padre.
+se `andata` lo ammetterebbe. Per leggere le misure e i risultati in ordine
+segui la [tabella della ricorsione reciproca](ricorsione.md#ricorsione-reciproca-e-ingresso-pubblico).
+Sostituisci `ritorno(n - 1)` con `ritorno(n)`. Per 1 il nuovo richiamo ha
+la stessa misura della chiamata che lo ha generato.
 
 Per scegliere la regola da approfondire parti dal dato che cambia.
 Con una posizione che dipende dall’ingresso consulta le [viste](viste.md).

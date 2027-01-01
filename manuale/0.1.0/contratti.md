@@ -19,16 +19,16 @@ pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero
 }
 ```
 
-Per 3 e 7 le prime due garanzie ammettono anche 100. La terza obbliga a
-scegliere uno dei dati e resta soltanto 7. A parità di dati lo stesso
-valore soddisfa entrambe le alternative.
+Per capire che cosa esclude ciascuna garanzia, togli una clausola alla volta.
+Senza la prima puoi restituire sempre `secondo`. Senza la seconda puoi
+restituire sempre `primo`. Senza la terza basta un qualunque limite superiore
+dei due dati. Prova il [caso di una sola coppia alterata](sintassi.md#perché-servono-tre-garanzie).
 
-Salva l’esempio in `massimo.tale` e lancia `./talec massimo.tale --verifica`.
-Per provocare un errore, modifica nel solo corpo `>` in `<`. Il programma
-sceglie il minore. Ogni coppia di interi diversi viola almeno una delle
-prime due garanzie. La diagnosi indica una clausola e una coppia concreta.
-Con due numeri uguali la modifica passerebbe inosservata in una prova
-su quel singolo ingresso.
+Salva l’esempio in `massimo.tale` ed esegui `./talec massimo.tale --verifica`.
+Poi cambia `>` in `<` nel corpo. Con due ingressi uguali i rami danno
+lo stesso valore. Con due ingressi diversi la scelta viola una delle prime
+due clausole. Puoi [ricontrollare la coppia](verifica.md#controllare-anche-il-dato-che-smentisce-il-programma)
+con il nucleo.
 
 ## Ordinare le clausole
 
@@ -75,11 +75,10 @@ Se la firma lascia liberi i parametri e ometti le clausole `richiede`,
 il requisito implicito è `0 == 0`. Ogni ingresso rappresentabile del tipo
 dichiarato è allora ammesso.
 
-I requisiti devono poter decidere in sicurezza se accettare qualunque
-ingresso, compreso quello che verrà escluso. Per proteggere `n + 1`
-scrivi prima `richiede { n < 9223372036854775807 }` e poi l’eventuale
-requisito che calcola la somma. Il secondo requisito viene valutato
-soltanto se il primo è vero.
+Una funzione deve poter rifiutare un ingresso in sicurezza. Se un requisito
+protegge il calcolo del successivo, scrivilo prima del requisito che esegue
+la somma. Segui [il controllo all’ingresso](#proteggere-il-controllo-all-ingresso)
+per vedere come cambia la prova quando inverti le due righe.
 
 ### Che cosa limita il dominio?
 
@@ -90,8 +89,8 @@ l’intero matematico `Intero`. Con `Intero64` ottieni invece i valori da
 $0$ a $2^{63}-1$. Per restituire il successivo nello stesso tipo devi
 escludere l’ultimo ingresso.
 
-Prova a togliere
-il requisito `n <= 9` da `successivo`. Sul massimo rappresentabile la
+Togli `n <= 9` da `successivo` e considera il massimo ammesso da
+[`talec`](specifica.md#valori-e-rappresentazioni-nella-0-1-0). Su quel dato la
 formula $n+1$ vale $2^{63}$ negli interi matematici. L’addizione nel
 corpo esce dall’intervallo prima che tu possa restituire quel valore.
 Se limiti `n` a 9223372036854775806, la somma è sicura ma la garanzia
@@ -181,25 +180,19 @@ restituisce `Logico` ha invece un proprio contratto e si chiama nel corpo.
 
 ## Seguire la verifica
 
-1. Il verificatore controlla la sicurezza dei requisiti e cerca un ingresso
-   che li soddisfi tutti.
-2. Sugli ingressi ammessi controlla ogni operazione eseguita nel corpo,
-   inclusi gli intermedi. Tiene conto del ramo scelto e degli operandi
-   saltati dalle [operazioni logiche](espressioni.md). A ogni chiamata
-   verifica gli argomenti e il dominio della funzione chiamata.
-3. Prova i passi `dimostra` nell’ordine scritto. Ciascun passo provato
-   diventa disponibile per quelli successivi e per le garanzie.
-4. Per ogni garanzia, inclusi i limiti del risultato nella firma, cerca un
-   ingresso ammesso che la renda falsa. La prova riesce quando ha escluso
-   ogni violazione.
+Riprendi la seconda versione di `successivo` in cui la firma delimita i dati.
+Scegli un ingresso ammesso, per esempio 9. Il corpo restituisce 10. Per quel
+dato puoi sostituire `risultato` con 10 nel passo `dimostra` e nelle garanzie.
+Poi segui la [verifica passo per passo](verifica.md#seguire-una-funzione-passo-per-passo)
+per passare dal singolo dato all’intero dominio.
 
-Nelle garanzie e nei passi di prova le operazioni lavorano sugli interi
-matematici. Per esempio, una garanzia può confrontare i quadrati di due
-numeri anche se il prodotto supera i 64 bit. Nei requisiti e nel corpo ogni
-intermedio di base `Intero64` deve rientrare nel suo intervallo.
-In `successivo` prova a sostituire
-il passo con `dimostra { risultato > n + 1 }`. Il passo falso blocca
-la verifica anche se le due garanzie sono vere.
+Sostituisci il passo con `dimostra { risultato > n + 1 }`. Per 9 otterresti
+`10 > 10`. Il lemma falso impedisce di proseguire anche se le due garanzie
+sono vere. Solo un passo già provato si aggiunge alle ipotesi disponibili.
+
+Per seguire gli altri controlli, osserva quali [operazioni logiche](espressioni.md)
+saltano un operando e quali [obblighi di chiamata](verifica.md#usare-il-contratto-di-un-altra-funzione)
+nascono lungo il percorso scelto.
 
 ## Capire un rifiuto
 
@@ -211,13 +204,13 @@ la verifica anche se le due garanzie sono vere.
 | Prova inconclusa | L’obbligo resta aperto. Isola la formula e cerca un passo intermedio dimostrabile. |
 | Errore dello strumento | Controlla il comando e la disponibilità del risolutore con `z3 -version`. |
 
-Se il controesempio riguarda una chiamata, controlla il contratto della
-privata. Chi chiama può usare solo le garanzie pubblicate dalla funzione,
-anche se il corpo realizza una proprietà più forte. Ogni esito rimasto
-aperto impedisce la firma. Una verifica riuscita copre tutte le promesse
-scritte. Per controllarne la precisione, altera una soglia nel calcolo
-lasciando fisse le clausole e cerca il primo ingresso su cui la risposta
-dovrebbe cambiare.
+Nel caso di una chiamata, confronta anzitutto il [contratto con il corpo](#distinguere-il-contratto-dal-corpo)
+della funzione privata. Se la risposta resta inconclusa, segui la procedura
+per [leggere la diagnosi](verifica.md#leggere-la-risposta). Un obbligo ancora
+aperto impedisce la firma.
+
+Se la prova riesce, sposta una soglia nel calcolo lasciando fisse le clausole.
+Qual è il primo ingresso su cui la risposta dovrebbe cambiare?
 
 ## Proteggere il controllo all’ingresso
 

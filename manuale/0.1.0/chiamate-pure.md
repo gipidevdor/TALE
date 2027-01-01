@@ -34,15 +34,11 @@ associare al corpo una funzione matematica sul dominio dichiarato.
 
 ## Valori e contratti
 
-Adottiamo l’[algebra di TALE](algebra.md). Il tipo astratto `Intero` ha
-supporto $\mathbb Z$. Il tipo `Intero64` ha come supporto il sottoinsieme
-$I_{64}=\{z\in\mathbb Z\mid -2^{63}\le z<2^{63}\}$.
-Lo stesso teorema vale per entrambi i domini, a patto di precisare su quali
-operandi è definita ogni operazione. Per esempio, la somma astratta è totale
-su $\mathbb Z$. Per la somma a 64 bit occorre dimostrare
-$x+y\in I_{64}$ prima di usare quel valore. Anche la misura di una
-[chiamata ricorsiva](ricorsione.md#scegliere-una-misura) si calcola in
-$\mathbb Z$, perfino quando gli argomenti appartengono a $I_{64}$.
+La prova usa le [operazioni della base dichiarata](algebra.md#operazioni-e-contesto).
+Per una somma in `Intero` basta la chiusura di $\mathbb Z$. Per una somma in
+`Intero64` occorre anche $x+y\in I_{64}$. La misura di una
+[chiamata ricorsiva](ricorsione.md#scegliere-una-misura) si calcola sempre in
+$\mathbb Z$, anche quando gli argomenti appartengono a $I_{64}$.
 
 Fissiamo un insieme finito di funzioni con firme distinte per nome. La
 funzione $f$ ha corpo $e_f$, prodotto dei tipi dei parametri $A_f$ e tipo
@@ -75,26 +71,36 @@ applichi la funzione $\delta$ associata all’operatore. Questa funzione è
 deterministica e parziale. Per gli operandi compresi nel suo dominio fornisce
 un solo valore. Al di fuori del dominio segnala un errore.
 
-Quando incontri un legame locale, valuta l’espressione a destra del segno
-`=` e associa il valore ottenuto al nome dichiarato. Da quel punto puoi
-usare il nome nel resto del blocco. Per una scelta valuta prima la guardia,
-poi il solo ramo selezionato. Anche i connettivi logici che possono evitare
-di leggere il secondo operando si descrivono mediante scelte equivalenti.
+Per una scelta valuta la guardia, poi il solo ramo selezionato. I connettivi
+logici che possono evitare la lettura del secondo operando si descrivono
+mediante scelte equivalenti.
 
-Per una chiamata valuta gli argomenti da sinistra a destra. Prepara poi un
-ambiente che contenga soltanto i parametri della funzione chiamata, ciascuno
-associato al valore dell’argomento corrispondente.
+Occorre distinguere i [nomi locali del sorgente](specifica.md#regole-di-tipizzazione)
+dai legami usati nella dimostrazione. Nel sorgente `sia` introduce
+un’abbreviazione. Prima di applicare le regole del modello, espandila nel
+punto in cui compare ciascun uso, rispettando la visibilità dei nomi.
+Una somma usata soltanto nel ramo vero resta così protetta dalla guardia.
+
+Per dimostrare la correttezza di un calcolo che richiede davvero un valore
+prima di proseguire, usiamo nel modello un **legame stretto**. Per legare $x$
+a $e_1$ nel calcolo di $e_2$, valuta prima $e_1$, associa il valore ottenuto
+a $x$ e valuta $e_2$ nell’ambiente esteso. La dichiarazione `sia prossimo = x + 1`
+seguita da una scelta che usa `prossimo` in un solo ramo mostra il rischio
+di anticipare il calcolo. Con $x$ al massimo di `Intero64`, la valutazione
+immediata produrrebbe un errore anche scegliendo il ramo che ignora il nome.
+
+La regola seguente avvia il corpo di $g$ quando gli argomenti sono pronti.
 
 $$
 \frac{\rho\vdash L\Downarrow b\qquad \rho_g^b\vdash e_g\Downarrow w}
      {\rho\vdash g(L)\Downarrow w}
 $$
 
-Leggi la regola da sinistra a destra, sopra la barra. Per prima cosa
-valuti gli argomenti nell’ambiente del chiamante. Il risultato è la tupla $b$.
-Poi assegni i suoi valori ai parametri di $g$, nello stesso ordine, e valuti
-il corpo di $g$ nel nuovo ambiente. Soltanto quando hai ottenuto il valore
-$w$ puoi scrivere la conclusione sotto la barra.
+Leggi sopra la barra da sinistra a destra. Nel contesto del chiamante
+valuti gli argomenti in ordine e ottieni la tupla $b$. L’ambiente $\rho_g^b$
+contiene soltanto i parametri di $g$ con i valori corrispondenti. Se anche il
+corpo restituisce un valore $w$, la conclusione sotto la barra assegna proprio
+$w$ all’intera chiamata.
 
 Se la valutazione di un argomento fallisce, l’errore si propaga e la funzione
 non viene avviata. Se la chiamata continua all’infinito, manca una derivazione

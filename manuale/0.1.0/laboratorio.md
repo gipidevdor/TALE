@@ -2,21 +2,19 @@
 
 # Una scelta al limite degli interi
 
-Immagina un contatore che mostri tutti gli interi da zero al massimo
-rappresentabile. Quando raggiunge l’ultimo numero, che cosa deve mostrare
-al passo successivo? Per questo esercizio scegliamo di ripartire da zero.
-Otteniamo così un **contatore circolare**. In ogni altro caso basta aggiungere
-un’unità al numero corrente.
+Un **contatore circolare** mostra 0, 1, 2 e così via fino al massimo di
+`Intero64`. Al passo successivo riparte da zero. Come puoi dimostrare che
+l’addizione rimane sicura anche quando la firma ammette il massimo?
 
-Seguiremo la stessa espressione dalla firma fino all’esecuzione.
-Alla fine cambieremo a turno una parola, un operatore e un numero per vedere
-quale regola viene violata in ciascun caso.
+Seguiamo il calcolo dalla firma all’esecuzione. Alla fine cambieremo a turno
+una parola, un operatore e un numero per riconoscere tre errori diversi.
 
 ## Scrivere il contratto
 
-Salva la funzione in `contatore.tale`. Gli intervalli del parametro e del
-risultato comprendono entrambi gli estremi. Per evitare di ripetere nelle
-formule il numero 9 223 372 036 854 775 807, lo indichiamo con $M=2^{63}-1$.
+Salva la funzione in `contatore.tale`. Per il parametro e il risultato
+scegliamo la [base a 64 bit](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Gli intervalli comprendono entrambi gli estremi. Nelle formule indichiamo
+il massimo con $M=2^{63}-1$.
 
 Leggi le due clausole `garantisce` come altrettanti casi. La prima riguarda
 un solo ingresso, quello in cui il contatore ha raggiunto il massimo. La
@@ -53,10 +51,10 @@ printf '0\n9223372036854775806\n9223372036854775807\n' | ./talec contatore.tale
 | 9223372036854775807 | vera | `0` | 0 |
 
 Confronta le ultime due righe. Quando l’ingresso passa da $M-1$ a $M$,
-il risultato passa da $M$ a zero. Il programma può effettuare questo passaggio perché
-controlla il limite **prima** di sommare. Calcolare prima la somma e correggerla
-poi richiederebbe di rappresentare, anche solo per un istante, il numero
-$2^{63}$ come intero con segno a 64 bit.
+il risultato passa da $M$ a zero. La scelta precede la somma. Invertendo
+l’ordine, per correggere il valore a posteriori dovresti prima rappresentare
+$2^{63}$ come intero con segno a 64 bit. La prova della sicurezza dovrà
+quindi tener conto del ramo che raggiungi.
 
 ## Leggere una formula
 

@@ -43,10 +43,9 @@ di cercare un ingresso che violi una garanzia.
 
 ## Perché servono tre garanzie
 
-Le prime due disuguaglianze fissano un limite inferiore. Per 3 e 7
-ammettono anche 100. La terza condizione impone che la risposta sia
-uno dei due argomenti. Sostituisci tutto il corpo, conservando il contratto,
-con questo frammento.
+Prova a ingannare una sola clausola. Un numero maggiore di entrambi gli
+ingressi rispetta le prime due disuguaglianze e viola la terza garanzia.
+Sostituisci tutto il corpo con il frammento seguente.
 
 ```tale frammento
 {
@@ -64,15 +63,18 @@ proseguire.
 
 ## Una chiamata con contratto
 
-Considera `quadrato` con parametro e risultato di base `Intero64` e segui la chiamata `quadrato(misura)`. Da 0 a 100
-tutte le misure sono lati ammessi. Il quadrato accetta ingressi fino a
-3 037 000 499. Il quadrato di questo estremo vale 9 223 372 030 926 249 001.
-Il quadrato del numero successivo vale 9 223 372 037 000 250 000 e supera
-il massimo di [Intero](lessico.md). Il limite della privata protegge quindi
-il prodotto anche se in seguito aggiungi al modulo una chiamata privata
-con un lato maggiore di 100.
+Apri [area](../../esempi/area.tale) e segui la chiamata `quadrato(misura)`.
+La funzione pubblica accetta lati da 0 a 100. La privata deve poter calcolare
+il quadrato di ogni intero da 0 a 3 037 000 499. Come si trova questo estremo?
 
-La promessa `risultato == lato * lato` consente di provare che l’area
+- Il suo quadrato vale 9 223 372 030 926 249 001 e rientra nei 64 bit con segno.
+- Il quadrato del numero successivo vale 9 223 372 037 000 250 000 e supera
+  il massimo che il compilatore ammette per [`Intero`](lessico.md#numeri-e-costanti).
+
+Il limite della privata protegge il prodotto anche se aggiungi al modulo
+una seconda funzione che calcola il quadrato di un lato maggiore di 100.
+
+La promessa `risultato == misura * misura` consente di provare che l’area
 resta fra 0 e 10 000. Per separare i due obblighi fai due copie
 del sorgente. In ciascuna cambia una sola clausola e ripeti la
 [verifica](verifica.md) sul file interessato.
@@ -82,7 +84,8 @@ del sorgente. In ciascuna cambia una sola clausola e ripeti la
 | Alza a 3 037 000 500 il massimo della sola misura pubblica. | `misura = 3037000500` | L’argomento esce dal dominio di `quadrato`. |
 | Lascia il limite a 100 e cambia la garanzia di `quadrato` in `garantisce { risultato >= 0 }`. | `misura = 2` | Il contratto privato consentirebbe 10 001 e impedisce di provare il massimo dell’area. |
 
-Nella prima copia porta ora a 3 037 000 500 anche il massimo di `lato`.
+Nella prima copia alza a 3 037 000 500 anche il massimo del parametro
+`misura` in `quadrato`.
 La chiamata sarebbe ammessa, ma la moltiplicazione nella funzione privata fallisce
 proprio a quell’estremo. Abbassa di uno entrambi i massimi. Il prodotto
 rientra nei 64 bit, ma già a 101 l’area vale 10 201. Per rispettare tutte
@@ -132,9 +135,9 @@ la soglia. Con 8 ottieni 11 in entrambi i casi. Serve un dato come 15 per
 distinguere i due calcoli. La prova con 8 rivela però un altro errore.
 La seconda garanzia ammette solo 8 e 10, quindi esclude 11.
 
-Prova le due espressioni in copie separate. Nella prima c’è anche un
-problema di sicurezza. Considera la firma con parametri e ritorno di tipo [Intero64](tipi.md). Sul massimo la chiamata restituisce quel massimo
-e la somma successiva supera il limite.
+Verifica le due copie separatamente. Nella prima, che cosa succede se passi
+a `fascia` il massimo del [tipo eseguibile](tipi.md#intero-e-logico)? La scelta
+conserva quel valore e l’addizione successiva supera il limite di un’unità.
 
 ## Dal singolo carattere alla sequenza
 

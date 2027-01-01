@@ -78,9 +78,9 @@ nell’ordine di esecuzione. Più viste di sola lettura possono condividere
 un byte. Per scriverlo serve un permesso esclusivo. Una vista derivata
 sospende gli accessi incompatibili dell’origine sulla porzione che controlla.
 
-Un nome può essere ancora visibile quando il permesso è già scaduto.
-Il permesso scade all’ultimo uso. Il nome rimane visibile fino alla parentesi
-di chiusura.
+Dopo l’ultimo uso della vista e delle sue derivate il prestito scade.
+Il nome rimane visibile fino alla graffa che chiude il blocco.
+
 All’uscita da un ramo il programma rilascia i blocchi locali nell’ordine
 inverso rispetto alle dichiarazioni. Se la proprietà è passata di mano,
 il rilascio spetta all’ultimo proprietario. Puoi restituire un intero letto
@@ -88,16 +88,19 @@ prima della chiusura. Il compilatore respinge un riferimento al blocco ormai ril
 
 ### Come si deduce la durata oltre una chiamata?
 
-In [viste](../../esempi/viste.tale) `cambia` riceve otto byte, scrive il byte 2
-e presta in esclusiva la porzione [1, 5). Su quella fascia `parte` osserva
-l’intervallo [1, 3). Per ritrovare le posizioni nel blocco iniziale aggiungi
-a entrambi gli estremi l’indice iniziale della fascia, cioè 1.
-Il campione copre quindi [2, 4).
+Segui il byte 2 di [viste](../../esempi/viste.tale). La vista restituita da
+`cambia` inizia al byte 1 del blocco. Quando `parte` ne osserva la porzione
+`[1, 3]`, occorre aggiungere la base 1 a entrambi gli estremi. La vista
+risultante copre i byte 2 e 3. La chiamata `leggi(campione)` copia il
+byte 2 in un intero.
 
-La chiamata `leggi(campione)` copia il byte 2 in un intero. Anche la forma
-`leggi(parte(cambia(dati, tono)))` conserva la catena delle origini. Dopo
-l’ultima lettura puoi riscrivere il byte 2. Sposta `leggi(campione)` dopo la
-scrittura e vedrai il conflitto con il nuovo ultimo uso.
+Nell’esempio `viste` inserisci `scrivi dati[2] = 0` subito prima di
+`sia originale = leggi(campione)`. Segui la
+[durata del prestito](viste.md#seguire-la-durata-attraverso-una-chiamata)
+partendo dall’ultima lettura. Il permesso di lettura deve restare attivo
+fino a quella riga, quindi impedisce la scrittura anticipata. La stessa
+dipendenza rimane se annidi le chiamate in `leggi(parte(cambia(dati, tono)))`
+ed elimini i nomi intermedi.
 
 Il compilatore [specializza la chiamata](../../tale/viste.py) sugli argomenti.
 Per ogni percorso risale dai prestiti del risultato al parametro che li ha
@@ -109,12 +112,14 @@ Gli altri argomenti tornano disponibili secondo i loro usi successivi.
 
 ### Quali byte restano liberi se la posizione cambia?
 
-In [finestra](../../esempi/finestra.tale) la fascia inizia al byte 1 di un
-blocco da quattro. La funzione privata restituisce un byte della fascia.
-La posizione 1 sceglie il byte 2 del blocco, la posizione 2 sceglie il byte 3.
-Dopo la chiamata puoi scrivere sul byte 1 perché è libero in entrambi i casi.
-Se scrivi sul byte 2, il compilatore segnala il conflitto per `posizione = 1`.
-Se ammetti anche `posizione = 3`, il byte scelto esce dalla fascia.
+In [finestra](../../esempi/finestra.tale) la funzione privata restituisce
+una vista di un byte. La [tabella delle posizioni](viste.md#calcolare-un-indice)
+mostra i due casi ammessi. La vista copre il byte 2 o il byte 3, quindi
+in entrambi i casi puoi scrivere sul byte 1 mentre il prestito è attivo.
+
+Prova due modifiche separate. Scrivi sul byte 2 e vedrai un conflitto per
+`posizione = 1`. Ripristina la scrittura iniziale e ammetti anche
+`posizione = 3`. Ora il byte richiesto cade oltre la fascia.
 
 Per ogni ingresso che determina una posizione, il [lettore degli indici](../../tale/indici.py)
 ricava dai requisiti un intervallo di interi. Per ogni combinazione di valori

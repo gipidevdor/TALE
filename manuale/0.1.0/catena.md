@@ -16,25 +16,21 @@ consulta i [canali del processo](canali.md).
 
 ## Chi compila il primo programma?
 
-Quando esegui il compilatore, il sistema legge
-la prima riga di [talec](../../talec) e cerca `python3` nel percorso dei comandi.
-Python esegue il [comando](../../tale/comando.py), che verifica la funzione con Z3.
-Con il solo sorgente, l’interprete valuta l’albero tipato. Con `--compila`
-o `-o`, il generatore prepara le istruzioni da consegnare al processore.
-Nella [funzione massimo](../../esempi/massimo.tale) il confronto fra i due dati
-seleziona il valore da restituire. Le tre garanzie sono già state controllate
-quando il programma parte. Il programma prodotto non avvia il risolutore.
+Il sistema legge la prima riga di [talec](../../talec) e cerca `python3`
+nel percorso dei comandi. Python esegue il [comando](../../tale/comando.py),
+che verifica la funzione con Z3. Con il solo sorgente, l’interprete valuta
+l’albero tipato. Con `--compila` o `-o`, il generatore prepara le istruzioni
+per il processore. Per esempio, quando esegui la [funzione massimo](../../esempi/massimo.tale),
+il programma confronta i due dati e restituisce il maggiore. Le tre garanzie
+sono già state controllate durante la compilazione. L’eseguibile funziona
+senza avviare il risolutore.
 
-Su macOS arm64, quando chiedi la compilazione con `--compila` o `-o`, il comando
-legge [avvio](../../compilatore/avvio.tale) insieme ai moduli che usa.
-Si tratta di [scorri](../../compilatore/scorri.tale), [carattere](../../compilatore/carattere.tale),
+Su macOS arm64 il comando [costruisce e firma il nucleo di avvio](autocompilazione.md#come-parte-la-compilazione-sul-mac)
+in una cartella temporanea. [Avvio](../../compilatore/avvio.tale) riunisce
+[scorri](../../compilatore/scorri.tale), [carattere](../../compilatore/carattere.tale),
 [separa](../../compilatore/separa.tale) e [seleziona](../../compilatore/seleziona.tale).
-Verifica il nucleo, lo compila in una cartella temporanea, lo firma e
-lo tiene in esecuzione per tutta la compilazione. Con `--continuo` lo
-mantiene attivo anche fra una modifica e la successiva.
-
-Il lettore e il generatore si rivolgono allo stesso processo per due
-compiti distinti.
+Il lettore e il generatore si rivolgono allo stesso processo per tutta la
+compilazione. Con `--continuo` il processo resta attivo fra due modifiche.
 
 - Il lettore invia il sorgente e riceve gli intervalli dei nomi, i codici
   di parole e segni e le costanti. Per raggruppare le espressioni usa la
@@ -64,9 +60,9 @@ di [autocompilazione](autocompilazione.md).
 [Il comando](../../tale/comando.py) legge il testo UTF-8. Il verificatore,
 [l’interprete](../../tale/interprete.py) e [il generatore nativo](../../tale/nativo.py)
 ricevono lo stesso albero tipato.
-La compilazione richiede Python e il risolutore Z3. Il generatore codifica
-direttamente le istruzioni AArch64 e i comandi di caricamento Mach-O.
-Per questa emissione non invoca assemblatore, collegatore o compilatore esterno.
+Il generatore codifica direttamente le istruzioni AArch64 e i comandi
+di caricamento Mach-O, senza ricorrere a un assemblatore, a un collegatore
+o a un compilatore esterno.
 
 ### Come si traduce un’espressione scalare
 

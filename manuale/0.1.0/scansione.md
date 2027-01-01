@@ -11,8 +11,9 @@ interfaccia di ingresso.
 
 ## Applicare una funzione a ogni riga
 
-Ogni elemento di `Sequenza di Intero` occupa una parola.
-In questo esempio scegliamo la base [Intero64](algebra.md).
+In [una riga di ingresso](esecuzione.md) scrivi un solo intero per
+ciascuna sequenza. La funzione seguente copia ogni elemento nella stessa
+posizione della sequenza di uscita.
 
 ```tale
 pubblica funzione copia(dati: Sequenza di Intero) restituisce Sequenza di Intero
@@ -284,23 +285,20 @@ confrontano le risposte collettive e quelle puntuali.
 
 ## Iterare una transizione
 
-Con `--nastro` ogni cella contiene quattro interi a 64 bit. A ogni passo la
-funzione riceve lo stato, la cella corrente e il numero di celle. Restituisce
-il nuovo stato, un indice di lettura, un indice di scrittura e la cella da
-scrivere. Lo stato iniziale comprende da 1 a 122 parole, tutte a zero.
-Il primo passo legge la cella 0.
+Con `--nastro` segui la visita di una cella alla volta. Il programma parte
+dalla cella 0 con lo stato azzerato. Per ogni passo la funzione riceve lo
+stato, la cella corrente e il numero di celle. Restituisce il nuovo stato,
+gli indici `leggi` e `scrivi` e quattro interi da depositare.
 
-Invia il numero di celle su quattro byte senza segno, poi 32 byte per cella.
-Scrivi gli interi a partire dal byte meno significativo. Se invii zero come
-numero di celle, il canale attende un’altra richiesta. Se invii da 1 a
-131 072 celle, ricevi il nastro aggiornato senza prefisso.
+Prova a seguire due passi consecutivi. Se `scrivi` e `leggi` valgono zero,
+il primo passo aggiorna la cella 0 e il secondo legge il valore appena scritto.
+Con `scrivi = -1` e `leggi = 0` il secondo passo ritrova invece il valore
+originale. Con `scrivi = 0` e `leggi = -1` il processo restituisce il nastro
+subito dopo la scrittura.
 
-Il programma esegue l’eventuale scrittura prima della prossima lettura.
-Un indice di scrittura negativo fa saltare la scrittura. Un indice di
-lettura negativo chiude il calcolo dopo l’eventuale scrittura. Se entrambi
-gli indici valgono zero, il passo successivo legge la prima cella appena
-aggiornata. Anche quando salti la scrittura, l’indice di lettura zero riporta
-alla prima cella.
+Per preparare la richiesta consulta il [formato del nastro](canali.md#come-si-controlla-un-nastro).
+Vi trovi la dimensione dello stato, i limiti sul numero di celle e l’ordine
+dei byte.
 
 Una richiesta troncata, un accesso fuori dai limiti o il superamento di
 2²⁸ passi producono il codice 65. Per esaminare la transizione di decodifica

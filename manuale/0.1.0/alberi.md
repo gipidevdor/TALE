@@ -10,6 +10,9 @@ dell’ingresso. La scelta determina anche come scrivere le righe di un
 
 ## Una lista con posti riservati
 
+Segui lo spostamento delle parole quando `anteponi` aggiunge una testa alla
+[variante con capienza](varianti.md#fissare-una-capienza).
+
 ```tale
 variante Lista[T] fino a 2 { Fine, Nodo(Passo[T]) }
 struttura Passo[T] { testa: T, coda: Lista[T] }
@@ -29,10 +32,10 @@ pubblica funzione anteponi(coda: Lista[Intero], valore: Intero) restituisce List
 ```
 
 `fino a 2` consente zero, uno o due nodi. La capienza ammessa va da 1 a 127
-e l’intero valore deve stare in 128 parole da 64 bit. La prima alternativa
-è priva di dati. All’esaurimento della profondità rimane solo il suo indice
-zero. Ogni ulteriore livello di questa lista richiede due parole, una per
-l’indice e una per la testa. Per k livelli servono quindi 2k + 1 parole.
+e l’intero valore deve stare in 128 parole da 64 bit. Alla profondità zero
+resta soltanto l’indice di `Fine`, che vale zero. Ogni ulteriore livello
+di questa lista richiede due parole, una per l’indice e una per la testa.
+Per k livelli servono quindi 2k + 1 parole.
 Con una testa intera il massimo effettivo è 63 nodi.
 
 | Valore | Parole di `Lista[Intero] fino a 2` |
@@ -48,12 +51,13 @@ tutte le parole a zero. La riga `0 0 0 42 0` viene respinta prima del corpo.
 printf '0 0 0 0 0 42\n1 42 0 0 0 7\n' | ./talec esempi/anteponi.tale
 ```
 
-L’ultima parola è il valore da inserire. Leggi `1 42 0 0 0` e `1 7 1 42 0`.
-Quando estrai la coda, le posizioni liberate tornano a zero. Quando costruisci
-un nodo, la [verifica](verifica.md) deve escludere la perdita di una parola
-attiva. Sostituisci il requisito con `vero` e considera `1 0 1 0 0 7`.
-Entrambe le teste della coda sono zero, ma il secondo indice vale 1. Quel
-posto diventerebbe l’indice terminale. La prova della capienza fallisce.
+Il comando stampa `1 42 0 0 0` e `1 7 1 42 0`. Dal primo risultato al secondo,
+il nuovo nodo occupa le prime due parole. Le altre tre contengono la parte
+attiva della lista precedente. Quando estrai la coda, il compilatore completa
+con zeri le due posizioni liberate. Per aggiungere un nodo, la [verifica](verifica.md)
+deve provare che le parole da scartare siano tutte nulle. Confronta la
+[lista piena](varianti.md#fissare-una-capienza) con `1 42 0 0 0`. Quale delle
+ultime due parole andrebbe persa?
 
 La capienza di una variante ramificata limita ogni percorso. Per esempio
 `variante Forma fino a 2 { Vuota, Coppia(Figli) }` con
@@ -86,7 +90,7 @@ Il primo parametro è la lista, il secondo è un accumulatore facoltativo di
 tipo `Intero`. La funzione restituisce un `Intero`. La testa è disponibile
 nel passo per aggiornare l’accumulatore. Il caso ricorsivo deve terminare
 con il passaggio della coda diretta. Sostituendo `passo.coda` con `dati`
-il lettore segnala che la misura resta invariata.
+il compilatore rifiuta la visita perché la misura resta invariata.
 
 `lunghezza(dati)` conta i nodi residui. A zero si restituisce il totale.
 Con n positivo il requisito lascia posto a un incremento. La nuova coppia
@@ -101,7 +105,7 @@ printf '42 3\n' | ./talec esempi/naturale.tale
 
 Nella riga l’accumulatore, quando presente, precede la lunghezza. Seguono
 gli interi dalla testa alla fine. Le risposte del primo comando sono 42 e
-45. La riga `42 3 2 7` manca di una testa. Nel secondo programma la
+45. Alla riga `42 3 2 7` manca una testa. Nel secondo programma la
 dichiarazione `variante Naturale { Zero, Successore(Naturale) }` descrive
 solo il predecessore. La lunghezza 3 codifica tutti i successori e basta
 a ottenere 45. La lunghezza deve appartenere a 0…2⁶³ − 1. La visita in

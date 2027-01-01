@@ -43,8 +43,9 @@ richiede  garantisce  dimostra  risultato  predicato
 se  altrimenti  non  e  o  implica  sia  esamina  caso  ripeti
 ```
 
-`Intero64` è un nome di tipo predefinito. In posizione di tipo denota
-il sottoinsieme limitato definito nell’[algebra](algebra.md).
+Nella [grammatica di riferimento](grammatica.md#firme-e-contratti), `Intero64`
+è un nome predefinito in posizione di tipo. Per scrivere il programma con
+`talec` segui la [grafia accettata dal compilatore](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
 
 La parola riservata `se` introduce una scelta. Basta aggiungere un carattere
 per ottenere un nome come `se2` o `se_`. Anche `Se` è un nome valido.
@@ -69,12 +70,11 @@ riceve un intero. La stessa regola vale per `falso`.
 
 ## Numeri e costanti
 
-Scrivi le cifre decimali di seguito, senza separatori. Nella specifica
-0.1.0 [Intero](tipi.md) indica il tipo matematico puro. `Intero64`
-designa il sottoinsieme rappresentabile con 64 bit con segno, da
-`-9223372036854775808` a `9223372036854775807` inclusi. Il minimo è un
-letterale valido di `Intero64`. Il suo opposto appartiene a `Intero`
-e supera il massimo di `Intero64`.
+Scrivi le cifre decimali di seguito, senza separatori. Il compilatore accetta
+come estremi `-9223372036854775808` e `9223372036854775807`. Il primo richiede
+il segno meno. Se lo togli, la grandezza supera di una unità il massimo.
+Per distinguere il numero matematico dalla sua rappresentazione consulta
+i [tipi interi](tipi.md#intero-e-logico).
 
 Per fissare una quantità nel file, scrivi `costante`, il nome, `: Intero`,
 `=` e un numero con eventuale segno. Scrivi una dichiarazione per riga

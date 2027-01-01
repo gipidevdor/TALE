@@ -10,8 +10,9 @@ Per dati che si consumano un nodo alla volta vedi [Liste e alberi](alberi.md).
 
 Immagina due recipienti. Ogni passo trasferisce un’unità dal primo al secondo.
 La quantità nel primo misura il lavoro rimasto. La somma indica quanto
-troverai nel secondo alla fine. In questo esempio scegliamo la base [Intero64](algebra.md). Nella garanzia
-la somma si calcola sugli interi matematici.
+troverai nel secondo alla fine. Nel corpo ogni incremento della destinazione
+deve essere rappresentabile [su 64 bit](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Nella garanzia puoi sommare le due quantità sugli [interi matematici](algebra.md).
 
 ```tale
 pubblica funzione trasferisci(origine: Intero, destinazione: Intero) restituisce Intero
@@ -161,16 +162,16 @@ nella misura della funzione che sta per partire.
 | `ritorno(1)` | 1 | −0 − 1 | −1 |
 | `andata(0)` | 0 | 0 | 0 |
 
-Leggi la colonna della misura dall’alto in basso per controllare la discesa
-e quella del risultato dal basso in alto per ricostruire il calcolo.
-Ogni verso del ciclo perde un’unità. Si può anche
-cambiare funzione a parità di argomento se la misura del destinatario è
-più piccola, per esempio da `2 * n + 1` a `2 * n`.
+Parti dalla colonna della misura e scendi di una riga per chiamata. Quando
+raggiungi zero, risali lungo la colonna del risultato. Ogni passaggio fra
+le due funzioni dell’esempio riduce la misura di uno. La [prova di terminazione](obblighi.md#perché-una-chiamata-ricorsiva-termina)
+permette anche di passare lo stesso argomento se la misura del destinatario
+è minore, per esempio da `2 * n + 1` a `2 * n`.
 
-Puoi far coincidere la funzione pubblica con un membro, oppure usare la funzione pubblica
-per delimitare il dominio e delegare l’intero corpo alla prima funzione privata
-ricorsiva. Nel secondo caso lascia la funzione pubblica senza misura. Passa gli
-argomenti nell’ordine della firma privata. Con soli interi puoi calcolarli
+Qui `andata` fa parte del ciclo e riceve direttamente i dati.
+Per restringere il dominio puoi aggiungere un [ingresso separato](lingua.md#come-restringere-il-dominio-di-una-visita).
+Lascialo senza misura e affidane l’intero calcolo alla prima funzione privata.
+Passa gli argomenti nell’ordine della firma privata. Con soli interi puoi calcolarli
 dai parametri, anche con `se`, senza altre chiamate negli argomenti della
 delega. Controlla la sottrazione prima di usare una distanza come primo
 dato. Due estremi rappresentabili possono avere differenza maggiore di

@@ -38,11 +38,10 @@ tagli     0     1     2     3
 indici       0     1     2
 ```
 
-Per tre byte hai tre modi di leggerne uno e quattro modi di dividere
-il blocco. Per zero byte hai ancora un taglio. Puoi prendere due porzioni
-vuote dello stesso spazio. Ogni tentativo di leggere il primo byte di una
-porzione vuota è fuori limite. Le regole dei [prestiti](memoria.md) usano
-già questa distinzione per gli accessi e gli estremi delle viste.
+Per zero byte il diagramma si riduce a una sola barra. Puoi prendere due
+porzioni vuote. Ogni tentativo di leggere il primo byte di una delle due è
+fuori limite. Le regole dei [prestiti](memoria.md) usano già questa distinzione
+per gli accessi e gli estremi delle viste.
 
 Nelle formule i nomi $\mathrm{Indice}$ e $\mathrm{Taglio}$ servono a parlare
 delle due famiglie. Per un taglio scrivi `p: Intero64 da 0 a lunghezza`.
@@ -55,9 +54,9 @@ la richiesta di lettura non resta alcuna coppia.
 
 ## Tre regole per i raffinamenti disponibili
 
-Per raffinare [Intero64](tipi.md) nella specifica 0.1.0 prendiamo
-$I=I_{64}=\{x\in\mathbb Z\mid -2^{63}\leq x<2^{63}\}$.
-Per raffinare il tipo astratto `Intero` prendiamo invece $I=\mathbb Z$.
+Fissa la [base numerica della firma](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Scrivi $I=I_{64}$ per `Intero64` e $I=\mathbb Z$ per `Intero`.
+
 Per estremi $a,b\in I$ valutati nello stesso ambiente poniamo
 
 $$
@@ -232,11 +231,11 @@ In entrambe le forme i coefficienti di $L$ e $N$ si annullano. Resta zero.
 Togli una delle due righe `somma` e manca un verso della prova. Il nucleo
 deve respingere la derivazione incompleta.
 
-La sicurezza del calcolo ha una prova distinta. Nel corpo prova a scrivere
-`(lunghezza + 1) - 1 - letti`. Per $L=M$ già la prima somma vale $2^{63}$.
-Lo stesso annullamento algebrico che giustifica l’identità della garanzia
-lascerebbe inosservato questo superamento. Perciò il profilo `intervalli 1`
-controlla ogni operazione del corpo prima di usare la forma semplificata.
+Perché il profilo `intervalli 1` controlla le operazioni del corpo prima di
+semplificarle? Scegli la base `Intero64` e prova a scrivere
+`(lunghezza + 1) - 1 - letti`. Per $L=M$ la prima somma vale $2^{63}$.
+La cancellazione delle due unità nasconderebbe il superamento. Confronta le
+[stesse formule su basi diverse](algebra.md#intervalli-uguali-e-operazioni-diverse).
 
 ## Interpretare una famiglia su dati equivalenti
 

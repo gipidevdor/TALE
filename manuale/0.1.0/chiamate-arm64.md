@@ -78,9 +78,10 @@ con `BL` oppure lo deviano di una parola. Il riscontro deve bloccare la firma.
 ### Dove si conserva il calcolo ancora da completare
 
 Per [somma](../../esempi/somma.tale) il compilatore
-[prova la trasformazione](obblighi.md) e aggiunge al corpo un parametro per
-l’accumulatore. Il registro `x21` parte da zero per la somma e la sottrazione,
-da uno per il prodotto. L’inizializzazione precede la destinazione di `B`.
+[dimostra che può raccogliere i termini in un accumulatore](obblighi.md#come-si-verifica-un-calcolo-rimasto-in-sospeso).
+L’accumulatore diventa un parametro aggiuntivo del corpo.
+Il registro `x21` parte da zero per la somma e la sottrazione, da uno per
+il prodotto. L’inizializzazione precede la destinazione di `B`.
 Rientrare una parola prima perderebbe tutto il lavoro dei passi precedenti.
 La pila del calcolo di `somma` raggiunge 32 byte.
 

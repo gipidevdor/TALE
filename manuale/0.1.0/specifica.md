@@ -17,24 +17,27 @@ queste tre proprietà.
 
 ## Valori e rappresentazioni nella 0.1.0
 
-L’[algebra di TALE](algebra.md) fissa il significato dei tipi numerici.
-In ogni firma `Intero` denota $\mathbb Z$ e `Intero64` denota
-$I_{64}=\mathbb Z\cap[-2^{63},2^{63}-1]$. Per esempio il successivo
-del massimo di `Intero64` appartiene a `Intero`. La larghezza di un registro
-vincola le realizzazioni di un calcolo. Il dominio dei valori si ricava
-dalla firma e dai requisiti.
+Prima di copiare una firma, controlla se stai leggendo la definizione
+matematica o un esempio destinato a `talec`. Nelle due notazioni lo stesso
+nome può indicare insiemi diversi.
+
+| Valori | Tipo nella specifica | Come scrivere il programma con il compilatore attuale |
+| --- | --- | --- |
+| Tutti gli interi matematici | `Intero` | Le formule di prova possono usare questi valori. Il compilatore non dispone ancora di un tipo eseguibile per gli interi di grandezza arbitraria. |
+| Interi con segno da $-2^{63}$ a $2^{63}-1$ | `Intero64` | Scrivi `Intero` per i parametri e per il risultato. Anche i risultati intermedi delle operazioni eseguite nel corpo devono rientrare nei 64 bit. |
+
+Considera `x + 1` per $x = 2^{63}-1$. Nella specifica, se `x` ha tipo
+`Intero`, ottieni $2^{63}$. Se invece copi il calcolo nel corpo di una
+funzione con parametro e risultato `Intero`, il compilatore attuale deve
+respingere la funzione quando il contratto ammette quel dato. Puoi provare
+il caso limite nel [laboratorio](laboratorio.md). Per seguire il calcolo
+nei diversi contesti consulta le [tre firme del successivo](algebra.md#tre-firme-per-il-successivo).
 
 Le [chiamate pure](chiamate-pure.md) precisano quando si può usare una
 garanzia per induzione. Le [chiamate con stato](chiamate-viste.md)
 stabiliscono quali celle e permessi ritrova il chiamante. La
 [correttezza della catena](correttezza.md) collega questi risultati agli
 obblighi di prova e al comportamento osservabile di una traduzione.
-
-Per distinguere la base di un parametro dalla base dell’operazione, vedi
-le [tre firme del successivo](algebra.md#tre-firme-per-il-successivo).
-La regola sugli intermedi si applica alla base di ciascun nodo raggiunto.
-Per la 0.1.0 adottiamo le [regole di contesto](algebra.md#operazioni-e-contesto)
-per letterali, operandi di basi diverse e restrizioni di risultato.
 
 La [distinzione fra funzione pura e funzione applicativa](algebra.md#funzioni-pure-e-funzioni-applicative)
 fa parte del significato di una chiamata. Il contratto di una funzione
@@ -75,34 +78,36 @@ valore.
 ## Come si decide se un programma è valido
 
 1. **Lettura.** Il sorgente deve rispettare il [lessico](lessico.md) e le produzioni della forma scelta. La grammatica prevede regole iniziali diverse per la forma corrente e per quella storica.
-2. **Nomi e tipi.** Ogni uso deve individuare una dichiarazione visibile. Ogni espressione deve avere il tipo richiesto dal contesto. Entrambi i rami di una scelta devono essere ben tipati, anche quando la condizione è costante.
+2. **Nomi e tipi.** Ogni uso deve individuare una dichiarazione visibile. Il compilatore controlla il tipo di ogni espressione, compresi i rami che non saranno eseguiti.
 3. **Dominio.** Almeno una combinazione dei parametri deve soddisfare tutti i vincoli. Si controllano gli intervalli della firma e poi i requisiti espliciti. Ogni requisito deve poter essere calcolato in sicurezza sul percorso che lo raggiunge.
 4. **Calcolo.** Per ogni ingresso ammesso, ogni operazione eseguita deve essere definita. Ogni chiamata deve rispettare il dominio della funzione chiamata. Una chiamata ricorsiva deve anche giustificare la discesa. I prestiti devono consentire gli accessi compiuti su quel percorso.
 5. **Risultato.** Il valore calcolato dal corpo deve appartenere al tipo di ritorno. I passi di prova devono seguire dalle ipotesi disponibili e dai passi già dimostrati. Tutte le garanzie, compresi i vincoli sugli estremi dell’intervallo di ritorno, devono valere per ogni ingresso ammesso.
 
 ### Controllare anche il ramo escluso
 
-Prova una scelta con una guardia costante. Entrambi i rami producono un
-intero. Il secondo contiene una somma fuori limite. Il compilatore accetta
-il programma perché per ogni ingresso ammesso il primo ramo restituisce 1
-e il calcolo della somma resta escluso.
+Il compilatore deve assegnare un tipo a entrambi i rami di una scelta.
+Per la sicurezza delle operazioni conta invece quali rami si possono
+raggiungere. Nella funzione seguente la condizione è sempre vera. Il ramo
+`altrimenti` ha il tipo richiesto e la somma che contiene non viene mai
+eseguita.
 
 ```tale
 pubblica funzione scelta(x: Intero) restituisce Intero da 1 a 1
 { se vero { 1 } altrimenti { 9223372036854775807 + 1 } }
 ```
 
-Sostituisci la somma con `falso`. Il compilatore deve assegnare un tipo
-alla scelta prima di stabilire quale ramo verrà eseguito. La costante
-logica impedisce di ottenere un tipo comune ai due rami.
+Sostituisci la somma con `falso`. Il ramo `se` produce un intero, quello
+introdotto da `altrimenti` un valore logico. La scelta è quindi priva di
+un tipo comune anche se la condizione è sempre vera.
 
 ```tale rifiuta: i due rami di «se» devono avere lo stesso tipo
 pubblica funzione scelta(x: Intero) restituisce Intero da 1 a 1
 { se vero { 1 } altrimenti { falso } }
 ```
 
-Ripristina la somma e cambia solo la guardia in `falso`. Ora la scelta
-ha tipo `Intero64`. Il calcolo raggiunge però la somma che supera il massimo.
+Ripristina la somma e cambia solo la guardia in `falso`. Ora i due rami
+hanno lo stesso tipo. Il ramo selezionato esegue però una somma il cui
+risultato supera il massimo rappresentabile.
 Per distinguere questa diagnosi da una garanzia falsa consulta il [laboratorio](laboratorio.md#riconoscere-tre-rifiuti-distinti).
 
 ```tale rifiuta: Superamento dei 64 bit nel calcolo del risultato
@@ -112,9 +117,11 @@ pubblica funzione scelta(x: Intero) restituisce Intero da 1 a 1
 
 ### Riconoscere l’esito della verifica
 
-Se la dimostrazione resta inconclusa, la compilazione si ferma.
-Un [controesempio](verifica.md#leggere-la-risposta) indica invece quali dati
-smentiscono un obbligo. Un errore dello strumento lascia aperta la domanda.
+Per capire perché il compilatore si è fermato, cerca nella
+[risposta del verificatore](verifica.md#leggere-la-risposta) l’obbligo
+rimasto aperto. Se hai un controesempio, sostituisci i dati nella formula
+e individua il primo passaggio falso. Se la prova è inconclusa o lo
+strumento ha segnalato un errore, la validità della formula resta da stabilire.
 
 ## Significato di una chiamata
 
@@ -126,10 +133,11 @@ ingressi che rispettano sia i vincoli sui tipi sia i requisiti espliciti.
 Fissato un ingresso ammesso, raccogliamo in **R(x)** i valori del tipo di
 ritorno che soddisfano tutte le garanzie per quell’ingresso. La lettera **f**
 indica la funzione calcolata dal corpo. Il verificatore deve stabilire che
+per ogni ingresso ammesso il risultato appartiene all’insieme consentito.
 
-```text
-per ogni x in D, f(x) appartiene a R(x)
-```
+$$
+\forall x \in D,\quad f(x) \in R(x).
+$$
 
 Due controlli chiariscono la portata di questa regola. Se D è vuoto, non
 esiste alcun dato su cui una promessa possa essere smentita. Per questo TALE
@@ -138,12 +146,9 @@ un ingresso per il quale R(x) è vuoto, nessun risultato può soddisfare il
 contratto su quell’ingresso. Accadrebbe, per esempio, se al valore zero
 chiedessimo contemporaneamente un risultato positivo e uno negativo.
 
-Prima di invocare la funzione, chi la chiama deve dimostrare che i suoi
-argomenti appartengono a D.
-Dopo la chiamata può usare le proprietà dichiarate di R(x). Per esempio,
-se una funzione promette soltanto un valore fra zero e dieci, il chiamante
-può dimostrare che il doppio vale al massimo venti. Per dedurre che il
-doppio vale esattamente dieci serve un’altra informazione.
+Il chiamante deve provare che gli argomenti appartengono a D. Dopo la
+chiamata può usare le proprietà comuni a tutti i valori di R(x).
+Il corpo può calcolare sempre lo stesso risultato anche se il contratto ne ammette diversi.
 
 ## Regole di chiamata
 
@@ -200,12 +205,9 @@ funzione precedente(y: Intero da 1 a 10) restituisce Intero da 0 a 9
 { y - 1 }
 ```
 
-In un [gruppo ricorsivo](ricorsione.md) puoi usare la garanzia della chiamata
-successiva come **ipotesi induttiva**. Immagina di aver già dimostrato la
-garanzia per tutti i problemi di dimensione inferiore a quella del problema
-corrente. Per applicarla dimostra che la misura della chiamata successiva è strettamente
-inferiore a quella della chiamata corrente. Per i [dati strutturali](alberi.md)
-la discesa può risultare dalla forma del dato.
+Per applicare la stessa regola a una [chiamata ricorsiva](ricorsione.md)
+devi prima giustificare la diminuzione della misura. Nel caso degli
+[alberi](alberi.md) puoi ricavare la misura dalla struttura del dato.
 
 ## Ingressi, esito e controesempio
 
@@ -220,13 +222,12 @@ pubblica funzione residuo(totale: Intero da 0 a 100, usati: Intero da 0 a totale
 { totale - usati }
 ```
 
-Con 5 elementi in totale e 2 già usati la sottrazione dà 3. La firma ammette
-come risultato qualunque intero fra 0 e 5. Perciò anche una funzione che
-restituisse sempre zero rispetterebbe questo contratto. Per richiedere
-esattamente il numero di elementi ancora disponibili, aggiungi alla firma
-la clausola `garantisce { risultato + usati == totale }`.
+Con cinque elementi in totale e due già usati, il corpo calcola `5 - 2`.
+La firma consente di concludere che il valore è compreso fra 0 e 5. Per
+capire come esigere anche il valore esatto, confronta le
+[due versioni del conteggio](verifica.md#seguire-una-prova-con-estremi-dipendenti).
 
-Esegui ora la versione originale. Le tre righe provano, nell’ordine, il caso
+Esegui ora la funzione. Le tre righe provano, nell’ordine, il caso
 di un insieme vuoto, quello in cui restano alcuni elementi e quello in cui
 sono stati usati tutti.
 
@@ -242,16 +243,15 @@ printf '0 0\n5 2\n5 5\n' | ./talec residuo.tale
 | `5 5` | 0 | Il limite superiore del secondo parametro è incluso. |
 | `5 6` | Rifiuto all’ingresso | Il secondo parametro supera il primo. |
 
-La quarta riga mostra che cosa accade se provi separatamente `5 6`. La
-funzione ha superato la verifica, ma i dati violano la firma. Per vedere
-invece un programma che sbaglia su dati ammessi, inverti i due operandi
-della sottrazione.
-Riparti dalla versione senza garanzie esplicite. Salva la funzione seguente
-in `invertito.tale` e lancia `./talec invertito.tale --verifica`.
-La coppia `5 2` è ammessa, ma la sottrazione invertita dà −3, che è fuori
-dall’intervallo di ritorno. Il compilatore segnala quindi una violazione della garanzia sul risultato.
-Il compilatore può scegliere
-qualsiasi coppia ammessa con `usati < totale` come controesempio.
+Prova ora `printf '5 6\n' | ./talec residuo.tale`. Il programma ha superato
+la verifica, ma i dati violano la firma. Il comando respinge la coppia
+prima di eseguire la sottrazione.
+
+Che cosa succede invece quando i dati sono ammessi e il calcolo è sbagliato?
+Salva in `invertito.tale` la variante seguente ed esegui
+`./talec invertito.tale --verifica`. Su `5 2` la sottrazione dà −3, un valore
+esterno all’intervallo dichiarato. Il verificatore può mostrare come
+controesempio qualunque coppia ammessa con `usati < totale`.
 
 ```tale rifiuta: Garanzia violata
 pubblica funzione residuo(totale: Intero da 0 a 100, usati: Intero da 0 a totale)
@@ -287,11 +287,14 @@ pubblica funzione avanza_se_possibile(x: Intero) restituisce Intero
 }
 ```
 
-Al massimo di `Intero64` la condizione è vera. Il corpo restituisce il massimo.
-La seconda garanzia usa la somma matematica 9 223 372 036 854 775 808.
-Con `sia prossimo = x + 1` il calcolo avviene nel ramo che usa il nome.
-Per `x` al massimo puoi ancora restituire `x`. Cambia quel ramo in
-`{ prossimo - 1 }`. La somma supera il limite prima della sottrazione,
+Quando `x` vale 9 223 372 036 854 775 807, la condizione è vera e il
+corpo restituisce `x`. La seconda garanzia confronta il risultato con
+la somma matematica 9 223 372 036 854 775 808.
+
+Ora scrivi `sia prossimo = x + 1` prima della scelta e usa `prossimo`
+nel solo ramo `altrimenti`. La somma viene calcolata solo quando serve.
+Che cosa accade se sostituisci il ramo `{ x }` con `{ prossimo - 1 }`?
+La somma supera il limite prima della sottrazione,
 anche se sulla carta le due operazioni si annullano.
 
 ```tale rifiuta: Superamento dei 64 bit nel calcolo del risultato
@@ -307,7 +310,7 @@ pubblica funzione avanza_se_possibile(x: Intero) restituisce Intero
 
 ## Regole di tipizzazione
 
-La scrittura `Γ ⊢ e : T` significa che l’espressione e ha tipo T con i nomi
+La scrittura `Γ ⊢ e : T` significa che l’espressione `e` ha tipo `T` con i nomi
 e i vincoli raccolti in Γ. La scrittura `Γ ⊨ P` significa che P vale per
 tutte le assegnazioni che rispettano Γ. Queste notazioni descrivono il
 controllo del sorgente.
@@ -316,12 +319,12 @@ controllo del sorgente.
 | --- | --- | --- |
 | `se C { A } altrimenti { B }` | C ha tipo `Logico`. I rami hanno lo stesso tipo T. | Si prova la sicurezza di A in Γ con C e di B in Γ con `non C`. La scelta ha tipo T. |
 | `sia x = e` | L’espressione `e` ha tipo T e il nome x è libero per una nuova dichiarazione. | x ha tipo T nel resto del blocco. Si valutano le operazioni di `e` sul percorso di ciascun uso. |
-| `Intero da minimo a massimo` o `Intero64 da minimo a massimo` | Gli estremi sono ammessi dalla [firma](grammatica.md#intervalli-dipendenti). | Occorre appartenere alla base dichiarata e soddisfare `minimo ≤ x ≤ massimo`. |
+| `Intero da minimo a massimo` o `Intero64 da minimo a massimo` | Gli estremi sono ammessi dalla [firma](grammatica.md#intervalli-dipendenti). | Il valore `x` deve appartenere alla base dichiarata e soddisfare `minimo ≤ x ≤ massimo`. |
 | Chiamata privata | Gli argomenti hanno i tipi attesi. Il percorso corrente implica il requisito con gli argomenti sostituiti ai parametri. | Le garanzie della funzione valgono sul percorso della chiamata. |
-| Lettura da una vista | Il prestito è vivo, l’indice è interno alla vista e il byte è inizializzato. | L’esito è un intero fra 0 e 255. |
+| Lettura da una vista | Il prestito è ancora valido, l’indice è interno alla vista e il byte è inizializzato. | L’esito è un intero fra 0 e 255. |
 
 Per dimostrare che ogni valore in `[a,b]` rientra in `[c,d]`, controlla
-`Γ ⊨ ∀x. a ≤ x ≤ b ⇒ c ≤ x ≤ d`. Per estremi ordinati basta provare
+`Γ ⊨ ∀x. a ≤ x ≤ b ⇒ c ≤ x ≤ d`. Se Γ assicura che `a ≤ b`, basta provare
 `c ≤ a` e `b ≤ d`. Questa inclusione descrive gli obblighi fra firme scalari anche quando gli estremi dipendono dagli altri ingressi.
 Per esempio, nelle [chiamate di indice](funzioni.md#passare-una-posizione-a-una-funzione-privata) la posizione massima
 è la lunghezza, già delimitata a 1024. La funzione privata accetta quindi ogni
@@ -334,67 +337,34 @@ deve giustificare ogni accesso anche se il valore scritto viene poi scartato.
 
 ## Dalla regola al programma
 
-Il [sistema assiomatico](teoria.md)
-descrive il valore di una scelta. La [semantica operazionale](semantica.md)
-descrive i passi che portano a quel valore. Le due descrizioni riguardano
-un nucleo di costanti, variabili, somme e scelte. Per tradurre la notazione
-matematica `s(q,u,v)` in TALE scrivi `se q { u } altrimenti { v }`.
+La notazione matematica `s(q,u,v)` corrisponde a `se q { u } altrimenti { v }`.
+Per passare dal sorgente alla dimostrazione, identifica la condizione
+e scrivi le ipotesi disponibili in ciascun ramo. Nella funzione
+[`scelta`](#controllare-anche-il-ramo-escluso) per entrare nel secondo ramo
+dovrebbe valere la negazione di `vero`, che è sempre falsa.
 
-```tale
-pubblica funzione passo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
-{
-    se x <= 6 { x + 1 } altrimenti { 9223372036854775807 + 1 }
-}
-```
-
-Per `x = 6` la condizione vale `vero`. Il passo successivo seleziona
-`x + 1` e la somma dà 7. Il contratto rende irraggiungibile il secondo
-ramo per ogni ingresso ammesso. Sostituisci `<=` con `<` e l’ingresso 6
-rende osservabile il superamento dei 64 bit.
-
-```tale rifiuta: Superamento dei 64 bit nel calcolo del risultato
-pubblica funzione passo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
-{
-    se x < 6 { x + 1 } altrimenti { 9223372036854775807 + 1 }
-}
-```
-
-Nell’esempio basta cambiare un solo carattere per rendere raggiungibile
-un’operazione che prima veniva sempre scartata. Una traduzione che calcolasse
-entrambe le somme prima di scegliere il risultato introdurrebbe lo stesso
-rischio anche nel programma originale, se la somma fuori limite causasse
-un errore osservabile. Per questo la dimostrazione di preservazione segue
-sia il valore sia gli eventuali errori delle macchine astratte.
-Per il programma tradotto su Apple Silicon il compilatore esegue i
-[controlli sul codice generato](verifica.md#distinguere-il-piano-di-macchina).
+Il [laboratorio](laboratorio.md) mostra come ricavare il valore del ramo
+scelto dagli assiomi. La [semantica operazionale](semantica.md) permette
+di seguirne i passi. Per giustificare una traduzione che anticipa il calcolo
+di entrambi i rami devi inoltre dimostrare che l’operazione anticipata
+non introduce errori osservabili. Questo obbligo riguarda la
+[correttezza della traduzione](correttezza.md).
 
 ## Come ripetere i controlli
 
-Dalla radice del progetto, dopo aver preparato le dipendenze del manuale,
-esegui il controllo degli esempi e quello dei collegamenti.
-
-```sh
-build/venv-manuale/bin/python -B manuale/verifica.py
-build/venv-manuale/bin/python -B manuale/genera.py
-```
-
-Per preparare l’ambiente consulta le [istruzioni di composizione](sviluppo.md#comporre-il-manuale).
-Il primo comando passa i moduli completi dell’edizione corrente a `talec`,
-controlla la causa del rifiuto per le varianti errate e cerca riferimenti
-a produzioni mancanti nella grammatica. Controlla anche che le parole e i
-simboli della grammatica corrente si trovino nell’[indice](indice.md).
-Per verificare un frammento di un corpo serve la funzione in cui compare.
-
-Il secondo comando controlla le pagine e i collegamenti interni, comprese
-le destinazioni che puntano a una sezione.
+Per verificare le regole di questa edizione segui le
+[istruzioni per comporre il manuale](sviluppo.md#comporre-il-manuale).
+Il controllo distingue i programmi completi dai frammenti. Per provare
+un’espressione isolata, inseriscila in una funzione che ne dichiari gli
+ingressi e il risultato. Se il programma deve essere respinto, controlla
+anche che il compilatore segnali la causa prevista.
 
 ## Confini della specifica
 
-Per `Intero64` la regola sui limiti vale per il valore di ciascuna operazione
-eseguita. La profondità massima ammessa dal lettore e la dimensione della
-pila disponibile dipendono dal compilatore e dalla piattaforma.
-Il [comando](comando.md) distingue verifica, interpretazione e traduzione
-nativa. La forma delle richieste binarie è descritta nei capitoli su
+La profondità massima che il lettore accetta dipende dalla versione del
+compilatore. Lo spazio disponibile sulla pila dipende anche dalla piattaforma.
+Per verificare, interpretare o compilare il sorgente usa le
+[opzioni di `talec`](comando.md). La forma delle richieste binarie è descritta nei capitoli su
 [ingressi e lotti](esecuzione.md) e [scansioni](scansione.md).
 
 Per segnalare una divergenza indica la sezione, il sorgente minimo e il

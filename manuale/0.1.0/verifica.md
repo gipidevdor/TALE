@@ -9,9 +9,8 @@ le operazioni intermedie.
 
 ## Costruire un controesempio piccolo
 
-Negli esempi eseguibili `Intero` è il nome usato da `talec` per il tipo
-a 64 bit con segno. La [specifica](specifica.md) chiama questo tipo
-`Intero64` e riserva `Intero` agli interi matematici.
+Per eseguire gli esempi segui la [tabella della specifica](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Nel sorgente `Intero` indica qui il tipo a 64 bit con segno.
 
 Salva questa funzione come `soglia.tale`. Il contratto richiede una
 risposta positiva dal sesto passo in poi.
@@ -72,11 +71,10 @@ chiama altre funzioni.
    Se la firma dichiara un intervallo di ritorno, controlla anche che il
    risultato ne rispetti entrambi gli estremi.
 
-Il tipo `Intero` comprende i valori da −2⁶³ a 2⁶³ − 1. Se `x` ha il massimo
-valore ammesso, l’addizione in `(x + 1) - 1` supera il limite prima che la
-sottrazione possa riportare il risultato a `x`. Le garanzie, le misure e i
-lemmi usano invece interi matematici. Puoi quindi descrivere un quadrato
-in una formula di prova anche quando il programma evita di calcolarlo.
+Per una prova sul massimo di `Intero` individua l’operazione che il corpo
+deve effettivamente eseguire. Una garanzia può descrivere un quadrato anche
+quando il programma evita di calcolarlo. Riprendi il [caso al limite](espressioni.md#percorsi-e-limiti-degli-interi)
+per distinguere il valore di una formula dalla sicurezza di ogni passaggio.
 
 Per ricostruire la domanda matematica su un prodotto intermedio leggi
 [un obbligo alla volta](obblighi.md#un-obbligo-alla-volta). Troverai anche
@@ -89,12 +87,13 @@ i requisiti della funzione chiamata. Per completare la propria prova può poi
 usare le garanzie dichiarate. Il ragionamento deve valere per ogni risultato
 che le soddisfa.
 
-In `esempi/area.tale` la misura ammessa va da 0 a 100. La funzione privata
-`quadrato` accetta valori da 0 a 3 037 000 499 e garantisce il prodotto
-dell’argomento per se stesso. Perciò `area` può passare la misura a `quadrato`
-e dedurre che il risultato va da 0 a 10 000. Riduci la garanzia privata a
-`risultato >= 0`. Anche 10 001 ora soddisfa il contratto della privata e
-`area` non può più dimostrare il proprio limite superiore.
+Nell’[esercizio su `area`](sintassi.md#una-chiamata-con-contratto) chiediti
+dove nasce il primo obbligo che fallisce. Se la misura supera il massimo
+ammesso da `quadrato`, fermati prima della chiamata. Se la misura è ammessa
+ma il contratto promette troppo poco, cerca un risultato che la privata
+potrebbe restituire secondo quel contratto. Confrontalo con il limite
+pubblico. Gli [obblighi alla chiamata](obblighi.md#quale-contratto-può-usare-chi-chiama)
+mostrano quali ipotesi restano disponibili al ritorno.
 
 Per un risultato composto la prova conserva il legame fra tutti i campi della
 stessa chiamata. Per esempio, l’indice di una variante determina quali campi
@@ -146,10 +145,9 @@ possibilità e conferma il testimone.
 
 Con `sat` i vincoli ammettono una soluzione. Con `unknown` la domanda resta
 aperta. Controlla tutte le risposte, anche quando l’ultima è `unsat`.
-Per `area` trovi nove domande, quattro per la funzione privata e cinque
-per la funzione pubblica. Il comando `reset` separa i due contesti. Il file esportato
-permette di ripetere le domande con Z3. Leggi anche le ipotesi per capire
-quali proprietà descrivono.
+Per passare a due funzioni, [ripeti la verifica di `area`](obblighi.md#come-ripetere-una-verifica)
+e cerca il comando `reset`. Quali ipotesi restano valide quando cambia la
+funzione? Confronta il primo requisito di ciascun contesto.
 
 ## Ricontrollare una derivazione con il nucleo
 
@@ -159,14 +157,15 @@ lo stesso lettore e le stesse regole di controllo dei tipi. Se il nucleo
 rifiuta una riga, controlla prima che il sorgente e il profilo corrispondano
 al certificato.
 
-```sh
-python3 -B -m tale.nucleo esempi/quadrato.tale esempi/quadrato.prova
-python3 -B -m tale.nucleo esempi/dispari.tale esempi/dispari.prova
-python3 -B -m tale.nucleo esempi/massimo.tale esempi/massimo.prova
-python3 -B -m tale.nucleo esempi/area.tale esempi/area.prova
-python3 -B -m tale.nucleo esempi/scegli.tale esempi/scegli.prova
-python3 -B -m tale.nucleo esempi/restanti.tale esempi/restanti.prova
-```
+Parti da [quadrato](prove.md#quanto-può-valere-il-quadrato) e dalla
+[somma dei dispari](prove.md#come-ricontrollare-la-somma-dei-dispari-senza-z3).
+Per i confronti segui [massimo](prove.md#come-controllare-il-massimo-di-due-interi-senza-z3).
+Per il passaggio da una funzione all’altra confronta [area](prove.md#come-controllare-la-chiamata-da-area-a-quadrato-senza-z3)
+e le [chiamate annidate](prove.md#come-controllare-le-chiamate-annidate-senza-z3).
+Se il limite di un parametro dipende da un altro, segui
+[la prova di inclusione per `restanti`](prove.md#controllare-le-inclusioni-senza-z3).
+Qui sotto trovi i profili ammessi. Scegli quello che corrisponde alla
+proprietà che vuoi ricostruire.
 
 | Profilo | Che cosa puoi ricostruire |
 | --- | --- |
@@ -176,75 +175,71 @@ python3 -B -m tale.nucleo esempi/restanti.tale esempi/restanti.prova
 | `chiamata 1` | Delega diretta a una funzione privata, inclusione dei domini e limiti del valore restituito. |
 | `chiamata 2` | Chiamate annidate nel profilo ammesso. Ogni ritorno ha un nome distinto e i parametri vengono sostituiti insieme. |
 
-Esegui `python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine` e
-leggi la derivazione prodotta. Il ramo in cui `primo > secondo` è falso
-comprende sia `primo < secondo` sia la parità. In una copia `invertito.tale`
-cambia soltanto la guardia in `primo < secondo`.
+Genera la derivazione di `massimo` seguendo il [confronto fra due interi](prove.md#come-controllare-il-massimo-di-due-interi-senza-z3).
+Il ramo in cui `primo > secondo` è falso ammette sia `primo < secondo` sia
+l’uguaglianza. Per provare una coppia concreta usa la
+[guardia invertita](#controllare-anche-il-dato-che-smentisce-il-programma).
 
-```sh
-python3 -B -m tale.nucleo invertito.tale --controesempio 1 0
-```
-
-Con 1 e 0 il nucleo segue il ramo falso, trova zero e indica la prima
-garanzia violata. Per provare un limite aritmetico, copia `quadrato.tale`
-in `oltre.tale`, alza il massimo a 3037000500 e passa
-`--controesempio 3037000500`. Il quadrato 9 223 372 037 000 250 000
-supera il massimo 9 223 372 036 854 775 807. Il quadrato dell’ingresso
-precedente resta rappresentabile, quindi il nucleo respinge quell’ingresso
-come controesempio. Per i casi che escono dai profili del nucleo ricorri
-alla verifica ordinaria.
-
-Per confrontare le derivazioni, segui [i passi del nucleo](prove.md)
-da un calcolo aritmetico fino alle [chiamate annidate](prove.md#come-controllare-le-chiamate-annidate-senza-z3).
-Ogni profilo precisa le informazioni che possono attraversare una chiamata.
+Copia `esempi/quadrato.tale` in `oltre.tale` e porta il limite a 3037000500.
+Esegui `python3 -B -m tale.nucleo oltre.tale --controesempio 3037000500`.
+Il prodotto supera il [massimo rappresentabile](sintassi.md#una-chiamata-con-contratto).
+Riprova con 3037000499. Il quadrato rientra nei limiti e il nucleo respinge
+questo secondo dato come controesempio. Per i casi fuori dai profili della
+tabella ricorri alla verifica ordinaria.
 
 ## Seguire una prova con estremi dipendenti
 
-In `esempi/restanti.tale` vuoi sapere quanti elementi rimangono da leggere.
-L’intervallo di ritorno fornisce già una [garanzia](contratti.md).
+In [`restanti.tale`](../../esempi/restanti.tale) la firma delimita il numero
+di elementi che rimangono da leggere. Prova gli estremi e un caso intermedio.
+
+```sh
+printf '0 0\n3 0\n3 3\n10 4\n' | ./talec esempi/restanti.tale
+```
+
+Leggi 0, 3, 0 e 6. Per l’ingresso `10 4` la firma ammette tutti i risultati
+fra 0 e 10. Se il corpo restituisse sempre zero, rispetterebbe comunque
+l’intervallo dichiarato. Come puoi obbligare la funzione a restituire 6
+per quella coppia e il conteggio esatto per tutte le altre?
 
 ```tale
-pubblica funzione restanti(lunghezza: Intero da 0 a 9223372036854775807,
-                            letti: Intero da 0 a lunghezza)
+pubblica funzione da_leggere(lunghezza: Intero da 0 a 9223372036854775807,
+                             letti: Intero da 0 a lunghezza)
     restituisce Intero da 0 a lunghezza
+    garantisce { risultato + letti == lunghezza }
 {
     lunghezza - letti
 }
 ```
 
-Con `printf '0 0\n3 0\n3 3\n10 4\n' | ./talec esempi/restanti.tale` ottieni
-0, 3, 0 e 6. Per ricontrollare la prova senza Z3, esegui il comando del
-nucleo per `restanti` riportato sopra. Apri `esempi/restanti.prova`.
-Il testimone `0 0` dimostra che almeno una coppia è ammessa.
+La garanzia permette di ricostruire la lunghezza iniziale. Prova ora la
+variante che restituisce sempre zero. Per esempio, con lunghezza 10 e
+4 elementi letti la verifica richiederebbe che `0 + 4 == 10`.
 
-Indica con L la lunghezza, con N il numero di elementi letti e con M il
-massimo di `Intero64`. Dalla firma il nucleo ricava, in ordine, quattro quantità
-non negative. Sono L, M − L, N e L − N. L’ultima esprime il vincolo che
-impedisce di leggere più elementi di quanti ne siano disponibili.
+```tale rifiuta: Garanzia violata
+pubblica funzione da_leggere(lunghezza: Intero da 0 a 9223372036854775807,
+                             letti: Intero da 0 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+    garantisce { risultato + letti == lunghezza }
+{
+    0
+}
+```
 
-Ogni riga `somma` associa un peso intero non negativo a ciascuna ipotesi.
-Il nucleo moltiplica le quantità per i rispettivi pesi, le somma e sottrae
-il totale alla quantità da dimostrare non negativa. Se le variabili si
-cancellano e resta una costante maggiore o uguale a zero, le ipotesi bastano
-a dimostrare la tesi.
+Per esaminare la prova del programma originale, segui il
+[controllo delle inclusioni](prove.md#controllare-le-inclusioni-senza-z3).
+Nel [certificato di `restanti`](../../esempi/restanti.prova) il testimone
+`0 0` mostra che il dominio contiene almeno una coppia. Le quattro righe
+`somma` giustificano due proprietà distinte.
 
-| Obiettivo | Quantità da provare non negativa | Pesi |
-| --- | --- | --- |
-| Minimo a 64 bit | (L − N) + 2⁶³ | `somma 0 0 0 1` |
-| Massimo a 64 bit | M − (L − N) | `somma 0 1 1 0` |
-| Limite inferiore promesso | L − N | `somma 0 0 0 1` |
-| Limite superiore promesso | L − (L − N) | `somma 0 0 1 0` |
+| Righe del certificato | Che cosa puoi concludere |
+| --- | --- |
+| Le due righe dopo `calcolo` | La sottrazione rientra nei limiti degli interi con segno a 64 bit. |
+| Le due righe dopo `corpo`, ciascuna preceduta da `tesi` | Il valore ottenuto appartiene all’intervallo dichiarato nella firma. |
 
-Per dimostrare che L − N è al massimo M, riscrivi la tesi come
-M − (L − N) ≥ 0. A sinistra ottieni la somma di M − L e N, che sono la seconda
-e la terza ipotesi. Per l’ultimo limite basta N.
-
-Questo profilo accetta una sola funzione scalare senza ricorsione né chiamate.
-I requisiti confrontano direttamente parametri e numeri e si uniscono con
-`e`. Il corpo usa nomi, numeri, somme e sottrazioni. Il nucleo verifica
-ogni calcolo intermedio, poi i passi e le garanzie. Per [indice](funzioni.md)
-serve la verifica ordinaria perché il corpo delega il calcolo a una funzione
-privata.
+Quale riga dimostra che la somma del risultato e degli elementi letti
+è uguale alla lunghezza? Nessuna. La nuova funzione `da_leggere` richiede
+una prova anche di quell’uguaglianza. Il certificato del sorgente originale
+copre soltanto gli obblighi che quel sorgente genera.
 
 ## Distinguere il piano di macchina
 
@@ -291,10 +286,10 @@ python3 -B -m tale.nucleo invertito.tale --controesempio 1 1
 ```
 
 Nel primo comando il codice 0 indica che il nucleo ha **confermato l’errore**.
-Nel secondo il codice 1 indica il rifiuto del testimone perché i due dati
-uguali soddisfano tutte le garanzie. La funzione resta sbagliata. Ripetere la verifica
-su 1 e 1 mostra soltanto che le due guardie scelgono lo stesso ramo su quella
-coppia.
+Nel secondo il codice 1 respinge il testimone. Per 1 e 1 entrambe le versioni
+del programma restituiscono 1, anche se le guardie `<` e `>` risultano entrambe
+false. Una sola coppia che soddisfa il contratto lascia aperta la ricerca
+di altri ingressi che lo violano.
 
 ## Diagnosticare una derivazione alterata
 

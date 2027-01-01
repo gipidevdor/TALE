@@ -259,12 +259,14 @@ e la tabella delle risposte vuota.
 
 ## Come accorciare il ciclo
 
-Il [verificatore](../../tale/dimostra.py) riusa un processo Z3 per ciascun
-nucleo di avvio e per la compilazione nativa di una funzione isolata senza
-scansione, catena o ricorsione sospesa. Prima di ogni domanda invia `reset`.
-Con più funzioni distribuisce le domande indipendenti fra processi separati.
+Prima di cronometrare il [verificatore](../../tale/dimostra.py), conta quante
+volte avvii Z3 e quante domande gli sottoponi. Per ogni nucleo di avvio e per
+una funzione nativa isolata senza scansione, catena o ricorsione sospesa,
+il verificatore riusa il processo e invia `reset` prima di ogni domanda.
+Con più funzioni distribuisce i controlli indipendenti fra processi separati.
 In [modalità continua](obblighi.md#quando-due-controlli-possono-condividere-una-risposta)
-una risposta già controllata può evitare un nuovo avvio di Z3.
+se la formula coincide con una già controllata, il verificatore può riusarne
+l’esito ed evitare un nuovo avvio di Z3.
 
 Per valutare una sessione con `push` e `pop`, confrontala a parità di sorgente
 con i contesti azzerati. Prepara un caso con un lemma vero seguito da uno

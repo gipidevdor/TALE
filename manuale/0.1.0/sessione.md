@@ -2,7 +2,9 @@
 
 # La sessione interattiva
 
-Per confrontare due formule bastano tre righe. Avvia `./talec`, scrivi dopo `tale>` e premi Invio. I numeri sotto le espressioni sono le risposte.
+Avvia `./talec` senza argomenti. Quando compare `tale>`, scrivi soltanto
+il testo alla sua destra e premi Invio. Confronta i risultati delle ultime
+due espressioni. Quale operazione anticipano le parentesi?
 
 ```text
 tale> sia lato = 3
@@ -21,7 +23,7 @@ associato a `doppio`. Per chiedere se il dato è proprio 6, scrivi
 `doppio == 6`. Il segno `==` confronta i due valori e la risposta è `vero`.
 
 Prova ora `sia lato = 4`. La sessione conserva la prima dichiarazione.
-Il nome rimane occupato finché azzeri la sessione o esci.
+Per assegnare un altro valore a `lato`, usa `:azzera` e dichiara di nuovo il nome.
 
 Quando compare `...` il lettore aspetta il resto del testo. Puoi incollare
 una funzione completa di [contratto](contratti.md). Dopo la graffa finale
@@ -57,7 +59,7 @@ l’intero caricamento. La versione che puoi ancora chiamare è quella
 già verificata. Per provare un sorgente aggiornato usa `:azzera` e
 ricaricalo.
 
-Il percorso parte dalla cartella in cui hai avviato il comando. Puoi
+La sessione risolve i percorsi relativi a partire dalla cartella in cui hai avviato `talec`. Puoi
 indicare un percorso assoluto, usare il prefisso `~/` e racchiudere fra
 virgolette i nomi con spazi. Prima di registrare le nuove funzioni la
 sessione controlla il modulo e tutte le sue dipendenze.
@@ -81,16 +83,19 @@ inaccessibile puoi ancora scorrere i comandi della sessione corrente.
 Alla riapertura ritrovi il testo delle vecchie dichiarazioni e i nomi
 tornano liberi. Per ricreare un legame richiama la dichiarazione e premi Invio.
 
-## Usare un tubo
+## Inviare istruzioni dal terminale
 
 ```sh
 printf 'sia lato = 3\nlato * lato\n' | ./talec
 ```
 
-Leggi 3 e 9 su due righe. Il primo dato conferma il legame, il secondo è il
-quadrato del lato. Il processo risponde appena un blocco è completo. Le
-istruzioni lette da un tubo o da un file restano fuori dalla cronologia.
+Il simbolo `|` collega l’uscita di `printf` all’ingresso di `talec`.
+La prima istruzione assegna 3 al nome `lato`. La seconda calcola il
+quadrato di 3. Leggi quindi 3 e 9 su due righe. La sessione risponde
+appena riceve un blocco completo.
 
-Per applicare la stessa funzione a molte righe, passa invece il percorso
-del sorgente a [talec](comando.md). Il comando interpreta ogni riga come
-una nuova serie di argomenti per la funzione pubblica.
+Le istruzioni ricevute da un file o da un altro comando restano fuori
+dalla cronologia.
+
+Se i dati sono già pronti e vuoi applicare a ogni riga la stessa funzione,
+prepara un [lotto di chiamate](esecuzione.md).

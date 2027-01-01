@@ -2,16 +2,14 @@
 
 # Correttezza della catena
 
-Prendi $x=2^{63}-1$, il massimo valore di `Intero64`. Quanto vale
-$(x+1)-1$? Negli interi matematici puoi cancellare l’unità aggiunta e
-concludere che il risultato è $x$. Se esegui le due operazioni in `Intero64`,
-la prima somma supera il limite. Per quel dato il compilatore non può dimostrare che la somma sia sicura.
-La sottrazione successiva arriva troppo tardi per giustificarla.
+Riprendi la [semplificazione di una somma](algebra.md#intervalli-uguali-e-operazioni-diverse).
+Per $x=2^{63}-1$ l’identità $(x+1)-1=x$ vale negli interi matematici.
+Se nel programma scegli `Intero64`, quanto può dedurne chi verifica il corpo?
 
-Immagina che il compilatore chieda al risolutore di dimostrare soltanto
-l’uguaglianza finale. Il risolutore potrebbe fornire una dimostrazione
-impeccabile e il controllore potrebbe confermarla. Il programma continuerebbe
-a fallire sul massimo intero. Dove si è perso il controllo sulla prima somma?
+Immagina che il compilatore invii al risolutore soltanto l’identità finale.
+Il risolutore può dimostrarla e il nucleo può confermare ogni passaggio.
+Eppure la prima addizione supera il limite. Per individuare l’omissione
+dobbiamo risalire dalla formula alla singola operazione che l’ha generata.
 
 Seguiamo la proprietà dal contratto alle formule, dalle formule alla prova
 e dalla prova all’esecuzione. Per ogni passaggio precisiamo le ipotesi
@@ -177,16 +175,18 @@ per l’immagine consegnata. Se tutti i certificati sono accettati e le risorse
 bastano, ogni ingresso ammesso produce sulla macchina l’osservazione
 prescritta dal contratto.
 
-Infatti la correttezza del nucleo dà la validità delle formule. Il lemma
-di composizione dà i giudizi sui corpi. I teoremi sulle chiamate danno
-terminazione e sicurezza astratte. Il teorema di trasferimento stabilisce infine che, sotto le ipotesi dichiarate,
-la macchina conserva l’esito e gli effetti osservabili del calcolo astratto.
-Resta infine da controllare da quale testo siamo partiti. Se il lettore
-scambiasse un segno `+` per un segno `-`, tutti i passaggi successivi
-potrebbero essere corretti rispetto all’albero sbagliato. L’ipotesi sulla
-lettura serve a collegare la conclusione proprio al programma consegnato
-da chi ha scritto il sorgente. Per applicare il teorema a una traduzione
-concreta bisogna giustificare, una per una, le ipotesi della catena.
+La correttezza del nucleo assicura la validità delle formule. Il lemma
+di composizione permette quindi di concludere i giudizi sui corpi.
+Dal [teorema per le chiamate pure](chiamate-pure.md#teorema-di-correttezza-totale)
+e dalla sua [estensione alle viste](chiamate-viste.md#teorema-di-correttezza-totale-con-viste)
+seguono la terminazione e la sicurezza astratte. Il teorema di trasferimento
+porta l’esito e gli effetti osservabili fino alla macchina.
+
+Rileggi ora la prima ipotesi. Se il lettore scambiasse un segno `+` per un
+segno `-`, tutti i passaggi successivi potrebbero essere corretti rispetto
+all’albero sbagliato. La prova sulla lettura lega la conclusione al testo
+consegnato da chi ha scritto il programma. La [semantica del nucleo scalare](semantica.md#obblighi-di-una-realizzazione)
+elenca i collegamenti da giustificare per una traduzione concreta.
 
 ## Due criteri di autonomia
 

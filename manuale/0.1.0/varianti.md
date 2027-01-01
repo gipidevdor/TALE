@@ -92,12 +92,10 @@ la stessa coppia di parole rappresenta una misura valida di valore 3.
 
 ## Distinguere costanti intere
 
-Su un `Intero`, `esamina` confronta il soggetto con numeri precisi
-nell’ordine scritto. Serve almeno un caso e un ultimo ramo `altrimenti`.
-I valori devono essere distinti, quindi 0 e −0 contano come lo stesso caso.
-I rami devono avere lo stesso tipo. In un calcolo scalare puoi produrre un
-intero o un logico. In un modulo con tipi composti puoi anche costruire lo
-stesso tipo di struttura o variante in tutti i rami.
+Su una variante il compilatore conosce tutti i nomi e può segnalarti quale
+ramo manca. Un intero può assumere valori che nessuna delle etichette elenca.
+Per questo i [casi numerici](espressioni.md#distinguere-più-casi) richiedono
+un ultimo ramo `altrimenti`.
 
 ```tale
 pubblica funzione direzione(codice: Intero) restituisce Intero
@@ -111,15 +109,19 @@ pubblica funzione direzione(codice: Intero) restituisce Intero
 }
 ```
 
-Per 2 il risultato è 0, anche se il numero è positivo. Conta la coincidenza
-esatta con 1. Ogni confronto usa una copia del soggetto. Con più casi evita
-chiamate nel soggetto, anche se nascoste dietro un legame locale.
+Per 2 ottieni 0, perché il secondo caso riconosce esattamente 1. La garanzia
+dice che un risultato nullo esclude i codici −1 e 1. Chiede anche l’inverso?
+Prova a restituire 1 in `altrimenti`. Per imporre lo zero a ogni altro codice
+aggiungi `garantisce { codice != -1 e codice != 1 implica risultato == 0 }`.
+
+Tutti i rami devono avere lo stesso tipo. In un modulo con tipi composti
+puoi costruire in ciascuno la stessa struttura o la stessa variante.
 
 ## Fissare una capienza
 
-Usa `fino a` quando vuoi copiare una lista come un solo valore e conoscere
-in anticipo quante parole occorrono. La prima alternativa chiude la lista
-e deve essere senza dato.
+Leggi la dichiarazione della lista come una variante. Il caso `Fine` senza
+dato viene per primo. Il caso `Nodo` contiene una testa e una coda. La
+capienza limita quante volte puoi scegliere `Nodo` lungo lo stesso percorso.
 
 ```tale
 variante Lista[T] fino a 2 { Fine, Nodo(Passo[T]) }
@@ -139,68 +141,47 @@ pubblica funzione inserisci(coda: Lista[Intero], valore: Intero) restituisce Lis
 }
 ```
 
-Una lista di due interi occupa cinque parole. Ogni nodo ha un indice e
-una testa. L’ultima parola deve indicare `Fine`. La riga `1 42 0 0 0 7`
-passa una lista di un elemento seguita dalla nuova testa. Ottieni
-`1 7 1 42 0`. La coda estratta riacquista la capienza dichiarata con zeri
-nelle posizioni liberate. Per aggiungere un nodo occorre provare che
-l’indice destinato a diventare terminale e le parole scartate siano zero.
-Togli il requisito e prova a inserire nella lista `1 0 1 0 0`. I due indici
-1 attestano che è piena anche se entrambe le teste valgono zero.
+Leggi insieme il requisito e la garanzia. Se la coda è `Fine` puoi inserire
+subito. Se è un nodo, la sua coda deve essere `Fine`. Restano così al massimo
+un nodo già presente e il nuovo nodo. La garanzia esclude `Fine` come
+risultato e fissa entrambi i campi del passo.
 
-La capienza dichiarata va da 1 a 127 e il tipo deve rientrare nelle
-128 parole. Con teste intere usa la formula `2 * capienza + 1`.
-Una capienza di 63 occupa 127 parole, una di 64 ne richiede 129.
+Perché controllare la coda se tutte le teste valgono zero? Nelle cinque parole
+`1 0 1 0 0` i due indici 1 segnalano due nodi occupati. Il requisito respinge
+questa coda. Senza il requisito fallisce la [prova di capienza](obblighi.md#quando-si-può-aggiungere-un-nodo).
+Per calcolare quante parole occorrono e provare l’inserimento da riga
+di comando segui [la lista con posti riservati](alberi.md#una-lista-con-posti-riservati).
 
 ## Consumare una lista di lunghezza variabile
 
-Omettere la capienza abilita forme precise di ricorsione strutturale.
-Per una lista dichiara la variante terminale e ricorsiva, la struttura
-del passo e una sola funzione pubblica. Il primo parametro è la lista,
-il secondo è un eventuale accumulatore intero. Il risultato è intero.
+Senza `fino a` puoi usare la stessa coppia di tipi per contare i nodi.
+Dichiara i due tipi e una sola funzione pubblica che restituisce un intero.
+Il primo parametro è la lista. Puoi aggiungere un accumulatore intero.
 
-```tale
-variante Lista[T] { Fine, Nodo(Passo[T]) }
-struttura Passo[T] { testa: T, coda: Lista[T] }
-
-pubblica funzione conta(dati: Lista[Intero], totale: Intero) restituisce Intero
-    richiede { totale <= 9223372036854775807 - lunghezza(dati) }
-    garantisce { risultato == totale + lunghezza(dati) }
-{
-    esamina dati {
-        caso Fine { totale }
-        caso Nodo(passo) { conta(passo.coda, totale + 1) }
-    }
-}
-```
+Leggi il [programma completo di `conta`](alberi.md#una-lista-da-leggere-una-volta).
+Confronta il passo che riceve `Nodo(passo)` con quello di `inserisci`. Qui
+il risultato di un ramo è un intero. Il costruttore serve soltanto a
+distinguere i due casi durante la lettura.
 
 Nella riga `42 3 2 7 11`, 42 è il totale iniziale, 3 è il numero di nodi
-e 2, 7, 11 sono le teste. A ogni visita il totale cresce di uno. La lista
-perde la testa e il totale passa da 42 a 43, poi a 44 e infine a 45.
-Cambia le tre teste in zeri. Il conteggio resta 45 perché `conta` usa
-soltanto la lunghezza.
+e 2, 7, 11 sono le teste. Cambia le tre teste in zeri. Il conteggio resta 45
+perché `conta` usa soltanto la lunghezza. Una funzione che somma i dati usa
+invece la testa per calcolare il nuovo accumulatore.
 
-Una funzione che somma i dati può invece usare la testa per calcolare
-il nuovo accumulatore. In entrambi i programmi la chiamata finale deve
-ricevere proprio la coda. Se sostituisci `passo.coda` con `dati` la lunghezza
-resta invariata e la prova di discesa fallisce.
-
-Con `variante Naturale { Zero, Successore(Naturale) }` ciascun successore
-contiene direttamente il predecessore. Per comunicare il valore 3 bastano
-tre passi a partire da zero. Sulla riga scrivi solo l’eventuale accumulatore
-e la lunghezza 3.
+Con `variante Naturale { Zero, Successore(Naturale) }` il predecessore è
+l’unico dato di `Successore`. Puoi quindi esprimere tre passi soltanto con
+la lunghezza 3. Confronta le [righe di ingresso](alberi.md#una-lista-da-leggere-una-volta)
+di `conta` e del programma sui naturali.
 
 ## Scegliere la rappresentazione ricorsiva
 
-Per una lista a capienza fissa la riga ha sempre la stessa larghezza.
-Per `conta` usa un singolo spazio fra interi. La lunghezza è un intero
-non negativo a 64 bit. Una riga con lunghezza 3 e due sole teste è incompleta.
+Per restituire l’intera lista dopo un inserimento usa `fino a`. La riga
+ha sempre la stessa larghezza, anche se la lista è vuota. Per contare gli
+elementi con `conta` scrivi invece l’accumulatore, la lunghezza e una testa
+per elemento, separati da uno spazio.
 
-Per due discendenti usa una variante con un caso terminale e una struttura
-che contenga i due figli. L’ordine dei campi distingue il primo dal secondo.
-La misura `nodi(dati)` conta i rami interni. Rispetto alla lista cambia
-anche l’ordine dei dati da fornire. Ogni sottoalbero precede il genitore.
-
-Il capitolo [Liste e alberi](alberi.md) mostra come leggere la codifica
-del singolo ramo, combinare i risultati dei figli e scegliere la misura
-di terminazione.
+Per combinare due risultati usa una variante con un caso terminale e una
+struttura che contenga i due figli nell’ordine dei campi. Ogni sottoalbero
+precede il genitore sulla riga. La misura `nodi(dati)` conta i rami interni. Segui la
+[lettura in ordine postfisso](alberi.md#leggere-l-albero-in-ordine-postfisso)
+per ricostruire il valore a partire dai figli.

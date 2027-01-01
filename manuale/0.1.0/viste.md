@@ -9,7 +9,9 @@ puoi riscrivere il byte cerca l’ultima lettura che dipende dal prestito.
 
 ## Scegliere la firma privata
 
-In questo esempio scegliamo la base [Intero64](algebra.md).
+Una vista conserva il collegamento ai byte dello [spazio locale](memoria.md).
+Per decidere quale tipo restituire, chiediti se il chiamante dovrà conservare
+il valore letto oppure continuare a lavorare sugli stessi byte.
 
 | Tipo | Che cosa puoi fare |
 | --- | --- |
@@ -19,9 +21,9 @@ In questo esempio scegliamo la base [Intero64](algebra.md).
 
 Dichiara almeno un parametro di vista. Gli altri possono essere interi
 o altre viste. Il risultato ha uno dei tre tipi della tabella. Il punto
-di ingresso pubblico mantiene una firma scalare. Crea lì lo [spazio
-locale](memoria.md) e passa il nome del proprietario o di una vista alla
-funzione privata. Puoi anche passare una chiamata che restituisce una vista.
+di ingresso pubblico mantiene una firma scalare. Riserva lì il blocco e
+passa alla funzione privata il nome del proprietario, una vista o il risultato
+di una chiamata che restituisce una vista.
 
 Salva in `campione.tale`. `prepara` riceve il diritto di scrivere. `ritaglia`
 e `leggi` richiedono soltanto quello di leggere.
@@ -210,13 +212,14 @@ riconosce soltanto `Intero` per i parametri scalari. Sostituisci
 `indice: Intero` in `scegli` con `indice: Intero da 1 a 2` e verifica di nuovo.
 La diagnosi indica `da` perché il lettore attende già una parentesi di chiusura.
 
-TALE controlla le combinazioni dei valori possibili insieme ai rami
-del corpo. Con due indici indipendenti di quattro e otto valori hai 32
-combinazioni. Un bivio per ciascuna porta a 64 percorsi, il massimo locale.
-Il controllo dei prestiti considera tutto l’intervallo ottenuto dai limiti
-diretti, comprese le combinazioni escluse da condizioni più complesse.
-La prova successiva verifica che i casi coprano gli ingressi ammessi e
-che ogni indice corrisponda al calcolo originale.
+Calcola quanti casi deve seguire il compilatore. Due indici indipendenti
+con quattro e otto valori ammettono 4 × 8 = 32 coppie. Con due rami per
+coppia arrivi al [massimo di 64 percorsi locali](memoria.md#controllare-i-percorsi).
+
+Il controllo dei prestiti considera tutti i valori fra gli estremi diretti,
+anche quando una relazione più complessa esclude alcune coppie. La prova
+successiva stabilisce che i casi coprono il dominio e che ciascun indice
+corrisponde al calcolo di partenza.
 
 Segui la [ricostruzione delle posizioni assolute](permessi.md#quali-byte-restano-liberi-se-la-posizione-cambia)
 per vedere come si controllano la copertura degli ingressi, la precisione degli
@@ -344,11 +347,11 @@ pubblica funzione byte(posizione: Intero da 0 a 4) restituisce Intero
 
 L’estremo 4 si può usare come fine di una porzione. Per leggere o scrivere
 il byte 4 occorre aumentare la capienza a 5. Con 65 byte e posizioni da
-0 a 64, invece, ciascun accesso sarebbe entro i limiti e il verificatore
-chiederebbe di ridurre il numero di posizioni. Confronta la capienza massima
-di 4096 byte con il limite di 64 percorsi. Puoi usare l’ultimo byte di un
-blocco grande passando un indice costante 4095 oppure limitando la scelta
-a `Intero da 4092 a 4095`.
+0 a 64 ogni accesso resterebbe entro i limiti, ma le 65 scelte supererebbero
+il numero dei [percorsi disponibili](#delimitare-le-posizioni-nel-contratto).
+Come raggiungi l’ultimo byte di un [blocco da 4096 byte](memoria.md)? Usa
+l’indice costante 4095 oppure scegli fra le quattro posizioni ammesse da
+`Intero da 4092 a 4095`.
 
 La [semantica delle operazioni](semantica.md) e il modello dei prestiti
 pongono due domande diverse. Per dimostrare quale valore si legge serve
