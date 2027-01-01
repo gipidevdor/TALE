@@ -2,31 +2,44 @@
 
 # Chiamate con viste e stato
 
-Se una funzione restituisce il byte che ha appena sostituito, che cosa
-conserva il chiamante? La copia contiene il valore precedente. Una vista
-sulla stessa cella permette di leggere il valore nuovo. Per dimostrare
-entrambe le proprietà estendiamo il [teorema scalare](chiamate-pure.md)
-con uno stato e una traccia degli accessi.
+Un byte contiene 2. Una funzione lo legge, scrive 3 nella stessa posizione
+e restituisce il numero che ha letto. Dopo la chiamata, quale valore puoi
+usare? Se hai conservato il risultato della chiamata, hai in mano una copia
+di 2. Se leggi la cella attraverso una vista ancora valida, ottieni 3.
+Per descrivere entrambi gli esiti dobbiamo sapere sia quale numero è stato
+restituito sia quali scritture sono avvenute prima del ritorno. Estendiamo
+quindi il [teorema scalare](chiamate-pure.md) con uno stato della memoria e
+una traccia degli accessi.
 
 Il frammento con stato di TALE 0.1.0 comprende blocchi locali, prestiti, scelte e
 [chiamate private con viste](viste.md#restituire-una-porzione) senza cicli.
-Assumiamo esecuzione sequenziale e spazio astratto sufficiente. I calcoli
-sugli estremi nella dimostrazione usano $\mathbb Z$, il tipo puro
-`Intero` dell’[algebra](algebra.md). Per ogni passaggio aritmetico
-raggiungibile su `Intero64` occorre dimostrare anche che il risultato
-appartiene a questo sottoinsieme.
+Assumiamo esecuzione sequenziale e spazio astratto sufficiente. Nella dimostrazione calcoliamo gli estremi degli intervalli in
+$\mathbb Z$, l’insieme dei valori del tipo puro `Intero` definito
+nell’[algebra](algebra.md). Quando il corpo esegue un’operazione su
+`Intero64`, dobbiamo anche dimostrare che il risultato di quella singola
+operazione rientra nei limiti del tipo.
 
 Una chiamata che modifica una cella del chiamante è una
 [funzione applicativa](algebra.md#funzioni-pure-e-funzioni-applicative).
 Per riconoscere una funzione pura con memoria locale dobbiamo dimostrare
-anche l’indipendenza del risultato dallo stato esterno. Il solo fatto che
-le celle ritrovino i valori iniziali lascia aperta questa proprietà.
+anche l’indipendenza del risultato dallo stato esterno. Una funzione potrebbe, per esempio, leggere un byte esterno e restituirlo
+senza scrivere nulla. La memoria alla fine sarebbe identica a quella iniziale,
+ma due chiamate con gli stessi parametri potrebbero dare risposte diverse
+a seconda del byte letto.
 
 ## Stato, celle e diritti
 
-Uno stato $s=(L,m,\Pi)$ registra le lunghezze dei blocchi vivi, i contenuti
-e i permessi. Un blocco riceve un’identità $o$ fresca anche se la macchina
-riutilizzerà un indirizzo. Poniamo
+Per leggere la formula che segue, immagina di assegnare un numero progressivo
+a ogni blocco di memoria al momento della sua creazione. Chiamiamo $o$ questo
+identificatore. Se il programma libera un blocco e la macchina ne riutilizza
+l’indirizzo per un nuovo blocco, il secondo riceve un identificatore diverso.
+Una vista del primo blocco conserva l’identificatore originale. Per capire se il prestito autorizza ancora l’accesso, cerchiamo il numero del
+blocco nell’elenco dei blocchi vivi. Il riuso dello stesso indirizzo fisico
+non riattiva un prestito già scaduto.
+
+Nello stato $s=(L,m,\Pi)$, la tabella $L$ assegna una lunghezza a ciascun blocco
+ancora in vita, $m$ descrive i contenuti e $\Pi$ raccoglie i permessi.
+Indichiamo con $D(s)$ l’insieme delle celle appartenenti ai blocchi vivi.
 
 $$
 D(s)=\{(o,i)\mid o\in\operatorname{dom}(L),\ 0\le i<L(o)\},
@@ -34,7 +47,11 @@ D(s)=\{(o,i)\mid o\in\operatorname{dom}(L),\ 0\le i<L(o)\},
 m:D(s)\to\{0,\ldots,255\}\cup\{\bot\}.
 $$
 
-Il simbolo $\bot$ indica un byte da inizializzare. Una vista
+Il simbolo $\bot$ indica una cella di cui conosciamo la posizione, ma nella
+quale nessuno ha ancora scritto un valore. Se un blocco ha lunghezza 3,
+l’indice 2 individua una cella che appartiene a $D(s)$. Per autorizzare la
+lettura occorre anche sapere che il contenuto è diverso da $\bot$ e che il
+prestito consente di leggerlo. Una vista
 $V=(h,o,b,e,p)$ distingue l’identità del prestito $h$, il blocco $o$,
 l’intervallo $[b,e)$ e il permesso $p$. Ordiniamo i permessi per inclusione
 delle operazioni autorizzate, con lettura sotto modifica. Indichiamo con
@@ -129,10 +146,17 @@ s_0\xrightarrow{\tau_a}s_a
 \xrightarrow{\tau_u}s_r.
 $$
 
-La prima traccia valuta gli argomenti da sinistra a destra. Una designazione
-di blocco conserva l’identità. Una vista temporanea già prodotta conserva
-i vincoli del suo prestito. La seconda traccia apre insieme i prestiti
-dei parametri, controllando anche i parametri inutilizzati. In $s_e$ si
+Leggi le quattro frecce nell’ordine in cui il chiamante incontra gli eventi.
+La prima descrive la valutazione degli argomenti. La seconda segna l’ingresso
+nella funzione. La terza registra gli accessi compiuti dal corpo e la quarta
+descrive il ritorno. Se un argomento contiene a sua volta una chiamata,
+quella chiamata si conclude prima che inizi il prestito relativo ai parametri
+della funzione esterna.
+
+Gli argomenti si valutano da sinistra a destra. Quando un argomento designa un blocco, ne conserva l’identità. Una vista temporanea già prodotta conserva
+i vincoli del suo prestito. Quando tutti gli argomenti sono pronti, si aprono insieme i prestiti
+corrispondenti ai parametri della funzione. Il controllo riguarda anche
+i parametri che il corpo non utilizzerà. In $s_e$ si
 legge il requisito $P_g(a,s_e)$. Dopo il corpo si legge la garanzia
 $Q_g(a,s_e,v,s_b)$ mentre le viste necessarie sono ancora vive. Le due
 formule sono osservazioni pure e devono avere letture definite. Il
@@ -287,16 +311,25 @@ $$
 | Secondo `avanza` | 3 | 5 |
 | Apertura dei parametri di `unisci` | Vista di lettura | 5 |
 
-Le due somme rispettano il limite del byte. Il corpo ottiene
-$100\cdot2+10\cdot3+5=235$. Conservare il byte iniziale al posto
-dell’origine darebbe 232. Aprire subito il parametro di lettura
-impedirebbe la prima modifica. Infine il lemma di stabilità applicato
-al corpo di `unisci` conserva 5 perché $U_{\mathrm{unisci}}=\varnothing$.
-Le scritture durante il calcolo degli argomenti precedono tale intervallo.
+Segui le cifre del risultato. Il primo `avanza` legge 2, ne conserva una
+copia e porta il byte a 3. Il secondo legge 3 e porta il byte a 5. Quando
+inizia il corpo di `unisci`, le due copie contengono ancora 2 e 3. La vista
+sulla stessa cella consente di leggere il valore aggiornato, cioè 5. Il corpo combina i tre valori e restituisce
+$100\cdot2+10\cdot3+5=235$.
 
-Il [caso di prova sull’ordine](../../prove/test_effetti_viste.py) distingue
-anche la variante con i passi invertiti. La prima copia vale ancora 2,
-la seconda vale 4 e il byte finale resta 5. Si ottiene quindi 245.
+Se conservassimo fin dall’inizio una copia del byte al posto dell’identità
+del blocco, l’ultima cifra sarebbe 2 e otterremmo 232. Se aprissimo subito
+il prestito di lettura per il primo parametro, la prima chiamata ad `avanza`
+perderebbe il diritto di scrivere. Infine il lemma di stabilità applicato
+al corpo di `unisci` conserva 5 perché $U_{\mathrm{unisci}}=\varnothing$.
+Il momento da cui osservi il byte è importante. Quando inizia il corpo di `unisci`, le due scritture eseguite
+durante la preparazione degli argomenti sono già avvenute.
+
+Il [caso di prova sull’ordine](../../prove/test_effetti_viste.py) ripete il
+calcolo cambiando soltanto l’ordine degli incrementi. Prova prima ad aggiungere
+2, poi 1. La prima chiamata legge 2 e scrive 4. La seconda legge 4 e scrive 5.
+La seconda cifra del risultato cambia da 3 a 4, mentre le altre due restano
+uguali. Il valore finale diventa quindi 245.
 Per estendere la conclusione a tutti i programmi accettati occorre provare
 che gli obblighi sulle durate, sulle origini e sugli accessi implicano le
 regole locali per ogni percorso raggiungibile.

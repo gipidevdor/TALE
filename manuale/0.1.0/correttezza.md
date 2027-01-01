@@ -2,18 +2,29 @@
 
 # Correttezza della catena
 
-Supponiamo che una funzione riceva il massimo di `Intero64` e calcoli
-$(x+1)-1$ nella stessa base. La garanzia matematica che il risultato sia
-$x$ segue dalla cancellazione. Se il traduttore degli obblighi dimentica
-la prima somma, una prova corretta dell’uguaglianza lascia passare un
-programma che fallisce. Individuiamo le ipotesi necessarie per escludere
-questa omissione.
+Prendi $x=2^{63}-1$, il massimo valore di `Intero64`. Quanto vale
+$(x+1)-1$? Negli interi matematici puoi cancellare l’unità aggiunta e
+concludere che il risultato è $x$. Se esegui le due operazioni in `Intero64`,
+la prima somma supera il limite. Per quel dato il compilatore non può dimostrare che la somma sia sicura.
+La sottrazione successiva arriva troppo tardi per giustificarla.
+
+Immagina che il compilatore chieda al risolutore di dimostrare soltanto
+l’uguaglianza finale. Il risolutore potrebbe fornire una dimostrazione
+impeccabile e il controllore potrebbe confermarla. Il programma continuerebbe
+a fallire sul massimo intero. Dove si è perso il controllo sulla prima somma?
+
+Seguiamo la proprietà dal contratto alle formule, dalle formule alla prova
+e dalla prova all’esecuzione. Per ogni passaggio precisiamo le ipotesi
+necessarie e la conclusione che possiamo trarne.
 
 ## Dal contratto alle formule
 
-Un giudizio locale $J$ è quello delle [espressioni pure](chiamate-pure.md)
-o quello delle [espressioni con stato](chiamate-viste.md). Indichiamo con
-$O(J)$ una famiglia finita di formule di validità. Per un contesto $\Gamma$
+Scegli un’espressione e scrivi la proprietà che vuoi giustificare in quel
+punto del programma. Per una [chiamata pura](chiamate-pure.md) può trattarsi
+di un limite sul risultato. Per una [chiamata con viste](chiamate-viste.md)
+potresti chiedere anche che un byte rimanga intatto fino al ritorno.
+Indichiamo con $J$ questo giudizio locale e con $O(J)$ l’insieme finito delle
+formule che il verificatore produce per dimostrarlo. Per un contesto $\Gamma$
 scriviamo $\Gamma\models A$ quando ogni assegnazione che soddisfa $\Gamma$
 soddisfa $A$. Un contesto comprende i tipi, le ipotesi di percorso e i fatti
 già giustificati. Un obbligo di validità è la chiusura universale di
@@ -30,10 +41,17 @@ O(J)=B\cup\bigcup_i O(J_i),
 \land\left(\bigwedge_i J_i\right)\Longrightarrow J.
 $$
 
-Sono ammesse altre famiglie di formule se ne è dimostrata l’implicazione
-verso quelle necessarie. I figli sono i sottoalberi del corpo e le liste
-di argomenti. La garanzia di un richiamo entra attraverso la regola di
-chiamata, senza espandere il corpo ricorsivo.
+Pensa all’albero di `(x + 1) - 1`. Alla radice trovi la sottrazione. Uno dei
+figli è la somma `x + 1` e l’altro è il letterale `1`. La sottrazione porta
+con sé l’obbligo di controllare che il suo risultato sia rappresentabile.
+All’obbligo della radice si aggiungono quelli dei figli. È proprio qui che
+rientra la verifica della somma che mancava nell’esempio iniziale.
+
+Il generatore può produrre un insieme diverso di formule se dimostra che da
+quelle formule seguono tutti gli obblighi richiesti dalla regola. Per una
+chiamata i figli da esaminare comprendono la lista degli argomenti. La regola
+di chiamata permette di usare il contratto della funzione invocata senza
+doverne ricopiare il corpo a ogni passo della ricorsione.
 
 **Lemma di composizione.** Se la regola vale a ogni nodo e ogni formula
 in $O(J)$ è valida, allora vale $J$.
@@ -51,9 +69,17 @@ $$
 \Gamma\land C\Longrightarrow -2^{63}\le a+b<2^{63}.
 $$
 
-La condizione successiva sul valore $a+b$ si aggiunge agli obblighi sugli
-operandi. In una scelta, il giudizio della guardia deve stabilire che il
-valore della guardia è definito prima di usarlo nelle due ipotesi di ramo.
+Leggi separatamente i due confronti. Il primo ammette il minimo. Il secondo
+esclude il primo valore positivo che richiederebbe più di 64 bit con segno. Se $a=2^{63}-1$ e $b=1$, la disuguaglianza a destra
+diventa $2^{63}<2^{63}$. Basta questo ingresso per smentire l’obbligo quando
+le ipotesi del percorso ammettono entrambi i valori.
+
+A questo controllo si aggiungono quelli sugli operandi e sulla proprietà
+del risultato richiesta dal resto del programma.
+
+Per una scelta occorre prima dimostrare che la condizione si può valutare
+in sicurezza. Soltanto allora il verificatore può assumere che sia vera
+quando esamina il primo ramo e che sia falsa quando esamina il secondo.
 Per una chiamata occorrono il dominio, la discesa quando prevista e la
 continuazione per tutti gli esiti contrattuali. Con le viste occorre anche
 provare che ogni apertura e ogni scadenza siano ammesse. Se si omette la
@@ -81,7 +107,7 @@ riga. Il nucleo confronta la conclusione finale con la domanda originale.
 Se una trasformazione ha cambiato formula, occorre una derivazione che
 riporti la conclusione alla domanda.
 
-Per provare che il dominio è abitato basta ricontrollare un ingresso concreto
+Per dimostrare che il dominio contiene almeno un elemento, basta ricontrollare un ingresso concreto
 nel dominio della firma, con requisiti definiti e veri. Per smentire una
 garanzia serve anche un’esecuzione ammessa che la viola. Un valore scelto
 liberamente entro la garanzia debole di una funzione privata può smentire
@@ -100,8 +126,10 @@ Fissiamo la stessa [osservazione pubblica](algebra.md#definizione-di-purezza)
 per il sorgente e per la destinazione.
 Comprende l’esito, i valori restituiti, i byte visibili al chiamante e
 gli effetti esterni nell’ordine previsto. Per una vista si osservano
-origine, intervallo e diritti trasferiti. Gli indirizzi fisici possono
-cambiare conservando questa relazione.
+origine, intervallo e diritti trasferiti. Per esempio, una vista del secondo byte di un blocco di tre byte può
+trovarsi a indirizzi diversi in due esecuzioni. Il chiamante deve continuare
+a leggere il secondo byte del proprio blocco e a disporre dei soli accessi
+consentiti dalla firma.
 
 Siano $s$ uno stato sorgente e $M$ uno stato di macchina. La relazione
 $R(s,M)$ associa valori vivi a registri o celle, blocchi a regioni disgiunte,
@@ -151,19 +179,33 @@ prescritta dal contratto.
 
 Infatti la correttezza del nucleo dà la validità delle formule. Il lemma
 di composizione dà i giudizi sui corpi. I teoremi sulle chiamate danno
-terminazione e sicurezza astratte. Il trasferimento alla macchina conclude.
-L’ipotesi sulla lettura lega la conclusione al testo di partenza. Ogni
-applicazione a una traduzione concreta richiede le prove delle sue premesse.
+terminazione e sicurezza astratte. Il teorema di trasferimento stabilisce infine che, sotto le ipotesi dichiarate,
+la macchina conserva l’esito e gli effetti osservabili del calcolo astratto.
+Resta infine da controllare da quale testo siamo partiti. Se il lettore
+scambiasse un segno `+` per un segno `-`, tutti i passaggi successivi
+potrebbero essere corretti rispetto all’albero sbagliato. L’ipotesi sulla
+lettura serve a collegare la conclusione proprio al programma consegnato
+da chi ha scritto il sorgente. Per applicare il teorema a una traduzione
+concreta bisogna giustificare, una per una, le ipotesi della catena.
 
 ## Due criteri di autonomia
 
-Per l’[autocompilazione](autocompilazione.md) si fissano sorgenti,
-librerie, ambiente e opzioni. Si ricostruisce da sorgenti e si confrontano
-le immagini complete delle ultime due generazioni prima della firma. Il
-punto fisso attesta la riproducibilità per quei dati. Una traduzione che
-restituisce sempre la stessa immagine supererebbe la sola uguaglianza.
-Per questo si richiede anche il comportamento prescritto su programmi
-nuovi e su un contratto falso.
+Per verificare l’[autocompilazione](autocompilazione.md), fissa la versione
+dei sorgenti e delle librerie, l’ambiente e le opzioni. Usa il compilatore
+iniziale per costruire il successivo e ripeti il procedimento con il nuovo
+eseguibile. Prima di firmare, confronta le immagini complete delle ultime
+due generazioni.
+
+Se i byte coincidono, abbiamo raggiunto un **punto fisso**. In altre parole,
+eseguendo di nuovo la compilazione nelle condizioni dichiarate si ottiene
+la stessa immagine. Questo confronto attesta la riproducibilità per quei dati.
+
+Considera ora un traduttore difettoso che ignori completamente il sorgente
+e copi sempre lo stesso eseguibile. Supererebbe il confronto fra i due file.
+Per accorgerci del difetto gli sottoponiamo anche un programma nuovo di cui
+conosciamo il risultato e una variante con un contratto falso. Il traduttore
+deve produrre un programma che dia il risultato previsto nel primo caso e
+respingere la variante nel secondo.
 
 Per l’[autonomia del risolutore](risolutore.md) occorre ricostruire e
 verificare insieme compilatore, librerie, risolutore e nucleo senza Z3

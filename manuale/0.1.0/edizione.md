@@ -15,11 +15,17 @@ La [grammatica](grammatica.md) stabilisce come si scrive una frase.
 La [specifica](specifica.md) riunisce le condizioni per accettarla e descrive
 che cosa puoi osservare quando la esegui.
 
-Per provare una firma usa la [corrispondenza fra i tipi numerici](sviluppo.md#dalla-firma-al-file-eseguibile).
-Le due firme seguenti usano la grafia del compilatore attuale. Gli intervalli
-sono abbastanza piccoli da dare gli stessi valori su entrambe le basi intere.
+Prima di provare una firma, controlla il significato di `Intero` nel testo
+che stai leggendo. Nella specifica 0.1.0, `Intero` denota gli interi matematici
+e `Intero64` indica quelli rappresentabili con segno su 64 bit. Il compilatore
+attuale usa ancora la parola `Intero` per il calcolo a 64 bit. Il capitolo sullo
+[sviluppo](sviluppo.md#dalla-firma-al-file-eseguibile) spiega come riconoscere
+la notazione adatta a un sorgente da eseguire.
 
-Confronta due firme che differiscono solo nell’ordine dei parametri.
+Confronta ora due firme che differiscono soltanto per l’ordine dei parametri.
+Entrambe usano la grafia del compilatore attuale. Per gli intervalli da 0 a 4
+che compaiono nella tabella, le due basi aritmetiche ammettono gli stessi
+valori.
 
 | Parametri | Esito | Motivo |
 | --- | --- | --- |

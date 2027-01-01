@@ -2,13 +2,18 @@
 
 # Semantica operazionale e preservazione del significato
 
-Il nucleo scalare limitato della specifica usa `Intero64` e `Logico`.
-Nell’[algebra di TALE](algebra.md), $I=I_{64}$ è il supporto di `Intero64`,
-un sottoinsieme del supporto $\mathbb Z$ di `Intero`. Consideriamo una
-scelta fra la somma di un parametro con 1 e quella di $2^{63}-1$ con 1.
-Con guardia vera e parametro 6 il risultato è 7. La seconda somma in
-`Intero64` è ben tipata, ma eseguirla produrrebbe un errore. Come si dimostra
-che la scelta evita quell’errore anche dopo la traduzione?
+Immagina che il programma debba scegliere fra due somme. Nella prima
+aggiunge un’unità al parametro `x`. Nella seconda aggiunge un’unità al massimo
+intero rappresentabile con segno a 64 bit. Se la condizione è vera e `x` vale
+6, ci aspettiamo 7. Come si dimostra che, anche dopo aver tradotto il programma,
+la macchina evita di eseguire la seconda somma?
+
+Ragioniamo sul frammento della specifica in cui compaiono soltanto `Intero64`
+e `Logico`. Come nell’[algebra di TALE](algebra.md), indichiamo con $I=I_{64}$
+l’insieme dei valori di `Intero64`. Questo insieme è contenuto in $\mathbb Z$,
+il dominio di `Intero`. La seconda somma ha il tipo previsto dalla regola
+aritmetica. Per eseguirla in sicurezza dovremmo però rappresentare un valore
+che esce da $I$.
 
 I [quattro assiomi C1–C4](teoria.md#assiomi-equazionali-del-calcolo-scalare)
 assegnano a ogni espressione $e$ un esito $D_\rho(e)$, detto **denotazione**,
@@ -17,10 +22,14 @@ calcolare la risposta attesa prima di esaminare le istruzioni generate.
 
 Per ricostruire il percorso che porta a quell’esito, seguiamo un passo alla
 volta la riduzione dell’espressione sorgente. Ripetiamo poi il calcolo prima
-nell’interprete astratto e infine sulla macchina che esegue il codice tradotto. Per ciascuno dei tre percorsi dimostriamo che
-l’esito finale coincide con quello assegnato dagli assiomi. La dimostrazione vale per le macchine astratte
-definite in questo capitolo. La sezione finale elenca gli obblighi
-per collegarle a una realizzazione concreta.
+nell’interprete astratto e infine sulla macchina che esegue il codice tradotto.
+Per ciascuno dei tre percorsi dimostriamo che l’esito finale coincide con
+quello assegnato dagli assiomi.
+
+La dimostrazione riguarda le macchine astratte definite in questo capitolo.
+Nella [sezione conclusiva](#obblighi-di-una-realizzazione) vedremo che cosa
+occorre ancora dimostrare per applicare il risultato al compilatore che usi
+per eseguire gli esempi.
 
 | Oggetto | Domanda | Metodo di prova |
 | --- | --- | --- |
@@ -31,8 +40,10 @@ per collegarle a una realizzazione concreta.
 ## Dal programma all’espressione
 
 Considera la funzione seguente. La firma vincola l’ingresso
-e il risultato. La scelta nel corpo è interamente traducibile nel frammento
-di questo capitolo.
+e il risultato. Nel riquadro puoi copiare il sorgente così come lo accetta il compilatore.
+Negli esempi eseguibili `Intero` indica il calcolo con segno a 64 bit. Nella notazione del modello, lo stesso insieme di valori si indica con
+`Intero64`. La scelta nel corpo rientra
+interamente nel frammento che stiamo studiando.
 
 ```tale
 pubblica funzione successivo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
@@ -87,7 +98,7 @@ la macchina li rappresenta con gli stessi bit.
 Per vedere come collaborano i due ambienti, considera il nome `x` nella
 funzione `successivo`. Nel contesto $\Gamma$ compare la dichiarazione
 $x:I$. La puoi usare per derivare $\Gamma\vdash x+1:I$ una volta per tutte.
-Nelle due esecuzioni del riquadro precedente la dichiarazione di `x` resta
+Nelle due esecuzioni di `successivo` la dichiarazione di `x` resta
 la stessa. Cambia l’ambiente dei valori. Nel primo caso $\rho(x)=0$, nel secondo $\rho(x)=6$. Nelle due chiamate la stessa espressione dà rispettivamente 1 e 7. Il
 giudizio di tipo rimane valido in entrambe le chiamate.
 

@@ -2,27 +2,40 @@
 
 # Chiamate scalari e induzione ben fondata
 
-Per dimostrare che una funzione mantiene la sua garanzia, possiamo usare
-la garanzia di un’altra funzione. Se le due funzioni si richiamano a vicenda,
-che cosa impedisce di giustificare la prima con la seconda e la seconda con
-la prima? Ordiniamo le singole invocazioni. Ogni volta che usiamo una garanzia
-deve esserci un’invocazione strettamente minore a cui applicare l’induzione.
+Considera due funzioni matematiche sui numeri naturali. A zero, `pari`
+risponde `vero` e `dispari` risponde `falso`. Per ogni numero positivo,
+`pari` chiede a `dispari` di esaminare il numero precedente e `dispari` fa lo
+stesso con `pari`. Per giustificare la risposta di
+`pari(4)` puoi usare la garanzia di `dispari(3)`. Per giustificare quella
+risposta puoi usare la garanzia di `pari(2)`. Dopo altri due passi raggiungi
+`pari(0)`, il caso che sai risolvere direttamente.
+
+Perché il ragionamento è valido anche se i nomi delle funzioni si ripetono?
+Segui le singole **invocazioni**. Ogni invocazione comprende il nome della
+funzione e i dati con cui è stata chiamata. `pari(4)` e `pari(2)` sono quindi
+due casi distinti. L’induzione permette di usare la garanzia di una chiamata
+soltanto dopo aver stabilito che il caso a cui si riferisce è più piccolo
+di quello che stai dimostrando.
 
 La specifica estende il [nucleo scalare](semantica.md) con legami e
 chiamate per valore. Dimostriamo la **correttezza totale** nel modello
-astratto. Per ogni ingresso ammesso il calcolo finisce, tutte le operazioni
-eseguite sono definite e il valore ottenuto soddisfa il contratto. La prova
-richiede risorse astratte illimitate per le chiamate sospese. La capienza
-della pila fisica richiede un obbligo ulteriore.
+astratto. Per ogni ingresso ammesso, il calcolo termina, ciascuna
+operazione eseguita è definita e il valore restituito soddisfa il contratto.
 
-Ogni corpo di questo frammento opera nello [spazio di calcolo](algebra.md#il-confine-del-calcolo)
-dell’invocazione. Il teorema di esistenza e unicità permette quindi di
+Il modello ammette che il chiamante possa conservare tutti i risultati
+intermedi di cui ha ancora bisogno mentre attende una risposta. Su una
+macchina fisica dobbiamo anche verificare che la pila abbia spazio sufficiente
+per tutte le invocazioni in attesa.
+
+Una chiamata di questo frammento riceve gli argomenti per valore. I nomi
+locali e le operazioni sul corpo restano nello [spazio di calcolo](algebra.md#il-confine-del-calcolo)
+di quella invocazione. Il teorema di esistenza e unicità permette quindi di
 associare al corpo una funzione matematica sul dominio dichiarato.
 
 ## Valori e contratti
 
 Adottiamo l’[algebra di TALE](algebra.md). Il tipo astratto `Intero` ha
-supporto $\mathbb Z$. Il suo sottoinsieme `Intero64` ha supporto
+supporto $\mathbb Z$. Il tipo `Intero64` ha come supporto il sottoinsieme
 $I_{64}=\{z\in\mathbb Z\mid -2^{63}\le z<2^{63}\}$.
 Lo stesso teorema vale per entrambi i domini, a patto di precisare su quali
 operandi è definita ogni operazione. Per esempio, la somma astratta è totale
@@ -47,27 +60,47 @@ Scriviamo $\rho\vdash e\Downarrow v$ quando esiste una derivazione finita
 di successo. Consideriamo solo espressioni ben tipate in ambienti che danno
 ai nomi valori del tipo dichiarato. Il tipo di un’espressione $e$ ha insieme
 di valori $B_e$. Una costante denota il proprio valore e una variabile quello
-assegnato dall’ambiente. Una lista vuota produce la tupla vuota $()$.
-Per valutare $e::L$ si valuta prima $e$ ottenendo $u$, poi la coda $L$
-ottenendo $b$ e si consegna la tupla $u::b$. Il simbolo $::$ aggiunge
-un elemento in testa.
+assegnato dall’ambiente.
 
-Un’operazione stretta valuta la lista degli operandi e applica la funzione
-parziale deterministica $\delta$ associata all’operatore. Fuori dal dominio
-di $\delta$ si ha errore. Un legame locale valuta il valore da legare e
-prosegue nell’ambiente esteso. Una scelta valuta la guardia e poi soltanto
-il ramo selezionato. Rappresentiamo anche i connettivi a valutazione breve
-con scelte equivalenti. Una chiamata valuta gli argomenti da sinistra a
-destra e apre un ambiente con i soli parametri del destinatario.
+Il simbolo $::$ aggiunge un elemento all’inizio di una lista. In $e::L$
+chiamiamo $e$ la **testa** e $L$ la **coda**. La lista vuota produce la tupla
+vuota $()$. Se la lista contiene almeno un’espressione, valuta prima la testa
+e, se la valutazione riesce, prosegui con la coda. Indica con $u$ il valore della testa
+e con $b$ la tupla ottenuta dalla coda. Il risultato della valutazione
+dell’intera lista è la tupla $u::b$.
+
+Un’operazione si dice **stretta** quando richiede il valore di tutti gli
+operandi. Per una somma, per esempio, calcoli prima i due addendi e poi
+applichi la funzione $\delta$ associata all’operatore. Questa funzione è
+deterministica e parziale. Per gli operandi compresi nel suo dominio fornisce
+un solo valore. Al di fuori del dominio segnala un errore.
+
+Quando incontri un legame locale, valuta l’espressione a destra del segno
+`=` e associa il valore ottenuto al nome dichiarato. Da quel punto puoi
+usare il nome nel resto del blocco. Per una scelta valuta prima la guardia,
+poi il solo ramo selezionato. Anche i connettivi logici che possono evitare
+di leggere il secondo operando si descrivono mediante scelte equivalenti.
+
+Per una chiamata valuta gli argomenti da sinistra a destra. Prepara poi un
+ambiente che contenga soltanto i parametri della funzione chiamata, ciascuno
+associato al valore dell’argomento corrispondente.
 
 $$
 \frac{\rho\vdash L\Downarrow b\qquad \rho_g^b\vdash e_g\Downarrow w}
      {\rho\vdash g(L)\Downarrow w}
 $$
 
-Gli errori si propagano al primo passaggio fallito. Un calcolo infinito
-non ha derivazione finita. In queste regole di esecuzione non intervengono
-i contratti. In particolare la regola di chiamata esige il calcolo del corpo.
+Leggi la regola da sinistra a destra, sopra la barra. Per prima cosa
+valuti gli argomenti nell’ambiente del chiamante. Il risultato è la tupla $b$.
+Poi assegni i suoi valori ai parametri di $g$, nello stesso ordine, e valuti
+il corpo di $g$ nel nuovo ambiente. Soltanto quando hai ottenuto il valore
+$w$ puoi scrivere la conclusione sotto la barra.
+
+Se la valutazione di un argomento fallisce, l’errore si propaga e la funzione
+non viene avviata. Se la chiamata continua all’infinito, manca una derivazione
+finita che ne giustifichi l’esito. La regola richiede di eseguire il corpo
+della funzione. Il contratto entrerà nel ragionamento quando dovremo provare
+che quell’esecuzione termina con un risultato ammesso.
 
 ## Ordinare le invocazioni
 
@@ -96,11 +129,24 @@ la seconda minima. Nessun elemento dell’insieme precede l’invocazione
 così scelta. Questo dimostra il lemma anche se più invocazioni hanno lo
 stesso rango.
 
-In un gruppo ricorsivo il figlio deve perciò diminuire la misura rispetto
-ai dati iniziali del padre. Due figli dello stesso padre possono avere la
-stessa misura. Verso un altro gruppo basta la discesa della prima componente.
+Torniamo a `pari(4)`. Le funzioni `pari` e `dispari` appartengono allo stesso
+gruppo. Come misura scegliamo il numero naturale passato alla funzione. La prima componente del rango resta quindi uguale lungo tutta la
+catena. La seconda scende da 4 a 3, poi a 2, a 1 e infine a 0. Se una delle
+funzioni delega un calcolo a un altro gruppo, diminuisce già la prima
+componente del rango. In quel caso la seconda può anche aumentare.
+
+Se una funzione effettua due chiamate ricorsive, confronta separatamente
+la misura di ciascuna chiamata con quella che la funzione aveva al proprio
+ingresso. Partendo da 4, due chiamate con misura 3 soddisfano entrambe la
+regola. Nell’albero delle invocazioni i due richiami partono dallo stesso nodo.
+Per questo il confronto fra le loro misure è irrilevante.
 
 ## Verificare un’espressione per ogni seguito
+
+Il **seguito** di un’espressione è la parte del calcolo che ne userà il
+valore. In `g(x) + 1` il seguito di `g(x)` deve ancora aggiungere un’unità.
+Per verificare la chiamata ci chiediamo dunque quale proprietà del suo
+risultato renderà possibile completare l’addizione.
 
 Fissiamo $c=(f,a)$ all’ingresso nel corpo. Il giudizio
 $\rho\models_c e:R$ significa che verifichiamo $e$ nell’ambiente $\rho$
@@ -145,7 +191,8 @@ K_g(b)\iff{}& P_g(b)\\
 \end{aligned}
 $$
 
-La seconda riga usa la misura dopo aver stabilito il requisito. L’ultima
+Nella seconda riga possiamo usare la misura perché nella prima abbiamo già
+dimostrato che i dati soddisfano il requisito della chiamata. L’ultima
 riga chiede di giustificare il seguito per ogni esito che il contratto
 consente. La [composizione di due firme](specifica.md#regole-di-chiamata)
 mostra come una garanzia troppo debole possa impedire questa deduzione.

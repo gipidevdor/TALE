@@ -2,10 +2,18 @@
 
 # Sistema assiomatico di TALE
 
-Nel frammento con somme di tipo `Intero64`, quanto vale `se vero { 7 } altrimenti { 9223372036854775807 + 1 }`?
-Per rispondere basta conoscere la regola con cui TALE valuta la scelta. Chiediti quando viene valutato il secondo ramo. La risposta
-sta nell’equazione C4. Se interprete e codice compilato valutassero
-entrambi i rami, potrebbero concordare fra loro e sbagliare la risposta.
+Quanto vale `se vero { 7 } altrimenti { 9223372036854775807 + 1 }` se la somma
+ha tipo `Intero64`? Per rispondere dobbiamo stabilire quando TALE valuta il
+secondo ramo.
+
+L’equazione C4 stabilisce che si valuta soltanto il ramo selezionato.
+La guardia è vera, quindi otteniamo 7. La seconda somma supererebbe il
+limite di `Intero64` se venisse eseguita.
+
+Immagina che l’interprete e il codice compilato eseguano per errore entrambi
+i rami. Tutti e due segnalerebbero un superamento del limite. Confrontando
+i loro esiti osserveresti un accordo perfetto. Confrontando ciascun esito con
+la regola C4 scopriresti l’errore che hanno in comune.
 
 La [specifica della lingua](specifica.md) descrive i programmi ammessi.
 Qui costruiamo un modello matematico per motivare alcune delle
@@ -155,7 +163,8 @@ Per stabilire se l’addizione è sicura servono due informazioni. Il valore
 della guardia ci dice quale addizione viene eseguita. Il valore dell’operando
 ci dice se quella particolare addizione rientra nei limiti.
 
-Con $x=6$ il ramo vero produce 7 e quello falso produce un errore.
+Con $x=6$ il ramo selezionato dalla guardia vera produce 7. Con la guardia
+falsa si ottiene un errore.
 In questo caso l’esito ci dice quale ramo è stato eseguito. Con $x=M$ entrambi
 i rami producono invece lo stesso errore. Per ricostruire il percorso seguito
 occorre osservare almeno un passaggio intermedio.

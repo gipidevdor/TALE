@@ -2,14 +2,26 @@
 
 # Algebra di TALE
 
-Quanto vale il successivo di $2^{63}-1$? In TALE 0.1.0 la risposta per
-`Intero` è $2^{63}$. Per restituirlo come `Intero64` occorrerebbe
-dimostrare $2^{63}<2^{63}$. La scelta del tipo decide quale proposizione
-deve dimostrare chi scrive la funzione.
+Aggiungi un’unità a 9 223 372 036 854 775 807. Il risultato matematico è
+9 223 372 036 854 775 808. Puoi usarlo in TALE? Per rispondere, guarda il tipo
+con cui esegui l’addizione.
+
+Nell’edizione 0.1.0, `Intero` comprende tutti gli interi matematici.
+`Intero64` comprende quelli rappresentabili con segno su 64 bit.
+Il numero da cui siamo partiti è $2^{63}-1$, il massimo di `Intero64`.
+Il successivo, $2^{63}$, appartiene a `Intero`. Per dimostrare che appartiene
+anche a `Intero64` dovresti dimostrare $2^{63}<2^{63}$, che è falso.
+
+Seguiremo questa stessa somma nelle [tre firme](#tre-firme-per-il-successivo).
+Vedremo quali ipotesi servono in ciascuna firma e come cambia la dimostrazione
+quando si restringono gli ingressi oppure il risultato.
 
 ## Il tipo puro Intero
 
-Il supporto di `Intero` è $\mathbb Z$. Fissiamo la struttura
+Chiamiamo **supporto** di un tipo l’insieme dei suoi valori. Il supporto di
+`Intero` è $\mathbb Z$, l’insieme degli interi matematici. Per descriverne l’algebra indichiamo, accanto all’insieme,
+le costanti, le operazioni e la relazione d’ordine che useremo nei calcoli.
+Otteniamo così la struttura
 
 $$
 \mathcal Z=(\mathbb Z,0,1,+,-,\cdot,\le).
@@ -43,10 +55,12 @@ e riflette l’ordine. La generazione dà la suriettività. Ogni mappa che
 conserva zero, unità, somma e opposto deve avere proprio questi valori.
 L’isomorfismo è unico. $\square$
 
-Un valore puro è indipendente dallo stato. L’espressione che lo produce
-può richiedere una lettura. Se copio un byte in un intero, la copia
-conserva il proprio valore anche quando cambia la [cella](chiamate-viste.md).
-L’uguaglianza fra due interi dipende soltanto dai valori.
+Supponi che una [cella](chiamate-viste.md) contenga 17. Leggi il byte e
+conservane una copia in una variabile intera. Se qualcuno scrive 25 nella
+cella, quanto vale la copia? Vale ancora 17. La lettura dipendeva dal contenuto
+della memoria nell’istante dell’accesso. Il numero che hai ottenuto è invece
+un **valore puro**. Per confrontarlo con un altro intero basta conoscere
+i due numeri.
 
 ## Funzioni pure e funzioni applicative
 
@@ -59,8 +73,8 @@ dobbiamo sapere se il contratto richiede anche due stampe.
 
 Chiamiamo **spazio di calcolo** di un’invocazione l’insieme dei valori
 ricevuti per copia, dei legami e delle risorse private che la chiamata
-può usare e poi abbandonare senza renderli accessibili ad altri. Il valore
-restituito attraversa il confine attraverso il canale previsto dalla firma.
+può usare e poi abbandonare senza renderli accessibili ad altri. Al ritorno della chiamata il risultato
+raggiunge il chiamante attraverso il canale previsto dalla firma.
 Una vista che lascia un prestito attivo trasferisce anche un diritto.
 Quel diritto fa parte dello stato osservabile dal chiamante.
 
@@ -186,6 +200,11 @@ Infatti entrambi gli estremi si allargano e $2^{j-1}$ appartiene
 a $I_k$ ma è escluso da $I_j$. Analogamente $U_j\subsetneq U_k$.
 Per $k=64$ il numero dei valori è $2^{63}-(-2^{63})=2^{64}$.
 
+Puoi ripetere il conteggio a mano con tre bit. L’intervallo con segno
+comprende gli otto interi da −4 a 3. L’intervallo senza segno comprende
+gli otto interi da 0 a 7. Il numero di valori è lo stesso, ma se devi
+rappresentare −1 o 6 la scelta del dominio diventa decisiva.
+
 Un intervallo con base $A$ ed estremi inclusi ha supporto
 $A[a,b]=\{x\in A\mid a\le x\le b\}$. Con estremi dipendenti si fissano
 prima i valori dei parametri precedenti. Per $n\in\mathbb N$,
@@ -197,8 +216,10 @@ $$
 $$
 
 Quindi $\operatorname{Indice}(0)=\varnothing$ e
-$\operatorname{Taglio}(0)=\{0\}$. Il file vuoto ammette il taglio iniziale.
-Il requisito di una lettura a quel taglio è falso. Per escludere un dominio
+$\operatorname{Taglio}(0)=\{0\}$. In un file vuoto puoi ancora posizionare il cursore prima del primo byte.
+Se tenti di leggere in quella posizione, però, manca il byte da restituire.
+Questo è il motivo per cui l’insieme dei tagli contiene zero anche quando
+l’insieme degli indici è vuoto. Per escludere un dominio
 pubblico vuoto si esige separatamente un testimone dell’intera firma.
 
 L’inclusione $\iota:I_{64}\hookrightarrow\mathbb Z$ manda $x$ in $x$.
@@ -213,13 +234,21 @@ $$
 
 Per restringere un valore in un contesto $\Gamma$ sul percorso $C$
 si dimostra $\Gamma\land C\models -2^{63}\le z<2^{63}$.
-Un raffinamento dell’intervallo restringe i valori ammessi e conserva
-la base aritmetica dichiarata. Due intervalli con lo stesso supporto
-possono quindi richiedere controlli diversi sugli intermedi.
+Leggi la formula tenendo conto del percorso. Le ipotesi in $\Gamma$
+valgono già prima di prendere una decisione. La condizione $C$ raccoglie
+ciò che hai appreso dalle decisioni che ti hanno condotto fino a quel punto.
+Per esempio, se la firma ammette tutti gli `Intero64` e la guardia esclude il
+massimo, nel ramo selezionato sai che puoi aggiungere un’unità a $x$.
+
+Un intervallo restringe l’insieme dei valori ammessi e conserva la base
+aritmetica dichiarata. Se dichiari `Intero da 0 a 9`, gli argomenti possibili
+sono le dieci cifre decimali. L’operazione applicata a ciascuna di esse rimane
+quella definita per gli interi matematici. Perciò due intervalli che ammettono gli stessi dati
+possono imporre controlli diversi durante il calcolo.
 
 ## Operazioni e contesto
 
-Per $D=\mathbb Z$ poniamo $\pi_D$ uguale all’identità. Per $D=I_{64}$
+Quando $D=\mathbb Z$, la funzione $\pi_D$ restituisce sempre l’intero che riceve. Per $D=I_{64}$
 usiamo la restrizione appena definita. Data un’operazione matematica
 $\omega$ su interi, la corrispondente operazione eseguibile sulla base $D$
 è la funzione parziale
@@ -235,8 +264,11 @@ $M+1\notin I_{64}$. Quindi $I_{64}$ è un sottoinsieme totalmente ordinato di
 $\mathbb Z$ e la mancata chiusura della somma esclude che sia un
 sottoanello. Anche $-(-2^{63})$ e $2^{62}\cdot 2$ escono dal supporto.
 
-Per determinare la base in un’espressione aritmetica adottiamo le regole
-seguenti nella specifica 0.1.0.
+Per capire quale controllo applicare, parti dall’operazione più interna.
+Il tipo del parametro che riceverà il risultato finale, da solo, non basta
+per stabilire quale addizione venga eseguita dentro le parentesi. Le regole
+seguenti precisano come ricavare la base aritmetica di ogni operazione nella
+specifica 0.1.0.
 
 1. Un nome conserva la base dichiarata. Un letterale privo di contesto
    ha base `Intero`. In un contesto limitato assume la base richiesta
@@ -292,8 +324,10 @@ In `successivo`, $x+1\in\mathbb Z$ per chiusura. In `estendi`,
 l’inclusione avviene al passaggio dell’argomento a `successivo`. Per
 $x=M$ entrambe restituiscono $2^{63}$. Se sostituiamo il corpo di
 `estendi` con `{ x + 1 }`, la somma ha base `Intero64` e il dato $M$ impedisce
-   di dimostrare la sicurezza del corpo.
-In `successivo_limitato` il requisito e l’integralità danno $x\le M-1$.
+di dimostrare la sicurezza del corpo.
+
+In `successivo_limitato`, dal requisito e dal fatto che $x$ sia un intero
+ricaviamo $x\le M-1$.
 Pertanto $-2^{63}<x+1\le M$. Rimuovendo il requisito, $M$ torna ammesso
 e confuta l’obbligo di appartenenza. Per `successivo` invece, dato un
 qualunque limite proposto $B\in\mathbb Z$, l’ingresso $B$ dà un risultato
@@ -301,10 +335,13 @@ più grande. Nessuna larghezza fissa basta a coprire quella firma.
 
 ## Intervalli uguali e operazioni diverse
 
-Sia $M=2^{63}-1$. Le firme `Intero da 0 a 9223372036854775807` e
+Poniamo $M=2^{63}-1$. Le firme `Intero da 0 a 9223372036854775807` e
 `Intero64 da 0 a 9223372036854775807` ammettono gli stessi argomenti.
-Il corpo `{ (x + 1) - 1 }` restituisce $x$ per l’intero intervallo
-nella prima base. Nella seconda base occorre escludere $M$.
+Per vedere la differenza, esegui a mano il corpo `{ (x + 1) - 1 }` scegliendo
+$x=M$. Con la prima firma, l’addizione dà $2^{63}$ e la sottrazione restituisce
+$M$. Con la seconda firma il risultato dell’addizione deve già appartenere
+a $I_{64}$. La dimostrazione si ferma prima della sottrazione. Per conservare
+quel corpo nella seconda firma occorre escludere $M$ dagli ingressi.
 Per precisare la differenza usiamo due giudizi distinti.
 
 $$
