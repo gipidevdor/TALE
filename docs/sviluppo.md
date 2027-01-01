@@ -143,8 +143,8 @@ convenzione di chiamata. Chi scrive i casi negativi conosce il contratto pubblic
 e può tentare di smentirlo senza leggere le soluzioni degli altri.
 
 Condividi una frase di ingresso, il tipo atteso e la proprietà da preservare.
-Ogni incarico si conclude con file interessati, prova ripetibile e una
-eventuale lacuna. Chi integra ricontrolla la differenza, riesegue i casi e
+Chi conclude un incarico indica i file interessati, una prova ripetibile e
+le eventuali lacune. Chi integra ricontrolla la differenza, riesegue i casi e
 verifica le ipotesi introdotte dalle singole parti. Il [mandato operativo](../AGENTS.md)
 vale anche per gli agenti che propongono lemmi. La loro autorità si ferma
 alla proposta. Il controllo della prova rimane obbligatorio.

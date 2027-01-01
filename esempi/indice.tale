@@ -1,0 +1,13 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione indice(lunghezza: Intero da 1 a 1024, posizione: Intero da 1 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+    garantisce { risultato == posizione - 1 }
+{
+    precedente(posizione)
+}
+
+funzione precedente(n: Intero da 1 a 1024) restituisce Intero
+    garantisce { risultato == n - 1 }
+{
+    n - 1
+}

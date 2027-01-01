@@ -8,8 +8,9 @@ Per [area](../esempi/area.tale) occorre controllare sia la dimostrazione di
 sugli ingressi ammessi da `area`.
 I [controlli attuali](verifica.md) permettono di ripetere le domande
 al risolutore. Il file SMT-LIB contiene gli obblighi. Per accertarne
-l’esito di queste formule serve un risolutore di cui ci si fida. Per
-`dispari`, `massimo`, `area` e `scegli` puoi anche ricontrollare le derivazioni
+l’esito serve un risolutore di cui ci si fida. Per
+`quadrato`, `dispari`, `massimo`, `area`, `scegli` e [restanti](#controllare-le-inclusioni-senza-z3)
+puoi anche ricontrollare le derivazioni
 con il nucleo Python senza avviare Z3.
 
 ## Quali controlli puoi ripetere oggi?
@@ -60,6 +61,42 @@ di una variante e una precondizione troppo stretta su un campo.
 La trasformazione in espressioni scalari fa parte del compilatore di cui
 ci si fida. La prova vale per le specializzazioni concrete verificate.
 
+## Quanto può valere il quadrato?
+
+Per verificare [quadrato](../esempi/quadrato.tale) su tutti gli ingressi
+ammessi, esegui dalla radice
+
+```sh
+python3 -B -m tale.nucleo esempi/quadrato.tale esempi/quadrato.prova
+```
+
+Il nucleo ricontrolla la [derivazione](../esempi/quadrato.prova) secondo
+le [regole di `aritmetica 1`](#le-regole-di-aritmetica-1). Moltiplicando
+gli estremi dell’intervallo ottiene un massimo di 9 223 372 030 926 249 001.
+Il prodotto rientra nei 64 bit con segno e le due garanzie valgono per tutto
+il dominio. Con un ingresso in più basta [un controesempio](risolutore.md#la-prima-domanda-che-deve-risolvere)
+per smentire la sicurezza del calcolo.
+
+### Quando posso usare la regola del quadrato?
+
+Se il dominio si estende da −3 037 000 499 a 3 037 000 499, i quattro
+prodotti fra gli estremi includono anche un valore negativo. Per provare
+la prima garanzia, cambia il limite inferiore nel sorgente e nella riga
+`dominio` della derivazione. Sostituisci la riga `calcolo` con
+
+```text
+quadrato lato lato * : 0 9223372030926249001
+```
+
+Il nucleo confronta i coefficienti dei due fattori. Se coincidono, per
+ciascun ingresso i fattori hanno lo stesso valore. Quando il prodotto
+degli intervalli ammette valori negativi, la riga `quadrato` permette
+di alzare a zero il limite inferiore. Il limite superiore resta il massimo
+dei quattro prodotti. La riga `calcolo` conserva la regola generale.
+Per `lato * (0 - lato)` i due intervalli coincidono ma i coefficienti
+sono opposti. Il nucleo respinge il passo `quadrato` e con lato 1 si
+ottiene −1.
+
 ## Come ricontrollare la somma dei dispari senza Z3
 
 Dalla radice del progetto esegui con Python 3.9 o successivo
@@ -89,11 +126,13 @@ mettono l’operatore dopo i due operandi. Per esempio `n 1 -` significa `n - 1`
    Il nucleo somma gli estremi corrispondenti, sottrae quelli opposti o prende
    il minimo e il massimo dei quattro prodotti. Controlla ogni intervallo
    nei 64 bit con segno. La riga `corpo` identifica anche un ritorno diretto.
-3. **Identità.** Per ogni `dimostra` serve una riga `lemma`, poi una riga
-   `garanzia` per ogni `garantisce`. Il nucleo sostituisce a `risultato` il
-   polinomio del corpo. Normalizza i due membri separatamente sugli interi
-   matematici e confronta i coefficienti di 1, n e n² con quelli dopo i due
-   punti. Per il primo lemma sono 1, −2 e 1. Ogni identità deve reggere da sola.
+3. **Lemmi e garanzie.** Per ogni `dimostra` serve una riga `lemma`, poi una
+   riga `garanzia` per ogni `garantisce`. Per un limite come `risultato >= 0`
+   il nucleo controlla l’intervallo del corpo. Per un’identità sostituisce
+   a `risultato` il polinomio del corpo. Normalizza i due membri separatamente
+   sugli interi matematici e confronta i coefficienti di 1, n e n² con quelli
+   dopo i due punti. Per il primo lemma di `dispari` sono 1, −2 e 1. Ogni
+   identità deve reggere da sola.
 
 Per provare il confine, porta il massimo a 3 037 000 500 e aggiorna anche
 gli intervalli della derivazione. L’identità resta vera, ma la somma finale
@@ -103,16 +142,21 @@ controllano anche segni alterati, passi mancanti e lo scambio del corpo.
 Il comando esce con codice 1 se il controllo fallisce. Intervalli troppo
 ampi, prodotti oltre il secondo grado, regole sconosciute o passi aggiuntivi
 impediscono l’accettazione. Un rifiuto può dipendere dai limiti del profilo.
-La derivazione si prepara a mano.
+Per `aritmetica 1` si prepara la derivazione a mano.
 
 ## Come controllare il massimo di due interi senza Z3
 
+Puoi ricontrollare la [derivazione di massimo](../esempi/massimo.prova) oppure
+chiedere al risolutore di costruirla dal sorgente.
+
 ```sh
 python3 -B -m tale.nucleo esempi/massimo.tale esempi/massimo.prova
+python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine
 ```
 
-La [derivazione di massimo](../esempi/massimo.prova) indica `0 0` come
-testimone. Questa coppia dimostra che esiste un ingresso ammesso. Per
+Il secondo comando cerca una prova nel solo profilo `ordine 1`. Il nucleo
+ricontrolla il certificato prima di scriverlo sull’uscita ordinaria.
+Il testimone `0 0` dimostra che esiste un ingresso ammesso. Per
 controllare le tre garanzie di [massimo](../esempi/massimo.tale) su **tutte**
 le coppie, il nucleo ricava dal confronto del sorgente due ipotesi disgiunte
 che coprono l’intero dominio.
@@ -123,10 +167,10 @@ che coprono l’intero dominio.
 | Falso | `primo <= secondo` | `secondo` | `>=` | `=` | destra |
 
 A parità il programma entra nel ramo falso. Scrivere soltanto `primo < secondo`
-per quel ramo lascerebbe scoperta proprio la coppia del testimone. Invertendo
-la scelta nel sorgente con `se primo < secondo`, il programma restituisce ancora
-uno dei due ingressi, ma per 3 e 7 restituisce 3. Anche aggiornando le ipotesi
-della derivazione, la seconda garanzia fallisce nel ramo vero.
+per quel ramo lascerebbe scoperta proprio la coppia del testimone. Con la guardia
+invertita, [la ricerca trova una coppia](risolutore.md#come-si-cerca-un-controesempio-per-massimo)
+che smentisce la prima garanzia. Per `primo = 1` e `secondo = 0` il ramo
+falso restituisce 0 e viola `risultato >= primo`.
 Puoi ripetere il [caso di rifiuto](verifica.md#una-coppia-che-smentisce-il-calcolo)
 con il compilatore.
 
@@ -150,9 +194,16 @@ mentre `>=` ammette anche l’uguaglianza e quindi non basta per provare `>`.
 Una garanzia può essere un confronto di ordine, un’uguaglianza o la
 disgiunzione di due confronti fra parametri e `risultato`. Per `o` si indica
 il primo lato dimostrabile sull’intero ramo con `sinistra` o `destra`, seguito
-dalla relazione. Il nucleo ricostruisce entrambi i lati e rifiuta lemmi,
+dalla relazione. Se occorrono entrambi, si scrive `insieme` e l’ipotesi del ramo.
+Per esempio, nel ramo falso di `massimo` vale `primo <= secondo` e il corpo
+restituisce `secondo`. La garanzia `primo < risultato o risultato == primo`
+usa il primo lato per la disuguaglianza stretta e il secondo per la parità.
+Il passo è `garanzia primo risultato < risultato primo = o : insieme <=`.
+Il nucleo ricostruisce entrambi i lati e rifiuta lemmi,
 ipotesi aggiuntive e operazioni fuori profilo. Le [prove sui due rami](../prove/test_massimo.py)
 controllano anche lo spostamento della parità nel ramo vero.
+Le [prove sugli ingressi concreti](../prove/test_ordine_concreto.py) tolgono
+la parità dalla disgiunzione e controllano il rifiuto della derivazione.
 
 ## Come controllare la chiamata da area a quadrato senza Z3
 
@@ -270,6 +321,108 @@ nucleo respinge i passi che non riesce a giustificare.
 Le [prove sulle chiamate annidate](../prove/test_nucleo_annidate.py)
 comprendono due usi di `riduci`, una catena di chiamate private e una
 garanzia indebolita con un lemma esatto.
+
+## Interi raffinati nelle firme
+
+Se un indice può raggiungere la fine di una sequenza, scrivi
+`indice: Intero da 0 a lunghezza`. I due estremi sono inclusi. A lunghezza
+zero resta l’indice 0, utile per indicare una posizione fra elementi.
+Per leggere un elemento occorre dimostrare anche `indice < lunghezza`.
+
+Chiamiamo `I` l’insieme degli interi rappresentabili con segno su 64 bit.
+Scriviamo `[a,b]` per gli x di I tali che a ≤ x ≤ b. Il contesto Γ contiene
+le costanti intere del modulo e i parametri già dichiarati, con i loro vincoli.
+Le formule seguenti sono giudizi sul programma. Il segno `⊨` indica che la
+formula a destra vale per ogni assegnazione ammessa a sinistra.
+
+| Giudizio | Condizione |
+| --- | --- |
+| Formazione `Γ ⊢ [a,b] tipo` | Ciascun estremo è un letterale intero con segno facoltativo, una costante intera del modulo o un parametro `Intero` già in Γ. |
+| Introduzione `Γ ⊢ e : [a,b]` | Il calcolo di e produce un `Intero` in sicurezza e `Γ ⊨ a ≤ e ∧ e ≤ b`. |
+| Sottotipo `Γ ⊢ [a,b] <: [c,d]` | `Γ ⊨ ∀x ∈ I. (a ≤ x ∧ x ≤ b) → (c ≤ x ∧ x ≤ d)`, con x nuovo. |
+
+Il limite inferiore è controvariante e quello superiore covariante.
+Quando a ≤ b, per l’inclusione bastano e servono c ≤ a e b ≤ d.
+Nelle chiamate si sostituiscono i parametri con gli argomenti effettivi,
+senza catturare nomi locali. La funzione può ricevere ogni dato ammesso
+dal chiamante e deve restituire un valore abbastanza preciso per lui.
+Quindi per sostituire una funzione si può allargare il dominio e restringere
+l’insieme degli esiti su ciascun ingresso originario. La regola confronta
+contratti, anche quando il limite di ritorno dipende dall’ingresso.
+
+Gli intervalli dei parametri si congiungono ai requisiti. Quello di ritorno
+aggiunge una garanzia sul risultato. Con `lunghezza: Intero` e
+`indice: Intero da 0 a lunghezza`, una lunghezza negativa rende vuota
+soltanto la scelta del secondo parametro per quel primo dato. La coppia
+(0, 0) testimonia che il dominio complessivo è abitato. Aggiungere
+`richiede { lunghezza < 0 }` elimina ogni coppia e blocca la prova.
+Un intervallo di ritorno vuoto anche per **un solo** ingresso ammesso
+rende impossibile mantenere la garanzia su quell’ingresso.
+
+Il raffinamento conserva la rappresentazione a una parola. Il controllo
+ordinario dipende dalla traduzione delle clausole e dalle risposte di Z3.
+Il profilo `intervalli 1` permette un controllo indipendente nel caso descritto sotto.
+Per mettere alla prova la dipendenza limita la lunghezza a 100 in entrambe
+le versioni. Così la somma entra sempre nei 64 bit.
+
+```tale
+pubblica funzione posizione(lunghezza: Intero da 0 a 100, indice: Intero da 0 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+    garantisce { risultato >= 0 }
+{
+    indice
+}
+```
+
+Il corpo `indice` soddisfa il contratto. Cambia soltanto il corpo in
+`indice + 1`. La garanzia esplicita resta vera. La coppia (0, 0) smentisce
+il limite superiore dichiarato dal tipo di ritorno. Il compilatore deve
+respingere la seconda versione prima della firma.
+
+### Controllare le inclusioni senza Z3
+
+[Restanti](../esempi/restanti.tale) calcola quanti elementi rimangono dopo
+una lettura. Ammette anche la coppia (0, 0). Su due intervalli separati la
+sottrazione potrebbe diventare negativa. La relazione fra i parametri basta
+a provare il limite inferiore.
+
+```sh
+python3 -B -m tale.nucleo esempi/restanti.tale esempi/restanti.prova
+```
+
+Il profilo `intervalli 1` del [nucleo](../tale/nucleo.py) ricava le ipotesi
+dal programma letto e controlla che un testimone concreto le soddisfi tutte.
+Riceve una sola funzione scalare, senza chiamate né ricorsione. Il dominio
+è una congiunzione di confronti fra nomi di ingresso e numeri. Il corpo può
+usare nomi, numeri, somme e sottrazioni. Nelle tesi valgono le forme
+polinomiali del nucleo fino al secondo grado. Un caso fuori profilo viene
+respinto anche se il verificatore ordinario lo accetta.
+
+Scrivi ciascun confronto come `P ≥ 0`. Per `x < y` usa `y − x − 1 ≥ 0`
+perché i valori sono interi. Per un’uguaglianza prova entrambi i versi.
+L’ordine delle congiunzioni è quello di lettura. Per `restanti`, chiamati
+L la lunghezza, N gli elementi letti e M il massimo intero, i polinomi sono
+L, M − L, N, L − N. La quarta ipotesi conserva la dipendenza.
+
+Una riga `somma` contiene un peso intero da 0 a M per ciascuna ipotesi.
+Il nucleo sottrae alla tesi la somma pesata delle ipotesi. Tutti i coefficienti
+delle variabili devono annullarsi e la costante residua deve essere almeno
+zero. Così ogni tesi è una somma di termini non negativi. I calcoli del
+controllore usano precisione arbitraria.
+
+Nel [certificato](../esempi/restanti.prova) ogni `calcolo` in ordine
+postfisso richiede due somme, prima per il minimo di macchina, poi per il
+massimo. Per esempio, M − (L − N) è (M − L) + N, da cui `somma 0 1 1 0`.
+Il nucleo controlla anche gli intermedi che spariscono nel polinomio finale.
+Dopo `corpo` sostituisce a `risultato` la forma ottenuta dal programma.
+Per ogni `tesi` di un passo o di una garanzia esige una somma per verso.
+Il limite superiore L − (L − N) coincide con N. Cambia l’ultima riga in
+`somma 1 0 0 0`: provare L ≥ 0 lascia N − L senza giustificazione.
+
+La derivazione riguarda il programma tipato. Restano da controllare il
+lettore, la traduzione delle firme e il passaggio dal programma alle istruzioni.
+Le [prove di alterazione](../prove/test_raffinamenti.py) cambiano anche un
+testimone, il segno di un peso e la sicurezza di un calcolo intermedio.
 
 ## Un nucleo per i tipi dipendenti
 

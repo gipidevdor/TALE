@@ -143,7 +143,11 @@ class Unicode(unittest.TestCase):
         iniziale, _ = leggi_modulo(fonte, dati)
         obblighi = dimostra(iniziale)
         immagine, piano = comando.prepara_lotto(iniziale)
-        self.scansiona.unicode(dati)
+        # Avvia anche il nastro dei confini delle strutture. Il suo sorgente
+        # usa ancora il lettore Python di avvio. Il commento distingue questa
+        # preparazione dai byte da rileggere senza normalizzazione Python.
+        avvio = dati + b"\n// Avvio dei canali\n"
+        self.assertEqual(leggi_modulo(fonte, avvio, self.scansiona), (iniziale, avvio))
         blocco = AssertionError("Normalizzazione del primo lettore")
         with patch("tale.modello.normalize", side_effect=blocco), patch("tale.moduli.normalize", side_effect=blocco):
             for _ in range(2):

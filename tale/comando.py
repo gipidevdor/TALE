@@ -14,13 +14,17 @@ import subprocess
 import sys
 import tempfile
 
-from .canale import Canale, LIMITE_BYTE
+from .canale import Canale, CanaleInterrotto, LIMITE_BYTE
+from .delimitatori import DELIMITATORI
 from .dimostra import dimostra, gruppi_di_prova, processi_disponibili, prove_incrementali
+from .fasi import FASI
+from .lettura import ATOMI, IMPLICITI
 from .lotto_nativo import (immagine_avvio, immagine_lotto, immagine_nastro,
                             prepara_avvio, prepara_lotto, prepara_nastro)
 from .modello import _CHIAVI, _OPERATORI, leggi
 from .moduli import leggi_modulo
 from .riscontro import testo_immagine
+from .ruoli import RUOLI
 from .nativo import _prepara, immagine
 
 
@@ -217,51 +221,102 @@ def _precedenze(percorso):
 
 
 @contextmanager
-def strumenti(anticipa_unicode=False):
+def strumenti(anticipa_unicode=False, *, generazione=None):
     """Il lettore e il canale Unicode durano quanto la compilazione."""
+    if sys.platform != "darwin" or platform.machine() != "arm64":
+        raise ValueError("la generazione nativa richiede macOS su Apple Silicon")
     radice = Path(__file__).resolve().parents[1]
-    fonte = radice / "compilatore/avvio.tale"
+    sorgenti = radice / "compilatore" if generazione is None else generazione.sorgenti
+    fonte = sorgenti / "avvio.tale"
     # Il primo passaggio usa il lettore e il codificatore di avvio in Python.
-    nucleo, _ = leggi_modulo(fonte, fonte.read_bytes())
+    if generazione is None:
+        nucleo, _ = leggi_modulo(fonte, fonte.read_bytes())
+    else:
+        nucleo = generazione.leggi(fonte)
     parole = nucleo.ciclo.parole
-    if set(parole) != _CHIAVI:
+    # Anche gli indici contano: atomi.tale usa, per esempio, 39 per «se».
+    if parole != tuple(sorted(_CHIAVI)):
         raise ValueError("Il vocabolario di avvio non coincide con la grammatica moderna.")
-    with tempfile.TemporaryDirectory(prefix="talec-") as cartella, ExitStack() as servizi:
+    with tempfile.TemporaryDirectory(prefix="talec-") as cartella, ExitStack() as servizi, \
+            ThreadPoolExecutor(max_workers=processi_disponibili() + 1) as coda:
+        # Numero di parole in ingresso e in uscita dei nuclei a lotti.
+        tabelle = {"atomi": (ATOMI, 2), "impliciti": (IMPLICITI, 8), "ruoli": (RUOLI, 2),
+                   "delimitatori": (DELIMITATORI, 2), "fasi": (FASI, 2)}
+        firme = {"unicode": (17, 9), "precedenza": (2, 2), "nodi": (4, 6), "operazioni": (7, 5)}
+        for nome, (righe, uscite) in tabelle.items():
+            firme[nome] = len(righe[0]), uscite
+
         def costruisci(nome):
-            percorso = radice / "compilatore" / (nome + ".tale")
-            passo = leggi(percorso.read_text(encoding="utf-8"))
+            percorso = sorgenti / (nome + ".tale")
+            if generazione is None:
+                passo = leggi(percorso.read_text(encoding="utf-8"))
+            else:
+                passo = generazione.leggi(percorso)
             eseguibile = Path(cartella) / nome
             with ThreadPoolExecutor(max_workers=1) as controllo:
-                genera = immagine_lotto if nome in ("unicode", "precedenza", "nodi") else immagine_nastro
-                immagine_passo = controllo.submit(genera, passo)
-                dimostra(passo, nucleo=True)
+                if generazione is None:
+                    genera = immagine_lotto if nome in firme else immagine_nastro
+                    immagine_passo = controllo.submit(genera, passo)
+                else:
+                    prepara = prepara_lotto if nome in firme else prepara_nastro
+                    immagine_passo = controllo.submit(generazione.genera, nome, passo, prepara)
+                obblighi = dimostra(passo, nucleo=True)
+                if generazione is not None:
+                    generazione.registra(nome, obblighi)
                 pubblica(eseguibile, immagine_passo.result(), eseguibile=True)
             return eseguibile
 
         def prepara_precedenze():
             return _precedenze(costruisci("precedenza"))
 
-        coda = servizi.enter_context(ThreadPoolExecutor(max_workers=min(4, processi_disponibili())))
-        immagini = {}
+        def tabella(nome, righe):
+            ingressi, uscite = firme[nome]
+            richiesta = b"".join(pack(f"<{ingressi}q", *riga) for riga in righe)
+            with Canale(costruisci(nome), ingressi=ingressi, uscite=uscite) as canale:
+                risposta = canale.esegui(richiesta)
+            if len(risposta) != len(righe) * 8 * uscite:
+                raise ValueError(f"Risposta di «{nome}» di lunghezza errata.")
+            return dict(zip(righe, iter_unpack(f"<{uscite}q", risposta)))
+
+        def apri(nome, vita):
+            percorso = costruisci(nome)
+            ingressi, uscite = firme.get(nome, (4, 4))
+            return vita.enter_context(Canale(percorso, ingressi=ingressi, uscite=uscite))
+
+        canali = {}
 
         def anticipa(nome):
-            if nome not in immagini:
-                immagini[nome] = coda.submit(costruisci, nome)
+            if nome not in canali:
+                # Ogni lavoro possiede il canale fino alla chiusura della coda.
+                # Anche un processo mai richiesto si chiude prima dei file.
+                vita = servizi.enter_context(ExitStack())
+                canali[nome] = coda.submit(apri, nome, vita)
 
         @lru_cache(maxsize=None)
         def canale_tale(nome):
             anticipa(nome)
-            percorso = immagini[nome].result()
-            firma = {"unicode": (17, 9), "nodi": (4, 6)}.get(nome, (4, 4))
-            return servizi.enter_context(Canale(percorso, ingressi=firma[0], uscite=firma[1]))
+            return canali[nome].result()
 
-        immagine_lettore = coda.submit(immagine_avvio, nucleo)
+        # Un lavoro per l'immagine del lettore, gli altri per i nuclei.
+        if generazione is None:
+            immagine_lettore = coda.submit(immagine_avvio, nucleo)
+        else:
+            immagine_lettore = coda.submit(generazione.genera, "avvio", nucleo, prepara_avvio)
         # Il lotto usa un canale privato e non attende la firma del lettore.
         precedenze = coda.submit(prepara_precedenze)
+        # Le tabelle sono indipendenti dal sorgente. Ciascun lotto
+        # può finire e chiudere il processo mentre avvio prepara il lessico.
+        lotti = {nome: coda.submit(tabella, nome, righe) for nome, (righe, _) in tabelle.items()}
+        anticipa("nodi")
+        anticipa("richieste")
+        anticipa("arena")
+        anticipa("operazioni")
         if anticipa_unicode:
             anticipa("utf8")
             anticipa("unicode")
-        dimostra(nucleo, nucleo=True)
+        obblighi = dimostra(nucleo, nucleo=True)
+        if generazione is not None:
+            generazione.registra("avvio", obblighi)
         binario = Path(cartella) / "avvio"
         pubblica(binario, immagine_lettore.result(), eseguibile=True)
         with Canale(binario) as canale:
@@ -457,22 +512,62 @@ def strumenti(anticipa_unicode=False):
                 richiesta = pack("<qq", vero + 1, falso)
                 try:
                     risposta = canale.richiesta(richiesta, larghezza, numero=0)
-                except ValueError as errore:
-                    raise ValueError(f"Il nucleo ha rifiutato la richiesta di scelta. {errore}") from errore
+                except CanaleInterrotto as errore:
+                    raise CanaleInterrotto(f"Il nucleo ha rifiutato la richiesta di scelta. {errore}") from errore
                 parola, stato = unpack("<qq", risposta[:16])
                 if stato or not 0 <= parola < 1 << 32:
                     raise ValueError("Il nucleo ha rifiutato i registri.")
                 return parola
 
-            def nodi(primo, secondo, sinistro, destro):
-                dati = pack("<4q", primo, secondo, sinistro, destro)
-                risposta = canale_tale("nodi").esegui(dati)
-                if len(risposta) != 48:
-                    raise ValueError("Risposta del costruttore di nodi di lunghezza errata.")
-                return unpack("<6q", risposta)
+            def riduzione(nome):
+                ingressi, uscite = firme[nome]
 
-            scansiona.nodi = nodi
+                def esegui(*dati):
+                    richiesta = pack(f"<{ingressi}q", *dati)
+                    risposta = canale_tale(nome).esegui(richiesta)
+                    if len(risposta) != 8 * uscite:
+                        raise ValueError(f"Risposta di «{nome}» di lunghezza errata.")
+                    return unpack(f"<{uscite}q", risposta)
+
+                return esegui
+
+            def prepara_richieste(dati):
+                return canale_tale("richieste").esegui(dati)
+
+            def arena(dati):
+                return canale_tale("arena").esegui(dati)
+
+            def trova_confini(dati):
+                return canale_tale("confini").esegui(dati)
+
+            def consulta(lotto):
+                # Attendi la tabella solo al primo accesso. La lettura delle
+                # parole successive non deve riacquisire il blocco del Future.
+                @lru_cache(maxsize=1)
+                def tabella_pronta():
+                    return lotto.result()
+
+                def cerca(*dati):
+                    righe = tabella_pronta()
+                    try:
+                        return righe[dati]
+                    except KeyError:
+                        raise ValueError(f"Riduzione fuori dominio: {dati}") from None
+
+                return cerca
+
+            scansiona.richieste = prepara_richieste
+            scansiona.arena = arena
+            scansiona.confini = trova_confini
+            scansiona.nodi = riduzione("nodi")
+            for nome, lotto in lotti.items():
+                setattr(scansiona, nome, consulta(lotto))
             scansiona.operatori = precedenze.result()
+
+            def operazioni(dati):
+                return canale_tale("operazioni").esegui(dati)
+
+            seleziona.operazioni = operazioni
             yield scansiona, seleziona
 
 
@@ -491,8 +586,6 @@ def compila(argomenti, *, canali=None):
     if len(dati) > 65536:
         raise ValueError("il sorgente supera 65536 byte")
     genera_codice = argomenti.compila or argomenti.o is not None
-    if genera_codice and (sys.platform != "darwin" or platform.machine() != "arm64"):
-        raise ValueError("la generazione nativa richiede macOS su Apple Silicon")
     if canali is not None:
         funzioni = nullcontext(canali)
     elif genera_codice:
@@ -522,6 +615,10 @@ def compila(argomenti, *, canali=None):
             if programma.sequenza and not any(f.misura is not None for f in programma.funzioni):
                 print("; Per ogni posizione il contratto della funzione privata vale sugli elementi.")
                 print("; Con --compila --lotto misuro CPU, NEON, Metal e le reti esatte ammesse da Core ML.")
+            if any(f.memoria for f in (*programma.funzioni, programma)):
+                print("; Spazi locali · byte sostituiti da valori scalari · nessuna riserva fisica.")
+                print(formule, end="")
+                print("(reset)")
             print(piano, end="")
             return
         if genera_codice:
@@ -585,18 +682,31 @@ def compila(argomenti, *, canali=None):
         print(f"Contratto verificato per {programma.nome}. Eseguibile creato in {uscita}.")
 
 
+def _segnala(sorgente, errore):
+    if isinstance(errore, UnicodeDecodeError):
+        errore = f"UTF-8 non valido al byte {errore.start}."
+    print(f"{sorgente}: {errore}", file=sys.stderr, flush=True)
+
+
 def _continuo(argomenti):
     """Ogni Invio rilegge l’intero modulo e pubblica solo dopo la firma."""
-    with strumenti() as canali, prove_incrementali():
+    with ExitStack() as servizi, prove_incrementali():
+        canali = None
         while True:
+            if canali is None:
+                canali = servizi.enter_context(strumenti())
             try:
                 compila(argomenti, canali=canali)
                 esito = 0
             except (ValueError, OSError, subprocess.SubprocessError) as errore:
-                print(f"{argomenti.sorgente}: {errore}", file=sys.stderr, flush=True)
+                if isinstance(errore, CanaleInterrotto):
+                    # Anche gli indici del lettore appartengono al processo perso.
+                    servizi.close()
+                    canali = None
+                _segnala(argomenti.sorgente, errore)
                 esito = 1
             sys.stdout.flush()
-            if not sys.stdin.readline():
+            if not sys.stdin.readline().endswith("\n"):
                 return esito
 
 
@@ -609,10 +719,7 @@ def principale():
         if argomenti.continuo:
             return _continuo(argomenti)
         compila(argomenti)
-    except UnicodeDecodeError as errore:
-        print(f"{argomenti.sorgente}: UTF-8 non valido al byte {errore.start}.", file=sys.stderr)
-        return 1
     except (ValueError, OSError, subprocess.SubprocessError) as errore:
-        print(f"{argomenti.sorgente}: {errore}", file=sys.stderr)
+        _segnala(argomenti.sorgente, errore)
         return 1
     return 0

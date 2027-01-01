@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 """Proprietà verificabili anche su macchine diverse dalla destinazione."""
 
+from contextlib import contextmanager
 from pathlib import Path
 import subprocess
 import unittest
@@ -99,6 +100,90 @@ class Dimostrazioni(unittest.TestCase):
                 self.assertEqual(_risolvi(aperta), "sat")
             self.assertEqual(_risolvi(chiusa), "unsat")
             self.assertEqual(invia.call_count, 4)
+
+    def test_incrementale_rilegge_il_modello_e_ricontrolla_la_garanzia_modificata(self):
+        from tale.dimostra import _sessione_z3, prove_incrementali
+
+        fonte = (ESEMPI / "quadrato.tale").read_text(encoding="utf-8")
+        originale = leggi(fonte)
+        errato = leggi(fonte.replace("risultato == lato * lato", "risultato == lato + lato"))
+        richieste = []
+
+        @contextmanager
+        def osserva(**opzioni):
+            with _sessione_z3(**opzioni) as invia:
+                def registra(testo):
+                    richieste.append(testo)
+                    return invia(testo)
+                yield registra
+
+        with prove_incrementali(), patch("tale.dimostra._sessione_z3", osserva):
+            dimostra(originale, eseguibile=True)
+            richieste.clear()
+            revisione = leggi("// revisione\n" + fonte)
+            piano = dimostra(revisione, eseguibile=True)
+            self.assertEqual(len(richieste), 1)
+            self.assertIn("(get-value", richieste[0])
+            with self.assertRaisesRegex(ErroreProva, "Garanzia violata"):
+                dimostra(errato, eseguibile=True)
+        self.assertEqual(piano, dimostra(revisione))
+
+    def test_incrementale_ripete_la_domanda_dopo_un_modello_discordante(self):
+        from tale.dimostra import _esempio, prove_incrementali
+
+        with prove_incrementali(), patch("tale.dimostra._esegui_z3",
+                                         side_effect=["sat", "unsat", "unsat"]) as invia:
+            with self.assertRaisesRegex(ErroreProva, "esempio intero"):
+                _esempio("(assert false)", ("dato",))
+            self.assertIsNone(_esempio("(assert false)", ("dato",)))
+            self.assertEqual(invia.call_args_list[0], invia.call_args_list[2])
+
+    def test_incrementale_scarto_dopo_una_chiusura_errata_di_z3(self):
+        from tale.dimostra import _sessione_nativa, prove_incrementali
+
+        @contextmanager
+        def interrotta(**opzioni):
+            yield lambda domanda: "unsat"
+            raise ErroreProva("Chiusura inattesa")
+
+        domanda = "(assert false)\n(check-sat)"
+        with prove_incrementali():
+            with patch("tale.dimostra._sessione_z3", interrotta):
+                with self.assertRaisesRegex(ErroreProva, "Chiusura inattesa"):
+                    with _sessione_nativa() as invia:
+                        self.assertEqual(invia(domanda), "unsat")
+            with patch("tale.dimostra._esegui_z3", return_value="unknown") as invia:
+                self.assertEqual(_risolvi(domanda), "unknown")
+                invia.assert_called_once_with(domanda)
+
+    def test_incrementale_non_svuota_la_tabella_al_primo_testo_grande(self):
+        from tale.dimostra import prove_incrementali
+
+        grande = "; " + "x" * 65536 + "\n(check-sat)"
+        altre = [f"; {n}\n(check-sat)" for n in range(128)]
+        with prove_incrementali(), patch("tale.dimostra._esegui_z3", return_value="sat") as invia:
+            _risolvi(grande)
+            for domanda in altre[:-1]:
+                _risolvi(domanda)
+            _risolvi(grande)
+            _risolvi(altre[-1])
+            _risolvi(grande)
+            self.assertEqual(invia.call_count, 129)
+            _risolvi(altre[0])
+            self.assertEqual(invia.call_count, 130)
+
+    def test_incrementale_conta_anche_la_risposta_e_scarta_i_lotti_incompleti(self):
+        from tale.dimostra import prove_incrementali
+
+        coda = "\n(check-sat)"
+        limite = 8 << 20
+        esatta = ";" + "x" * (limite - len(coda) - len(";sat")) + coda
+        eccessiva = esatta + " "
+        lotto = "(check-sat)\n(check-sat)"
+        with prove_incrementali(), patch("tale.dimostra._esegui_z3", return_value="sat") as invia:
+            for domanda in (esatta, eccessiva, eccessiva, lotto, lotto, esatta):
+                _risolvi(domanda)
+            self.assertEqual(invia.call_count, 5)
 
     def test_incrementale_ripete_la_memoria_quando_cambia_la_cornice(self):
         from tale.dimostra import _esegui_z3, prove_incrementali

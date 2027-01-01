@@ -17,25 +17,80 @@ una parte del secondo obiettivo.
 
 ## La prima domanda che deve risolvere
 
-Il [quadrato](../esempi/quadrato.tale) accetta lati fino a 3 037 000 499.
-C’è un lato ammesso il cui quadrato supera 2⁶³ − 1? Per rispondere basta
-dimostrare la monotonia del quadrato sui naturali e controllare il prodotto
-all’estremo superiore. Se si alza il limite di uno, il risolutore deve poter
-mostrare il dato 3 037 000 500. Il nucleo deve poter controllare entrambi
-gli esiti, anche se la ricerca è stata eseguita da uno strumento esterno.
+Il [quadrato](../esempi/quadrato.tale) accetta lati interi da 0 a 3 037 000 499.
+C’è un lato ammesso il cui quadrato supera 2⁶³ − 1? Il [nucleo Python](../tale/nucleo.py)
+ricontrolla la [prova per tutto il dominio](prove.md#quanto-può-valere-il-quadrato)
+con l’aritmetica esatta degli interi, senza avviare Z3.
 
-Questo esempio suggerisce da dove iniziare. Per risolvere un problema
-generale servono regole valide per famiglie di espressioni. Il primo lemma
-riutilizzabile riguarda il prodotto di due intervalli. Gli estremi del prodotto
-si ricavano dai quattro prodotti fra estremi. Quando i due fattori sono la
-stessa espressione, un lemma più preciso può escludere risultati negativi.
-Ogni regola deve produrre una giustificazione dei propri limiti.
+```sh
+python3 -B -m tale.nucleo esempi/quadrato.tale esempi/quadrato.prova
+```
 
-Con [massimo](../esempi/massimo.tale) il primo caso utile è un confronto
-fra due variabili. Se si inverte il verso nel corpo, una coppia come (1, 0)
-smentisce la prima garanzia. Il risolutore dovrà conservare il legame fra
-la scelta del ramo e l’ordine dei valori. Due intervalli identici assegnati
-ai parametri perdono questa informazione.
+Ora alza di uno il limite in una copia privata e controlla il nuovo estremo.
+
+```sh
+(
+    cartella=$(mktemp -d) || exit 1
+    trap 'rm -f "$cartella/copia.tale" && rmdir "$cartella"' EXIT
+    sed 's/3037000499/3037000500/' esempi/quadrato.tale > "$cartella/copia.tale"
+    python3 -B -m tale.nucleo "$cartella/copia.tale" --controesempio 3037000500
+)
+```
+
+Per questo solo ingresso il nucleo controlla la precondizione e ricostruisce
+il primo calcolo del corpo che supera i limiti. Il prodotto matematico vale
+9 223 372 037 000 250 000, oltre il massimo 9 223 372 036 854 775 807.
+Il dato basta a smentire la sicurezza del programma modificato. La ricerca
+di altri ingressi resta un compito del risolutore.
+
+Per `--controesempio` passa gli interi decimali nell’ordine dei parametri.
+Nel caso aritmetico il nucleo ammette una funzione scalare autonoma.
+I requisiti confrontano ciascun parametro con costanti intere e si uniscono
+con `e`. Il corpo usa somme, differenze e prodotti. Il nucleo controlla
+ogni operazione prima di usare
+il risultato, anche se una sottrazione successiva lo riporterebbe nei limiti.
+Un ingresso escluso dal contratto o un calcolo che resta nei limiti viene
+respinto come controesempio.
+
+La [regola del quadrato](prove.md#quando-posso-usare-la-regola-del-quadrato)
+permette anche di dimostrare la non negatività quando il dominio attraversa
+lo zero. Il nucleo ricontrolla che i fattori siano lo stesso polinomio.
+
+### Come si cerca un controesempio per massimo?
+
+Per [massimo](../esempi/massimo.tale) il comando seguente costruisce un
+certificato [`ordine 1`](prove.md#le-regole-di-ordine-1) e lo scrive
+sull’uscita ordinaria dopo il controllo del nucleo.
+
+```sh
+python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine
+```
+
+La ricerca copre solo il profilo `ordine 1`. La guardia confronta due
+parametri e ciascun ramo restituisce uno dei due. Sostituendo il parametro
+scelto a `risultato`, anche le garanzie confrontano soltanto nomi. L’ordine
+fra gli ingressi determina quindi il ramo e la verità di ogni confronto.
+Bastano tre casi disgiunti per coprire tutte le coppie di interi a 64 bit
+con segno. Il risolutore prova nell’ordine `1 0` per `primo > secondo`,
+`0 1` per `primo < secondo` e `0 0` per `primo == secondo`.
+
+Inverti la guardia in una copia privata e ripeti la ricerca.
+
+```sh
+(
+    cartella=$(mktemp -d) || exit 1
+    trap 'rm -f "$cartella/copia.tale" && rmdir "$cartella"' EXIT
+    sed 's/se primo > secondo/se primo < secondo/' esempi/massimo.tale > "$cartella/copia.tale"
+    python3 -B -m tale.nucleo "$cartella/copia.tale" --genera-ordine
+    python3 -B -m tale.nucleo "$cartella/copia.tale" --controesempio 1 0
+)
+```
+
+Il primo comando Python termina con codice 1 e lascia vuota l’uscita ordinaria.
+Sull’uscita diagnostica indica `primo = 1, secondo = 0` e la prima garanzia
+violata alla riga 2. Il ramo falso restituisce 0, che è minore di 1. Il secondo comando
+ricontrolla soltanto la coppia fornita e termina con codice 0 perché ha
+confermato la violazione.
 
 ## Interfaccia che ci serve oggi
 
@@ -77,9 +132,11 @@ Questa parte serve già per ripetere il piano di [massimo](../esempi/massimo.tal
 | Prova | Giustificare l’assenza di soluzioni con una derivazione esaminabile dal [nucleo](prove.md) |
 | Limiti | Rispondere in modo distinto per formula non supportata, verifica inconclusa, risorse esaurite o ingresso malformato |
 
-Oggi il compilatore concede cinque secondi a ogni invocazione di Z3.
-Per una domanda sugli interi con risposta `sat` lo richiama con
-`get-value` e chiede solo i parametri, nello stesso ordine della firma.
+Il [limite di cinque secondi](verifica.md#quando-due-controlli-possono-condividere-una-risposta)
+vale per l’intero nucleo di avvio, per ciascuna domanda e per la chiusura
+nella sessione di una funzione nativa isolata, oppure per ogni invocazione
+separata. Quando cerca un testimone e riceve `sat`, il compilatore ripete
+la domanda con `get-value` per ottenere i parametri nell’ordine della firma.
 Controlla forma e intervallo dei valori ricevuti. Per il testimone del
 dominio produce un’ulteriore domanda con gli ingressi fissati.
 Una risposta `unknown`, un esempio illeggibile o la scadenza del tempo

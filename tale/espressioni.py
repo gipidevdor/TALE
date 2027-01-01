@@ -3,6 +3,7 @@
 
 from itertools import chain
 
+from .lettura import Azione, Ruolo, scegli
 from .modello import _Lettore, _errore
 from .tipi import tipo
 
@@ -10,12 +11,15 @@ from .tipi import tipo
 class Espressioni(_Lettore):
     composti = True
 
-    def atomo(self, livello):
-        origine = self.attuale
+    def atomo_composto(self, origine, azione, livello):
         nome = origine.testo
-        if nome in self.tipi or nome in self.generici:
+        if azione == Azione.TIPO:
             valore = tipo(self)
-            if self.accetta("."):
+            segno = self.attuale.testo
+            codice = {".": 52, "{": 53}.get(segno, 0)
+            forma, _ = scegli(self.leggi_atomo, segno if codice else "", codice, Ruolo.TIPO)
+            if forma == Azione.VARIANTE:
+                self.avanza()
                 caso = self.nome()
                 dati = []
                 if self.accetta("("):
@@ -39,20 +43,19 @@ class Espressioni(_Lettore):
             self.esigi("}")
             return self.nodo(origine, "struttura", *valori, valore=(valore, tuple(campi)))
 
-        if nome in self.firme and self.firme[nome].generico:
-            self.avanza()
-            self.esigi("[")
-            tipi = [tipo(self)]
-            while self.accetta(","):
-                tipi.append(tipo(self))
-            self.esigi("]")
-            self.esigi("(")
-            dati = [self.espressione(livello=livello + 1)]
-            while self.accetta(","):
-                dati.append(self.espressione(livello=livello + 1))
-            self.esigi(")")
-            return self.nodo(origine, "istanza", *dati, valore=(nome, tuple(tipi)))
-        return super().atomo(livello)
+        # Istanza di una funzione generica.
+        self.avanza()
+        self.esigi("[")
+        tipi = [tipo(self)]
+        while self.accetta(","):
+            tipi.append(tipo(self))
+        self.esigi("]")
+        self.esigi("(")
+        dati = [self.espressione(livello=livello + 1)]
+        while self.accetta(","):
+            dati.append(self.espressione(livello=livello + 1))
+        self.esigi(")")
+        return self.nodo(origine, "istanza", *dati, valore=(nome, tuple(tipi)))
 
     def proiezioni(self, valore, livello):
         while self.attuale.testo == ".":

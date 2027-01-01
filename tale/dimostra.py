@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """Obblighi di prova di TALE sugli interi matematici, verificabili con z3."""
 
+from collections import OrderedDict
 from concurrent.futures import Future, ThreadPoolExecutor
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from contextvars import ContextVar, copy_context
 from dataclasses import replace
 import os
@@ -22,13 +23,54 @@ def _intero(n: int) -> str:
     return str(n) if n >= 0 else f"(- {-n})"
 
 
+class _Risposte:
+    """Verdetti esatti, con un limite complessivo anche per le formule lunghe."""
+    def __init__(self):
+        self.voci = OrderedDict()
+        self.spazio = 0
+        self.blocco = Lock()
+
+    def cerca(self, testo):
+        with self.blocco:
+            esito = self.voci.get(testo)
+            if esito is not None:
+                self.voci.move_to_end(testo)
+            return esito
+
+    def scarta(self, testo):
+        with self.blocco:
+            esito = self.voci.pop(testo, None)
+            if esito is not None:
+                self.spazio -= len(testo) + len(esito)
+
+    def registra(self, testo, esito):
+        # I testi SMT sono ASCII. Anche un lotto con molte risposte conta
+        # nel bilancio. Modelli, risposte parziali e unknown restano esclusi.
+        costo = len(testo) + len(esito)
+        limite = 8 << 20
+        if costo > limite or "(get-value" in testo:
+            return
+        stati = esito.splitlines()
+        if not stati or len(stati) != testo.count("(check-sat)") or any(
+                stato not in ("sat", "unsat") for stato in stati):
+            return
+        with self.blocco:
+            if testo in self.voci:
+                return
+            while len(self.voci) >= 128 or self.spazio + costo > limite:
+                domanda, risposta = self.voci.popitem(last=False)
+                self.spazio -= len(domanda) + len(risposta)
+            self.voci[testo] = esito
+            self.spazio += costo
+
+
 _risposte = ContextVar("risposte", default=None)
 
 
 @contextmanager
 def prove_incrementali():
     """Condividi soltanto domande complete nella stessa sessione di sviluppo."""
-    chiave = _risposte.set({})
+    chiave = _risposte.set(_Risposte())
     try:
         yield
     finally:
@@ -37,20 +79,13 @@ def prove_incrementali():
 
 def _risolvi(testo: str) -> str:
     memoria = _risposte.get()
-    if memoria is None or len(testo) > 65536:
+    if memoria is None:
         return _esegui_z3(testo)
-    risposta = memoria.get(testo)
+    risposta = memoria.cerca(testo)
     if risposta is not None:
         return risposta
     esito = _esegui_z3(testo)
-    # La risposta deve contenere un verdetto per ogni domanda. I modelli
-    # diagnostici e le risposte inconcluse non passano alla modifica seguente.
-    stati = esito.splitlines()
-    if (stati and len(stati) == testo.count("(check-sat)")
-            and all(stato in ("sat", "unsat") for stato in stati)):
-        if len(memoria) >= 128:
-            memoria.clear()
-        memoria[testo] = esito
+    memoria.registra(testo, esito)
     return esito
 
 
@@ -112,6 +147,35 @@ def _sessione_z3(*, per_domanda=False):
         raise ErroreProva(f"Impossibile eseguire z3: {errore}") from errore
 
 
+@contextmanager
+def _sessione_nativa():
+    """Avvia Z3 alla prima domanda nuova e pubblica gli esiti solo dopo la chiusura."""
+    memoria = _risposte.get()
+    if memoria is None:
+        with _sessione_z3(per_domanda=True) as invia:
+            yield invia
+        return
+
+    nuove = {}
+    with ExitStack() as servizi:
+        invia = None
+
+        def risolvi(testo):
+            nonlocal invia
+            risposta = memoria.cerca(testo)
+            if risposta is not None:
+                return risposta
+            if invia is None:
+                invia = servizi.enter_context(_sessione_z3(per_domanda=True))
+            esito = invia(testo)
+            nuove[testo] = esito
+            return esito
+
+        yield risolvi
+    for testo, esito in nuove.items():
+        memoria.registra(testo, esito)
+
+
 def _domande_comuni():
     """Una sola esecuzione per testo SMT esatto, entro questa dimostrazione."""
     richieste = {}
@@ -150,7 +214,18 @@ def _esempio(problema: str, simboli: tuple[str, ...], risolvi=None) -> Optional[
         return ()
 
     # get-value è lecito solo quando il problema ammette un modello.
-    risposta = risolvi(domanda + f"(get-value ({' '.join(simboli)}))\n")
+    try:
+        risposta = risolvi(domanda + f"(get-value ({' '.join(simboli)}))\n")
+        return _leggi_esempio(risposta, simboli)
+    except ErroreProva:
+        # Se il modello non conferma sat, ripetere anche la prima domanda.
+        memoria = _risposte.get()
+        if memoria is not None:
+            memoria.scarta(domanda)
+        raise
+
+
+def _leggi_esempio(risposta, simboli):
     intero = r"([0-9]{1,19}|\(-\s+[0-9]{1,19}\))"
     coppie = r"\s+".join(rf"\({nome}\s+{intero}\)" for nome in simboli)
     modello = re.fullmatch(rf"sat\s+\({coppie}\)", risposta)
@@ -589,6 +664,29 @@ def _funzione(programma: Programma, provate: dict[str, Programma],
         prova.induzione = simultanee or {programma.nome: programma}
         if programma.sospese is not None and programma.aggregati:
             prova.visita_composta(programma)
+    if programma.memoria:
+        # Anche una scrittura superata o eliminata richiede la prova sul byte.
+        for scelte, formula, tipo, titolo in programma.memoria.vincoli:
+            percorso = "true"
+            for guardia, verso in scelte:
+                test, _ = prova.traduci(guardia, percorso)
+                ramo = test if verso else f"(not {test})"
+                percorso = f"(and {percorso} {ramo})"
+            valore, _ = prova.traduci(formula, percorso)
+            prova.sicurezza(f"Superamento dei 64 bit nella chiamata alla riga {formula.riga}")
+            if tipo == "logico":
+                prova.verifica(f"(and {percorso} (not {valore}))", titolo)
+        for scelte, valore in programma.memoria.scritture:
+            percorso = "true"
+            for guardia, verso in scelte:
+                test, _ = prova.traduci(guardia, percorso)
+                condizione = test if verso else f"(not {test})"
+                percorso = f"(and {percorso} {condizione})"
+            dato, _ = prova.traduci(valore, percorso)
+            prova.sicurezza(f"Superamento dei 64 bit nella scrittura alla riga {valore.riga}")
+            prova.verifica(f"(and {percorso} (not (<= 0 {dato} 255)))",
+                           f"Valore fuori dall’intervallo di un byte alla riga {valore.riga}")
+        programma.memoria.verifica_valori(prova)
     controlla_capienza("corpo")
     for (nome, _), parte in zip(programma.risultati(), (programma.corpo, *programma.componenti)):
         prova.nomi[nome] = prova.traduci(parte)
@@ -607,7 +705,18 @@ def _funzione(programma: Programma, provate: dict[str, Programma],
         prova.accumula(programma.accumulazione)
     if programma.sospese is not None and programma.sospese.ingresso is None:
         prova.riprendi(programma.sospese)
-    return prova.controlla(risolvi)
+    formule = prova.controlla(risolvi)
+    if programma.memoria:
+        from .memoria_locale import piano_memoria
+        percorsi = [piano_memoria(traccia) for traccia in programma.memoria.percorsi]
+        if programma.memoria.vincoli or any(
+            e.op in ("osserva", "modifica") and e.dato is not None
+            for t in programma.memoria.percorsi for e in t
+        ):
+            from .durate import piano_durate
+            percorsi.extend(piano_durate(t) for t in programma.memoria.percorsi)
+        formule += "(reset)\n" + "(reset)\n".join(percorsi)
+    return formule
 
 
 def _invariante_parole(prova, byte, consuma):
@@ -1104,7 +1213,7 @@ def _dimostra(programma, sessione, *, eseguibile=False):
     ciclo = programma.ciclo
     if not programma.funzioni and ciclo is None and programma.sospese is None:
         if eseguibile and sessione is None:
-            with _sessione_z3(per_domanda=True) as invia:
+            with _sessione_nativa() as invia:
                 return _funzione(programma, {}, risolvi=invia)
         return _funzione(programma, {}, risolvi=sessione)
 

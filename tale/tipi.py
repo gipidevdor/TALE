@@ -3,7 +3,11 @@
 
 from dataclasses import dataclass
 
+from .confini import confini
+from .delimitatori import ACCETTA, AVANZA, ESIGI, transizione
+from .fasi import contratto
 from .modello import _Parola, _RISERVATE, _errore, _PAROLE_INGRESSO
+from .ruoli import classifica
 
 
 @dataclass(frozen=True)
@@ -48,37 +52,45 @@ def tipo(lettore, livello=1):
 
 
 class _Lettore:
-    def __init__(self, parole):
+    def __init__(self, parole, delimitatori=None, esegui_confini=None, ruoli=None, fasi=None):
         self.parole = parole
         self.indice = 0
+        self.delimitatori = delimitatori
+        self.ruoli = ruoli
+        self.fasi = fasi
+        self.chiusure = confini(parole, esegui_confini) if esegui_confini else None
 
     @property
     def attuale(self):
         return self.parole[self.indice]
 
-    def avanza(self):
+    def avanza(self, segno=None, obbligo=AVANZA):
         parola = self.attuale
-        if not parola.testo:
+        passo, errore = transizione(self.delimitatori, parola.testo, segno, obbligo)
+        if errore == 1:
+            _errore(parola, f"qui mi aspetto «{segno}».")
+        if errore == 4:
             _errore(parola, "fine del sorgente inattesa.")
+        if not passo:
+            return None
         self.indice += 1
         return parola
 
     def accetta(self, segno):
-        if self.attuale.testo != segno:
-            return False
-        self.avanza()
-        return True
+        return self.avanza(segno, ACCETTA) is not None
 
     def esigi(self, segno):
-        if not self.accetta(segno):
-            _errore(self.attuale, f"qui mi aspetto «{segno}».")
+        self.avanza(segno, ESIGI)
 
     def nome(self):
         testo = self.attuale.testo
         riservata = self.attuale.riservata
         if riservata is None:
             riservata = testo in _RISERVATE
-        if not testo.isidentifier() or riservata or testo in ("struttura", "variante"):
+        # Le firme riservano anche le due introduzioni di un tipo.
+        _, errore = classifica(self.ruoli, testo, 0, 0, 0, 0, 0, 0,
+                               testo.isidentifier(), riservata or testo in ("struttura", "variante"))
+        if errore:
             _errore(self.attuale, "qui serve un nome libero.")
         return self.avanza()
 
@@ -120,6 +132,16 @@ class _Lettore:
     def blocco(self):
         self.esigi("{")
         inizio = self.indice
+        if self.chiusure is not None:
+            # La diagnosi appartiene al blocco effettivamente richiesto.
+            # Un errore in un'altra firma conserva l'ordine del primo avvio.
+            fine = self.chiusure[inizio - 1]
+            if fine is None:
+                _errore(self.parole[-1], "manca «}» alla fine del blocco.")
+            if fine == inizio:
+                _errore(self.parole[fine], "qui serve un'espressione.")
+            self.indice = fine + 1
+            return self.parole[inizio:fine]
         profondità = 1
         while profondità:
             parola = self.attuale
@@ -134,31 +156,20 @@ class _Lettore:
             _errore(parola, "qui serve un'espressione.")
         return self.parole[inizio:self.indice - 1]
 
-    def clausole(self, parola):
-        blocchi = []
-        while self.accetta(parola):
-            blocchi.append(self.blocco())
-        return blocchi
-
     def funzione(self, pubblica, nome, generico):
         self.esigi("(")
         parametri = self.membri(limite=_PAROLE_INGRESSO)
         self.esigi(")")
         self.esigi("restituisce")
         ritorno = tipo(self)
-        requisiti = self.clausole("richiede")
-        misura = self.blocco() if self.accetta("diminuisce") else []
-        garanzie = self.clausole("garantisce")
-        if not garanzie:
-            _errore(self.attuale, "serve almeno una clausola «garantisce».")
-        passi = self.clausole("dimostra")
+        requisiti, misura, garanzie, passi = contratto(self)
         return Funzione(nome, pubblica, generico, parametri, ritorno,
-                        requisiti, garanzie, passi, self.blocco(), misura)
+                        requisiti, garanzie, passi, self.blocco(), misura or [])
 
 
-def dichiarazioni(parole):
+def dichiarazioni(parole, delimitatori=None, esegui_confini=None, ruoli=None, fasi=None):
     """Riceve le parole del modulo, compresa la sentinella finale."""
-    lettore = _Lettore(parole)
+    lettore = _Lettore(parole, delimitatori, esegui_confini, ruoli, fasi)
     tipi = {}
     funzioni = {}
     while lettore.attuale.testo:

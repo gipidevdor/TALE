@@ -4,6 +4,7 @@
 import os
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -25,14 +26,45 @@ def cambia_confronto(vero, falso, motivo_secondo):
 
 
 class Massimo(unittest.TestCase):
-    def test_comando_senza_risolutore(self):
-        esito = subprocess.run(
-            [sys.executable, "-B", "-m", "tale.nucleo", "esempi/massimo.tale", "esempi/massimo.prova"],
+    def esegui_nucleo(self, *argomenti):
+        return subprocess.run(
+            [sys.executable, "-B", "-m", "tale.nucleo", *argomenti],
             cwd=ESEMPI.parent, env={**os.environ, "PATH": ""}, capture_output=True,
             text=True, timeout=10,
         )
+
+    def test_comando_senza_risolutore(self):
+        esito = self.esegui_nucleo("esempi/massimo.tale", "esempi/massimo.prova")
         self.assertEqual(esito.returncode, 0, esito.stderr)
         self.assertIn("massimo", esito.stdout)
+
+    def test_genera_la_prova_di_ordine_senza_risolutore(self):
+        esito = self.esegui_nucleo("esempi/massimo.tale", "--genera-ordine")
+        self.assertEqual(esito.returncode, 0, esito.stderr)
+        self.assertEqual(esito.stdout, PROVA)
+
+    def test_il_confronto_invertito_produce_un_controesempio_controllabile(self):
+        invertito = SORGENTE.replace("se primo > secondo", "se primo < secondo")
+        self.assertNotEqual(invertito, SORGENTE)
+        with tempfile.TemporaryDirectory() as cartella:
+            copia = Path(cartella) / "copia.tale"
+            copia.write_text(invertito, encoding="utf-8")
+            ricerca = self.esegui_nucleo(copia, "--genera-ordine")
+            self.assertEqual(ricerca.returncode, 1, ricerca.stderr)
+            self.assertEqual(ricerca.stdout, "")
+            controllo = self.esegui_nucleo(copia, "--controesempio", "1", "0")
+            self.assertEqual(controllo.returncode, 0, controllo.stderr)
+            self.assertIn("Controesempio controllato per massimo", controllo.stdout)
+            for messaggio in (ricerca.stderr, controllo.stdout):
+                self.assertIn("Garanzia violata alla riga 2", messaggio)
+                self.assertIn("primo = 1, secondo = 0", messaggio)
+
+            for fonte, secondo in (("esempi/massimo.tale", "0"), (copia, "1")):
+                with self.subTest(fonte=fonte, secondo=secondo):
+                    esito = self.esegui_nucleo(fonte, "--controesempio", "1", secondo)
+                    self.assertEqual(esito.returncode, 1, esito.stderr)
+                    self.assertEqual(esito.stdout, "")
+                    self.assertNotIn("Traceback", esito.stderr)
 
     def test_testimoni_uguali_e_agli_estremi(self):
         minimo, massimo = -(2 ** 63), 2 ** 63 - 1

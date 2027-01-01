@@ -1,0 +1,7 @@
+// SPDX-License-Identifier: Apache-2.0
+pubblica funzione restanti(lunghezza: Intero da 0 a 9223372036854775807,
+                            letti: Intero da 0 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+{
+    lunghezza - letti
+}

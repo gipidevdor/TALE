@@ -177,16 +177,19 @@ L’eseguibile ARM64 è autonomo. Con `121` termina con codice 65.
 
 | Programma | Che cosa puoi provare |
 | :--- | :--- |
+| [Finestra](esempi/finestra.tale) | Scegliere il byte da prestare con un ingresso limitato da `richiede` |
+| [Viste](esempi/viste.tale) | Prestare una fascia di byte fra funzioni e riutilizzare il blocco dopo l’ultima lettura |
+| [Prestito](esempi/prestito.tale) | Trasferire uno spazio, osservarne una parte e modificare l’altra fino all’ultimo uso |
 | [Cardinalità](esempi/cardinalità.tale) | Contare i nodi interni di un albero binario senza dichiararne la profondità |
 | [Positivi](esempi/positivi.tale) | Contare le foglie con valore positivo |
 | [Somma](esempi/somma.tale) | Trasformare una chiamata fuori coda in un ciclo con accumulatore |
 | [Segmento](esempi/segmento.tale) | Aumentare due dei tre parametri mentre diminuisce la distanza fra gli estremi |
 | [Guardie ricorsive](docs/lingua.md#come-richiamo-una-funzione-nella-guardia-o-nel-caso-base) | Decidere con un richiamo e delegare il caso base a una funzione con misura minore |
 | [Gradini](esempi/gradini.tale) | Decidere dal primo risultato se fare un secondo richiamo e quale argomento passargli |
-| [Turni](esempi/turni.tale) | Combinare due strutture e una variante nello stesso passo ricorsivo e verificare le ore dei turni |
-| [Consegna](esempi/consegna.tale) | Passare un pacco fra due funzioni e verificare che lo stato finale conservi il codice |
-| [Bilancio](esempi/bilancio.tale) | Alternare cinque parametri e due dimostrando che a ogni chiamata resta un periodo in meno |
-| [Cammino](esempi/cammino.tale) | Passare quattro dati a una privata che sceglie quanto avanzare |
+| [Turni](esempi/turni.tale) | Dimostrare per ricorsione che la somma dei primi `n` interi dispari positivi vale `n * n` |
+| [Consegna](esempi/consegna.tale) | Dimostrare che due funzioni ricorsive conservano il codice mentre il numero di passi scende a zero |
+| [Bilancio](esempi/bilancio.tale) | Calcolare il termine di una progressione aritmetica di ragione `entrata - spesa - quota` |
+| [Cammino](esempi/cammino.tale) | Calcolare `fondo + premio * (fine - inizio)` con passi di una o due unità |
 | [Intervallo](esempi/intervallo.tale) | Calcolare due argomenti e sommare gli interi fra gli estremi inclusi |
 | [Distanza](esempi/distanza.tale) | Usare la differenza di due ingressi come misura di una ricorsione reciproca |
 | [Percorso](esempi/percorso.tale) | Definire un contratto pubblico per due funzioni private ricorsive |
@@ -271,7 +274,7 @@ Il compilatore principale è in [Python](tale/). Su macOS arm64 il
 | Per iniziare | Letture |
 | :--- | :--- |
 | Scrivere un programma | [Grammatica](docs/lingua.md) · [Chiamate](docs/sintassi.md) · [Esempi](esempi/) |
-| Capire le scelte del linguaggio | [Progetto](docs/progetto.md) · [Proposta su memoria e prestiti](docs/memoria.md) |
+| Capire le scelte del linguaggio | [Progetto](docs/progetto.md) · [Proprietà, prestiti e durate](docs/memoria.md) |
 | Modificare il compilatore | [Contributi](CONTRIBUTING.md) · [Primo esperimento](docs/sviluppo.md) · [Prove](prove/) |
 
 Su macOS arm64 usa `make prova` per eseguire le [prove](prove/) e

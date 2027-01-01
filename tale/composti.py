@@ -165,6 +165,7 @@ class Istanza:
         lettore.attuale = parole[0]._replace(testo="{")
         lettore.parole = iter([*parole, parole[-1]._replace(testo="}"), parole[-1]._replace(testo="")])
         radice = lettore.blocco()
+        lettore.concludi_arena()
         self.costo += lettore.nodi
         if self.costo > _NODI:
             _errore(radice, f"la funzione supera il limite di {_NODI} nodi.")
@@ -306,7 +307,7 @@ class Istanza:
 
 
 def specializza(lettore, parole):
-    tipi, firme = dichiarazioni(parole)
+    tipi, firme = dichiarazioni(parole, lettore.delimitatori, lettore.confini, lettore.ruoli, lettore.fasi)
     from .alberi import albero
     from .catene import catena
     dinamica = albero(lettore, tipi, firme) or catena(lettore, tipi, firme)

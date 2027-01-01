@@ -4,11 +4,20 @@
 import re
 from bisect import bisect_left
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from typing import NamedTuple, Optional, TYPE_CHECKING
 from unicodedata import normalize
 
 
+from .arena import Arena, CODICI, NOMI
+from .delimitatori import ACCETTA, AVANZA, ESIGI, transizione
+from .fasi import contratto, decidi
+from .lettura import Azione, Forma, Ruolo, implicito, scegli
+from .ruoli import classifica
+
+
 if TYPE_CHECKING:
+    from .blocchi import Memoria
     from .alberi import Albero
     from .catene import Catena
 
@@ -24,6 +33,19 @@ class Nodo:
     valore: object
     riga: int
     colonna: int
+
+    @classmethod
+    def da_arena(cls, arena, indice):
+        """Stessa interfaccia immutabile del primo avvio, senza copiare i campi."""
+        vista = object.__new__(cls)
+        object.__setattr__(vista, "_arena", arena)
+        object.__setattr__(vista, "_indice", indice)
+        return vista
+
+    def __getattr__(self, nome):
+        if nome in ("op", "argomenti", "valore", "riga", "colonna"):
+            return self._arena.campo(self._indice, nome)
+        raise AttributeError(nome)
 
 
 @dataclass(frozen=True)
@@ -104,6 +126,7 @@ class Programma:
     accumulazione: Optional[Accumulazione] = None
     sospese: Optional[Sospese] = None
     parametri_logici: tuple[int, ...] = ()
+    memoria: Optional["Memoria"] = None
 
     def risultati(self):
         """Nomi interni delle foglie del valore unico indicato da «risultato»."""
@@ -284,7 +307,10 @@ def _parole(testo, storico, leggi=None, originali=None, vista_tale=False):
                 forma = frase[inizio:posizione]
                 if storico:
                     forma = forma.lower()
-            parola = _Parola(forma, numero, inizio + 1, decimale)
+            # Anche le parole conservate nelle tracce dei blocchi devono avere
+            # la stessa classificazione del lessico nativo.
+            riservata = None if storico else forma in _CHIAVI and forma not in _CONTESTUALI
+            parola = _Parola(forma, numero, inizio + 1, decimale, riservata)
             if len(forma) == 1 and forma not in segni and not forma.isalnum():
                 _errore(parola, f"non riconosco il carattere «{forma}».")
             yield parola
@@ -307,12 +333,6 @@ _OPERATORI_STORICI = {
     "sia": (3, 4, None), "è": (3, 4, None),
     "più": (4, 5, "+"), "meno": (4, 5, "-"), "per": (5, 6, "*"),
 }
-# Codici dei nodi nel lotto di compilatore/nodi.tale. Il segno «-»
-# può produrre una sottrazione o la negazione di un solo operando.
-_CODICI_NODO = {"+": 43, "-": 45, "*": 42, "<": 60, ">": 62,
-                "=": 61, "!=": 33, "<=": 316, ">=": 318,
-                "e": 101, "o": 111, "neg": 126, "non": 110}
-_NOMI_NODO = {codice: nome for nome, codice in _CODICI_NODO.items()}
 _DI = ("di", "del", "della", "dello")
 _CONFRONTI = {
     "uguale": (("a", "al", "alla", "allo"), "="),
@@ -330,6 +350,10 @@ _CONTESTUALI = {"struttura", "variante", "usa", "vero", "falso", "diminuisce", "
                 "parole", "direzione", "inizio", "iniziale", "conserva", "mentre", "accetta",
                 "passo", "valore", "stato"}
 _CHIAVI = _RISERVATE | _CONTESTUALI
+# I nomi contestuali restano identificatori, salvo le due costanti logiche.
+_CODICI_ATOMO = {nome: i for i, nome in enumerate(sorted(_CHIAVI), 1)
+                  if nome in _RISERVATE or nome in ("vero", "falso")}
+_CODICI_ATOMO.update({"(": 48, "-": 49, ".": 52, "{": 53})
 _RISERVATE_STORICHE = _COMUNI | _ARTICOLI | set(_OPERATORI_STORICI) | set(_CONFRONTI) | {
     "riceve", "un", "intero", "che", "allora",
     "a", "alla", "allo", "da", "dal", "dalla", "dallo", *_DI,
@@ -340,6 +364,10 @@ _PAROLE_INGRESSO = 256
 # Ogni sito consuma almeno un nodo del corpo e restituisce al massimo un valore.
 _PAROLE_SOSPESE = _PAROLE_INGRESSO + _NODI * 128
 _FUNZIONI = 16
+
+
+def _nodo(origine, op, *argomenti, valore=None):
+    return Nodo(op, argomenti, valore, origine.riga, origine.colonna)
 
 
 class _Lettore:
@@ -365,15 +393,55 @@ class _Lettore:
         self.operatori = (_OPERATORI_STORICI if self.storico else
                           getattr(scansiona, "__dict__", {}).get("operatori", _OPERATORI))
         self.costruisci_nodi = getattr(scansiona, "__dict__", {}).get("nodi")
+        servizi = getattr(scansiona, "__dict__", {})
+        # Le tabelle dipendono dai dati del passo, mai dalla posizione assoluta.
+        # La tabella dura una lettura: ogni modulo risente il proprio nucleo.
+        atomi = None if self.storico else servizi.get("atomi")
+        self.ruoli = None if self.storico else servizi.get("ruoli")
+        self.delimitatori = None if self.storico else servizi.get("delimitatori")
+        self.fasi = None if self.storico else servizi.get("fasi")
+        self.confini = None if self.storico else servizi.get("confini")
+        impliciti = servizi.get("impliciti")
+        self.leggi_atomo = lru_cache(maxsize=128)(atomi) if atomi else None
+        self.riduci = lru_cache(maxsize=7)(impliciti) if impliciti else None
+        esegui = servizi.get("arena")
+        self.arena = Arena(servizi["richieste"], esegui) if esegui and not self.storico else None
         self.indici = {}
         self.riservate = _RISERVATE_STORICHE if self.storico else _RISERVATE
         self.parole = _lessico(testo, self.storico, scansiona, dati)
         # Le parentesi dei parametri di tipo possono seguire un commento.
         # Decidi sui token effettivi senza ripetere la scansione del testo.
         self.con_generici = False
-        if not self.storico and "[" in testo:
+        self.in_formula = False
+        self.viste = {}
+        self.viste_usate = set()
+        self.risorse = []
+        self.corpi_locali = set()
+        self.blocchi = None
+        if not self.storico and ("[" in testo or "spazio" in testo or "Vista" in testo):
             parole = list(self.parole)
-            self.con_generici = any(p.testo == "[" for p in parole)
+            if "Vista" in testo:
+                from .firme_viste import separa
+                parole, self.viste = separa(parole, self.delimitatori, self.confini, self.ruoli, self.fasi)
+
+            # «spazio» è contestuale. Una funzione omonima conserva il
+            # significato di una chiamata già ammessa nei programmi esistenti.
+            omonima = any(p.testo == "funzione" and parole[i + 1].testo == "spazio"
+                          for i, p in enumerate(parole[:-1]))
+            if not omonima and "spazio" in testo:
+                profondita = 0
+                for i, p in enumerate(parole):
+                    if p.testo == "{":
+                        if not profondita:
+                            apertura = p
+                        profondita += 1
+                    elif p.testo == "}":
+                        profondita -= 1
+                    elif (profondita > 0 and p.testo == "sia" and i + 4 < len(parole)
+                          and parole[i + 2].testo == "=" and parole[i + 3].testo == "spazio"
+                          and parole[i + 4].testo == "("):
+                        self.corpi_locali.add(apertura)
+            self.con_generici = not self.corpi_locali and any(p.testo == "[" for p in parole)
             self.parole = iter(parole)
         self.attuale = next(self.parole)
         self.nodi = 0
@@ -386,45 +454,81 @@ class _Lettore:
         self.dichiarati = {}
         self.riga_legame = None
 
+    def _consuma(self, obbligo, parola=None):
+        letta = self.attuale
+        passo, errore = transizione(
+            self.delimitatori, letta.testo, parola, obbligo,
+            bool(self.riga_costante and letta.riga != self.riga_costante),
+            bool(self.riga_legame and letta.riga != self.riga_legame))
+        if errore == 1:
+            _errore(letta, f"qui mi aspetto «{parola}».")
+        if errore == 2:
+            _errore(letta, "la dichiarazione «costante» deve occupare una sola riga.")
+        if errore == 3:
+            _errore(letta, "il legame «sia» deve occupare una sola riga.")
+        if errore == 4:
+            _errore(letta, "fine del sorgente inattesa.")
+        if passo:
+            self.attuale = next(self.parole)
+        return bool(passo)
+
     def avanza(self):
         letta = self.attuale
-        if self.riga_costante and letta.riga != self.riga_costante:
-            _errore(letta, "la dichiarazione «costante» deve occupare una sola riga.")
-        if self.riga_legame and letta.riga != self.riga_legame:
-            _errore(letta, "il legame «sia» deve occupare una sola riga.")
-        self.attuale = next(self.parole)
+        self._consuma(AVANZA)
         return letta
 
     def accetta(self, parola):
-        if self.attuale.testo != parola:
-            return False
-        self.avanza()
-        return True
+        return self._consuma(ACCETTA, parola)
 
     def esigi(self, parola):
-        if not self.accetta(parola):
-            _errore(self.attuale, f"qui mi aspetto «{parola}».")
+        self._consuma(ESIGI, parola)
 
     def riservata(self, parola):
         if parola.riservata is not None:
             return parola.riservata
         return parola.testo in self.riservate
 
+    def classifica_nome(self):
+        # Ricalcola le appartenenze anche a parità di grafia. Un parametro
+        # può nascondere un legame solo per la durata del suo ramo.
+        nome = self.attuale.testo
+        tipo = self.composti and (nome in self.tipi or nome in self.generici)
+        generica = self.composti and nome in self.firme and bool(self.firme[nome].generico)
+        return classifica(self.ruoli, nome, tipo, generica, nome in self.costanti,
+                          nome in self.legami, nome in self.predicati, nome in self.parametri,
+                          nome.isidentifier(), self.riservata(self.attuale))
+
     def nome(self):
         testo = self.attuale.testo
-        if testo in self.predicati:
+        _, errore = self.classifica_nome()
+        if errore == 1:
             _errore(self.attuale, f"«{testo}» è già un predicato di questo modulo.")
-        if testo in self.costanti:
+        if errore == 2:
             _errore(self.attuale, f"«{testo}» è già una costante di questo modulo.")
-        if not testo.isidentifier() or self.riservata(self.attuale):
+        if errore == 3:
             _errore(self.attuale, "qui serve un nome libero.")
         return self.avanza().testo
 
-    def nodo(self, origine, op, *argomenti, valore=None):
+    def conta_nodo(self, origine):
         self.nodi += 1
         if self.nodi > _NODI + self.parole_chiamate:
             _errore(origine, f"la funzione supera il limite di {_NODI} nodi.")
-        return Nodo(op, argomenti, valore, origine.riga, origine.colonna)
+
+    def crea(self, origine, op, *argomenti, valore=None):
+        if self.arena is None:
+            return _nodo(origine, op, *argomenti, valore=valore)
+        return self.arena.aggiungi(Nodo, origine, op, argomenti, valore)
+
+    def nodo(self, origine, op, *argomenti, valore=None):
+        self.conta_nodo(origine)
+        return self.crea(origine, op, *argomenti, valore=valore)
+
+    def concludi_arena(self):
+        if self.arena is not None:
+            self.arena.pubblica()
+
+    def implicito(self, origine, forma, *figli, nome=None):
+        return implicito(self.riduci, self.nodo, origine, forma, *figli, nome=nome)
 
     def operazione(self, origine, op, sinistra, destra=None):
         if self.costruisci_nodi is None or self.storico:
@@ -436,15 +540,19 @@ class _Lettore:
 
         # Due usi dello stesso legame possono indicare lo stesso sottoalbero.
         # Sul canale viaggiano solo indici locali, mai indirizzi di memoria.
-        a = self.indici.setdefault(id(sinistra), len(self.indici) + 1)
-        b = self.indici.setdefault(id(destra), len(self.indici) + 1) if destra is not None else 0
+        if self.arena is not None:
+            a = sinistra._indice
+            b = destra._indice if destra is not None else 0
+        else:
+            a = self.indici.setdefault(id(sinistra), len(self.indici) + 1)
+            b = self.indici.setdefault(id(destra), len(self.indici) + 1) if destra is not None else 0
         testo = origine.testo
         secondo = ord(testo[1]) if len(testo) > 1 else 0
         parole = self.costruisci_nodi(ord(testo[0]), secondo, a, b)
 
         # Il riscontro del primo avvio precede ogni accesso ai figli.
         attesi = ((110, a, 0, 111, -1, b) if op == "implica"
-                  else (_CODICI_NODO[op], a, b, 0, 0, 0))
+                  else (CODICI[op], a, b, 0, 0, 0))
         if parole != attesi:
             raise ValueError(f"I nodi di «{testo}» non coincidono con quelli del primo avvio.")
         figli = {a: sinistra, b: destra}
@@ -452,7 +560,7 @@ class _Lettore:
             if not codice:
                 break
             argomenti = (figli[primo], figli[secondo]) if secondo else (figli[primo],)
-            figli[-1] = self.nodo(origine, _NOMI_NODO[codice], *argomenti)
+            figli[-1] = self.nodo(origine, NOMI[codice], *argomenti)
         return figli[-1]
 
     def confronto(self):
@@ -471,33 +579,86 @@ class _Lettore:
         sinistra = self.atomo(livello)
         if self.composti:
             sinistra = self.proiezioni(sinistra, livello)
-        while self.attuale.testo in self.operatori:
-            if self.riga_legame and self.attuale.riga != self.riga_legame:
-                break
-            precedenza, minimo_destro, op = self.operatori[self.attuale.testo]
-            if precedenza < minimo:
+        while True:
+            testo = self.attuale.testo
+            precedenza, minimo_destro, op = self.operatori[testo] if testo in self.operatori else (-1, 0, None)
+            oltre = bool(self.riga_legame and self.attuale.riga != self.riga_legame)
+            azione, _ = decidi(self.fasi, 0, precedenza, minimo, oltre)
+            if not azione:
                 break
             origine = self.avanza()
             if op is None:
                 op = self.confronto()
             elif self.storico and op in ("e", "o"):
                 self.accetta("che")
-            destra = self.espressione(minimo_destro, livello + 1)
+            if self.blocchi and op in ("e", "o", "implica"):
+                destra = self.blocchi.corto_circuito(self, origine, sinistra, op, minimo_destro, livello)
+            else:
+                destra = self.espressione(minimo_destro, livello + 1)
             sinistra = self.operazione(origine, op, sinistra, destra)
         return sinistra
 
+    def inizio_atomo(self):
+        parola = self.attuale
+        testo = parola.testo
+        if self.storico:
+            if testo in _ARTICOLI:
+                self.avanza()
+                parola = self.attuale
+                testo = parola.testo
+                if testo != "risultato" and (not testo.isidentifier() or self.riservata(parola)):
+                    _errore(parola, "qui serve un'espressione.")
+            elif testo == "meno":
+                testo = "-"
+            if testo in ("ripeti", "esamina", "vero", "falso"):
+                return self.avanza(), Azione.NOME, 0
+        ruolo = Ruolo.LIBERO
+        seguito = 0
+        if parola.decimale is not None or testo.isdecimal():
+            codice = 50
+        elif testo == "-":
+            codice = 49
+            self.avanza()
+            if self.attuale.decimale is not None or self.attuale.testo.isdecimal():
+                seguito = 2
+        elif testo == "risultato" or testo.isidentifier() and not self.riservata(parola):
+            codice = _CODICI_ATOMO.get(testo, 51)
+            ruolo, _ = self.classifica_nome()
+            # Il lettore dei tipi deve ancora leggere il nome con i suoi parametri.
+            if ruolo not in (Ruolo.TIPO, Ruolo.GENERICA):
+                self.avanza()
+                if (not self.storico and self.attuale.testo == "("
+                        and (not self.riga_legame or self.attuale.riga == self.riga_legame)):
+                    seguito = 1
+        else:
+            codice = _CODICI_ATOMO.get(testo, 0)
+        azione, minimo = scegli(self.leggi_atomo, testo, codice, ruolo, seguito)
+        return parola, azione, minimo
+
     def atomo(self, livello):
-        origine = self.attuale
-        if self.accetta("("):
+        origine, azione, minimo = self.inizio_atomo()
+        if azione == Azione.ERRORE:
+            _errore(origine, "qui serve un'espressione.")
+        if azione in (Azione.TIPO, Azione.ISTANZA):
+            return self.atomo_composto(origine, azione, livello)
+        if azione == Azione.GRUPPO:
+            self.avanza()
             interno = self.espressione(livello=livello + 1)
             self.esigi(")")
             return interno
-        if not self.storico and self.accetta("ripeti"):
+        if azione == Azione.RIPETI:
+            self.avanza()
             return self.ripetizione(livello)
-        if not self.storico and self.accetta("esamina"):
+        if azione == Azione.ESAMINA:
+            if self.blocchi is not None:
+                _errore(origine, "nei blocchi con prestiti distingui i percorsi con «se».")
+            self.avanza()
             return self.esame(livello, origine)
-        if self.accetta("se"):
+        if azione == Azione.SE:
+            self.avanza()
             condizione = self.espressione(livello=livello + 1)
+            if self.blocchi is not None:
+                return self.blocchi.scelta(self, origine, condizione, minimo, livello)
             if self.storico:
                 self.esigi("allora")
                 vero = self.espressione(livello=livello + 1)
@@ -507,49 +668,50 @@ class _Lettore:
             if self.storico:
                 falso = self.espressione(livello=livello + 1)
             elif self.attuale.testo == "se":
-                falso = self.espressione(6, livello + 1)
+                falso = self.espressione(minimo, livello + 1)
             else:
                 falso = self.blocco(livello + 1)
             return self.nodo(origine, "se", condizione, vero, falso)
-        if self.accetta("non"):
-            return self.operazione(origine, "non", self.espressione(3, livello + 1))
+        if azione == Azione.NON:
+            self.avanza()
+            return self.operazione(origine, "non", self.espressione(minimo, livello + 1))
+        if azione in (Azione.NUMERO, Azione.NEGATIVO):
+            return self.numero(origine, azione == Azione.NEGATIVO)
+        if azione == Azione.NEGA:
+            return self.operazione(origine, "neg", self.espressione(minimo, livello + 1))
 
-        negativo = self.accetta("meno" if self.storico else "-")
-        if self.attuale.decimale is not None or self.attuale.testo.isdecimal():
-            return self.numero(origine, negativo)
-        if negativo:
-            return self.operazione(origine, "neg", self.espressione(6, livello + 1))
-        if self.storico and self.attuale.testo in _ARTICOLI:
-            self.avanza()
-        parola = self.attuale
-        if parola.testo == "risultato":
-            self.avanza()
-        elif parola.testo.isidentifier() and not self.riservata(parola):
-            self.avanza()
-        else:
-            _errore(parola, "qui serve un'espressione.")
-        stessa_riga = not self.riga_legame or self.attuale.riga == self.riga_legame
-        if not self.storico and stessa_riga and self.accetta("("):
-            if parola.testo in self.costanti:
+        parola = origine
+        if azione == Azione.CHIAMATA and parola.testo in self.viste:
+            if self.blocchi is None:
+                _errore(parola, "una chiamata con prestiti richiede uno spazio locale nel corpo.")
+            from .viste import chiama
+            return chiama(self, parola, livello)
+        if self.blocchi is not None and parola.testo in self.blocchi.nomi:
+            return self.blocchi.leggi(self, parola)
+        if self.blocchi is not None and self.blocchi.prefisso and azione == Azione.NOME:
+            _errore(parola, f"«{parola.testo}» non è un parametro o un legame della funzione privata.")
+        if azione in (Azione.CHIAMATA, Azione.PREDICATO, Azione.CHIAMA_COSTANTE, Azione.CHIAMA_LEGAME):
+            self.esigi("(")
+            if azione == Azione.CHIAMA_COSTANTE:
                 _errore(parola, "una costante non è una funzione.")
-            if parola.testo in self.legami:
+            if azione == Azione.CHIAMA_LEGAME:
                 _errore(parola, "un legame locale non è una funzione.")
             argomenti = []
             while True:
                 # Una parola del canale copre la radice del dato. Gli operatori
                 # e le sottoespressioni restano a carico della funzione.
-                if parola.testo not in self.predicati and self.parole_chiamate < _PAROLE_INGRESSO:
+                if azione == Azione.CHIAMATA and self.parole_chiamate < _PAROLE_INGRESSO:
                     self.parole_chiamate += 1
                 argomenti.append(self.espressione(livello=livello + 1))
                 if not self.accetta(","):
                     break
             self.esigi(")")
-            if parola.testo in self.predicati:
+            if azione == Azione.PREDICATO:
                 return self.espandi_predicato(parola, argomenti)
             return self.nodo(parola, "chiamata", *argomenti, valore=parola.testo)
-        if parola.testo in self.costanti:
+        if azione == Azione.COSTANTE:
             return self.nodo(parola, "numero", valore=self.costanti[parola.testo])
-        if parola.testo in self.legami and parola.testo not in self.parametri:
+        if azione == Azione.LEGAME:
             valore, ripetibile, usato = self.legami[parola.testo]
             if usato and not (ripetibile or self.visite_condivise):
                 _errore(parola, "ripetere questo nome duplicherebbe una chiamata.")
@@ -559,11 +721,9 @@ class _Lettore:
                     _errore(parola, f"la funzione supera il limite di {_NODI} nodi.")
             self.legami[parola.testo] = valore, ripetibile, True
             return valore
-        if not self.storico and parola.testo in ("vero", "falso") and parola.testo not in self.parametri:
-            # Usa il confronto già verificato per le costanti logiche.
-            zero = self.nodo(parola, "numero", valore=0)
-            return self.nodo(parola, "=" if parola.testo == "vero" else "!=", zero, zero)
-        if parola.testo in self.predicati:
+        if azione in (Azione.VERO, Azione.FALSO):
+            return self.implicito(parola, Forma.VERO if azione == Azione.VERO else Forma.FALSO)
+        if azione == Azione.MANCA_ARGOMENTO:
             _errore(parola, "un predicato richiede uno o due argomenti fra parentesi.")
         return self.nodo(parola, "nome", valore=parola.testo)
 
@@ -620,7 +780,7 @@ class _Lettore:
         origine = self.attuale
         nome = self.nome()
         for _ in range(quanti):
-            stato = self.nodo(origine, "chiamata", stato, valore=nome)
+            stato = self.implicito(origine, Forma.PASSO, stato, nome=nome)
         return stato
 
     def esame(self, livello, origine):
@@ -652,13 +812,16 @@ class _Lettore:
             if numero.valore in valori:
                 _errore(numero, f"il caso {numero.valore} è già presente.")
             valori.add(numero.valore)
-            test = self.nodo(origine, "=", soggetto, numero)
-            casi.append((origine, test, self.blocco(livello + 1)))
+            # Prenota il confronto nel punto originale della diagnosi. La
+            # riduzione completa attende il ramo e l'alternativa.
+            self.conta_nodo(origine)
+            casi.append((origine, numero, self.blocco(livello + 1)))
         self.esigi("altrimenti")
         valore = self.blocco(livello + 1)
         self.esigi("}")
-        for origine, test, ramo in reversed(casi):
-            valore = self.nodo(origine, "se", test, ramo, valore)
+        for origine, numero, ramo in reversed(casi):
+            self.conta_nodo(origine)
+            valore = implicito(self.riduci, self.crea, origine, Forma.CASO, soggetto, numero, ramo, valore)
         return valore
 
     def costanti_di_modulo(self):
@@ -723,6 +886,10 @@ class _Lettore:
             for parametro in parametri:
                 if parametro not in usati:
                     _errore(origine, f"nel predicato resta inutilizzato «{parametro}».")
+            # Una nuova espansione copia il corpo e sostituisce i parametri.
+            # Fra dichiarazioni possiamo quindi chiudere un lotto già pieno a metà.
+            if self.arena is not None and self.arena.oltre_meta():
+                self.arena = self.arena.prosegui()
             self.predicati[nome] = parametri, espressione
             self.dichiarati[nome] = origine
 
@@ -823,7 +990,8 @@ class _Lettore:
         nome = self.nome()
         self.parole_chiamate = 0
         self.esigi("(")
-        primo, sequenza = self.parametro()
+        domini = []
+        primo, sequenza = self.parametro((), domini)
         parametri = [primo]
         while self.accetta(","):
             if sequenza and len(parametri) == 2:
@@ -831,7 +999,7 @@ class _Lettore:
             if len(parametri) == _PAROLE_INGRESSO:
                 _errore(self.attuale, f"la firma supera le {_PAROLE_INGRESSO} parole del canale di ingresso.")
             origine = self.attuale
-            dato, altra = self.parametro()
+            dato, altra = self.parametro(parametri, domini)
             if altra != sequenza:
                 _errore(origine, "i parametri devono essere tutti interi o tutti sequenze.")
             if dato in parametri:
@@ -847,37 +1015,75 @@ class _Lettore:
             self.esigi("di")
             self.esigi("Intero")
             return self.mappa(nome, tuple(parametri))
+        codominio = None
         if self.accetta("Logico"):
             if pubblica:
                 _errore(tipo, "solo una funzione privata può restituire Logico.")
         else:
             self.esigi("Intero")
+            codominio = self.intervallo("risultato", parametri)
         self.parametri = set(parametri)
-        requisiti = self.clausole("richiede")
-        misura = self.blocco() if self.accetta("diminuisce") else None
-        if requisiti:
-            richiede = requisiti[0]
-            for altro in requisiti[1:]:
-                richiede = self.nodo(altro, "e", richiede, altro)
-        else:
-            # L'assenza di requisiti ammette l'intero dominio dei parametri.
-            zero = self.nodo(tipo, "numero", valore=0)
-            richiede = self.nodo(tipo, "=", zero, zero)
-        if self.attuale.testo != "garantisce":
-            _errore(self.attuale, "serve almeno una clausola «garantisce».")
-        garanzie = self.clausole("garantisce")
-        passi = self.clausole("dimostra")
-        corpo = self.blocco()
-        return Programma(nome, tuple(parametri), richiede, garanzie, corpo, passi,
-                         ritorno=tipo.testo, misura=misura)
 
-    def parametro(self):
+        def riunisci(requisiti):
+            # Il dominio del tipo precede anche i calcoli nei requisiti.
+            requisiti = domini + requisiti
+            if not requisiti:
+                return self.implicito(tipo, Forma.DOMINIO)
+            vincolo = requisiti[0]
+            for altro in requisiti[1:]:
+                vincolo = self.implicito(altro, Forma.CONGIUNZIONE, vincolo, altro)
+            return vincolo
+
+        richiede, misura, garanzie, passi = contratto(self, riunisci, codominio)
+        if self.attuale in self.corpi_locali:
+            from .blocchi import corpo_locale
+            corpo, memoria = corpo_locale(self, richiede)
+        else:
+            corpo, memoria = self.blocco(), None
+        return Programma(nome, tuple(parametri), richiede, tuple(garanzie), corpo, tuple(passi),
+                         ritorno=tipo.testo, misura=misura, memoria=memoria)
+
+    def estremo(self, precedenti):
+        origine = self.attuale
+        if origine.testo in precedenti:
+            self.avanza()
+            return self.nodo(origine, "nome", valore=origine.testo)
+        if origine.testo in self.costanti:
+            self.avanza()
+            return self.nodo(origine, "numero", valore=self.costanti[origine.testo])
+        negativo = self.accetta("-")
+        if not negativo:
+            self.accetta("+")
+        if self.attuale.decimale is None and not self.attuale.testo.isdecimal():
+            _errore(self.attuale, "come estremo serve un intero, una costante o un parametro precedente.")
+        return self.numero(origine, negativo)
+
+    def intervallo(self, nome, precedenti):
+        """Elimina il raffinamento nella stessa logica dei contratti scalari."""
+        origine = self.attuale
+        if not self.accetta("da"):
+            return None
+        minimo = self.estremo(precedenti)
+        self.esigi("a")
+        massimo = self.estremo(precedenti)
+        if minimo.op == massimo.op == "numero" and minimo.valore > massimo.valore:
+            _errore(origine, f"intervallo vuoto per «{nome}»: {minimo.valore} supera {massimo.valore}.")
+        dato = self.nodo(origine, "nome", valore=nome)
+        basso = self.nodo(origine, ">=", dato, minimo)
+        alto = self.nodo(origine, "<=", dato, massimo)
+        return self.implicito(origine, Forma.CONGIUNZIONE, basso, alto)
+
+    def parametro(self, precedenti, domini):
         nome = self.nome()
         self.esigi(":")
         sequenza = self.accetta("Sequenza")
         if sequenza:
             self.esigi("di")
         self.esigi("Intero")
+        if not sequenza:
+            dominio = self.intervallo(nome, precedenti)
+            if dominio is not None:
+                domini.append(dominio)
         return nome, sequenza
 
     def mappa(self, nome, parametri):
@@ -919,18 +1125,39 @@ class _Lettore:
             condizioni.append(self.blocco())
         return tuple(condizioni)
 
-    def blocco(self, livello=1):
+    def blocco(self, livello=1, *, vista=None):
         self.esigi("{")
         locali = []
-        while self.attuale.testo == "sia":
+        esterne, self.risorse = self.risorse, []
+        while self.attuale.testo == "sia" or self.blocchi and self.attuale.testo == "scrivi":
+            if self.in_formula:
+                _errore(self.attuale, "il contratto di una vista deve essere puro, senza scritture o prestiti locali.")
+            if self.attuale.testo == "scrivi":
+                self.blocchi.scrivi(self, livello)
+                continue
             origine = self.avanza()
             self.riga_legame = origine.riga
             parola = self.attuale
             nome = self.nome()
-            if (nome in self.parametri or nome in self.legami
+            if (nome in self.parametri or nome in self.legami or self.blocchi and nome in self.blocchi.nomi
                     or self.composti and (nome in self.tipi or nome in self.generici or nome in self.firme)):
                 _errore(parola, f"il nome «{nome}» è già in uso.")
             self.esigi("=")
+            destinazione = self.viste.get(self.attuale.testo)
+            vista_chiamata = destinazione and destinazione.ritorno.startswith("Vista")
+            if self.blocchi and (vista_chiamata or self.attuale.testo in ("spazio", "osserva", "modifica", "sposta")):
+                self.conta_nodo(parola)
+                if vista_chiamata:
+                    from .viste import chiama
+                    chiama(self, self.avanza(), livello, parola)
+                else:
+                    self.blocchi.dichiara(self, parola)
+                if self.attuale.riga == origine.riga:
+                    _errore(self.attuale, "dopo il legame vai a capo.")
+                self.riga_legame = None
+                self.dichiarati[nome] = parola
+                self.risorse.append(nome)
+                continue
             espressione = self.espressione(livello=livello)
             if self.attuale.riga == origine.riga:
                 _errore(self.attuale, "dopo un legame «sia» vai a capo.")
@@ -939,7 +1166,15 @@ class _Lettore:
             self.legami[nome] = espressione, ripetibile, False
             self.dichiarati[nome] = parola
             locali.append(parola)
-        valore = self.espressione(livello=livello)
+        if vista:
+            from .viste import restituisci
+            # La garanzia può ancora leggere il risultato e quindi le sue origini.
+            valore = restituisci(self, vista, livello), self.risorse
+        else:
+            valore = self.espressione(livello=livello)
+        if self.risorse and not vista:
+            self.blocchi.termina(self.attuale, self.risorse)
+        self.risorse = esterne
         self.esigi("}")
         for parola in locali:
             if not self.legami.pop(parola.testo)[2]:
@@ -971,7 +1206,7 @@ class _Lettore:
             tesi = self.espressione()
             if ipotesi is not None:
                 # Una garanzia locale equivale all'implicazione ipotesi ⇒ tesi.
-                tesi = self.nodo(origine, "o", self.nodo(origine, "non", ipotesi), tesi)
+                tesi = self.implicito(origine, Forma.GARANZIA, ipotesi, tesi)
             garanzie.append(tesi)
             self.esigi(".")
         self.esigi("restituisce")
@@ -1181,6 +1416,19 @@ def _controlla(programma, firme):
         firme = {nome: replace(f, parametri_logici=()) if f.parametri_logici else f
                  for nome, f in firme.items()}
     chiamate = []
+    if programma.memoria:
+        for scelte, formula, tipo, _ in programma.memoria.vincoli:
+            for guardia, _ in scelte:
+                if _tipo(guardia, nomi) != "logico":
+                    _errore(guardia, "la guardia del prestito deve essere logica.")
+            if _tipo(formula, nomi) != tipo:
+                _errore(formula, f"nel contratto della vista serve un valore {tipo}.")
+        for percorso, dato in programma.memoria.scritture:
+            for guardia, _ in percorso:
+                if _tipo(guardia, nomi) != "logico":
+                    _errore(guardia, "la guardia di una scrittura deve essere logica.")
+            if _tipo(dato, nomi) != "intero":
+                _errore(dato, "«scrivi» richiede un byte intero.")
     for fase, condizione in programma.capienza:
         ambiente = esiti if fase == "contratto" else nomi
         ammesse = chiamate if fase == "corpo" else None
@@ -1257,6 +1505,10 @@ def leggi_unita(testi: tuple[str, ...], scansiona=None, originali=None) -> Progr
         if not lettore.storico:
             lettore.costanti_di_modulo()
             lettore.predicati_di_modulo()
+            for firma in lettore.viste.values():
+                for nome in (firma.nome.testo, *(n for n, _ in firma.parametri)):
+                    if nome in lettore.costanti or nome in lettore.predicati:
+                        _errore(firma.nome, f"«{nome}» è già una costante o un predicato del modulo.")
             if not indice and lettore.attuale.testo == "scansione":
                 ciclo = lettore.scansione()
             if not lettore.attuale.testo:
@@ -1279,6 +1531,10 @@ def leggi_unita(testi: tuple[str, ...], scansiona=None, originali=None) -> Progr
                 _errore(origine, f"l'unità supera il limite di {_FUNZIONI} funzioni.")
             funzioni[funzione.nome] = funzione
             origini[funzione.nome] = origine
+        if lettore.viste:
+            from .firme_viste import controlla_usi
+            controlla_usi(lettore.viste, lettore.viste_usate)
+        lettore.concludi_arena()
         if pubblica is None:
             _errore(iniziale, "serve una funzione pubblica.")
         locali.update(lettore.dichiarati)

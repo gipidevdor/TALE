@@ -45,11 +45,14 @@ Il terzo riceve la cifra con direzione negativa e produce −9223372036854775808
    Il lettore e il codificatore di avvio in Python costruiscono il primo programma.
 2. Z3 verifica `carattere`, `scorri`, `seleziona` e `separa`, poi il corpo di `avvio` e il ciclo con il suo invariante. Il riscontro controlla l’immagine. Il comando
    firma il programma in una cartella temporanea e lo avvia una volta sola.
-3. Il [lettore](../tale/modello.py) invia il modulo al primo nome. Riceve
-   insieme gli intervalli dei nomi, le parole, i segni e i risultati decimali.
+3. All’apertura di ciascun file il [lettore dei moduli](../tale/moduli.py)
+   invia al nucleo il testo completo. Riceve insieme gli intervalli dei nomi,
+   le parole, i segni e i risultati decimali.
    [Le direttive `usa`](../tale/moduli.py), le firme e il corpo conservano
    le coordinate del documento originale. Il
-   [generatore](../tale/nativo.py) chiede anche a `seleziona` la codifica
+   [generatore](../tale/nativo.py) affida a [operazioni](../compilatore/operazioni.tale)
+   la scelta dei [passi scalari](catena.md#come-si-traduce-unespressione-scalare)
+   e chiede a `seleziona` la codifica
    della scelta con segno `>` per due registri.
 4. Sul [canale privato](../tale/canale.py) una posizione occupa quattro byte.
    La risposta contiene valore, stato e posizione assoluta su 64 bit ciascuno.
@@ -199,6 +202,42 @@ Lo [stesso nucleo](../prove/test_avvio.py) rilegge i propri moduli e ricostruisc
 albero, obblighi e immagine prima della firma. Le [misure](prestazioni.md#quanto-costa-calcolare-le-coordinate-in-tale)
 confrontano anche i byte degli eseguibili firmati sui programmi di prova.
 
+### Quando si legge un altro operatore o un’altra clausola?
+
+Il nucleo [fasi](../compilatore/fasi.tale) riceve quattro interi e restituisce
+un’azione e la fase successiva. Nella fase zero il simbolo è il livello del
+prossimo operatore, oppure −1 in sua assenza. Il minimo varia da 0 a 6.
+L’ultimo ingresso vale 1 oltre la riga di un legame locale. Il lettore
+consuma l’operatore soltanto con azione 1. Un arresto lascia intatti sia
+l’operatore di livello inferiore sia l’inizio della riga successiva.
+
+```sh
+printf '0 4 5 0\n0 4 4 0\n0 4 4 1\n2 4 0 0\n' | ./talec compilatore/fasi.tale
+```
+
+Le prime tre righe danno `0 0`, `1 0`, `0 0`. La quarta dà `6 2` perché
+dopo la misura serve la prima garanzia. Per il contratto il lettore usa
+i codici 1, 2, 3 e 4 per `richiede`, `diminuisce`, `garantisce` e `dimostra`.
+Il codice 0 rappresenta ogni altra parola, compresa la fine del testo.
+
+| Fase | richiede | diminuisce | garantisce | dimostra | Altro |
+|---|---|---|---|---|---|
+| 1 · inizio | 2 → 1 | 3 → 2 | 4 → 3 | errore | errore |
+| 2 · misura letta | errore | errore | 4 → 3 | errore | errore |
+| 3 · garanzie | corpo | corpo | 4 → 3 | 5 → 4 | corpo |
+| 4 · passi di prova | corpo | corpo | corpo | 5 → 4 | corpo |
+
+Ogni coppia indica l’azione e lo stato dopo il blocco. L’azione 0 restituisce
+il controllo al lettore del corpo, che esige la graffa aperta. L’azione 6
+segnala la garanzia mancante. In entrambi i casi la parola resta disponibile
+per la diagnosi. Una misura compare al massimo una volta perché da 2 si può
+solo terminare con errore o passare a 3. Ogni cammino ammesso verso il corpo
+attraversa 3 consumando una garanzia. Ogni altro passo consuma una parola
+e un blocco, quindi la lettura termina anche se si ripete una clausola.
+La stessa [riduzione](../tale/fasi.py) serve funzioni scalari e generiche.
+Le [prove](../prove/test_fasi.py) coprono tutte le 490 righe del contratto,
+incluse quelle fuori dalla grammatica corrente ma ammesse dal dominio.
+
 ### Come si raggruppano le espressioni?
 
 Durante la compilazione nativa su macOS arm64 il [compilatore](../tale/comando.py) invia a
@@ -212,8 +251,8 @@ identificatore.
 
 Il compilatore prepara questo lotto in parallelo con il lettore di avvio.
 Il canale del lotto si apre dopo il riscontro e la firma di `precedenza`
-e si chiude appena riceve la tabella. Prima di leggere il sorgente
-il compilatore attende che siano pronti anche i nuclei di lettura.
+e si chiude appena riceve la tabella. Il lettore attende la tabella prima
+di usarla per il sorgente.
 
 TALE restituisce due interi per operatore. Il primo è la precedenza,
 il secondo è il livello minimo ammesso nell’operando destro. Una coppia
@@ -285,11 +324,218 @@ operando di `non` con sei zeri.
 
 Il lettore confronta la risposta con quella del primo avvio prima di
 costruire i nodi. Una differenza ferma la compilazione. Python conserva
-la posizione dell’operatore e applica i limiti dell’espressione. Gestisce
-anche la memoria dell’albero, la lettura degli atomi e i nodi impliciti.
+la posizione dell’operatore e applica i limiti dell’espressione.
 La [prova di rilettura](../prove/test_avvio.py) usa il nucleo nativo per
 leggere di nuovo `nodi.tale`. Confronta l’albero, gli obblighi di prova
 e i byte dell’immagine a lotti prima della firma con quelli del primo avvio.
+
+### Dove si chiude il corpo di una funzione generica?
+
+La prima lettura del modulo deve saltare un blocco senza perdere la posizione
+da cui specializzare il corpo. Per `{ se vero { 1 } altrimenti { 2 } }` la prima
+chiusura appartiene al ramo vero. Il [nastro dei confini](../compilatore/confini.tale)
+collega l’apertura esterna all’ultima chiusura. Una cella di 32 byte contiene
+quattro interi. La cella zero dichiara il numero di parole senza la sentinella
+finale. Ogni altra cella porta 1 per una graffa aperta, 2 per una chiusa e
+0 per ogni altra parola. Un segno nel commento non entra nel nastro.
+
+Il primo e il secondo campo della risposta indicano la profondità prima
+e dopo la parola. Il terzo indica, a partire da uno, la chiusura promessa
+all’apertura. Lo zero segnala un’apertura rimasta senza compagna. Il quarto
+campo collega temporaneamente ogni apertura alla madre e torna a zero
+prima della consegna. L’intestazione finale conserva la profondità residua.
+Il nastro ammette 65 536 parole più l’intestazione, anche se ogni parola
+occupa un solo byte. La [prova del limite](../prove/test_confini_lettore.py)
+controlla anche il passaggio effettivo sul canale nativo.
+
+L’invariante lega la pila alle aperture del prefisso già visitato. Una graffa
+aperta salva la cima precedente e diventa la nuova cima. Una chiusura con
+pila non vuota richiede una seconda visita alla sola apertura più interna.
+La profondità è già stata diminuita. Si registra l’indice corrente e si
+ripristina la madre. Alla fine si svuota la pila senza assegnare chiusure.
+Le madri hanno indice strettamente inferiore. Ogni parola viene quindi
+visitata una volta e ogni apertura al massimo una volta in più, oltre ai due
+passi sull’intestazione. I contratti controllano il singolo passo. La
+[verifica della risposta](../tale/confini.py) controlla la pila intera prima
+che un corpo sia usato. Le graffe mancanti vengono segnalate al momento della
+lettura del blocco interessato, conservando la priorità degli errori.
+
+### Come inizia un’espressione?
+
+Nella compilazione nativa ARM64 della grammatica moderna,
+[atomi](../compilatore/atomi.tale) sceglie l’azione del lettore e il livello
+minimo da usare per l’espressione successiva. Distingue le parentesi,
+`se`, `esamina`, `ripeti` e i prefissi. In `-3` il segno appartiene al numero.
+In `-lato` il meno introduce un operando di livello minimo 6. Per `non`
+il minimo è 3, quindi `non x == y` si legge `non (x == y)`.
+
+All’apertura degli strumenti il lettore invia a `atomi(parola, ruolo, seguito)`
+le 1134 terne in [un solo lotto](catena.md#come-si-riusa-una-decisione-del-lettore).
+La stessa risposta serve tutti i sorgenti della sessione.
+
+| Dato | Significato |
+| --- | --- |
+| `parola` | Da 1 a 47 per le parole del dizionario di avvio, 48 per `(`, 49 per `-`, 50 per un numero, 51 per un nome, 52 per `.`, 53 per `{`, 0 altrimenti |
+| `ruolo` | 0 per un nome libero, 1 per un parametro, 2 per una costante, 3 per un legame locale, 4 per un predicato, 5 per un tipo, 6 per una funzione generica |
+| `seguito` | 1 per `(`, 2 per le cifre, 0 altrimenti |
+
+La risposta contiene l’azione e il livello minimo. Il livello vale 6 anche
+per `se` dopo `altrimenti`. Fuori dai tre casi `non`, meno unario e `se` vale 0.
+
+| Azione | Come procede il lettore |
+| --- | --- |
+| 0 | Rifiuta l’inizio dell’espressione |
+| 1–5 | Legge rispettivamente una parentesi, `ripeti`, `esamina`, `se` o `non` |
+| 6–8 | Applica il meno unario, legge un numero oppure legge un numero negativo |
+| 9–12 | Legge un nome, una chiamata, una costante o un legame locale |
+| 13–14 | Riconosce `vero` o `falso` |
+| 15–17 | Espande un predicato, legge un tipo o riconosce un’istanza generica |
+| 18–20 | Segnala la chiamata di una costante o di un legame, oppure un predicato senza argomenti |
+| 21–22 | Dopo un tipo, riconosce una variante con `.` o una struttura con `{` |
+
+```sh
+printf '49 0 2\n49 0 0\n51 3 1\n' | ./talec compilatore/atomi.tale
+```
+
+Il meno seguito da cifre dà `8 0`, quello davanti a un nome dà `6 6`.
+La terza riga dà `19 0` perché tenta di chiamare un legame locale.
+La scelta dell’azione richiede un ambiente già preparato. Python cerca il nome
+nelle dichiarazioni visibili e decide se la parentesi può ancora aprire una
+chiamata sulla riga di un legame. [Ruoli](../compilatore/ruoli.tale) riceve
+otto indicatori e restituisce due decisioni. Per esempio, un parametro
+nasconde un legame omonimo. Se esiste anche un predicato con lo stesso nome,
+un riferimento sceglie il predicato e una nuova dichiarazione riceve l’errore 1.
+La prova su [tutte le combinazioni](../prove/test_ruoli.py) confronta entrambi
+i campi anche quando il lettore ne usa uno solo.
+
+[Delimitatori](../compilatore/delimitatori.tale) decide se consumare la parola
+e quale errore segnalare. Se manca un segno facoltativo, la parola resta
+disponibile. Se manca un segno obbligatorio, il lettore indica il segno atteso
+prima di controllare la riga. Per esempio, se la parola successiva è su
+un’altra riga e manca la parentesi obbligatoria, la diagnosi riguarda la
+parentesi. Se la parentesi c’è, il lettore segnala lo sconfinamento di riga.
+Il [lettore delle firme](../tale/tipi.py) usa la stessa decisione per i tipi
+parametrici e i dati delle varianti. Python conserva il cursore e le diagnosi.
+
+Dopo la lettura del tipo,
+il nucleo distingue il punto dalla graffa. Con `52 5 0` e `53 5 0` si ottengono
+`21 0` e `22 0`. Lo stesso punto senza il ruolo di tipo, `52 0 0`, dà `0 0`.
+Python conserva le posizioni nel sorgente, espande i tipi e svolge
+i controlli semantici successivi.
+
+### Da dove vengono i nodi impliciti?
+
+Il lettore usa [impliciti](../compilatore/impliciti.tale) quando una forma
+della lingua richiede operazioni che il programma lascia sottintese.
+Invia sette righe di cinque interi `forma a b c d`, una per forma, al primo
+avvio del canale. Il primo intero seleziona la regola e gli altri
+indicano i figli. TALE restituisce due gruppi di quattro interi
+`(codice, sinistro, destro, terzo)` in postordine, prima il figlio e poi
+il padre. Lo zero indica una posizione assente e −1 rinvia al primo nodo
+della risposta.
+
+```sh
+printf '1 0 0 0 0\n5 1 2 3 4\n' | ./talec compilatore/impliciti.tale
+```
+
+La prima riga dà `1 0 0 0 61 -1 -1 0`. Per rappresentare `vero` il lettore
+confronta il numero zero con se stesso. La seconda dà `61 1 2 0 63 -1 3 4`.
+Per un caso intero di `esamina`, il confronto fra soggetto e valore del caso
+diventa la condizione del `se` che sceglie fra il ramo 3 e l’alternativa 4.
+La forma 2 rende `falso` con `0 != 0`. La 3 sostituisce un requisito assente
+con `vero` e la 4 unisce due requisiti con `e`. La 6 costruisce una chiamata
+per un passo di `ripeti`. La forma 7 descrive l’implicazione di una garanzia
+locale della grammatica storica. Una forma con un figlio mancante, per esempio
+`5 1 2 3 0`, restituisce otto zeri.
+
+Il lettore Python decide quanti passi di `ripeti` richiedere e in quale ordine
+riunire i casi di `esamina`. Ogni risposta descrive al massimo due nodi.
+La [prova di rilettura](../prove/test_avvio.py) confronta per ciascun nucleo
+l’albero, gli obblighi e l’immagine prima della firma con quelli del primo avvio.
+
+### Dove si conservano le espressioni?
+
+Al primo avvio Python legge [richieste](../compilatore/richieste.tale) e
+[arena](../compilatore/arena.tale) per costruire i due nuclei della rilettura.
+Nella compilazione nativa della grammatica moderna su macOS arm64, il primo
+prepara i comandi e il secondo assegna sul nastro lo spazio ai nodi e agli
+archi. Il lettore raccoglie le espressioni di un sorgente in un lotto.
+Se i predicati occupano più di metà del nastro, chiude il lotto dopo la
+dichiarazione e prosegue su un nastro nuovo. Le espansioni successive
+copiano il corpo sostituendo i parametri.
+Durante la specializzazione delle [firme composte](../tale/composti.py),
+anche senza parametri di tipo, ogni espressione ha il suo lettore.
+
+#### Come si preparano i comandi?
+
+Python raccoglie gli eventi in postordine, dai figli ai padri. Il codice positivo
+indica l’operazione. Il codice 1 identifica un numero, 3 un nome e 61
+il confronto di uguaglianza. Per un letterale intero il valore contiene
+direttamente il numero con segno. Per nomi e metadati contiene un indice
+nella tabella dei simboli di Python.
+
+Il primo nastro contiene una cella iniziale `(0, 0, 0, 0)` seguita da `n`
+eventi, da 1 a 65 535 per lotto. Ogni cella contiene quattro interi con segno
+a 64 bit ciascuno, in ordine dal byte meno significativo. Un nodo occupa
+una cella `(codice, dato, riga, colonna)`. Riga e colonna vanno da 1 a 65 537.
+Seguono gli eventi `(indice, 0, 0, 0)`, uno per figlio. L’indice conta solo
+i nodi, a partire da 1, e deve indicare un nodo già concluso. Più figli
+possono indicare lo stesso nodo.
+
+`richieste` conta i figli di ogni nodo e riscrive il nastro sul posto.
+Conserva sei parole di stato e completa un lotto valido in `n + 2` passi.
+La posizione vale `riga * 2^32 + colonna`. Per esempio, la colonna 3
+della prima riga si codifica con 4 294 967 299.
+
+| Cella | Contenuto dopo il passaggio di `richieste` |
+| --- | --- |
+| 0 | `(n, 0, 0, 0)` |
+| Nodo | `(codice, dato, posizione, arità)` |
+| Figlio | `(0, indice, 0, 0)` |
+
+#### Come si collegano i nodi?
+
+Python confronta i comandi con gli eventi originali prima di inviarli
+ad `arena`. Aggiunge `n` celle vuote. Il secondo nastro comprende così
+`2 * n + 1` celle e al limite occupa 4 194 272 byte. I comandi nelle celle
+da 1 a `n` restano intatti.
+
+TALE numera separatamente nodi e archi a partire da 1. Con `L = 2 * n + 1`
+i nodi crescono dalla fine del nastro verso il centro e gli archi da
+`n + 1` verso la fine.
+
+| Cella | Contenuto dopo la costruzione |
+| --- | --- |
+| `L - i` per il nodo `i` | Codice, valore, posizione, indirizzo del primo arco o zero |
+| `n + j` per l’arco `j` | Indirizzo del figlio, indirizzo dell’arco successivo dello stesso padre o zero, indirizzo del padre, ordine del figlio a partire da 1 |
+| 0 | Numero di nodi, numero di archi, `n`, zero |
+
+Per esempio, la forma implicita di `vero` usa due volte lo stesso zero
+nel confronto `0 == 0`. Se `vero` inizia alla prima colonna della prima riga,
+Python invia `(1, 0, 1, 1)`, `(61, 0, 1, 1)` e due volte `(1, 0, 0, 0)` dopo
+la cella iniziale. Se l’ultimo evento diventa `(2, 0, 0, 0)`, `richieste`
+rifiuta il riferimento al confronto ancora aperto. Con i quattro eventi
+validi entrambi i nodi ereditano la posizione 4 294 967 297. Le celle
+da 1 a 4 contengono `(1, 0, 4294967297, 0)`, `(61, 0, 4294967297, 2)` e due volte
+`(0, 1, 0, 0)`. La cella 8 contiene il numero e la 7 il confronto. Il primo
+arco in cella 5 vale `(8, 6, 7, 1)` e il secondo in cella 6 vale
+`(8, 0, 7, 2)`. Entrambi raggiungono il numero e conservano l’ordine
+degli operandi. La cella 0 diventa `(2, 2, 4, 0)`.
+
+Durante la lettura le viste possono consultare gli eventi già raccolti.
+Python controlla i conteggi, i comandi restituiti, i nodi e ogni collegamento
+prima di pubblicare il risultato. Da quel momento la tipizzazione e le prove
+leggono per indice le ultime `n` celle immutabili. Queste occupano `n * 32` byte
+per lotto, a cui si aggiungono la tabella dei simboli, gli indici e le viste Python.
+
+La [prova del lettore](../prove/test_arena_lettore.py) usa `sia y = x + 1`
+seguito da `y + y`. Controlla che i due operandi accedano alla stessa vista
+di `x + 1` e che la posizione del primo `+` resti quella del legame.
+Le [prove sul nastro](../prove/test_arena.py) confrontano
+l’intera risposta e controllano il rifiuto di un figlio che indichi il padre
+stesso. La [prova di avvio](../prove/test_avvio.py) confronta la rilettura di
+`richieste.tale` e `arena.tale` con il primo avvio anche sugli obblighi e sui
+byte prima della firma.
 
 ### Dove si decide il limite a 64 bit?
 
@@ -381,13 +627,21 @@ Il nucleo calcola anche le [coordinate](#in-quale-punto-inizia-la-diagnosi).
 Il [passo Unicode](#chi-prepara-il-testo-nfc) ricompone i nomi. TALE assegna
 la [precedenza e il livello minimo a destra](#come-si-raggruppano-le-espressioni)
 agli operatori infissi moderni e determina i [nodi degli operatori espliciti](#chi-costruisce-i-nodi-degli-operatori).
-Restano da trasferire gli atomi, i nodi impliciti e la memoria dell’albero.
+TALE sceglie anche [come leggere gli atomi](#come-inizia-unespressione) e
+produce i [nodi impliciti](#da-dove-vengono-i-nodi-impliciti).
+[Richieste](#come-si-preparano-i-comandi) calcola le posizioni e le arità.
+[Arena](#dove-si-conservano-le-espressioni) dispone sul nastro i nodi e gli archi.
+Restano da trasferire la raccolta degli eventi,
+il controllo delle risposte, le viste sui nodi, la posizione del lettore,
+la gestione dei legami, l’espansione
+dei tipi e i controlli semantici successivi.
 
 | Capacità da aggiungere | Parte del compilatore da scrivere in TALE | Confronto che decide il passaggio |
 | --- | --- | --- |
 | Viste di intervalli e prestiti | Lettura di una vista senza copiare il corpo | Valore e primo byte non consumato, compresi zeri iniziali e ingressi troncati |
 | Alternative tipate, strutture, unioni e collezioni | Lettore di espressioni e risoluzione dei nomi | Stesso albero tipato secondo una rappresentazione documentata, con diagnosi nel punto corretto |
 | Dipendenze fra moduli su più livelli, ricorsione giustificata e libreria fondamentale | Generazione degli obblighi e controllo delle derivazioni | Stesso enunciato con le stesse ipotesi, rifiuto di una prova riferita a un’altra dichiarazione |
+| [Operazioni scalari](catena.md#come-si-traduce-unespressione-scalare) | Trasferire a TALE la visita dell’albero e il calcolo della disponibilità dei parametri che oggi precedono [la scelta in TALE](../compilatore/operazioni.tale) | Stessi passi, ordine dei rami e immagini prima della firma, anche con chiamate annidate |
 | Blocchi, salti, disposizioni di memoria e scrittura di byte | Generatore e lettore indipendente dell’immagine nativa | Semantica preservata, codice alterato respinto, esecuzione osservata su macOS |
 | File, argomenti ed errori del sistema | Comando completo con pubblicazione atomica | Un solo programma TALE costruisce e verifica il compilatore successivo |
 
@@ -395,6 +649,39 @@ Una parte promossa sostituisce il percorso precedente nel compilatore di
 lavoro. Mantieni nella catena iniziale solo ciò che serve a ricostruirlo.
 Dichiara le differenze di copertura se una tappa sa elaborare soltanto un
 sottoinsieme. Evita una seconda grammatica dedicata al sorgente del compilatore.
+
+## Come si ricostruiscono tre generazioni del lettore?
+
+Su macOS arm64 esegui `make rilettura`. Il [controllo](../tale/generazioni.py)
+copia una volta i sorgenti di `compilatore/` in una cartella privata.
+Costruisce la prima serie con la grammatica iniziale. La seconda usa il
+lettore firmato della prima e affida a `operazioni` della prima la selezione
+dei passi scalari, anche per ricostruire `operazioni` stesso. Il nucleo
+`seleziona` codifica la scelta fra registri. La terza usa i programmi della seconda.
+I canali restano separati. Un solo lavoro alla volta usa il documento attivo
+e i registri della generazione precedente.
+
+Per ogni nucleo confrontiamo il materiale sorgente, compresi i moduli
+importati, l’albero con le coordinate, il testo degli obblighi, il piano
+del riscontro e tutti i byte dell’eseguibile prima della firma. Una differenza
+interrompe la costruzione. Ogni immagine passa inoltre per dimostrazione,
+riscontro indipendente, firma locale e verifica della firma. L’ingresso
+Unicode con accenti fuori ordine attiva anche i nastri facoltativi. Le
+sette funzioni ausiliarie vengono compilate anche come programmi separati
+e confrontate con l’interprete su una riga ciascuna.
+
+Ogni generazione compila, firma ed esegue anche una funzione nuova che
+sceglie il maggiore di due interi. Il controllo registra la richiesta
+effettiva al selettore e confronta l’immagine prima della firma. Esegue
+entrambi i rami, il caso di uguaglianza e i due estremi a 64 bit. Sostituendo
+`>` con `<` pretende una garanzia violata con controesempio. Un esito
+inconcluso interrompe anche questa prova negativa.
+
+La [prova negativa](../prove/test_generazioni.py) cambia un’importazione,
+un obbligo, una voce del piano e un byte dell’immagine. Controlla anche che
+una generazione incompleta venga respinta. Il confronto copre i nuclei del
+lettore e la selezione delle operazioni scalari. Python continua a coordinare i passaggi, a generare le formule e
+a completare le immagini. Z3 decide gli obblighi.
 
 ## Quando possiamo dire che TALE si ricompila?
 

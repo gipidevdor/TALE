@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: Apache-2.0
+// La posizione i conta le parole già lette. Il campo d di ogni graffa
+// aperta indica l'apertura madre. Chiudendo una coppia lo si azzera.
+// Il giro finale scioglie anche la pila delle aperture rimaste senza coppia.
+struttura Memoria { n: Intero, i: Intero, profondita: Intero, cima: Intero, chiudi: Intero }
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+
+pubblica funzione confini(m: Memoria, r: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { 0 <= m.n e m.n <= 65536 e 0 <= m.i e m.i <= m.n }
+    richiede { 0 <= m.profondita e m.profondita <= m.i e 0 <= m.cima e m.cima <= m.i }
+    richiede { 0 <= m.chiudi e m.chiudi <= 1 }
+    richiede { m.chiudi == 1 implica m.cima > 0 e m.cima < m.i }
+    richiede { se m.n == 0 {
+        r.a >= 1 e r.a <= 65536 e lunghezza == r.a + 1 e r == Cella { a: r.a, b: 0, c: 0, d: 0 }
+    } altrimenti { lunghezza == m.n + 1 } }
+    richiede { m.chiudi == 0 e m.i < m.n implica
+        r.a >= 0 e r.a <= 2 e r == Cella { a: r.a, b: 0, c: 0, d: 0 } }
+    richiede { m.chiudi == 1 o (m.i == m.n e m.cima > 0) implica
+        r.d >= 0 e r.d < m.cima }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < lunghezza }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < lunghezza }
+    garantisce { risultato.leggi == -1 implica risultato.scrivi == 0 e
+        risultato.nuova == Cella { a: m.n, b: m.profondita, c: 0, d: 0 } }
+    garantisce { m.chiudi == 1 implica risultato.nuova.c == m.i }
+{
+    se m.n == 0 { avvia(r.a) }
+    altrimenti se m.chiudi == 1 o (m.i == m.n e m.cima > 0) { collega(m, r) }
+    altrimenti se m.i == m.n { concludi(m) }
+    altrimenti { avanza(m, r.a) }
+}
+
+funzione avvia(n: Intero) restituisce Passaggio
+    garantisce { risultato.memoria == Memoria { n: n, i: 0, profondita: 0, cima: 0, chiudi: 0 } }
+    garantisce { risultato.leggi == 1 e risultato.scrivi == -1 }
+{
+    Passaggio {
+        memoria: Memoria { n: n, i: 0, profondita: 0, cima: 0, chiudi: 0 },
+        leggi: 1, scrivi: -1, nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+    }
+}
+
+funzione concludi(m: Memoria) restituisce Passaggio
+    garantisce { risultato.memoria == m }
+    garantisce { risultato.leggi == -1 e risultato.scrivi == 0 }
+    garantisce { risultato.nuova == Cella { a: m.n, b: m.profondita, c: 0, d: 0 } }
+{
+    Passaggio { memoria: m, leggi: -1, scrivi: 0, nuova: Cella { a: m.n, b: m.profondita, c: 0, d: 0 } }
+}
+
+// Il primo indice cresce di uno. La pila può salire solo fino a quel punto.
+funzione avanza(m: Memoria, segno: Intero) restituisce Passaggio
+    richiede { 0 <= m.i e m.i < m.n e m.n <= 65536 e 0 <= m.profondita e m.profondita <= m.i }
+    richiede { 0 <= m.cima e m.cima <= m.i e 0 <= segno e segno <= 2 }
+    garantisce { risultato.memoria.n == m.n e risultato.memoria.i == risultato.scrivi }
+    garantisce { risultato.scrivi == m.i + 1 e risultato.leggi >= 0 e risultato.leggi <= m.n }
+    garantisce { risultato.memoria.cima == se segno == 1 { risultato.scrivi } altrimenti { m.cima } }
+    garantisce { risultato.memoria.chiudi == se segno == 2 e m.profondita > 0 { 1 } altrimenti { 0 } }
+    garantisce { risultato.nuova == Cella {
+        a: m.profondita, b: se segno == 1 { m.profondita + 1 }
+            altrimenti { m.profondita - risultato.memoria.chiudi },
+        c: 0, d: se segno == 1 { m.cima } altrimenti { 0 }
+    } }
+{
+    sia i = m.i + 1
+    sia chiudi = se segno == 2 e m.profondita != 0 { 1 } altrimenti { 0 }
+    sia dopo = se segno == 1 { m.profondita + 1 } altrimenti { m.profondita - chiudi }
+    sia cima = se segno == 1 { i } altrimenti { m.cima }
+    sia madre = se segno == 1 { m.cima } altrimenti { 0 }
+    Passaggio {
+        memoria: Memoria { n: m.n, i: i, profondita: dopo, cima: cima, chiudi: chiudi },
+        leggi: se chiudi == 1 o i == m.n { cima } altrimenti { i + 1 }, scrivi: i,
+        nuova: Cella { a: m.profondita, b: dopo, c: 0, d: madre }
+    }
+}
+
+// A indice invariato la cima scende strettamente perché r.d < m.cima.
+funzione collega(m: Memoria, r: Cella) restituisce Passaggio
+    richiede { 0 < m.cima e m.cima <= m.i e m.i <= m.n e m.n <= 65536 e 0 <= r.d e r.d < m.cima }
+    garantisce { risultato.memoria == Memoria {
+        n: m.n, i: m.i, profondita: m.profondita, cima: r.d, chiudi: 0
+    } }
+    garantisce { risultato.scrivi == m.cima e risultato.leggi == se m.i == m.n { r.d } altrimenti { m.i + 1 } }
+    garantisce { risultato.nuova == Cella {
+        a: r.a, b: r.b, c: se m.chiudi == 1 { m.i } altrimenti { 0 }, d: 0
+    } }
+{
+    sia termine = se m.chiudi == 1 { m.i } altrimenti { 0 }
+    Passaggio {
+        memoria: Memoria { n: m.n, i: m.i, profondita: m.profondita, cima: r.d, chiudi: 0 },
+        leggi: se m.i < m.n { m.i + 1 } altrimenti { r.d }, scrivi: m.cima,
+        nuova: Cella { a: r.a, b: r.b, c: termine, d: 0 }
+    }
+}

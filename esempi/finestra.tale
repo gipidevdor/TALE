@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// L’indice è relativo alla fascia. Il suo primo byte resta libero in entrambi i casi.
+pubblica funzione finestra(tono: Intero, posizione: Intero) restituisce Intero
+    richiede { 0 <= tono e tono <= 255 }
+    richiede { 1 <= posizione e posizione <= 2 }
+    garantisce { risultato == se posizione == 1 { tono } altrimenti { 255 - tono } }
+{
+    sia dati = spazio(4)
+    scrivi dati[2] = tono
+    scrivi dati[3] = 255 - tono
+    sia campione = scegli(dati, posizione)
+    scrivi dati[1] = 0
+    campione[0]
+}
+
+funzione scegli(dati: Vista, indice: Intero) restituisce Vista
+{
+    sia fascia = osserva dati[1, 4]
+    osserva fascia[indice, indice + 1]
+}

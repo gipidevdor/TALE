@@ -153,7 +153,7 @@ def catena(lettore, tipi, firme):
     def clausole(blocchi):
         return tuple(scalare(istanza.albero(b)) for b in blocchi)
 
-    requisito = _unisci(origine, clausole(firma.richiede))
+    requisito = _unisci(origine, clausole(firma.richiede), lettore.riduci)
     garanzie = clausole(firma.garantisce)
     passi = clausole(firma.passi)
     corpo = istanza.albero(firma.corpo)

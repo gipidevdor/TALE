@@ -63,7 +63,9 @@ Per scrivere il contratto di una funzione scalare segui questi tre passi.
    [modulo](../esempi/modulo.tale) esclude l’intero minimo. Ogni ingresso esterno
    viene controllato dall’eseguibile. Ogni chiamante deve dimostrare
    le precondizioni prima di calcolare il valore.
-2. Scrivere almeno una clausola `garantisce`. Tutte le clausole devono essere vere.
+2. Indicare il risultato con almeno una clausola `garantisce` oppure con un
+   [intervallo nella firma](lingua.md#intervalli-nella-firma). Quando scrivi
+   entrambi, il risultato deve rispettare tutte le condizioni.
    Per limitare una garanzia a un caso, scrivi `ipotesi implica conclusione`.
    In [gradino](../esempi/gradino.tale) la formula `indice < 6 implica risultato == 0`
    equivale a `indice >= 6 o risultato == 0`.

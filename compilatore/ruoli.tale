@@ -1,0 +1,33 @@
+// SPDX-License-Identifier: Apache-2.0
+// Un parametro nasconde il legame, ma lascia visibile il predicato.
+// Il ruolo di un riferimento e il rifiuto di una dichiarazione sono distinti.
+struttura Scelta { ruolo: Intero, errore: Intero }
+
+pubblica funzione ruoli(tipo: Intero, generica: Intero, costante_nota: Intero, legame: Intero,
+                        predicato_noto: Intero, parametro: Intero, identificatore: Intero,
+                        riservata: Intero) restituisce Scelta
+    richiede { 0 <= tipo e tipo <= 1 e 0 <= generica e generica <= 1
+        e 0 <= costante_nota e costante_nota <= 1 e 0 <= legame e legame <= 1
+        e 0 <= predicato_noto e predicato_noto <= 1 e 0 <= parametro e parametro <= 1
+        e 0 <= identificatore e identificatore <= 1 e 0 <= riservata e riservata <= 1 }
+    garantisce { risultato.ruolo ==
+        se tipo == 1 { 5 }
+        altrimenti se generica == 1 { 6 }
+        altrimenti se costante_nota == 1 { 2 }
+        altrimenti se legame == 1 e parametro == 0 { 3 }
+        altrimenti se predicato_noto == 1 { 4 }
+        altrimenti se parametro == 1 { 1 } altrimenti { 0 } }
+    garantisce { risultato.errore ==
+        se predicato_noto == 1 { 1 }
+        altrimenti se costante_nota == 1 { 2 }
+        altrimenti se identificatore == 0 o riservata == 1 { 3 }
+        altrimenti { 0 } }
+{
+    sia semplice = se predicato_noto == 1 { 4 } altrimenti { parametro }
+    sia locale = se legame == 1 e parametro == 0 { 3 } altrimenti { semplice }
+    sia valore = se costante_nota == 1 { 2 } altrimenti { locale }
+    sia riferimento = se tipo == 1 { 5 } altrimenti se generica == 1 { 6 } altrimenti { valore }
+    sia libero = se identificatore == 1 e riservata == 0 { 0 } altrimenti { 3 }
+    sia rifiuto = se predicato_noto == 1 { 1 } altrimenti se costante_nota == 1 { 2 } altrimenti { libero }
+    Scelta { ruolo: riferimento, errore: rifiuto }
+}

@@ -69,11 +69,13 @@ positivo non è rappresentabile.
 
 Ogni nucleo di avvio ha un processo Z3 dedicato, anche quando contiene
 una sola funzione come [precedenza](../compilatore/precedenza.tale).
-Durante la generazione di un eseguibile, anche una funzione isolata senza
-scansione o ricorsione sospesa usa un processo per le domande sul dominio
-e per gli obblighi. Le catene mantengono il proprio verificatore.
-Il compilatore invia `reset` prima di ogni testo, comprese le domande sul
-dominio. Così ogni dichiarazione e ipotesi proviene dalla domanda corrente.
+Quando genera un eseguibile per una funzione isolata senza scansione o
+ricorsione sospesa, il compilatore usa lo stesso processo per le domande
+sul dominio e per gli obblighi. Con `--continuo` lo avvia alla prima domanda
+che richiede un nuovo calcolo. Le catene mantengono il proprio verificatore.
+In ciascuna sessione il compilatore invia `reset` prima di ogni testo,
+comprese le domande sul dominio. Così ogni dichiarazione e ipotesi proviene
+dalla domanda corrente.
 Un solo lettore attende il delimitatore di fine e controlla ogni esito.
 Una chiusura prematura, una risposta inconclusa, un errore o il superamento
 del limite di cinque secondi impediscono la firma. Il limite vale per
@@ -89,16 +91,25 @@ a ogni `check-sat`. Un modello valido è testimone per entrambe. Una risposta
 `unsat` esclude esattamente lo stesso insieme di controesempi. Ciascun
 richiedente verifica la cardinalità e il contenuto delle risposte e mantiene
 le proprie righe diagnostiche. Un fallimento raggiunge anche chi attende.
-Il dizionario vive per una sola dimostrazione. All’uscita ogni funzione
-conserva tutti gli obblighi nel suo piano, comprese le ripetizioni.
+Il dizionario delle richieste comuni vive per una sola dimostrazione.
+All’uscita ogni funzione conserva tutti gli obblighi nel suo piano,
+comprese le ripetizioni.
 
-Con `--continuo` il compilatore mantiene una tabella privata per la durata
-del processo. La chiave comprende l’intera domanda inviata a Z3. Ogni risposta
-deve contenere un verdetto `sat` o `unsat` per ciascun controllo. Ogni chiamante
-verifica di nuovo quali verdetti esige. Per esempio, un dominio abitato richiede
+Con `--continuo` le verifiche parallele condividono una tabella privata del
+processo. Il compilatore sincronizza le letture e gli aggiornamenti. La
+chiave comprende l’intera domanda inviata a Z3. Dopo la chiusura regolare
+del risolutore il compilatore registra solo risposte che contengono
+esattamente un verdetto `sat` o `unsat` per ciascun controllo. I valori
+ottenuti con `get-value` servono alla singola verifica. Se Z3 non restituisce
+un modello leggibile entro i limiti di `Intero`, il compilatore blocca la firma
+e scarta anche il precedente `sat` per quella domanda. Ogni chiamante
+ricontrolla i verdetti. Per esempio, un dominio abitato richiede
 `sat`, mentre la ricerca di un accesso fuori cornice deve dare `unsat`.
 Un esito inconcluso richiede una nuova domanda. La tabella contiene al massimo
-128 testi da 65 536 caratteri ciascuno e si svuota al riempimento. Le
+128 coppie di domanda e risposta. La somma delle loro lunghezze non può
+superare 8 388 608 caratteri. Per fare spazio a una nuova voce il compilatore
+rimuove prima le voci consultate meno di recente. Una domanda che da sola
+supera la capienza passa comunque al risolutore. Le
 [prove incrementali](../prove/test_dimostrazioni.py) cambiano la cornice e
 controllano che il risolutore riceva nuovamente il problema di memoria.
 
@@ -106,7 +117,10 @@ A ogni Invio il comando rilegge il sorgente e le dipendenze, ricostruisce
 le espressioni e gli obblighi, genera e riscontra i byte, firma il nuovo
 file e verifica la firma prima di pubblicarlo. Se la discesa fallisce, la
 [prova del comando](../prove/test_tale.py) controlla che resti disponibile
-l’ultima immagine valida. La chiusura del processo elimina le risposte.
+l’ultima immagine valida. Se si interrompe un canale, al successivo Invio
+il compilatore riapre i canali e ricostruisce gli indici del lettore.
+Una riga finale senza Invio lascia valido l’esito dell’ultimo tentativo.
+La chiusura del processo elimina le risposte memorizzate.
 
 Il riscontro ARM64 rilegge ogni istruzione prima del confronto fra formule.
 Posizioni e parole in esadecimale rimangono nel piano. Per confronti diretti
@@ -879,8 +893,9 @@ cerca il controesempio con le sole ipotesi disponibili a quel punto.
 Se la precondizione contiene operazioni aritmetiche, ne controlla la sicurezza
 anche prima di cercare il testimone.
 
-Il compilatore invoca Z3 attraverso il formato SMT-LIB, con cinque secondi
-per invocazione. Un tempo scaduto, una risposta inconcludente o un errore
+Il compilatore comunica con Z3 in formato SMT-LIB. Ogni invocazione separata
+ha un limite di cinque secondi. Nelle [sessioni con più domande](#quando-due-controlli-possono-condividere-una-risposta)
+il limite dipende dal tipo di programma. Un tempo scaduto, una risposta inconclusa o un errore
 bloccano la produzione del file. Il risolutore può avere difficoltà con i
 prodotti fra espressioni variabili. In quel caso si possono esplicitare
 passi matematici più semplici.

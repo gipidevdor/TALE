@@ -161,16 +161,10 @@ def _autonoma(c, funzione):
     c.salta("ritorno")
 
 
-def _fratelli(c, funzione, parole):
-    nomi = tuple(f"figlio{i}$" for i in range(1, parole + 1))
-    _parametri(c, (*funzione.parametri, *nomi), True)
-
-
-def _figlio(c, funzione, indice, blocco, esiti, inizio_esiti, precedenti=0):
+def _figlio(c, funzione, indice, blocco, esiti, inizio_esiti):
     piano = funzione.sospese
     if piano.argomenti:
         if esiti:
-            _fratelli(c, funzione, precedenti)
             condizione = piano.condizioni[indice] if piano.condizioni else None
             if condizione is not None:
                 # La fase è già quella di questo figlio. Se la guardia è
@@ -258,6 +252,10 @@ def _gruppo(c, funzioni, cornice, blocco, esiti, inizio_esiti):
         posizione_fase = 0 if blocco else quanti
         c.marca(("riprendi", fase))
         if esiti:
+            # Le riprese di ogni padre sono contigue. Aggiungiamo soltanto
+            # le parole appena salvate alla vista che parte dopo la fase.
+            if indice == 0:
+                _parametri(c, funzione.parametri, True)
             # La cornice conserva i parametri seguiti dagli esiti completi,
             # anche quando il prossimo figlio produce più parole di questo.
             inizio = quanti + 1 + precedenti
@@ -269,6 +267,7 @@ def _gruppo(c, funzioni, cornice, blocco, esiti, inizio_esiti):
                 else:
                     c.costante(1, parola * 8)
                     c.emetti(0xF8216B20)  # str x0, [x25, x1]
+                c.posizioni[f"figlio{precedenti + i + 1}$"] = parola - 1
         if indice + 1 < len(piano.destinazioni):
             # La cornice appena controllata resta del padre. Nel profilo
             # scalare manca ancora il deposito del valore arrivato in x0.
@@ -277,9 +276,8 @@ def _gruppo(c, funzioni, cornice, blocco, esiti, inizio_esiti):
             c.costante(22, fase + 1)
             c.emetti(0xF9000336 | posizione_fase << 10)  # str x22, [x25, fase]
             _avanza(c, cornice)
-            _figlio(c, funzione, indice + 1, blocco, esiti, inizio_esiti, precedenti + larghezza)
+            _figlio(c, funzione, indice + 1, blocco, esiti, inizio_esiti)
         elif esiti:
-            _fratelli(c, funzione, precedenti + larghezza)
             _risultato(c, piano.passi, inizio_esiti)
             c.salta("ritorno")
         else:

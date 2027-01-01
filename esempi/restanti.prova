@@ -1,0 +1,11 @@
+intervalli 1
+funzione restanti lunghezza letti
+testimone 0 0
+calcolo lunghezza letti -
+somma 0 0 0 1
+somma 0 1 1 0
+corpo lunghezza letti -
+tesi risultato 0 >=
+somma 0 0 0 1
+tesi risultato lunghezza <=
+somma 0 0 1 0

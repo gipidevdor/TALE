@@ -370,9 +370,8 @@ def controlla_sospese(testo, programma):
         firma = funzione.sospese
         if generale:
             if composta:
-                precedenti = sum(esiti[d] for d in firma.destinazioni[:indice])
-                memorizzati = tuple(f"figlio{i}$" for i in range(1, precedenti + 1))
-                l.parametri((*funzione.parametri, *memorizzati), True, sospese=True)
+                if indice == 0:
+                    l.parametri(funzione.parametri, True)
                 if firma.condizioni and firma.condizioni[indice] is not None:
                     calcolo(f"Guardia di {funzione.nome}, figlio {indice + 1}", firma.condizioni[indice])
                     l.attendi(0xF100001F)
@@ -534,18 +533,22 @@ def controlla_sospese(testo, programma):
             figli = len(firma.destinazioni)
             marcatore = 0 if blocco else quanti
             if composta:
-                precedenti = sum(esiti[d] for d in firma.destinazioni[:indice])
+                # Le fasi dello stesso padre sono contigue. La parola di fase
+                # precede x20: ogni deposito verificato estende la vista di uno.
+                if indice == 0:
+                    l.parametri(funzione.parametri, True)
                 parole = esiti[firma.destinazioni[indice]]
                 for i in range(parole):
-                    posizione = len(funzione.parametri) + 1 + precedenti + i
+                    posizione = len(l.posizioni) + 1
                     l.attendi(0xF94003E0 | (parole_dati + i) << 10)
                     salva_parola(posizione)
+                    nome = f"figlio{posizione - len(funzione.parametri)}$"
+                    l.esigi(posizione <= _PAROLE_SOSPESE and nome not in l.posizioni)
+                    l.posizioni[nome] = posizione - 1
                 if indice + 1 < figli:
                     l.attendi(0xD2800016 | (fase + 1) << 5, 0xF9000336, avanti)
                     discesa(funzione, indice + 1)
                     continue
-                nomi_figli = tuple(f"figlio{i}$" for i in range(1, precedenti + parole + 1))
-                l.parametri((*funzione.parametri, *nomi_figli), True, sospese=True)
                 risultato(f"Ripresa di {funzione.nome}", firma.passi)
                 l.esigi(l.salto() == ritorno)
             elif indice + 1 < figli:

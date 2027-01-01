@@ -8,6 +8,7 @@ Un salto verso un gestore d'errore è un'uscita senza ritorno.
 """
 
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from functools import lru_cache, partial
 from struct import calcsize, unpack_from
 
@@ -86,6 +87,8 @@ def _richiede_estensione(origine, meta):
 
 def controlla_salti(testo, *, messaggi, parole_chiave=False):
     """Delimita il codice e i testi delle diagnosi a partire dai byte letti."""
+    if len(testo) % 4:
+        raise ValueError("Istruzione ARM64 incompleta.")
     parole = memoryview(testo).cast("I")
     destinazioni = set()
     interne = set()
@@ -146,6 +149,8 @@ _CONDIZIONI = {0: "=", 1: "!=", 10: ">=", 11: "<", 12: ">", 13: "<="}
 class _Lettura:
     def __init__(self, testo, inizio, fine, limite, parametri, *, estendi=False):
         self.testo = testo
+        # Come nella lettura dei salti, ogni istruzione ARM64 occupa 4 byte.
+        self.parole = memoryview(testo).cast("I")
         self.indice = inizio
         self.fine = fine
         self.limite = limite
@@ -179,13 +184,14 @@ class _Lettura:
 
     def leggi(self):
         self.esigi(self.indice < self.fine)
-        parola, = unpack_from("<I", self.testo, self.indice * 4)
+        parola = self.parole[self.indice]
         self.indice += 1
         return parola
 
     def attendi(self, *parole):
         for parola in parole:
-            self.esigi(self.leggi() == parola)
+            self.esigi(self.indice < self.fine and self.parole[self.indice] == parola)
+            self.indice += 1
 
     def salto(self, condizione=None):
         origine = self.indice
@@ -1067,7 +1073,7 @@ def controlla(testo: bytes, programma: Programma, inizio: int, fine: int,
     # modelli indipendenti. Il piano le riporta sempre in ordine di lettura.
     if len(controlli) > 1:
         with ThreadPoolExecutor(max_workers=min(len(controlli), processi_disponibili())) as gruppo:
-            esiti = [gruppo.submit(controllo) for controllo in controlli]
+            esiti = [gruppo.submit(copy_context().run, controllo) for controllo in controlli]
             parti.extend(esito.result() for esito in esiti)
     elif controlli:
         parti.append(controlli[0]())

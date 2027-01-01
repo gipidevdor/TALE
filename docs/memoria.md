@@ -2,10 +2,163 @@
 
 # Chi può leggere, scrivere e liberare la memoria?
 
-Oggi una [funzione scalare](lingua.md) su interi riceve da uno a 256 valori e
-restituisce un intero. `sia` permette di dare un nome a un’espressione nel suo ambito.
-Il nome può comparire solo dove l’espressione è visibile. Il programma
-TALE non dispone di indirizzi, prestiti o istruzioni per liberare memoria.
+Puoi riservare uno spazio locale, cederne la proprietà, prestarne una
+parte e leggerne i byte inizializzati. Il compilatore ricava le durate dal
+corpo della funzione. Il programma restituisce soltanto il valore calcolato.
+Il rilascio del blocco è automatico.
+
+## Quando posso tornare a scrivere?
+
+In [prestito](../esempi/prestito.tale) il tono di un pixel varia da 0 a 255.
+Il negativo del nero è bianco e quello del bianco è nero. Leggi il corpo
+della funzione come una sequenza di passaggi.
+
+```tale
+sia dati = spazio(8)
+scrivi dati[0] = tono
+sia blocco = sposta dati
+sia ingresso = osserva blocco[0, 4]
+sia uscita = modifica blocco[4, 8]
+scrivi uscita[0] = 255 - ingresso[0]
+se tono == 0 {
+    scrivi blocco[4] = 255
+    blocco[4]
+} altrimenti {
+    uscita[0]
+}
+```
+
+All’inizio `dati` possiede otto byte. Dopo `sposta`, il proprietario si chiama
+`blocco`. Il byte zero conserva il tono. La prima vista copre i byte da 0 a 3
+e la seconda quelli da 4 a 7. Sono disgiunte. L’indice zero di `uscita`
+corrisponde all’indice quattro di `blocco`.
+
+Nel ramo del nero il prestito esclusivo termina con la scrittura che
+precede il bivio. Il proprietario può quindi scrivere di nuovo il byte 4.
+Nell’altro ramo il prestito dura fino alla lettura di `uscita[0]`.
+Se nel primo ramo sostituisci la lettura finale di `blocco[4]` con
+`uscita[0]`, la scrittura che la precede entra in conflitto con quella
+vista ancora necessaria. Il compilatore indica la dichiarazione della vista,
+l’accesso illegittimo e l’ultimo uso.
+
+### Quali diritti ha un nome?
+
+| Espressione | Diritto o effetto |
+| --- | --- |
+| `sia dati = spazio(8)` | Proprietà esclusiva. Gli otto byte sono da inizializzare. |
+| `sia copia = dati[0]` | Copia un intero. Le scritture successive conservano il valore di `copia`. |
+| `sia nuovo = sposta dati` | Trasferisce la proprietà. Consuma il diritto di usare `dati` e richiede la fine dei prestiti ancora necessari. |
+| `sia v = osserva dati` | Permette letture condivise. Ogni scrittura sui byte osservati attende l’ultimo uso. |
+| `sia v = modifica dati[2, 6]` | Riserva i byte da 2 a 5 in esclusiva. Il proprietario conserva i byte esterni. |
+| `sia w = osserva v[1, 3]` | Prende in prestito i byte 3 e 4 di `dati`. L’ultimo uso di `w` prolunga il permesso di `v`. |
+| `scrivi v[0] = 42` | Inizializza il primo byte della vista o ne sostituisce il valore. |
+
+Il [controllore dei prestiti](../tale/prestiti.py) percorre ciascuna traccia
+a ritroso per trovare l’ultimo uso di ogni vista e delle sue derivate.
+Poi esamina gli accessi in avanti. Più viste di sola lettura possono coesistere.
+Un accesso in scrittura esclude altri permessi vivi sullo stesso byte.
+Una vista derivata sospende gli usi incompatibili dell’origine sulla porzione
+che controlla. Al ritorno da un ramo, i blocchi locali sono rilasciati in ordine
+inverso rispetto alla dichiarazione. Se il proprietario è cambiato, il rilascio
+spetta solo all’ultimo. Il permesso decade all’ultimo uso, il nome esce dalla
+visibilità alla parentesi di chiusura. Un intero letto prima della chiusura
+può uscire dal blocco. Un riferimento al blocco scaduto viene respinto.
+
+### Come si deduce la durata oltre una chiamata?
+
+In [viste](../esempi/viste.tale) `cambia` riceve otto byte, scrive il byte 2
+e presta l’intervallo [1, 5) in esclusiva. `parte` osserva [1, 3) di quella
+fascia. Nel blocco iniziale il campione copre quindi [2, 4). La chiamata
+`leggi(campione)` copia il byte 2 in un intero. Anche la forma
+`leggi(parte(cambia(dati, tono)))` conserva la catena delle origini.
+A quel punto si può scrivere nello stesso byte. Sposta `leggi(campione)` dopo la scrittura per ottenere
+un conflitto con l’ultimo uso.
+
+Il compilatore [specializza la chiamata](../tale/viste.py) sugli argomenti.
+Per ogni percorso risale dai prestiti del risultato al parametro che li ha
+generati. Se due parametri osservano gli stessi byte, ciascuno mantiene
+la propria identità. Un blocco creato dentro la funzione scade al ritorno
+e non può fornire il risultato, neppure passando per un’altra funzione.
+Al rientro il chiamante conserva il prestito della sola porzione restituita.
+Gli altri argomenti tornano disponibili secondo i loro usi successivi.
+
+### Quali byte restano liberi se la posizione cambia?
+
+In [finestra](../esempi/finestra.tale) la fascia inizia al byte 1 di un
+blocco da quattro. La funzione privata restituisce un byte della fascia.
+La posizione 1 sceglie il byte 2 del blocco, la posizione 2 sceglie il byte 3.
+Dopo la chiamata puoi scrivere sul byte 1 perché è libero in entrambi i casi.
+Se scrivi sul byte 2, il compilatore segnala il conflitto per `posizione = 1`.
+Se ammetti anche `posizione = 3`, il byte scelto esce dalla fascia.
+
+Il [lettore degli indici](../tale/indici.py) ricava dai requisiti un intervallo
+per ogni ingresso usato nel calcolo della posizione. Per ciascuna combinazione
+TALE rilegge il corpo sugli stessi token e costruisce una traccia con estremi
+concreti. Le diramazioni del sorgente moltiplicano i percorsi. La soglia
+complessiva è 64. I controlli dei prestiti considerano l’intero intervallo
+ricavato, anche quando altre clausole escludono una combinazione.
+
+Z3 verifica che le alternative coprano gli ingressi ammessi dal contratto.
+Per ogni percorso dimostra che ciascun indice calcolato coincide con quello
+specializzato, che le operazioni intermedie restano in `Intero` e che la
+lettura corrisponde all’ultima scrittura. Le [prove sugli indici](../prove/test_indici_viste.py)
+eliminano un caso e alterano un indice fra celle che contengono lo stesso
+byte. Entrambe le modifiche impediscono di concludere la prova anche se la
+garanzia sul risultato resta vera.
+
+### Quali proprietà dimostra Z3?
+
+1. Il dominio deve ammettere un ingresso. Per ogni scrittura, anche quando
+   viene subito coperta, il lato destro deve essere sicuro a 64 bit e valere
+   da 0 a 255 sul percorso che lo esegue. Senza il limite superiore sul tono
+   si ottiene un controesempio.
+2. Il [traduttore](../tale/blocchi.py) sostituisce una lettura con il valore
+   visibile in quel punto. Al ricongiungimento dei rami conserva un valore
+   condizionale solo per i byte disponibili su entrambe le uscite. Una seconda
+   ricostruzione delle origini e degli indici risale lungo la traccia a ogni
+   scrittura e cerca una lettura diversa dall’ultima scrittura sul percorso.
+3. Il [modello dei permessi](../tale/memoria_locale.py) sceglie un’identità e
+   una posizione arbitrarie. Cerca un accesso oltre i limiti, una lettura prima
+   dell’inizializzazione, un conflitto fra prestiti, una perdita o un doppio
+   rilascio. Alla fine di ogni percorso il proprietario e i prestiti sono
+   consumati. Z3 deve escludere il controesempio. Una risposta inconclusa
+   impedisce la firma.
+4. Il [modello delle durate](../tale/durate.py) sceglie un parametro e un
+   istante arbitrari. Controlla la discendenza della vista prodotta, l’identità
+   del blocco, gli estremi assoluti e il permesso riaperto nel chiamante.
+   Ogni uso, anche di una derivata, deve precedere la scadenza dell’origine.
+   Le [prove sulle durate](../prove/test_durate.py) scambiano due prestiti
+   coincidenti e anticipano una scadenza. Le [prove native](../prove/test_viste_native.py)
+   verificano che il rifiuto preservi l’eseguibile firmato.
+
+Per verificare le formule e confrontare il risultato sul Mac esegui
+
+```sh
+./talec esempi/prestito.tale --piano | z3 -in -smt2
+printf '0\n17\n255\n' | ./talec esempi/prestito.tale --compila --lotto -
+```
+
+Il primo comando deve produrre esclusivamente `unsat`. Il secondo restituisce
+255, 238 e 0. Le [prove sul modello](../prove/test_memoria_locale.py) tolgono
+una scrittura o deformano i permessi. Le [prove sui valori](../prove/test_blocchi.py)
+alterano il dato osservato da una vista derivata. Le [prove native](../prove/test_memoria_locale_nativa.py)
+confrontano tutti i 256 valori e il testo ARM64 con il calcolo diretto.
+
+### Quanto costa il rilascio?
+
+Per ciascun percorso il blocco è un insieme di byte logici locali con posizioni note.
+Ogni scrittura produce una nuova espressione intera. Un prestito consulta
+la stessa cella della dichiarazione iniziale. Il codice finale usa i normali
+registri e la pila temporanea del calcolo scalare. Il rilascio elimina il
+diritto di accesso dal modello. Il programma generato evita di riservare
+e liberare un blocco fisico. In `prestito` il calcolo diretto e quello con
+due viste hanno lo stesso testo ARM64. Il riscontro ordinario sul programma
+ridotto controlla il flusso e i limiti della pila prima della firma.
+
+Queste regole valgono per i [blocchi locali](lingua.md#come-presto-una-parte-di-uno-spazio).
+Le garanzie dell’allocatore di sistema, delle sequenze e della ricorsione
+usano i modelli descritti di seguito. Il rilascio non garantisce la cancellazione
+fisica dei valori dai registri o dalla pila.
 
 ## Quanto spazio occupa la ricorsione?
 
@@ -172,6 +325,17 @@ Ogni ritorno intermedio scrive il suo esito prima di avviare il successivo.
 Il [lettore ARM64](../tale/riscontro_sospese.py) ricava dal sorgente
 le destinazioni, le posizioni e gli argomenti e controlla i salti effettivi.
 
+Per un risultato composto, le riprese di uno stesso padre sono contigue.
+Alla prima ripresa il lettore ricostruisce la posizione dei parametri. Dopo
+ogni deposito controllato rende visibile una sola parola in più. Se ha già
+letto `p` parametri e `r` parole di risultato, la prossima scrittura deve
+cadere alla parola `p + r + 1` della cornice. La fase è alla parola 0 e
+`x20` punta alla parola 1. Per questo il lettore ammette il nuovo dato
+alla posizione `p + r` rispetto a `x20`. Al cambio di padre il conteggio
+riparte dai suoi parametri, anche a parità di firma. Questa regola evita di ricopiare
+la tabella di tutti i fratelli a ogni ritorno. Il codice AArch64 e i registri
+usati per il trasferimento restano gli stessi.
+
 I due percorsi escludono una dimensione oltre il massimo degli interi con
 segno prima di moltiplicare. Il [riscontro degli alberi](../tale/riscontro_alberi.py)
 e quello delle [riprese](../tale/riscontro_sospese.py) seguono dal codice i
@@ -185,7 +349,7 @@ Assumiamo che il sistema rispetti l’interfaccia di `mmap` e `munmap`, che una
 riserva riuscita sia contigua, allineata e distinta da ingresso e pila,
 e che i byte richiesti siano disponibili quando vengono usati. La prova
 riguarda le discipline di accesso dei due percorsi compilati. Il compilatore
-non offre ancora un allocatore generale o riferimenti mutabili nel sorgente.
+offre viste mutabili sui byte locali. L’allocatore generale resta da realizzare.
 L’interprete usa la memoria del processo Python e serve anche a confrontare
 gli esiti con quelli dei binari.
 
@@ -208,9 +372,6 @@ calcolo su due interi. Il codice di ingresso gestisce gli spazi di memoria.
    parziali e richieste troncate. Il [controllo del contratto](verifica.md)
    da solo lascia aperti validità degli indirizzi e durata dei blocchi.
 
-I criteri di proprietà e prestito nelle sezioni seguenti sono proposte.
-Gli esempi descrivono comportamenti attesi e lasciano aperta la sintassi.
-
 ### Limiti del percorso NEON
 
 Il [processo vettoriale](../strumenti/neon.c) tiene separati 2048 interi
@@ -221,7 +382,11 @@ i suoi due campi nelle due corsie e conserva solo il primo risultato.
 Un blocco troncato viene rifiutato prima del calcolo. Le [prove di confine](../prove/test_neon.py)
 confrontano i byte anche dopo più richieste sullo stesso canale.
 
-## Un primo problema di sistema
+## Come estendere i prestiti alle interfacce di sistema
+
+I casi seguenti guidano l’estensione ai lettori esterni e agli indici
+calcolati durante l’esecuzione. Le regole sui blocchi locali sopra descritte
+costituiscono il primo caso già compilabile.
 
 Un lettore riceve uno spazio di 4096 byte e vi scrive al massimo 80 byte.
 Se dichiara di averne scritti 17, il decodificatore può leggere i primi 17.
@@ -235,10 +400,9 @@ conserva ancora una vista sulla prima risposta.
 - **Proprietà.** Associare ogni blocco a un’identità distinta dall’indirizzo.
   Trasferire il proprietario consuma il diritto di usare il vecchio nome.
   Un intero si può copiare. Copiare l’indirizzo di un blocco non deve
-  duplicare il diritto di liberarlo. Decidere se la fine dell’ambito
-  libera automaticamente il blocco o richiede un consumo esplicito su ogni
-  uscita, compresi gli errori. Impedire due liberazioni lascia ancora
-  aperta la possibilità di una perdita di memoria.
+  duplicare il diritto di liberarlo. Per i blocchi locali la chiusura
+  dell’ambito provoca il rilascio automatico. Per un allocatore generale
+  questa regola dovrà coprire anche le uscite anticipate per errore.
 - **Prestito.** Una vista identifica il blocco di origine, un intervallo
   di byte, la durata del permesso e il tipo di accesso. Più lettori possono
   condividere gli stessi byte. Uno scrittore deve avere accesso esclusivo
@@ -267,12 +431,12 @@ conserva ancora una vista sulla prima risposta.
 | Restituire una vista su un blocco locale liberato all’uscita | Rifiutare | L’origine cessa di esistere |
 | Liberare il blocco dal vecchio proprietario dopo averlo ceduto | Rifiutare | Il trasferimento ha consumato il permesso |
 
-Se due intervalli dipendono dall’ingresso, una prima soluzione può offrire
+Per intervalli che superano il limite di specializzazione si può introdurre
 un’operazione verificata che divide una vista in due a un indice controllato.
 Una soluzione più generale richiede di dimostrare la disgiunzione usando
 le condizioni del percorso. Una prova inconclusa deve impedire l’accesso.
-La diagnosi dovrebbe indicare dove nasce il prestito, quale operazione
-lo invalida e dove potrebbe essere ancora usato.
+La diagnosi indica la dichiarazione, la scrittura in conflitto, l’ultimo uso
+e i valori degli indici per il caso controllato.
 
 ## Cosa riprendere dalla ricerca
 
@@ -294,11 +458,10 @@ dimostrare che conserva i permessi e che il chiamante può riunirli.
 
 ## Dove deve arrivare la prova
 
-La prima tappa proposta riguarda un solo flusso di esecuzione e un blocco
-di dimensione fissa. Verificare che ogni accesso del programma tradotto
-rispetti i permessi del sorgente, anche sulle uscite anticipate. Confrontare
-le letture e scritture effettive con quelle ammesse dal modello. Per estendere
-la garanzia al codice macchina serve giustificare anche la traduzione degli
-indirizzi e dei salti e dichiarare le ipotesi su piattaforma e chiamate esterne.
+La prima tappa copre i blocchi locali scalari in un solo flusso di esecuzione.
+Le chiamate private con viste hanno un grafo aciclico e usano indici
+con un numero limitato di valori. Quando
+un indirizzo diventerà osservabile occorrerà dimostrare la corrispondenza
+con gli accessi effettivi anche sulle uscite anticipate.
 Restano da modellare allocazione dinamica generale, accessi concorrenti, dispositivi
 che scrivono direttamente in memoria e interfacce con altri linguaggi.

@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
-"""Ricontrolla derivazioni aritmetiche, di ordine e di chiamata senza consultare Z3."""
+"""Ricontrolla derivazioni aritmetiche, di ordine, di intervallo e di chiamata senza Z3."""
 
 import argparse
+from operator import add, eq, ge, gt, le, lt, mul, sub
 from pathlib import Path
 import sys
 from typing import NamedTuple
@@ -100,7 +101,14 @@ def _espressione(nodo, ambiente, esigi=None, chiama=None):
     estremi = _limiti(nodo.op, sx.estremi, dx.estremi)
     if esigi is not None:
         _intervallo(*estremi)
-        esigi(f"calcolo {testo} : {estremi[0]} {estremi[1]}")
+        passo = f"calcolo {testo} : {estremi[0]} {estremi[1]}"
+        # La stessa forma normale dà lo stesso valore su ciascun ingresso.
+        # Due intervalli uguali da soli non giustificano questa conclusione.
+        if nodo.op == "*" and sx.forma == dx.forma and estremi[0] < 0:
+            if esigi(passo, alternativa=f"quadrato {testo} : 0 {estremi[1]}"):
+                estremi = (0, estremi[1])
+        else:
+            esigi(passo)
     return _Valore(testo, estremi, _combina(nodo.op, sx.forma, dx.forma))
 
 
@@ -110,16 +118,27 @@ def verifica(sorgente: str, prova: str):
     righe = iter(prova.splitlines())
     profilo = next(righe, None)
 
-    def esigi(attesa):
-        if next(righe, None) != attesa:
-            raise ValueError(f"Passo mancante o diverso. Atteso «{attesa}».")
+    def esigi(attesa, *, alternativa=None):
+        riga = next(righe, None)
+        if alternativa is not None and riga == alternativa:
+            return True
+        if riga != attesa:
+            scelte = f"«{attesa}»" if alternativa is None else f"«{attesa}» oppure «{alternativa}»"
+            raise ValueError(f"Passo mancante o diverso. Atteso {scelte}.")
+        return False
 
     if profilo == "aritmetica 1" and len(programma.parametri) == 1:
         _scalare(programma)
         _aritmetica(programma, righe, esigi)
-    elif profilo == "ordine 1" and len(programma.parametri) == 2:
+    elif profilo == "intervalli 1":
         _scalare(programma)
-        _ordine(programma, righe, esigi)
+        _raffinamenti(programma, righe, esigi)
+    elif profilo == "ordine 1" and len(programma.parametri) == 2:
+        _profilo_ordine(programma)
+        esigi(f"funzione {programma.nome} {' '.join(programma.parametri)}")
+        _testimone(righe, _INTERO, _INTERO)
+        for passo in _passi_ordine(programma):
+            esigi(passo)
     elif profilo == "chiamata 1":
         _chiamata(programma, righe, esigi)
     elif profilo == "chiamata 2":
@@ -139,14 +158,97 @@ def _scalare(programma, funzioni=()):
         raise ValueError("Serve una funzione scalare senza cicli o dipendenze aggiuntive.")
 
 
+def _dato(campo, dominio):
+    minimo, massimo = dominio
+    cifre = campo.removeprefix("-")
+    if len(cifre) > 19 or not cifre.isascii() or not cifre.isdecimal():
+        raise ValueError("Il testimone deve essere un intero decimale a 64 bit.")
+    valore = int(campo)
+    if str(valore) != campo or not minimo <= valore <= massimo:
+        raise ValueError("Testimone fuori dominio o in forma non canonica.")
+    return valore
+
+
 def _testimone(righe, *domini):
     campi = next(righe, "").split()
     if len(campi) != len(domini) + 1 or campi[0] != "testimone":
         raise ValueError("Serve un testimone per ogni parametro.")
-    for campo, (minimo, massimo) in zip(campi[1:], domini):
-        valore = int(campo)
-        if str(valore) != campo or not minimo <= valore <= massimo:
-            raise ValueError("Testimone fuori dominio o in forma non canonica.")
+    return tuple(_dato(campo, dominio) for campo, dominio in zip(campi[1:], domini))
+
+
+def _raffinamenti(programma, righe, esigi):
+    """Ogni riga «somma» prova un’inclusione tramite una combinazione non negativa."""
+    esigi(f"funzione {programma.nome} {' '.join(programma.parametri)}")
+    domini = (_INTERO,) * len(programma.parametri)
+    valori = _testimone(righe, *domini)
+    dati = dict(zip(programma.parametri, valori))
+    simboli = {nome: _simbolo(nome, _INTERO) for nome in dati}
+
+    def confronti(clausola):
+        if clausola.op == "e":
+            for parte in clausola.argomenti:
+                yield from confronti(parte)
+        elif clausola.op in (">=", "<=", "=", ">", "<"):
+            yield clausola
+        else:
+            raise ValueError(f"Confronto fuori profilo alla riga {clausola.riga}.")
+
+    def differenze(op, sx, dx):
+        # Ogni forma rappresenta un polinomio maggiore o uguale a zero.
+        if op in ("<", "<="):
+            sx, dx = dx, sx
+        forma = _combina("-", sx, dx)
+        if op in ("<", ">"):
+            forma = _combina("-", forma, {(): 1})
+        yield forma
+        if op == "=":
+            yield _combina("-", dx, sx)
+
+    ipotesi = []
+    for confronto in confronti(programma.richiede):
+        if any(n.op not in ("nome", "numero") for n in confronto.argomenti):
+            raise ValueError("Nel dominio confronta direttamente parametri e numeri.")
+        sx, dx = (_espressione(n, simboli) for n in confronto.argomenti)
+        for forma in differenze(confronto.op, sx.forma, dx.forma):
+            if forma.get((), 0) + sum(forma.get((x,), 0) * dati[x] for x in dati) < 0:
+                raise ValueError("Il testimone viola il dominio dipendente.")
+            ipotesi.append(forma)
+
+    def prova(obiettivo):
+        campi = next(righe, "").split()
+        if len(campi) != len(ipotesi) + 1 or campi[0] != "somma":
+            raise ValueError("Serve un peso naturale per ogni ipotesi.")
+        resto = obiettivo.copy()
+        for campo, premessa in zip(campi[1:], ipotesi):
+            peso = _dato(campo, (0, _INTERO[1]))
+            for termine, coefficiente in premessa.items():
+                resto[termine] = resto.get(termine, 0) - peso * coefficiente
+        # Il solo resto ammesso è una costante non negativa.
+        if resto.pop((), 0) < 0 or any(resto.values()):
+            raise ValueError("La somma non dimostra il limite richiesto.")
+
+    def calcolo(nodo):
+        if nodo.op in ("numero", "nome"):
+            return _espressione(nodo, simboli)
+        if nodo.op not in ("+", "-"):
+            raise ValueError(f"Calcolo fuori profilo alla riga {nodo.riga}.")
+        sx, dx = map(calcolo, nodo.argomenti)
+        forma = _combina(nodo.op, sx.forma, dx.forma)
+        testo = f"{sx.testo} {dx.testo} {nodo.op}"
+        esigi(f"calcolo {testo}")
+        prova(_combina("-", forma, {(): _INTERO[0]}))
+        prova(_combina("-", {(): _INTERO[1]}, forma))
+        return _Valore(testo, _INTERO, forma)
+
+    corpo = calcolo(programma.corpo)
+    esigi(f"corpo {corpo.testo}")
+    simboli["risultato"] = corpo._replace(testo="risultato")
+    for clausola in (*programma.passi, *programma.garantisce):
+        for confronto in confronti(clausola):
+            sx, dx = (_espressione(n, simboli) for n in confronto.argomenti)
+            esigi(f"tesi {sx.testo} {dx.testo} {confronto.op}")
+            for forma in differenze(confronto.op, sx.forma, dx.forma):
+                prova(forma)
 
 
 def _firma(programma, righe, esigi):
@@ -352,6 +454,7 @@ def _annidate(programma, righe, esigi):
 _CASI = {"<": {"<"}, "=": {"="}, ">": {">"}, "<=": {"<", "="}, ">=": {">", "="}}
 _COMPLEMENTO = {">": "<=", "<=": ">", "<": ">=", ">=": "<"}
 _INVERSO = {">": "<", "<": ">", ">=": "<=", "<=": ">="}
+_CONFRONTI = {"<": lt, "<=": le, "=": eq, ">": gt, ">=": ge}
 
 
 def _confronto(nodo, nomi):
@@ -364,19 +467,21 @@ def _confronto(nodo, nomi):
     return sx.valore, nodo.op, dx.valore
 
 
+def _alternative(clausola, parametri):
+    nomi = (*parametri, "risultato")
+    confronti = clausola.argomenti if clausola.op == "o" else (clausola,)
+    return tuple(_confronto(nodo, nomi) for nodo in confronti)
+
+
 def _garanzia(clausola, parametri, risultato, sinistro_guardia, ipotesi):
     # Sostituisci il risultato del solo ramo corrente. Il confronto fra
     # nomi diversi ha lo stesso verso della guardia o il verso opposto.
-    nomi = (*parametri, "risultato")
     enunciati = []
     motivo = None
-    disgiunzione = clausola.op == "o"
-    if disgiunzione:
-        alternative = zip(("sinistra ", "destra "), clausola.argomenti)
-    else:
-        alternative = (("", clausola),)
-    for lato, confronto in alternative:
-        sx, op, dx = _confronto(confronto, nomi)
+    alternative = _alternative(clausola, parametri)
+    lati = ("sinistra ", "destra ") if len(alternative) == 2 else ("",)
+    coperti = set()
+    for lato, (sx, op, dx) in zip(lati, alternative):
         enunciati.append(f"{sx} {dx} {op}")
         a = risultato if sx == "risultato" else sx
         b = risultato if dx == "risultato" else dx
@@ -384,48 +489,163 @@ def _garanzia(clausola, parametri, risultato, sinistro_guardia, ipotesi):
             relazione = "="
         else:
             relazione = ipotesi if a == sinistro_guardia else _INVERSO[ipotesi]
+            # Riporta ciascun lato al verso della guardia prima di unirne i casi.
+            verso = op if a == sinistro_guardia else _INVERSO.get(op, op)
+            coperti.update(_CASI[verso])
         if motivo is None and _CASI[relazione] <= _CASI[op]:
             motivo = lato + relazione
+    if motivo is None and _CASI[ipotesi] <= coperti:
+        motivo = f"insieme {ipotesi}"
     if motivo is None:
         raise ValueError(f"Garanzia non dimostrata alla riga {clausola.riga} sotto l’ipotesi {ipotesi}.")
-    if disgiunzione:
+    if len(alternative) == 2:
         enunciati.append("o")
     return f"garanzia {' '.join(enunciati)} : {motivo}"
 
 
-def _ordine(programma, righe, esigi):
+def _profilo_ordine(programma):
+    _scalare(programma)
+    if len(programma.parametri) != 2:
+        raise ValueError("Il profilo di ordine richiede due parametri.")
     x, y = programma.parametri
-    esigi(f"funzione {programma.nome} {x} {y}")
     # Il lettore rappresenta il requisito implicito con 0 == 0.
     requisito = programma.richiede
     if requisito.op != "=" or any(n.op != "numero" or n.valore != 0 for n in requisito.argomenti):
         raise ValueError("Il profilo di ordine richiede l’intero dominio dei parametri.")
     if programma.passi or programma.corpo.op != "se" or x == y:
         raise ValueError("Servono due parametri liberi e una scelta senza lemmi.")
-    _testimone(righe, _INTERO, _INTERO)
-    esigi("dominio Intero Intero")
     guardia, vero, falso = programma.corpo.argomenti
     sx, op, dx = _confronto(guardia, programma.parametri)
     if sx == dx or op not in _COMPLEMENTO:
         raise ValueError("La guardia deve ordinare i due parametri distinti.")
-    esigi(f"confronto {sx} {op} {dx}")
-    for ramo, ipotesi, corpo in (("vero", op, vero), ("falso", _COMPLEMENTO[op], falso)):
-        esigi(f"ramo {ramo} {sx} {ipotesi} {dx}")
+    for ramo, corpo in (("vero", vero), ("falso", falso)):
         if corpo.op != "nome" or corpo.valore not in programma.parametri:
             raise ValueError(f"Il ramo {ramo} deve restituire un parametro.")
-        esigi(f"corpo {corpo.valore}")
+    for clausola in programma.garantisce:
+        _alternative(clausola, programma.parametri)
+
+
+def _passi_ordine(programma):
+    guardia, vero, falso = programma.corpo.argomenti
+    sx, op, dx = _confronto(guardia, programma.parametri)
+    yield "dominio Intero Intero"
+    yield f"confronto {sx} {op} {dx}"
+    for ramo, ipotesi, corpo in (("vero", op, vero), ("falso", _COMPLEMENTO[op], falso)):
+        yield f"ramo {ramo} {sx} {ipotesi} {dx}"
+        yield f"corpo {corpo.valore}"
         for clausola in programma.garantisce:
-            esigi(_garanzia(clausola, programma.parametri, corpo.valore, sx, ipotesi))
+            yield _garanzia(clausola, programma.parametri, corpo.valore, sx, ipotesi)
+
+
+def _smentita_ordine(programma, dati):
+    """Valuta i confronti sui dati concreti senza assumere le ipotesi della derivazione."""
+    guardia, vero, falso = programma.corpo.argomenti
+    sx, dx = guardia.argomenti
+    scelta = _CONFRONTI[guardia.op](dati[sx.valore], dati[dx.valore])
+    ramo = "vero" if scelta else "falso"
+    risultato = dati[vero.valore if scelta else falso.valore]
+    valori = dict(dati, risultato=risultato)
+    for clausola in programma.garantisce:
+        if not any(_CONFRONTI[op](valori[a], valori[b])
+                   for a, op, b in _alternative(clausola, programma.parametri)):
+            ingressi = ", ".join(f"{nome} = {dato}" for nome, dato in dati.items())
+            return (f"Controesempio controllato per {programma.nome} con {ingressi}. "
+                    f"Ramo {ramo}, risultato = {risultato}. Garanzia violata alla riga {clausola.riga}.")
+    return None
+
+
+class _GaranziaViolata(ValueError):
+    """Un ingresso ammesso smentisce il contratto durante la ricerca."""
+
+
+def genera_ordine(sorgente: str) -> str:
+    """Cerca una coppia che smentisca il contratto oppure costruisce la prova dei due rami."""
+    programma = leggi(sorgente)
+    _profilo_ordine(programma)
+    x, y = programma.parametri
+    # Il profilo ammette solo confronti e copie. L’ordine fra i due dati
+    # determina sia il ramo scelto sia il valore di verità di ogni clausola.
+    for a, b in ((1, 0), (0, 1), (0, 0)):
+        smentita = _smentita_ordine(programma, {x: a, y: b})
+        if smentita:
+            raise _GaranziaViolata(smentita)
+    righe = ["ordine 1", f"funzione {programma.nome} {x} {y}", "testimone 0 0"]
+    righe.extend(_passi_ordine(programma))
+    prova = "\n".join(righe) + "\n"
+    verifica(sorgente, prova)
+    return prova
+
+
+class _Superamento(Exception):
+    """Prima operazione non rappresentabile durante il calcolo concreto."""
+
+
+def verifica_controesempio(sorgente: str, ingressi: list[str]) -> str:
+    """Ricontrolla un superamento di Intero o una garanzia di ordine violata."""
+    programma = leggi(sorgente)
+    scelta = programma.corpo.op == "se"
+    if scelta:
+        _profilo_ordine(programma)
+        domini = dict.fromkeys(programma.parametri, _INTERO)
+    else:
+        _scalare(programma)
+        domini = _domini(programma)
+    if len(ingressi) != len(domini):
+        raise ValueError("Serve un valore per ogni parametro della funzione.")
+    dati = {nome: _dato(campo, domini[nome]) for nome, campo in zip(programma.parametri, ingressi)}
+    if scelta:
+        smentita = _smentita_ordine(programma, dati)
+        if smentita:
+            return smentita
+        raise ValueError("Tutte le garanzie valgono per questi ingressi.")
+
+    operazioni = {"+": add, "-": sub, "*": mul}
+
+    def calcola(nodo):
+        if nodo.op == "numero":
+            return nodo.valore
+        if nodo.op == "nome":
+            return dati[nodo.valore]
+        if nodo.op not in operazioni:
+            raise ValueError(f"Operazione fuori profilo alla riga {nodo.riga}: {nodo.op}.")
+        # Calcola sugli interi matematici, senza troncare o semplificare gli intermedi.
+        sx, dx = map(calcola, nodo.argomenti)
+        valore = operazioni[nodo.op](sx, dx)
+        if not _INTERO[0] <= valore <= _INTERO[1]:
+            raise _Superamento(f"Alla riga {nodo.riga}, colonna {nodo.colonna}, "
+                               f"{sx} {nodo.op} {dx} = {valore} supera i limiti di Intero.")
+        return valore
+
+    try:
+        calcola(programma.corpo)
+    except _Superamento as errore:
+        valori = ", ".join(f"{nome} = {dato}" for nome, dato in dati.items())
+        return f"Controesempio controllato per {programma.nome} con {valori}. {errore}"
+    raise ValueError("Il calcolo del risultato resta nei 64 bit per questi ingressi.")
 
 
 def principale():
     comando = argparse.ArgumentParser(description=__doc__)
     comando.add_argument("sorgente", type=Path)
-    comando.add_argument("prova", type=Path)
+    modo = comando.add_mutually_exclusive_group(required=True)
+    modo.add_argument("prova", type=Path, nargs="?")
+    modo.add_argument("--controesempio", nargs="+", metavar="INTERO",
+                      help="ricontrolla un superamento dei 64 bit o una garanzia di ordine falsa")
+    modo.add_argument("--genera-ordine", action="store_true",
+                      help="scrive la derivazione di ordine o segnala una coppia che viola il contratto")
     opzioni = comando.parse_args()
     try:
-        nome = verifica(opzioni.sorgente.read_text(encoding="utf-8"),
-                        opzioni.prova.read_text(encoding="utf-8"))
+        sorgente = opzioni.sorgente.read_text(encoding="utf-8")
+        if opzioni.genera_ordine:
+            print(genera_ordine(sorgente), end="")
+            return 0
+        if opzioni.controesempio is not None:
+            print(verifica_controesempio(sorgente, opzioni.controesempio))
+            return 0
+        nome = verifica(sorgente, opzioni.prova.read_text(encoding="utf-8"))
+    except _GaranziaViolata as errore:
+        print(errore, file=sys.stderr)
+        return 1
     except (OSError, ValueError) as errore:
         print(f"Prova respinta. {errore}", file=sys.stderr)
         return 1

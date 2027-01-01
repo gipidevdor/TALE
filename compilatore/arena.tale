@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// I comandi occupano 1..n. Dopo k comandi, nodi + archi == k.
+// Gli archi crescono da n + 1 e i nodi scendono da 2*n.
+// Solo un nodo già completo può diventare figlio del nodo corrente.
+// Ogni comando chiede la cella successiva. Dopo l'ultimo, la lettura
+// di n + 1 serve solo a scrivere i conteggi nella cella 0.
+struttura Memoria { n: Intero, nodi: Intero, archi: Intero, restanti: Intero, ordine: Intero }
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+
+pubblica funzione arena(m: Memoria, r: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { m.n >= 0 e m.n <= 65535 }
+    richiede { m.nodi >= 0 e m.archi >= 0 e m.archi <= m.n - m.nodi }
+    richiede { m.ordine >= 0 e m.ordine <= m.archi }
+    richiede { m.restanti >= 0 e m.restanti <= m.n - m.nodi - m.archi }
+    richiede { se m.n == 0 {
+        r.a > 0 e r.a <= 65535 e lunghezza == r.a + r.a + 1 e r == Cella { a: r.a, b: 0, c: 0, d: 0 }
+    } altrimenti { lunghezza == m.n + m.n + 1 } }
+    richiede { m.nodi + m.archi < m.n e m.restanti == 0 implica
+        r.a > 0 e r.c > 0 e r.d >= 0 e r.d <= m.n - m.nodi - m.archi - 1 }
+    richiede { m.restanti > 0 implica r.b > 0 e r.b < m.nodi e r == Cella { a: 0, b: r.b, c: 0, d: 0 } }
+    garantisce { m.n == 0 implica risultato.memoria.n == r.a }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < lunghezza }
+    garantisce { risultato.scrivi == -1 o risultato.scrivi == 0 o
+        (risultato.scrivi > m.n e risultato.scrivi < lunghezza) }
+    garantisce { m.nodi + m.archi < m.n implica risultato.leggi == m.nodi + m.archi + 2 }
+{
+    se m.n == 0 { avvia(r.a) }
+    altrimenti se m.nodi + m.archi == m.n { concludi(m) }
+    altrimenti se m.restanti == 0 { nodo(m, r) }
+    altrimenti { arco(m, r) }
+}
+
+funzione avvia(n: Intero) restituisce Passaggio
+    garantisce { risultato.leggi == 1 e risultato.scrivi == -1 }
+    garantisce { risultato.memoria == Memoria { n: n, nodi: 0, archi: 0, restanti: 0, ordine: 0 } }
+{
+    Passaggio {
+        memoria: Memoria { n: n, nodi: 0, archi: 0, restanti: 0, ordine: 0 },
+        leggi: 1, scrivi: -1, nuova: Cella { a: 0, b: 0, c: 0, d: 0 }
+    }
+}
+
+funzione concludi(m: Memoria) restituisce Passaggio
+    garantisce { risultato.leggi == -1 e risultato.scrivi == 0 }
+    garantisce { risultato.nuova == Cella { a: m.nodi, b: m.archi, c: m.n, d: 0 } }
+{
+    Passaggio { memoria: m, leggi: -1, scrivi: 0, nuova: Cella { a: m.nodi, b: m.archi, c: m.n, d: 0 } }
+}
+
+funzione nodo(m: Memoria, r: Cella) restituisce Passaggio
+    richiede { m.n >= 1 e m.n <= 65535 e m.nodi >= 0 e m.archi >= 0 e m.archi < m.n - m.nodi }
+    richiede { m.restanti == 0 }
+    richiede { r.a > 0 e r.c > 0 e r.d >= 0 e r.d <= m.n - m.nodi - m.archi - 1 }
+    garantisce { risultato.leggi == m.nodi + m.archi + 2 }
+    garantisce { risultato.scrivi == m.n + m.n - m.nodi }
+    garantisce { risultato.scrivi > m.n + m.archi }
+    garantisce { risultato.memoria == Memoria {
+        n: m.n, nodi: m.nodi + 1, archi: m.archi, restanti: r.d, ordine: 0
+    } }
+    garantisce { risultato.nuova == Cella {
+        a: r.a, b: r.b, c: r.c, d: se r.d == 0 { 0 } altrimenti { m.n + m.archi + 1 }
+    } }
+{
+    sia primo = se r.d > 0 { m.n + m.archi + 1 } altrimenti { 0 }
+    Passaggio {
+        memoria: Memoria { n: m.n, nodi: m.nodi + 1, archi: m.archi, restanti: r.d, ordine: 0 },
+        leggi: m.nodi + m.archi + 2, scrivi: m.n + m.n - m.nodi,
+        nuova: Cella { a: r.a, b: r.b, c: r.c, d: primo }
+    }
+}
+
+funzione arco(m: Memoria, r: Cella) restituisce Passaggio
+    richiede { m.n >= 1 e m.n <= 65535 e m.nodi >= 0 e m.archi >= 0 e m.archi < m.n - m.nodi }
+    richiede { m.restanti > 0 e m.restanti <= m.n - m.nodi - m.archi }
+    richiede { m.ordine >= 0 e m.ordine <= m.archi e r.b > 0 e r.b < m.nodi }
+    richiede { r.a == 0 e r.c == 0 e r.d == 0 }
+    garantisce { risultato.leggi == m.nodi + m.archi + 2 }
+    garantisce { risultato.scrivi == m.n + m.archi + 1 }
+    garantisce { risultato.scrivi < risultato.nuova.c e risultato.nuova.c < risultato.nuova.a }
+    garantisce { risultato.memoria == Memoria {
+        n: m.n, nodi: m.nodi, archi: m.archi + 1, restanti: m.restanti - 1, ordine: m.ordine + 1
+    } }
+    garantisce { risultato.nuova == Cella {
+        a: m.n + m.n + 1 - r.b, b: se m.restanti == 1 { 0 } altrimenti { m.n + m.archi + 2 },
+        c: m.n + m.n + 1 - m.nodi, d: m.ordine + 1
+    } }
+{
+    sia lunghezza = m.n + m.n + 1
+    sia indirizzo = m.n + m.archi + 1
+    sia seguito = se m.restanti > 1 { indirizzo + 1 } altrimenti { 0 }
+    Passaggio {
+        memoria: Memoria { n: m.n, nodi: m.nodi, archi: m.archi + 1, restanti: m.restanti - 1, ordine: m.ordine + 1 },
+        leggi: m.nodi + m.archi + 2, scrivi: indirizzo,
+        nuova: Cella { a: lunghezza - r.b, b: seguito, c: lunghezza - m.nodi, d: m.ordine + 1 }
+    }
+}

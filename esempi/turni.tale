@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Il giorno n richiede un’ora di lavoro al mattino e 2n − 1 ore di squadra la sera.
-// Le ultime due sere sommano 4 × (n − 1) ore.
+// Dopo n passi i due totali valgono n e n². Per n ≥ 2, gli ultimi due
+// dispari positivi della somma danno (2n − 3) + (2n − 1) = 4(n − 1).
 struttura Turni { mattina: Intero, sera: Intero }
 variante Presenza { Riposo, Servizio(Intero) }
 

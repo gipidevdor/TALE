@@ -3,25 +3,23 @@
 
 from dataclasses import dataclass
 
-from .modello import Nodo, Programma, _dimensione, _errore, _PAROLE_INGRESSO
-
-
-def _nodo(dove, op, *figli, valore=None):
-    return Nodo(op, figli, valore, dove.riga, dove.colonna)
+from .lettura import Forma, implicito
+from .modello import Nodo, Programma, _dimensione, _errore, _nodo, _PAROLE_INGRESSO
 
 
 def _numero(dove, n):
     return _nodo(dove, "numero", valore=n)
 
 
-def _unisci(dove, condizioni):
+def _unisci(dove, condizioni, riduci=None):
     condizioni = list(condizioni)
     if not condizioni:
-        return _nodo(dove, "=", _numero(dove, 0), _numero(dove, 0))
+        return implicito(riduci, _nodo, dove, Forma.DOMINIO)
     # Mantieni il cortocircuito da sinistra a destra anche con 256 dati
     # logici, senza aggiungere un livello di profondità per ogni vincolo.
     while len(condizioni) > 1:
-        coppie = [_nodo(a, "e", a, b) for a, b in zip(condizioni[::2], condizioni[1::2])]
+        coppie = [implicito(riduci, _nodo, a, Forma.CONGIUNZIONE, a, b)
+                  for a, b in zip(condizioni[::2], condizioni[1::2])]
         if len(condizioni) % 2:
             coppie.append(condizioni[-1])
         condizioni = coppie
@@ -113,7 +111,7 @@ def genera(istanza):
 
     condizioni.extend(logica(clausola) for clausola in firma.richiede)
     raccogli("requisito")
-    requisito = _unisci(origine, condizioni)
+    requisito = _unisci(origine, condizioni, modulo.lettore.riduci)
     misura = None
     if firma.misura:
         # Il richiamo può incontrare la firma mentre il corpo è ancora aperto.

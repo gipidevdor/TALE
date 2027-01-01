@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: Apache-2.0
+// 1 vero, 2 falso, 3 requisito assente, 4 congiunzione dei requisiti,
+// 5 caso intero, 6 passo di ripeti, 7 garanzia condizionata.
+// Zero indica un campo assente. -1 richiama il primo nodo della coppia.
+predicato assenti(x: Intero, y: Intero) { x == 0 e y == 0 }
+predicato presenti(x: Intero, y: Intero) { x > 0 e y > 0 }
+
+struttura Nodo { codice: Intero, sinistro: Intero, destro: Intero, terzo: Intero }
+struttura Riduzione { primo: Nodo, radice: Nodo }
+
+pubblica funzione impliciti(forma: Intero, a: Intero, b: Intero, c: Intero, d: Intero) restituisce Riduzione
+    richiede { a >= 0 e b >= 0 e c >= 0 e d >= 0 }
+    garantisce { risultato.primo ==
+        se non (
+            assenti(c, d) e (
+                forma >= 1 e forma <= 3 e assenti(a, b)
+                o (forma == 4 o forma == 7) e presenti(a, b)
+                o forma == 6 e a > 0 e b == 0)
+            o forma == 5 e presenti(a, b) e presenti(c, d)
+        ) { Nodo { codice: 0, sinistro: 0, destro: 0, terzo: 0 } }
+        altrimenti se forma <= 3 { Nodo { codice: 1, sinistro: 0, destro: 0, terzo: 0 } }
+        altrimenti {
+            Nodo {
+                codice: se forma == 4 { 101 }
+                    altrimenti se forma == 5 { 61 }
+                    altrimenti se forma == 6 { 2 }
+                    altrimenti { 110 },
+                sinistro: a, destro: se forma == 7 { 0 } altrimenti { b }, terzo: 0
+            }
+        }
+    }
+    garantisce { risultato.radice ==
+        se risultato.primo.codice == 1 {
+            Nodo { codice: se forma == 2 { 33 } altrimenti { 61 }, sinistro: -1, destro: -1, terzo: 0 }
+        }
+        altrimenti se risultato.primo.codice == 61 { Nodo { codice: 63, sinistro: -1, destro: c, terzo: d } }
+        altrimenti se risultato.primo.codice == 110 { Nodo { codice: 111, sinistro: -1, destro: b, terzo: 0 } }
+        altrimenti { Nodo { codice: 0, sinistro: 0, destro: 0, terzo: 0 } }
+    }
+{
+    sia vuoto = Nodo { codice: 0, sinistro: 0, destro: 0, terzo: 0 }
+    se accetta(forma, a, b, c, d) {
+        se forma <= 3 { valore_logico(forma) }
+        altrimenti se forma == 4 {
+            Riduzione { primo: Nodo { codice: 101, sinistro: a, destro: b, terzo: 0 }, radice: vuoto }
+        }
+        altrimenti se forma == 5 {
+            Riduzione {
+                primo: Nodo { codice: 61, sinistro: a, destro: b, terzo: 0 },
+                radice: Nodo { codice: 63, sinistro: -1, destro: c, terzo: d }
+            }
+        }
+        altrimenti se forma == 6 {
+            Riduzione { primo: Nodo { codice: 2, sinistro: a, destro: 0, terzo: 0 }, radice: vuoto }
+        }
+        altrimenti {
+            Riduzione {
+                primo: Nodo { codice: 110, sinistro: a, destro: 0, terzo: 0 },
+                radice: Nodo { codice: 111, sinistro: -1, destro: b, terzo: 0 }
+            }
+        }
+    }
+    altrimenti { Riduzione { primo: vuoto, radice: vuoto } }
+}
+
+funzione accetta(forma: Intero, a: Intero, b: Intero, c: Intero, d: Intero) restituisce Logico
+    richiede { a >= 0 e b >= 0 e c >= 0 e d >= 0 }
+    garantisce { risultato == (
+        assenti(c, d) e (
+            forma >= 1 e forma <= 3 e assenti(a, b)
+            o (forma == 4 o forma == 7) e presenti(a, b)
+            o forma == 6 e a > 0 e b == 0)
+        o forma == 5 e presenti(a, b) e presenti(c, d)
+    ) }
+{
+    se c > 0 o d > 0 { forma == 5 e a > 0 e b > 0 e c > 0 e d > 0 }
+    altrimenti se b > 0 { a > 0 e (forma == 4 o forma == 7) }
+    altrimenti se a > 0 { forma == 6 }
+    altrimenti { forma >= 1 e forma <= 3 }
+}
+
+funzione valore_logico(forma: Intero) restituisce Riduzione
+    garantisce { risultato.primo == Nodo { codice: 1, sinistro: 0, destro: 0, terzo: 0 } }
+    garantisce { risultato.radice == Nodo {
+        codice: se forma == 2 { 33 } altrimenti { 61 }, sinistro: -1, destro: -1, terzo: 0
+    } }
+{
+    sia confronto = se forma == 2 { 33 } altrimenti { 61 }
+    Riduzione {
+        primo: Nodo { codice: 1, sinistro: 0, destro: 0, terzo: 0 },
+        radice: Nodo { codice: confronto, sinistro: -1, destro: -1, terzo: 0 }
+    }
+}

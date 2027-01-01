@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: Apache-2.0
 """Controlli del protocollo indipendenti dai dispositivi presenti."""
 
+import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from tale.canale import Canale
+from tale.canale import Canale, CanaleInterrotto
 
 
 class ProveCanale(unittest.TestCase):
@@ -44,6 +45,37 @@ while True:
         self.assertIsNotNone(processo.poll())
         with self.assertRaisesRegex(ValueError, "chiuso"):
             canale.esegui(b"")
+
+    def test_atomi_e_riduzioni_dopo_un_trasferimento_spezzato(self):
+        programma = self.programma("""
+for _ in range(3):
+    assert numero() == 1
+    riga = leggi(40)
+    sys.stdout.buffer.write(riga + riga[:24])
+    sys.stdout.buffer.flush()
+""")
+        # La prima domanda si interrompe durante la scrittura, la
+        # seconda dopo il primo campo della risposta. La terza è intera.
+        scrivi, leggi = os.write, os.read
+        with Canale(programma, ingressi=5, uscite=8) as canale:
+            def verifica(inizio):
+                riga = bytes(range(inizio, inizio + 40))
+                self.assertEqual(canale.esegui(riga), riga + riga[:24])
+
+            with patch("tale.canale.os.write", lambda fd, dati: scrivi(fd, dati[:11])):
+                verifica(0)
+            with patch("tale.canale.os.read", lambda fd, n: leggi(fd, min(n, 8))):
+                verifica(1)
+            with patch("tale.canale.selectors.DefaultSelector",
+                       side_effect=AssertionError("Selettore superfluo")):
+                verifica(2)
+
+    def test_scrittura_interrotta_chiude_il_canale_con_una_diagnosi_italiana(self):
+        with Canale(self.programma("leggi(4)")) as canale:
+            with patch("tale.canale.os.write", side_effect=BrokenPipeError("Broken pipe")):
+                with self.assertRaisesRegex(CanaleInterrotto, "ha chiuso il canale durante l’invio"):
+                    canale.esegui(bytes(16))
+            self.assertIsNone(canale.processo)
 
     def test_diagnosi_anche_dopo_una_risposta_parziale(self):
         programma = self.programma("""

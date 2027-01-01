@@ -19,6 +19,18 @@ def sorgente(calcolo):
 
 
 class Riscontro(unittest.TestCase):
+    def test_il_lettore_indica_la_prima_parola_errata_e_rifiuta_la_coda_troncata(self):
+        from tale.riscontro import _Lettura, controlla_salti
+
+        dati = bytes.fromhex("1f2003d5 1f2003d5")
+        with self.assertRaisesRegex(ValueError, "incompleta"):
+            controlla_salti(dati[:-1], messaggi=False)
+        lettura = _Lettura(dati, 0, 1, 2, ("x",))
+        with self.assertRaisesRegex(ValueError, "istruzione 0"):
+            lettura.attendi(0)
+        with self.assertRaisesRegex(ValueError, "istruzione 1"):
+            lettura.attendi(0xD503201F, 0xD503201F)
+
     def altera(self, espressione, parola, sostituta):
         # Si corrompe una parola nella sezione di testo del file già composto.
         compone = nativo._macho
@@ -57,6 +69,23 @@ funzione copia(a: Intero, b: Intero) restituisce Intero
             with self.assertRaisesRegex(ErroreProva, "inconclusa"):
                 nativo.immagine(leggi(diverso))
             self.assertEqual(invia.call_count, 2)
+
+    def test_anche_le_prove_parallele_conservano_il_contesto_incrementale(self):
+        from tale.dimostra import _esegui_z3, prove_incrementali
+
+        programma = leggi("""pubblica funzione scegli(a: Intero, b: Intero) restituisce Intero
+    garantisce { risultato == a o risultato == b }
+{ copia(a, b) }
+funzione copia(a: Intero, b: Intero) restituisce Intero
+    garantisce { risultato == a o risultato == b }
+{ se a < b { a } altrimenti { b } }
+""")
+        with prove_incrementali(), patch("tale.dimostra._esegui_z3", wraps=_esegui_z3) as invia:
+            prima = nativo._prepara(programma)
+            self.assertGreater(invia.call_count, 1)
+            invia.reset_mock()
+            self.assertEqual(nativo._prepara(programma), prima)
+            invia.assert_not_called()
 
     def test_sottrazione_scambiata_per_somma(self):
         self.altera("100 - x", 0xEB000020, 0xAB000020)

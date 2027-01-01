@@ -4,6 +4,7 @@
 from bisect import bisect_left
 from struct import pack
 
+from .intermedio import abbassa
 from .modello import Nodo, Programma
 from .riscontro import controlla, testo_immagine
 
@@ -350,29 +351,24 @@ def _scrivi(c, ripeti, uscite=0, posizione=0):
     c.emetti(0xD4001001)
 
 
-def _confronto_diretto(c: _Codice, nodo: Nodo):
-    """Confronta i parametri nei loro registri e lascia il risultato in x0."""
-    confronto = nodo.argomenti[0] if nodo.op == "se" else nodo
-    if confronto.op not in _CONFRONTI:
-        return False
-    alternative = nodo.argomenti[1:] if nodo.op == "se" else ()
-    # Una scelta senza salti è lecita solo se entrambi i valori sono già
-    # disponibili. Anche un solo calcolo nel ramo escluso potrebbe traboccare.
-    for dato in confronto.argomenti + alternative:
-        if dato.op != "nome" or dato.valore not in c.registri:
-            return False
-    sinistro, destro = (c.registri[dato.valore] for dato in confronto.argomenti)
-    condizione = _CONFRONTI[confronto.op]
+def _confronto_diretto(c, piano, passo):
+    """I parametri della scelta sono già disponibili prima della guardia."""
+    if passo.op == "scelta_diretta":
+        guardia, *alternative = passo.argomenti
+        confronto = piano[guardia - 1]
+    else:
+        confronto, alternative = passo, ()
+    sinistro, destro = (c.registri[piano[i - 1].valore] for i in confronto.argomenti)
+    condizione = _CONFRONTI[confronto.valore]
     c.emetti(0xEB00001F | destro << 16 | sinistro << 5)  # cmp sinistro, destro
     if alternative:
-        vero, falso = (c.registri[dato.valore] for dato in alternative)
+        vero, falso = (c.registri[piano[i - 1].valore] for i in alternative)
         if condizione == _GT and c.seleziona is not None:
             c.emetti(c.seleziona(vero, falso))
         else:
             c.emetti(0x9A800000 | falso << 16 | condizione << 12 | vero << 5)  # csel x0
     else:
         c.emetti(0x9A9F07E0 | (condizione ^ 1) << 12)  # cset x0
-    return True
 
 
 def _prodotto(c, sinistro, destro):
@@ -387,13 +383,20 @@ def _prodotto(c, sinistro, destro):
 
 def _espressione(c: _Codice, nodo: Nodo, coda=None):
     """Lascia il valore in x0 o riparte dal corpo con la pila ripristinata."""
-    op = nodo.op
-    figli = nodo.argomenti
+    piano = abbassa(nodo, c.registri, getattr(c.seleziona, "operazioni", None))
+    _emetti_passo(c, piano, len(piano), coda)
+
+
+def _emetti_passo(c, piano, indice, coda=None):
+    """Abbina i valori virtuali a registri e pila secondo la convenzione privata."""
+    passo = piano[indice - 1]
+    op = passo.op
+    figli = passo.argomenti
     if op == "numero":
-        c.costante(0, nodo.valore)
+        c.costante(0, passo.valore)
     elif op == "nome":
         if c.posizioni:
-            posizione = c.posizioni[nodo.valore]
+            posizione = c.posizioni[passo.valore]
             if posizione < 4096:
                 c.emetti(0xF9400280 | posizione << 10)  # ldr x0, [x20, i*8]
             else:
@@ -401,39 +404,39 @@ def _espressione(c: _Codice, nodo: Nodo, coda=None):
                 c.costante(0, posizione * 8)
                 c.emetti(0xF8606A80)  # ldr x0, [x20, x0]
         else:
-            c.emetti(0xAA0003E0 | c.registri[nodo.valore] << 16)  # mov x0, parametro
-    elif op == "*" and c.registri and figli[0].op == figli[1].op == "nome":
-        _prodotto(c, c.registri[figli[0].valore], c.registri[figli[1].valore])
-    elif op == "chiamata" and len(figli) > 2 and nodo.valore != coda:
+            c.emetti(0xAA0003E0 | c.registri[passo.valore] << 16)  # mov x0, parametro
+    elif op == "prodotto_diretto":
+        _prodotto(c, c.registri[piano[figli[0] - 1].valore], c.registri[piano[figli[1] - 1].valore])
+    elif op == "chiamata" and len(figli) > 2 and passo.valore != coda:
         # La base dei parametri del chiamante resta in x20 anche mentre
         # si valutano le chiamate interne. x0 punta al nuovo blocco solo al BL.
         spazio = _spazio(len(figli))
         c.emetti(0xD10003FF | spazio << 10)  # sub sp, sp, spazio
         for indice, figlio in enumerate(figli):
-            _espressione(c, figlio)
+            _emetti_passo(c, piano, figlio)
             c.emetti(0xF90003E0 | indice << 10)  # str x0, [sp, indice*8]
         c.emetti(0x910003E0)  # mov x0, sp
-        c.chiama(nodo.valore)
+        c.chiama(passo.valore)
         c.emetti(0x910003FF | spazio << 10)  # add sp, sp, spazio
-    elif op == "chiamata":
-        _espressione(c, figli[0])
-        if len(figli) == 2 and c.registri and figli[0].op == figli[1].op == "nome":
-            c.emetti(0xAA0003E1 | c.registri[figli[1].valore] << 16)  # mov x1, secondo
+    elif op in ("chiamata", "chiamata_diretta"):
+        _emetti_passo(c, piano, figli[0])
+        if op == "chiamata_diretta":
+            c.emetti(0xAA0003E1 | c.registri[piano[figli[1] - 1].valore] << 16)  # mov x1, secondo
         elif len(figli) >= 2:
             # Anche il secondo argomento può chiamare un’altra funzione.
             c.emetti(0xF81F0FE0)  # str x0, [sp, -16]!
-            _espressione(c, figli[1])
+            _emetti_passo(c, piano, figli[1])
             if len(figli) == 3:
                 # L’accumulatore aggiunto legge ancora entrambi i parametri
                 # del passo precedente, anche se il primo sta per cambiare.
                 c.emetti(0xF81F0FE0)  # str x0, [sp, -16]!
-                _espressione(c, figli[2])
+                _emetti_passo(c, piano, figli[2])
                 c.emetti(0xAA0003E2)  # mov x2, x0
                 c.emetti(0xF84107E1)  # ldr x1, [sp], 16
             else:
                 c.emetti(0xAA0003E1)  # mov x1, x0
             c.emetti(0xF84107E0)  # ldr x0, [sp], 16
-        if nodo.valore == coda:
+        if passo.valore == coda:
             # Tutti i nuovi valori sono pronti. Lo scambio dei parametri
             # è simultaneo e il salto diretto non cambia il collegamento.
             c.emetti(0xAA0003F3)  # mov x19, x0
@@ -443,40 +446,40 @@ def _espressione(c: _Codice, nodo: Nodo, coda=None):
                 c.emetti(0xAA0203F6)  # mov x22, x2
             c.salta(("corpo", coda))
         else:
-            c.chiama(nodo.valore)
+            c.chiama(passo.valore)
     elif op == "neg":
-        _espressione(c, figli[0])
+        _emetti_passo(c, piano, figli[0])
         c.emetti(0xEB0003E0)  # negs x0, x0
         c.salta("limite", _VS)
     elif op == "non":
-        _espressione(c, figli[0])
+        _emetti_passo(c, piano, figli[0])
         c.emetti(0xD2400000)  # eor x0, x0, 1
-    elif (op == "se" or op in _CONFRONTI) and _confronto_diretto(c, nodo):
-        return
+    elif op in ("scelta_diretta", "confronto_diretto"):
+        _confronto_diretto(c, piano, passo)
     elif op in ("se", "e", "o"):
         alternativa, fine = object(), object()
-        _espressione(c, figli[0])
+        _emetti_passo(c, piano, figli[0])
         c.emetti(0xF100001F)  # cmp x0, 0
         if op == "se":
             c.salta(alternativa, _EQ)
-            _espressione(c, figli[1], coda)
+            _emetti_passo(c, piano, figli[1], coda)
             c.salta(fine)
             c.marca(alternativa)
-            _espressione(c, figli[2], coda)
+            _emetti_passo(c, piano, figli[2], coda)
         else:
             # La prima proposizione ha già il valore richiesto quando
             # una congiunzione è falsa o una disgiunzione è vera.
             c.salta(fine, _EQ if op == "e" else _NE)
-            _espressione(c, figli[1])
+            _emetti_passo(c, piano, figli[1])
         c.marca(fine)
     else:
-        _espressione(c, figli[0])
+        _emetti_passo(c, piano, figli[0])
         c.emetti(0xF81F0FE0)  # str x0, [sp, -16]!
-        _espressione(c, figli[1])
+        _emetti_passo(c, piano, figli[1])
         c.emetti(0xF84107E1)  # ldr x1, [sp], 16
-        if op in _CONFRONTI:
+        if op == "confronto":
             c.emetti(0xEB00003F)  # cmp x1, x0
-            c.emetti(0x9A9F07E0 | (_CONFRONTI[op] ^ 1) << 12)  # cset x0, cond
+            c.emetti(0x9A9F07E0 | (_CONFRONTI[passo.valore] ^ 1) << 12)  # cset x0, cond
         elif op in ("+", "-"):
             c.emetti(0xAB000020 if op == "+" else 0xEB000020)  # adds/subs x0, x1, x0
             c.salta("limite", _VS)

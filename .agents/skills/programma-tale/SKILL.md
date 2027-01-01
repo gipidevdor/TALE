@@ -24,6 +24,30 @@ programma distingui i risultati dedotti da quelli osservati.
   ammetterebbero 100 per 3 e 7. La terza garanzia esclude questa risposta.
   Controlla anche i calcoli intermedi ai limiti di Intero.
 
+Per due grandezze dipendenti usa [restanti](../../../esempi/restanti.tale).
+Un parametro `letti: Intero da 0 a lunghezza` comprende gli estremi.
+Con lunghezza 3 prova 0, 3 e 4. Attendi 3, 0 e un rifiuto. Cambia
+la sottrazione in `letti - lunghezza`: la garanzia implicita sul ritorno
+deve fallire. Per vincoli ulteriori conserva le clausole esplicite.
+
+Per i prestiti locali parti da [prestito.tale](../../../esempi/prestito.tale).
+Una vista ottenuta con `osserva` condivide le letture. Con `modifica`
+riserva solo i byte da scrivere. Il primo indice è incluso e il secondo
+escluso. Dopo `sposta` usa il nuovo proprietario. Per controllare la durata
+su una copia cambia soltanto la lettura finale di `blocco[4]` in `uscita[0]`.
+La diagnosi deve collegare la scrittura al prestito ancora vivo in quel ramo.
+
+Per passare viste fra funzioni parti da [viste.tale](../../../esempi/viste.tale).
+Scegli `Vista` per leggere e `Vista modificabile` per scrivere. Restituisci
+una porzione di un parametro. Il compilatore deduce la durata anche in
+`leggi(parte(fascia))`. Sposta la lettura dopo la riscrittura dello stesso byte
+e controlla la diagnosi sull’ultimo uso.
+
+Per un indice variabile parti da [finestra.tale](../../../esempi/finestra.tale).
+Limita il parametro in `richiede` con due confronti diretti. Controlla gli
+estremi rispetto alla vista corrente. Aumenta il massimo da 2 a 3 per vedere
+quale posizione supera la fascia. Conta anche i rami fra i 64 percorsi ammessi.
+
 Per la ricorsione reciproca parti da `esempi/andata.tale`. Dichiara
 `diminuisce` sul parametro di ogni funzione e controlla anche il contratto
 della privata. Per più chiamate nello stesso passo vedi `esempi/tribonacci.tale`.

@@ -45,6 +45,23 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
 
 ## Riduci il lavoro da ripetere
 
+- Per gli indici variabili esegui
+  `python3 -B -m unittest -v prove.test_indici_viste prove.test_finestra_nativa`.
+  Confronta `./talec esempi/finestra.tale --piano` con le prove di copertura
+  e di uguaglianza di ciascun indice. Ometti un ingresso e scambia due celle
+  dello stesso valore. Entrambe le alterazioni devono bloccare la firma.
+- Per le viste fra funzioni esegui
+  `python3 -B -m unittest -v prove.test_firme_viste prove.test_effetti_viste prove.test_durate prove.test_viste_native`.
+  Controlla `./talec esempi/viste.tale --piano | z3 -in -smt2`. Cambia l’origine
+  a parità di intervallo e verifica anche la durata di una vista temporanea
+  usata nella garanzia. Confronta la firma precedente dopo un rifiuto.
+- Per i blocchi locali esegui
+  `python3 -B -m unittest -v prove.test_blocchi prove.test_prestiti prove.test_memoria_locale prove.test_memoria_locale_nativa`.
+  Verifica `./talec esempi/prestito.tale --piano` con Z3.
+  Una vista derivata conserva la madre fino all’ultimo uso sul proprio percorso.
+  Altera la scrittura visibile in un solo ramo. Controlla che il rifiuto
+  preservi la firma precedente anche per una scrittura senza lettori.
+  Confronta il testo ARM64 con l’espressione scalare diretta.
 - Per la ricorsione in coda esegui
   `python3 -B -m unittest -v prove.test_ricorsione prove.test_coda_nativa prove.test_riscontro_coda`.
   La misura costante deve fallire prima dell'ipotesi induttiva. Un salto
@@ -121,6 +138,24 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   `0 0` e `1 0`. L’ingresso `0 2` deve uscire con codice 65 e senza risultati.
   La prova sul contratto indebolito deve trovare un controesempio nel chiamante.
 
+- Per gli intervalli nelle firme esegui `python3 -B -m unittest -v prove.test_raffinamenti`.
+  Con `python3 -B -m tale.nucleo esempi/restanti.tale esempi/restanti.prova`
+  ricontrolla i due estremi senza Z3. In una copia cambia il testimone da
+  `0 0` a `0 1`: entrambi i numeri sono rappresentabili ma la coppia
+  viola il dominio. Cambia poi solo l’ultima somma in `somma 1 0 0 0`.
+  Il nucleo deve rifiutare anche questa prova con testimone valido.
+- Se cambia il nucleo aritmetico, esegui `python3 -B -m unittest -v prove.test_nucleo`.
+  Controlla `esempi/quadrato.prova` senza Z3. In una copia alza a 3037000500
+  il massimo di `quadrato` e usa `python3 -B -m tale.nucleo copia.tale --controesempio 3037000500`.
+  Il valore precedente deve essere respinto come controesempio. Su un dominio
+  simmetrico sostituisci solo il secondo fattore con il suo opposto e verifica
+  il rifiuto della regola `quadrato` anche a parità di intervalli.
+- Per `ordine 1` esegui `python3 -B -m unittest -v prove.test_massimo prove.test_ordine_concreto`.
+  Con `python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine` confronta
+  l’uscita con `esempi/massimo.prova`. Inverti la guardia in una copia privata.
+  La ricerca deve lasciare vuota l’uscita ordinaria e `--controesempio 1 0`
+  deve confermare la prima garanzia violata. Togli solo la parità nella
+  disgiunzione di `prove.test_ordine_concreto` e controlla il rifiuto di `insieme`.
 - Se passa una promessa falsa, controlla prima che il contratto escluda
   il risultato errato. Usa l'esperimento sulla funzione a gradini in `docs/sviluppo.md`.
   Distingui sempre controesempio, dominio vuoto, esito inconcluso ed errore
@@ -142,6 +177,40 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   produrre un controesempio nel sorgente e fermare il lettore nel lotto.
   Confronta albero, obblighi e immagine di `nodi.tale` prima della firma
   dopo la rilettura con il nucleo nativo.
+- Se cambia la lettura degli atomi o la riduzione di una forma implicita, esegui
+  `python3 -B -m unittest -v prove.test_atomi prove.test_impliciti prove.test_avvio prove.test_equivalenza_espressioni`.
+  Confronta `49 0 2` e `49 0 0` in `atomi.tale`: attendi `8 0` e `6 6`.
+  Con `5 1 2 3 4` in `impliciti.tale` attendi `61 1 2 0 63 -1 3 4`.
+  Abbassare il livello del meno a 4 o scambiare i due rami deve bloccare
+  sia la verifica del sorgente alterato sia la lettura della risposta alterata.
+  Su più sorgenti nello stesso `strumenti()` conta un solo lotto di 1134 righe
+  per gli atomi e uno di sette per gli impliciti. Tronca l’ultima riga e
+  verifica che anche la prima sia inutilizzabile. Due casi di `esamina`
+  devono mantenere rami e origini distinti. Per lo scambio breve esegui anche
+  `prove.test_canale` con invio e risposta spezzati.
+- Per la scelta dei nomi e il consumo delle parole esegui
+  `python3 -B -m unittest -v prove.test_ruoli prove.test_delimitatori prove.test_avvio prove.test_equivalenza_espressioni`.
+  Controlla che un parametro nasconda un legame e lasci visibile il predicato.
+  Su più letture nella stessa sessione attendi un solo lotto di 256 righe per
+  i ruoli e 96 per i delimitatori. Altera un solo campo della risposta:
+  anche una diagnosi diversa a parità di passo deve fermare il lettore.
+- Se cambia la lettura delle firme o delle espressioni esegui
+  `python3 -B -m unittest -v prove.test_fasi prove.test_rilettura_fasi prove.test_confini prove.test_confini_lettore`.
+  Dopo `diminuisce` la prima garanzia è obbligatoria. Il passo
+  `2 4 0 0` di `fasi.tale` deve dare `6 2` lasciando intatta la parola.
+  Una graffa interna non può chiudere il corpo esterno.
+- Se cambi il passaggio da un lettore al successivo, esegui `make rilettura`
+  e `python3 -B -m unittest -v prove.test_generazioni`. Ogni sorgente di
+  `compilatore/` deve produrre la stessa immagine intera prima della firma
+  in tre generazioni. Cambia un solo byte o una dipendenza privata e attendi
+  il rifiuto prima di pubblicare la nuova immagine.
+- Per la memoria dell’albero esegui
+  `python3 -B -m unittest -v prove.test_richieste prove.test_arena prove.test_arena_lettore prove.test_avvio prove.test_riscontro_nastro`.
+  In `richieste.tale` scambia la colonna con la riga nel calcolo della posizione.
+  La garanzia deve fallire. Scambia due figli validi nella risposta del nucleo
+  e verifica che il lettore si fermi prima di inviare i comandi ad `arena`.
+  Controlla che i due usi di `y` in `sia y = x + 1` seguito da `y + y`
+  condividano lo stesso nodo. Altera un arco e attendi il rifiuto del lettore.
 - Se una scansione cambia, verifica `./talec compilatore/avvio.tale --scansione --piano`.
   Il piano deve comprendere la scansione dei byte. Esegui
   `python3 -B -m unittest -v prove.test_invariante prove.test_riscontro_scansione prove.test_vista_decimale prove.test_identificatori`.
@@ -156,6 +225,10 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   Per i separatori esegui `python3 -B -m unittest -v prove.test_separazione`.
   La seconda barra di `//` apre il commento, una barra sola deve apparire
   nella diagnosi. Dopo LF controlla che `>=` arrivi in un solo intervallo.
+  Per la rilettura Unicode esegui in isolamento
+  `python3 -B -m unittest -v prove.test_unicode.Unicode.test_il_passo_rilegge_se_stesso_e_ricostruisce_il_lotto`.
+  Avvia i nuclei richiesti dalle strutture su byte distinti prima di bloccare
+  la normalizzazione Python. Confronta sorgente, obblighi e immagine a ogni rilettura.
   Per la vista Unicode esegui `./talec compilatore/unicode.tale --verifica`,
   `python3 -B strumenti/coppie_unicode.py --verifica` e
   `python3 -B -m unittest -v prove.test_unicode`. Con U+0F43 seguito da `+7`
@@ -189,7 +262,14 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   La seconda parola usa il proprio PC. Un ingresso laterale alla coppia
   e la perdita di una destinazione durante l’estensione devono fermare la firma.
 - Per il ciclo di modifica con `--continuo` esegui
-  `python3 -B -m unittest -v prove.test_tale prove.test_dimostrazioni`.
+  `python3 -B -m unittest -v prove.test_tale prove.test_dimostrazioni prove.test_riscontro`.
+  Su `quadrato` cambia solo un commento. Ripeti `get-value` e verifica che
+  il lettore parallelo ritrovi i verdetti indipendenti. Una chiusura
+  anomala di Z3 deve scartare anche le risposte già lette dalla sessione.
+  Se a `sat` segue un modello illeggibile, ripeti anche `check-sat`.
+  Con `prove.test_canale` controlla la scrittura interrotta. Al prossimo
+  Invio il compilatore deve riaprire il lettore.
+  Chiudere l’ingresso senza completare la riga deve lasciare l’ultimo esito.
   Dopo una firma valida, rendi la misura costante. Il programma precedente
   deve sopravvivere al rifiuto. Cambia la cornice e verifica la nuova domanda a Z3.
 

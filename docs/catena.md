@@ -21,8 +21,12 @@ Su macOS arm64, quando richiedi la compilazione con `--compila` o `-o`, il coman
 legge insieme [avvio](../compilatore/avvio.tale), [scorri](../compilatore/scorri.tale),
 [carattere](../compilatore/carattere.tale), [separa](../compilatore/separa.tale) e [seleziona](../compilatore/seleziona.tale). Verifica il nucleo, lo compila
 in una cartella temporanea, lo firma e avvia un processo per la durata della
-compilazione. Il lettore gli invia il sorgente per ottenere gli intervalli dei nomi, i codici di parole e segni e le costanti.
-Il generatore gli chiede la codifica della scelta con segno `>` per due
+compilazione. Con `--continuo` lo mantiene attivo fra una modifica e la successiva.
+Il lettore gli invia il sorgente per ottenere gli intervalli dei nomi,
+i codici di parole e segni e le costanti. Per raggruppare le espressioni
+usa la [tabella delle precedenze](autocompilazione.md#come-si-raggruppano-le-espressioni)
+calcolata da un nucleo separato.
+Il generatore chiede ad `avvio` la codifica della scelta con segno `>` per due
 alternative già nei registri. La richiesta di scelta passa dalla funzione pubblica.
 Per le cifre, il riscontro legge anche la guardia e il passo della scansione
 e controlla direttamente le chiamate private. La [prova di avvio](../prove/test_avvio.py)
@@ -47,6 +51,32 @@ ricevono lo stesso albero tipato.
 La compilazione richiede Python e il risolutore Z3. Il generatore codifica
 direttamente le istruzioni AArch64 e i comandi di caricamento Mach-O.
 Per questa emissione non invoca assemblatore, collegatore o compilatore esterno.
+
+### Come si traduce un’espressione scalare
+
+[Il compilatore](../tale/intermedio.py) visita i figli da sinistra a destra e
+numera ogni occorrenza dopo i figli. Il numero del passo identifica il registro
+virtuale che riceve il risultato. In [quadrato](../esempi/quadrato.tale) i passi
+1 e 2 leggono entrambi `lato`. Il passo 3 moltiplica i valori 1 e 2. Poiché
+entrambi sono già disponibili in `x19`, l’emettitore usa direttamente quel
+registro per i due fattori e controlla la metà alta del prodotto in `x2`.
+
+Nella compilazione nativa [operazioni.tale](../compilatore/operazioni.tale)
+riceve un lotto per espressione. Ogni riga contiene il codice del nodo, la
+destinazione, tre campi per gli operandi e due indicatori per la disponibilità
+dei parametri e il confronto diretto della guardia. Il nucleo restituisce
+l’operazione, la destinazione e i tre campi. Per le chiamate il terzo campo
+indica l’arità. Gli argomenti dopo il secondo restano nella tabella locale
+insieme ai nomi e alle costanti. Python controlla ogni campo prima di emettere
+il corpo. Le stesse regole producono i passi al primo avvio e con `--piano`.
+
+Il postordine numera anche i rami esclusi. Solo il percorso scelto valuta i
+relativi passi di `se`, `e` e `o`. In [massimo](../esempi/massimo.tale) la
+guardia confronta due parametri e i due risultati sono già disponibili.
+Bastano `CMP` e `CSEL`. Il [riscontro](../tale/riscontro.py) riparte dall’albero
+tipato e [respinge anche passi validi per un altro programma](../prove/test_riscontro_intermedio.py).
+
+### Come si costruisce l’immagine
 
 - **Macchina.** Nel percorso scalare il primo parametro resta in `x19`, il secondo in `x21`.
   La lettura usa `x10` come accumulatore, `x20` per il carattere successivo e
@@ -428,6 +458,47 @@ assumendo che il sistema fornisca l’area richiesta, allineata e separata
 dagli ingressi e dalla pila. Le [prove native](../prove/test_alberi_nativi.py)
 eseguono entrambe le forme estreme con 10 001 nodi. Tutti i risultati
 di un lotto restano in attesa fino alla convalida dell’ultima riga.
+
+## Come si riusa una decisione del lettore
+
+All’apertura di [strumenti](../tale/comando.py) il compilatore costruisce
+cinque tabelle in parallelo con il lettore. Ogni nucleo supera dimostrazione,
+riscontro ARM64, firma e controllo della firma prima di ricevere il lotto.
+Il [canale](../tale/canale.py) antepone quattro byte per il numero di righe.
+
+| Nucleo | Righe | Byte inviati oltre il conteggio | Byte restituiti |
+|---|---:|---:|---:|
+| [atomi](../compilatore/atomi.tale) | 54 × 7 × 3 | 27 216 | 18 144 |
+| [impliciti](../compilatore/impliciti.tale) | 7 | 280 | 448 |
+| [ruoli](../compilatore/ruoli.tale) | 256 | 16 384 | 4 096 |
+| [delimitatori](../compilatore/delimitatori.tale) | 96 | 4 608 | 1 536 |
+| [fasi](../compilatore/fasi.tale) | 490 | 15 680 | 7 840 |
+
+Il primo lotto enumera il prodotto cartesiano dei codici, dei ruoli e dei
+seguiti. La riga `(p * 7 + r) * 3 + s` corrisponde a una sola terna
+`(p, r, s)`. Per la seconda tabella il lettore passa sempre gli indici locali
+da 1 al numero di figli, seguiti da zeri fino a quattro. Ciascuna delle sette
+forme ha una sola arità. Le altre disposizioni restano ammesse dal protocollo
+generale del nucleo secondo il suo contratto.
+
+[Ruoli](../tale/ruoli.py) enumera otto indicatori binari in ordine di firma.
+Per [delimitatori](../tale/delimitatori.py) basta conservare l’uguaglianza
+fra la parola letta e quella richiesta. Il lettore codifica la prima con 1
+se presente e 0 a fine sorgente. La seconda vale 1 se coincide e 2 se
+differisce. Il passo incondizionato ignora il confronto. Le tre operazioni
+e gli indicatori di fine e di riga completano la chiave. La prova del
+[dominio completo](../prove/test_delimitatori.py) usa anche codici fino a 63.
+
+Il lettore conosce il conteggio e controlla la lunghezza esatta della risposta
+prima di consultarla. Ogni accesso richiede la chiave completa. Il
+[lettore](../tale/lettura.py) confronta tutti i campi della riga richiesta
+con il primo avvio. Il contratto determina un solo risultato
+per quella chiave, perciò l’esecuzione in lotto equivale a una richiesta
+isolata. Per induzione sul numero di riduzioni, gli stessi figli producono
+gli stessi genitori. Il riferimento −1 si risolve nel primo nodo della
+riduzione corrente. Righe, colonne e figli provengono sempre dal nuovo testo.
+La [prova su più letture](../prove/test_equivalenza_espressioni.py) conta un
+solo scambio per nucleo durante la sessione e respinge un lotto troncato.
 
 ## Come si trasmette un lotto
 

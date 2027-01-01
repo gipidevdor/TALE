@@ -73,12 +73,63 @@ class Tale(unittest.TestCase):
                     self.assertEqual(self.uscita.read_bytes(), b"precedente")
                     self.assertFalse(list(self.base.glob(".talec-*")))
 
+    def test_continuo_riapre_il_canale_e_attende_un_invio_completo(self):
+        from contextlib import contextmanager, redirect_stderr
+        from io import StringIO
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from tale.canale import CanaleInterrotto
+        from tale.comando import _continuo
+
+        eventi = []
+
+        @contextmanager
+        def strumenti():
+            eventi.append("apri")
+            try:
+                yield object()
+            finally:
+                eventi.append("chiudi")
+
+        def compila(argomenti, *, canali):
+            eventi.append("compila")
+            if len(eventi) == 2:
+                raise CanaleInterrotto("Risposta incompleta.")
+
+        errori = StringIO()
+        with patch("tale.comando.strumenti", strumenti), patch("tale.comando.compila", compila):
+            with patch("sys.stdin", StringIO("\nrevisione")), redirect_stderr(errori):
+                self.assertEqual(_continuo(SimpleNamespace(sorgente=self.fonte)), 0)
+        self.assertIn("Risposta incompleta", errori.getvalue())
+        self.assertEqual(eventi, ["apri", "compila", "chiudi"] * 2)
+
+    def test_continuo_rifiuta_le_modalita_senza_eseguibile(self):
+        for modo in (("--verifica",), ("--interpreta",), ("--obblighi", self.uscita),
+                     ("--piano",), ("--lotto", "-"), ("--compila", "--lotto", "-")):
+            with self.subTest(modo=modo):
+                esito = subprocess.run([RADICE / "talec", self.fonte, "--continuo", *modo],
+                                       input=b"", capture_output=True, timeout=10)
+                self.assertEqual(esito.returncode, 2, esito.stderr)
+                self.assertFalse(self.uscita.exists())
+
+    @unittest.skipUnless(NATIVO, "richiede macOS su Apple Silicon")
+    def test_continuo_segnala_utf8_e_termina_con_l_ultimo_errore(self):
+        self.fonte.write_bytes(b"a\xff")
+        uscita = self.base / "scelto"
+        uscita.write_bytes(b"precedente")
+        esito = subprocess.run([RADICE / "talec", self.fonte, "--continuo", "-o", uscita],
+                               input="", capture_output=True, encoding="utf-8", timeout=30)
+        self.assertEqual(esito.returncode, 1)
+        self.assertIn("UTF-8 non valido al byte 1.", esito.stderr)
+        self.assertEqual(esito.stdout, "")
+        self.assertEqual(uscita.read_bytes(), b"precedente")
+
     @unittest.skipUnless(NATIVO, "richiede macOS su Apple Silicon")
     def test_continuo_rilegge_la_misura_e_preserva_la_firma(self):
         from prove.test_induzione_guardie import INTERI
         import select
 
-        self.fonte.write_text(INTERI, encoding="utf-8")
+        self.fonte.unlink()
         with subprocess.Popen([RADICE / "talec", self.fonte, "--continuo"], cwd=self.base,
                               stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                               stderr=subprocess.STDOUT, encoding="utf-8") as processo:
@@ -87,6 +138,10 @@ class Tale(unittest.TestCase):
                 return processo.stdout.readline()
 
             try:
+                self.assertIn("serve un file .tale leggibile", risposta())
+                self.fonte.write_text(INTERI, encoding="utf-8")
+                processo.stdin.write("\n")
+                processo.stdin.flush()
                 self.assertIn("Eseguibile creato", risposta())
                 precedente = self.uscita.read_bytes()
                 self.fonte.write_text(INTERI.replace("conta(n - 1)", "conta(n)"), encoding="utf-8")

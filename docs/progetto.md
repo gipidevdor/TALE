@@ -29,9 +29,29 @@ prepara la vista. TALE [decodifica i byte](../compilatore/utf8.tale),
 [espande](../compilatore/espandi.tale), [ordina](../compilatore/ordina.tale)
 e [ricompone](../compilatore/componi.tale) i nomi in forma NFC.
 Su macOS arm64 TALE calcola la [precedenza e il livello minimo a destra](autocompilazione.md#come-si-raggruppano-le-espressioni)
-di ogni operatore infisso moderno. TALE determina anche i [nodi degli operatori espliciti](autocompilazione.md#chi-costruisce-i-nodi-degli-operatori).
-Python confronta i risultati con quelli del primo avvio, conserva le posizioni
-e controlla i limiti. Gestisce ancora gli atomi, i nodi impliciti e la memoria dell’albero.
+di ogni operatore infisso moderno. Sceglie [come leggere gli atomi](autocompilazione.md#come-inizia-unespressione)
+e determina i [nodi degli operatori espliciti](autocompilazione.md#chi-costruisce-i-nodi-degli-operatori)
+e i [nodi impliciti](autocompilazione.md#da-dove-vengono-i-nodi-impliciti).
+Python raccoglie nomi, dati, coordinate e indici dei figli.
+[Richieste](autocompilazione.md#come-si-preparano-i-comandi) calcola l’arità
+e riunisce riga e colonna in un intero. Python controlla i comandi prima
+di inviarli ad [arena](autocompilazione.md#dove-si-conservano-le-espressioni)
+e verifica ogni collegamento sul nastro restituito. Le viste Python permettono
+di leggere i nodi per indice durante la tipizzazione e le prove. Ciascun lotto
+ammette fino a 65 535 comandi, contando insieme nodi e archi. Dopo il controllo
+ogni nodo e ogni arco occupano 32 byte ciascuno, oltre allo spazio per i
+simboli, gli indici e le viste. Python gestisce ancora il primo avvio,
+la raccolta dei legami, l’espansione dei tipi e i controlli semantici.
+[Ruoli](../compilatore/ruoli.tale) distingue i riferimenti e le dichiarazioni
+in base ai nomi visibili. [Delimitatori](../compilatore/delimitatori.tale)
+decide quando avanzare e quale errore ha precedenza.
+[Fasi](../compilatore/fasi.tale) decide quando fermare un’espressione e
+quale clausola leggere dopo la firma di una funzione. [Confini](../compilatore/confini.tale)
+collega le graffe dei blocchi durante la raccolta delle firme.
+
+Su Apple Silicon `make rilettura` ricostruisce [tre generazioni del lettore](autocompilazione.md#come-si-ricostruiscono-tre-generazioni-del-lettore)
+e confronta i file completi prima della firma. Ogni generazione compila ed
+esegue anche una funzione nuova e rifiuta la versione con il confronto invertito.
 
 ## Due traguardi di autonomia, in ordine
 
@@ -122,6 +142,25 @@ precisa come trattare anche gli ingressi rifiutati.
 
 ## Che cosa promette un programma
 
+Nelle firme scalari il [tipo di un intero](lingua.md#intervalli-nella-firma)
+può dipendere dai parametri precedenti. In [restanti](../esempi/restanti.tale)
+il numero di elementi letti è al massimo la lunghezza ricevuta.
+Il [certificato di inclusione](prove.md#controllare-le-inclusioni-senza-z3)
+giustifica sia la sottrazione a 64 bit sia i due estremi del risultato.
+La [teoria generale dei tipi dipendenti](prove.md#un-nucleo-per-i-tipi-dipendenti)
+resta un obiettivo di progetto.
+
+Nei [blocchi locali](memoria.md#quando-posso-tornare-a-scrivere) TALE
+controlla il trasferimento della proprietà, la durata dei prestiti per
+intervallo e il rilascio su ciascuna uscita. In [prestito](../esempi/prestito.tale)
+l’origine si può riscrivere soltanto quando il ramo non richiede più la vista.
+Le prove precedono la firma anche se il valore scritto viene eliminato.
+In [viste](../esempi/viste.tale) il compilatore deduce il parametro da cui
+deriva la porzione restituita da ogni funzione privata e ne verifica la durata.
+In [finestra](../esempi/finestra.tale) l’ingresso sceglie il byte prestato.
+La prova copre le chiamate acicliche nello stesso modulo e fino a 64 percorsi
+locali, contando le posizioni ammesse insieme ai bivi.
+
 Nel profilo futuro la sicurezza di memoria vale anche per le funzioni prive
 di una promessa funzionale scritta a mano. Oggi il lettore esige almeno una clausola
 `garantisce`. Se manca `richiede`, ogni ingresso rappresentabile è ammesso. Per estendere il profilo senza sorprendere
@@ -159,9 +198,14 @@ tentativo concreto di smentire la nuova proprietà.
 | Disponibile | [Il lettore](../prove/test_separazione.py) riconosce spazi, commenti e operatori | Una barra sola salta il resto della riga o `> =` diventa `>=` |
 | Disponibile | [TALE calcola la precedenza e il minimo a destra](../compilatore/precedenza.tale) per la grammatica moderna | `2 + 3 * 4` vale 20 anziché 14, `8 - 3 - 1` vale 6 anziché 4 oppure `A implica B implica C` si raggruppa da sinistra |
 | Disponibile | [TALE determina i nodi](../compilatore/nodi.tale) di `A implica B` con figli 1 e 2 | `105 109 1 2` produce una risposta diversa da `110 1 0 111 -1 2` oppure `non` accetta due operandi |
+| Disponibile | [TALE sceglie come leggere un atomo](../compilatore/atomi.tale) | `-3` diventa una negazione su un nodo separato oppure `non x == y` si legge `(non x) == y` |
+| Disponibile | [TALE costruisce i nodi impliciti](../compilatore/impliciti.tale) di un caso intero di `esamina` | `5 1 2 3 4` produce una risposta diversa da `61 1 2 0 63 -1 3 4` |
+| Disponibile | [Richieste](../compilatore/richieste.tale) ricava dai due usi dello zero in `vero` un confronto di arità 2 | Il confronto perde un operando oppure accetta se stesso come secondo figlio |
+| Disponibile | [Arena](../compilatore/arena.tale) conserva un solo figlio per i due usi di `y` in `sia y = x + 1` seguito da `y + y` | La [prova del lettore](../prove/test_arena_lettore.py) trova due viste distinte oppure perde la posizione del primo `+` |
 | Disponibile | [Il nucleo calcola riga e colonna](../prove/test_coordinate.py) | Una lettera decomposta sposta la diagnosi sul carattere successivo |
 | Disponibile | [TALE decodifica UTF-8](../compilatore/utf8.tale) e [ricompone in NFC](../compilatore/componi.tale) | Un surrogato diventa un nome oppure due accenti della stessa classe si scavalcano |
-| Controllo indipendente | Una derivazione aritmetica di [dispari](../esempi/dispari.tale) si ricontrolla col solo nucleo e il contratto tipato | Cambia il segno di un lemma, la conclusione o l’insieme di assiomi |
+| Disponibile | Il nucleo ricontrolla la derivazione di [dispari](../esempi/dispari.tale) e [i due esiti del quadrato](risolutore.md#la-prima-domanda-che-deve-risolvere) senza Z3 | Altera il segno di un lemma, aggiungi un assioma o presenta un valore ammesso il cui quadrato entra in 64 bit come controesempio |
+| Disponibile | [Il nucleo genera la prova di massimo](prove.md#come-controllare-il-massimo-di-due-interi-senza-z3) e ricontrolla i controesempi sui due rami senza Z3 | Inverti la guardia oppure elimina solo il caso di parità da una disgiunzione |
 | Dati e controllo | Un lettore di numeri con ciclo, invariante sui prefissi e vista presa in prestito riconosce i due estremi degli interi | Una cifra oltre il massimo, un byte non inizializzato o una vista dopo il rilascio |
 | Dal calcolo alla macchina | Un compilatore di espressioni produce un Mach-O che stampa quanto stabilito dalla semantica, anche sotto ottimizzazione | Si modifica un indirizzo d’ingresso, una condizione o il codice d’uscita |
 | Scala | Lo stesso decodificatore di flussi ha una versione semplice e una vettoriale con uguale specifica, poi una versione concorrente | Un ingresso troncato o una scrittura fuori dalla parte concessa |

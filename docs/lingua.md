@@ -173,16 +173,20 @@ rientrate. `nome` indica un identificatore libero secondo il lessico qui sopra.
 
 ```ebnf
 programma = { "usa" nome fine_riga } { costante } { dichiarazione_tipo } { predicato }
-            [ scansione ] { funzione } "pubblica" ( funzione | mappa ) { funzione }
+            [ scansione ] { privata } "pubblica" ( funzione | mappa ) { privata }
+privata   = funzione | funzione_con_vista
 costante  = "costante" nome ":" "Intero" "=" [ "+" | "-" ] numero fine_riga
 predicato = "predicato" nome "(" parametro [ "," parametro ] ")" blocco
-funzione  = "funzione" nome [ variabili ] "(" parametro { "," parametro } ")"
-            "restituisce" tipo
+funzione  = "funzione" nome [ variabili ] "(" ingresso { "," ingresso } ")"
+            "restituisce" ( tipo | intero_limitato )
             { "richiede" blocco }
             [ "diminuisce" blocco ]
-            "garantisce" blocco { "garantisce" blocco }
+            { "garantisce" blocco }
             { "dimostra" blocco }
             blocco
+ingresso  = nome ":" ( tipo | intero_limitato )
+intero_limitato = "Intero" "da" estremo "a" estremo
+estremo   = [ "+" | "-" ] numero | nome
 parametro = nome ":" tipo
 blocco    = "{" { "sia" nome "=" espressione fine_riga } espressione "}"
 ```
@@ -207,9 +211,9 @@ Il nome `risultato` indica il valore del corpo e si può usare solo in
 `garantisce` e `dimostra`. Il corpo è l'ultimo blocco. Il suo valore è
 il valore restituito.
 
-- **Ingresso.** Senza `richiede` sono ammessi tutti gli ingressi. Più
-  requisiti si uniscono con `e` nell'ordine scritto. Almeno un ingresso
-  deve soddisfarli tutti.
+- **Ingresso.** I limiti dei parametri e le clausole `richiede` si uniscono
+  con `e` nell’ordine scritto. Almeno un ingresso deve soddisfarli tutti.
+  Senza limiti né requisiti espliciti sono ammessi tutti gli ingressi.
 - **Promesse.** Per ogni ingresso ammesso il risultato deve rispettare
   ciascuna garanzia. Per promettere B quando vale A, scrivi `A implica B`.
   Per esempio, `garantisce { indice >= 6 o risultato == 0 }` assicura
@@ -221,6 +225,152 @@ il valore restituito.
 
 Il [massimo](../esempi/massimo.tale) accetta due interi senza restrizioni.
 La terza garanzia esclude chi restituisce un valore più grande di entrambi.
+
+### Intervalli nella firma
+
+Per indicare le posizioni di una fila scrivi `posizione: Intero da 1 a lunghezza`.
+Entrambi gli estremi sono inclusi. Questo parametro aggiunge il requisito
+`posizione >= 1 e posizione <= lunghezza`. Sul tipo di ritorno,
+`restituisce Intero da 0 a lunghezza` aggiunge la garanzia
+`risultato >= 0 e risultato <= lunghezza`. Solo con un intervallo sul risultato
+puoi omettere tutte le clausole `garantisce` della funzione ordinaria.
+
+Ogni estremo può essere un numero intero con segno facoltativo, una costante
+intera del modulo o un parametro `Intero` già dichiarato. Per il risultato
+puoi usare qualsiasi parametro intero della funzione. Questa forma vale
+nelle firme scalari ordinarie. Sono escluse le firme con viste, i generici,
+i tipi composti e le sequenze.
+
+In [indice](../esempi/indice.tale) la prima posizione corrisponde all’indice
+zero. Per una fila di tre elementi la posizione 3 dà 2. La posizione 4
+viola il requisito. Alla chiamata di `precedente` il compilatore dimostra
+che `posizione` è compresa fra 1 e 1024. La garanzia esplicita distingue
+l’indice esatto dagli altri valori ammessi dall’intervallo del risultato.
+
+Prima di valutare i `richiede` scritti, il programma controlla gli intervalli
+di ingresso nell’ordine della firma. Con `n: Intero da 0 a 10` puoi quindi
+scrivere `richiede { n + 1 <= 10 }` senza rischiare di sommare 1 al massimo
+intero. Il limite sul ritorno è un obbligo di prova. Una funzione che promette
+`Intero da 0 a n` e restituisce `n + 1` fallisce anche se tutte le altre
+garanzie sono vere. Per le regole di inclusione e una derivazione ricontrollabile
+vedi [Interi raffinati nelle firme](prove.md#interi-raffinati-nelle-firme).
+
+## Come presto una parte di uno spazio?
+
+Nel corpo di una funzione scalare puoi affidare una parte di un blocco
+a un nome locale. In [prestito](../esempi/prestito.tale) il primo intervallo
+contiene il tono e il secondo riceve il suo negativo.
+
+```tale
+sia dati = spazio(8)
+scrivi dati[0] = tono
+sia blocco = sposta dati
+sia ingresso = osserva blocco[0, 4]
+sia uscita = modifica blocco[4, 8]
+scrivi uscita[0] = 255 - ingresso[0]
+uscita[0]
+```
+
+`spazio` crea un proprietario, `sposta` trasferisce la proprietà.
+`osserva` offre una lettura condivisa, `modifica` un accesso esclusivo.
+Se ometti gli estremi, il prestito copre l’intera origine. Il primo estremo
+è incluso, il secondo è escluso. Gli indici partono da zero rispetto
+alla vista corrente. Una lettura restituisce una copia del byte come
+`Intero`. Un byte scritto deve valere da 0 a 255 su ogni ingresso ammesso.
+Nella funzione dell’esempio, `richiede { 0 <= tono e tono <= 255 }` basta
+per entrambe le scritture.
+
+Nel corpo e nei rami di `se` la regola del blocco ammette anche queste forme.
+
+```text
+blocco_locale = "{" { legame | scrittura } espressione "}"
+legame        = "sia" nome "=" ( espressione | risorsa ) fine_riga
+risorsa       = "spazio" "(" capienza ")" | "sposta" nome
+              | ( "osserva" | "modifica" ) nome [ "[" indice "," indice "]" ]
+scrittura     = "scrivi" accesso "=" espressione fine_riga
+accesso       = nome "[" indice "]"
+capienza      = numero | nome_di_costante_intera
+indice        = espressione_intera
+```
+
+Ogni blocco contiene da 1 a 4096 byte inizialmente illeggibili. Le viste
+possono derivare da altre viste e terminano all’ultimo uso su ogni percorso.
+La fine dell’ambito rilascia automaticamente il blocco attraverso il suo
+ultimo proprietario. Uno spazio resta locale. Una funzione privata può
+restituire una vista derivata da un parametro.
+TALE controlla fino a 64 percorsi locali compresi i rami di corto circuito.
+Il controllo considera anche i rami sintattici che il contratto potrebbe
+escludere. Per il valore del byte usa le condizioni del percorso.
+Nelle scritture usa espressioni scalari senza chiamate.
+Per questa forma scegli un modulo con funzioni scalari e `se` per i bivi.
+Le [regole di memoria](memoria.md) spiegano come leggere la diagnosi.
+
+### Come scelgo una posizione durante l’esecuzione?
+
+In [finestra](../esempi/finestra.tale) il chiamante scrive due byte e poi
+sceglie quale leggere. La posizione è relativa all’inizio della fascia.
+
+```tale
+funzione scegli(dati: Vista, indice: Intero) restituisce Vista
+{
+    sia fascia = osserva dati[1, 4]
+    osserva fascia[indice, indice + 1]
+}
+```
+
+Per gli estremi di `osserva` e `modifica`, le letture e le scritture puoi
+usare numeri, costanti, parametri interi e legami `sia`. Puoi sommare,
+sottrarre, moltiplicare, cambiare segno e raggruppare con le parentesi.
+Ogni calcolo intermedio deve rientrare nei 64 bit con segno.
+
+Se l’indice dipende da un ingresso, indica i limiti nella funzione chiamante.
+Con `richiede { 1 <= posizione e posizione <= 2 }` il compilatore controlla
+i due casi. Riconosce confronti diretti con estremi costanti, anche stretti
+o invertiti, ed eguaglianze unite con `e`. Combina i valori dei parametri
+che determinano gli indici con i rami del corpo entro i 64 percorsi locali.
+La capienza di `spazio` richiede un numero o una costante intera.
+
+### Come passo una vista a una funzione?
+
+Nel modulo di [viste](../esempi/viste.tale) la firma dice chi può scrivere.
+Il corpo indica da quali byte deriva il risultato.
+
+```tale
+funzione parte(dati: Vista) restituisce Vista
+{
+    osserva dati[1, 3]
+}
+```
+
+```text
+funzione_con_vista = "funzione" nome "(" parametro_locale { "," parametro_locale } ")"
+                     "restituisce" ( "Intero" | tipo_prestito )
+                     { "richiede" blocco } { "garantisce" blocco }
+                     "{" { legame | scrittura } ( espressione | ritorno_vista ) "}"
+parametro_locale   = nome ":" ( tipo_prestito | "Intero" )
+tipo_prestito      = "Vista" [ "modificabile" ]
+invocazione        = nome "(" argomento { "," argomento } ")"
+argomento          = nome | invocazione | espressione_intera
+ritorno_vista      = nome | ( "osserva" | "modifica" ) nome [ "[" indice "," indice "]" ]
+                   | invocazione
+```
+
+Una funzione privata con almeno un parametro di vista può restituire
+`Intero`, `Vista` o `Vista modificabile`. Passa uno spazio, una vista o il
+risultato di un’altra chiamata con vista. Con `sia campione = parte(fascia)`
+dai un nome al risultato. Puoi anche scrivere `leggi(parte(fascia))`.
+Gli argomenti si valutano da sinistra a destra. All’ingresso della funzione
+si aprono insieme i prestiti dei parametri. Sono ammesse letture condivise.
+Una vista modificabile richiede accesso esclusivo alla propria porzione.
+
+L’ultima espressione di una funzione che restituisce una vista ne determina
+l’origine. Restituire direttamente il nome di un parametro presta l’intero
+intervallo con il permesso dichiarato. Il permesso può restringersi.
+Le clausole pure `richiede` e `garantisce` possono leggere i byte, compreso
+`risultato[0]` quando il risultato è una vista. Il compilatore verifica
+ciascuna chiamata nel suo contesto. Le funzioni con viste devono essere
+usate, private nello stesso modulo e prive di richiami ciclici.
+La funzione pubblica restituisce il valore scalare.
 
 ## Dare un nome a una proprietà
 
@@ -269,7 +419,7 @@ esame     = "esamina" espressione "{" caso { caso } "altrimenti" blocco "}"
 caso      = "caso" ( [ "-" ] numero | nome_costante ) blocco
 nome_costante = nome
 ripetizione = "ripeti" ( numero | nome_costante ) "volte" "da" espressione "applica" nome
-chiamata  = nome [ tipi ] "(" espressione [ "," espressione ] ")"
+chiamata  = nome [ tipi ] "(" espressione { "," espressione } ")"
 numero    = cifra { cifra }
 cifra     = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
 ```
@@ -281,7 +431,7 @@ negative. L'implicazione ha precedenza minima. `A implica B implica C` significa
 è vera. Anche un requisito di chiamata nella conseguenza vale lungo quel percorso.
 
 Dalla precedenza più alta alla più bassa trovi il segno unario `-`,
-il prodotto `*`, la somma e la differenza, i confronti, `non`, `e`, `o`.
+il prodotto `*`, la somma e la differenza, i confronti, `non`, `e`, `o`, `implica`.
 A parità di precedenza le operazioni binarie, salvo `implica`, si raggruppano da sinistra.
 Per esempio `10 - 3 - 2` vale 5 e `non x < 0` equivale a `non (x < 0)`.
 I confronti prendono due interi. `==` e `!=` accettano anche due valori

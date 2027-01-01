@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: Apache-2.0
+// Fase zero: l'operatore compete con il minimo dell'operando corrente.
+// Fasi 1..4: requisiti, misura già letta, garanzie, passi di prova.
+// Un arresto lascia intatta la parola, anche quando manca la garanzia.
+struttura Decisione { azione: Intero, prossima: Intero }
+
+pubblica funzione fasi(fase: Intero, simbolo: Intero, minimo: Intero, oltre: Intero)
+    restituisce Decisione
+    richiede { 0 <= fase e fase <= 4 e -1 <= simbolo e simbolo <= 5 }
+    richiede { 0 <= minimo e minimo <= 6 e 0 <= oltre e oltre <= 1 }
+    garantisce { risultato.azione >= 0 e risultato.azione <= 6 }
+    garantisce { risultato.prossima >= fase e risultato.prossima <= 4 }
+    garantisce { risultato.azione ==
+        se fase == 0 { se oltre == 0 e simbolo >= minimo { 1 } altrimenti { 0 } }
+        altrimenti se fase == 1 e simbolo == 1 { 2 }
+        altrimenti se fase == 1 e simbolo == 2 { 3 }
+        altrimenti se fase <= 3 e simbolo == 3 { 4 }
+        altrimenti se fase >= 3 e simbolo == 4 { 5 }
+        altrimenti se fase < 3 { 6 }
+        altrimenti { 0 } }
+    garantisce { risultato.azione == 0 e fase > 0 implica fase >= 3 }
+    garantisce { risultato.azione == 1 implica fase == 0 e simbolo >= minimo e oltre == 0 }
+    garantisce { risultato.prossima ==
+        se risultato.azione >= 2 e risultato.azione <= 5 { risultato.azione - 1 }
+        altrimenti { fase } }
+{
+    sia ferma = Decisione { azione: 0, prossima: fase }
+    se fase == 0 {
+        se oltre == 1 o minimo > simbolo { ferma }
+        altrimenti { Decisione { azione: 1, prossima: 0 } }
+    }
+    altrimenti se fase == 1 e simbolo == 1 { Decisione { azione: 2, prossima: 1 } }
+    altrimenti se fase == 1 e simbolo == 2 { Decisione { azione: 3, prossima: 2 } }
+    altrimenti se simbolo == 3 e fase < 4 { Decisione { azione: 4, prossima: 3 } }
+    altrimenti se fase < 3 { Decisione { azione: 6, prossima: fase } }
+    altrimenti se simbolo == 4 { Decisione { azione: 5, prossima: 4 } }
+    altrimenti { ferma }
+}

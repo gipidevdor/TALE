@@ -1,4 +1,4 @@
-// La somma dei primi n dispari si ottiene aggiungendo l’ultimo al quadrato precedente.
+// La somma dei primi n dispari positivi vale (n − 1)² + (2n − 1) = n².
 pubblica funzione dispari(n: Intero) restituisce Intero
     richiede { n >= 1 e n <= 3037000499 }
     garantisce { risultato == n * n }

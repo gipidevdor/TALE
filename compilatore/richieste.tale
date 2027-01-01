@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+// La cella 0 apre e chiude la lettura. Il nodo in attesa occupa «base».
+// Fra base e indice si trovano esattamente i suoi figli già convertiti.
+// La prima apertura scrive il conteggio. Le successive chiudono il nodo
+// precedente. L'ultima lettura della cella 0 chiude il nodo rimasto.
+struttura Memoria {
+    indice: Intero, nodi: Intero, base: Intero, codice: Intero, dato: Intero, posizione: Intero
+}
+struttura Cella { a: Intero, b: Intero, c: Intero, d: Intero }
+struttura Passaggio { memoria: Memoria, leggi: Intero, scrivi: Intero, nuova: Cella }
+
+pubblica funzione richieste(m: Memoria, r: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { lunghezza >= 2 e lunghezza <= 65536 }
+    richiede { m.indice >= 0 e m.indice <= lunghezza }
+    richiede { m.indice == 0 implica r == Cella { a: 0, b: 0, c: 0, d: 0 } }
+    richiede { m.indice <= 1 implica m.base == 0 e m.nodi == 0 }
+    richiede { m.indice > 1 implica
+        m.nodi > 0 e m.nodi <= m.base e m.base < m.indice e m.codice > 0 e m.posizione > 0 }
+    richiede { m.indice > 0 e m.indice < lunghezza implica
+        se r.c == 0 { r.a > 0 e r.a < m.nodi e r == Cella { a: r.a, b: 0, c: 0, d: 0 } }
+        altrimenti { r.a > 0 e r.c >= 1 e r.c <= 65537 e r.d >= 1 e r.d <= 65537 }
+    }
+    garantisce { risultato.leggi >= -1 e risultato.leggi < lunghezza }
+    garantisce { risultato.scrivi >= -1 e risultato.scrivi < lunghezza }
+    garantisce { risultato.memoria.indice == se m.indice < lunghezza { m.indice + 1 } altrimenti { m.indice } }
+    garantisce { risultato.leggi ==
+        se m.indice == lunghezza { -1 }
+        altrimenti se m.indice + 1 == lunghezza { 0 }
+        altrimenti { m.indice + 1 } }
+    garantisce { risultato.scrivi ==
+        se m.indice == 0 { -1 }
+        altrimenti se m.indice < lunghezza e r.c == 0 { m.indice }
+        altrimenti { m.base } }
+{
+    se m.indice == 0 { avvia(r) }
+    altrimenti se m.indice == lunghezza { concludi(m) }
+    altrimenti se r.c == 0 { figlio(m, r.a, lunghezza) }
+    altrimenti { apri(m, r, lunghezza) }
+}
+
+funzione avvia(r: Cella) restituisce Passaggio
+    garantisce { risultato.memoria == Memoria { indice: 1, nodi: 0, base: 0, codice: 0, dato: 0, posizione: 0 } }
+    garantisce { risultato.leggi == 1 e risultato.scrivi == -1 }
+{
+    Passaggio {
+        memoria: Memoria { indice: 1, nodi: 0, base: 0, codice: 0, dato: 0, posizione: 0 },
+        leggi: 1, scrivi: -1, nuova: r
+    }
+}
+
+funzione apri(m: Memoria, r: Cella, lunghezza: Intero) restituisce Passaggio
+    richiede { m.indice >= 1 e m.indice < lunghezza e lunghezza <= 65536 }
+    richiede { m.nodi >= 0 e m.nodi <= m.base e m.base < m.indice }
+    richiede { r.a > 0 e r.c >= 1 e r.c <= 65537 e r.d >= 1 e r.d <= 65537 }
+    garantisce { risultato.leggi == se m.indice + 1 == lunghezza { 0 } altrimenti { m.indice + 1 } }
+    garantisce { risultato.scrivi == m.base }
+    garantisce { risultato.memoria == Memoria {
+        indice: m.indice + 1, nodi: m.nodi + 1, base: m.indice, codice: r.a,
+        dato: r.b, posizione: r.c * 4294967296 + r.d
+    } }
+    garantisce { risultato.nuova ==
+        se m.base == 0 { Cella { a: lunghezza - 1, b: 0, c: 0, d: 0 } }
+        altrimenti { Cella { a: m.codice, b: m.dato, c: m.posizione, d: m.indice - m.base - 1 } }
+    }
+{
+    sia posizione = r.c * 4294967296 + r.d
+    sia successivo = m.indice + 1
+    Passaggio {
+        memoria: Memoria {
+            indice: successivo, nodi: m.nodi + 1, base: m.indice, codice: r.a, dato: r.b, posizione: posizione
+        },
+        leggi: se successivo < lunghezza { successivo } altrimenti { 0 }, scrivi: m.base,
+        nuova: se m.base == 0 { Cella { a: lunghezza - 1, b: 0, c: 0, d: 0 } }
+            altrimenti { chiudi(m) }
+    }
+}
+
+funzione figlio(m: Memoria, numero: Intero, lunghezza: Intero) restituisce Passaggio
+    richiede { m.indice >= 1 e m.indice < lunghezza e lunghezza <= 65536 }
+    richiede { numero > 0 e numero < m.nodi e m.nodi <= m.base e m.base < m.indice }
+    garantisce { risultato.leggi == se m.indice == lunghezza - 1 { 0 } altrimenti { m.indice + 1 } }
+    garantisce { risultato.scrivi == m.indice }
+    garantisce { risultato.nuova == Cella { a: 0, b: numero, c: 0, d: 0 } }
+    garantisce { risultato.memoria == Memoria {
+        indice: m.indice + 1, nodi: m.nodi, base: m.base, codice: m.codice, dato: m.dato, posizione: m.posizione
+    } }
+{
+    sia successivo = m.indice + 1
+    Passaggio {
+        memoria: Memoria {
+            indice: successivo, nodi: m.nodi, base: m.base, codice: m.codice, dato: m.dato, posizione: m.posizione
+        },
+        leggi: se successivo < lunghezza { successivo } altrimenti { 0 }, scrivi: m.indice,
+        nuova: Cella { a: 0, b: numero, c: 0, d: 0 }
+    }
+}
+
+funzione concludi(m: Memoria) restituisce Passaggio
+    richiede { m.base > 0 e m.base < m.indice e m.indice <= 65536 }
+    garantisce { risultato.leggi == -1 e risultato.scrivi == m.base e risultato.memoria == m }
+    garantisce { risultato.nuova == Cella { a: m.codice, b: m.dato, c: m.posizione, d: m.indice - m.base - 1 } }
+{
+    Passaggio { memoria: m, leggi: -1, scrivi: m.base, nuova: chiudi(m) }
+}
+
+funzione chiudi(m: Memoria) restituisce Cella
+    richiede { m.base > 0 e m.base < m.indice e m.indice <= 65536 }
+    garantisce { risultato == Cella { a: m.codice, b: m.dato, c: m.posizione, d: m.indice - m.base - 1 } }
+    garantisce { risultato.d >= 0 e risultato.d < m.indice - 1 }
+{
+    Cella { a: m.codice, b: m.dato, c: m.posizione, d: m.indice - m.base - 1 }
+}

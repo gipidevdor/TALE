@@ -7,6 +7,92 @@ e il momento in cui può eseguire il programma aggiornato. In TALE quel tempo
 comprende le dimostrazioni necessarie, il controllo dei byte e la firma locale.
 Una diagnosi veloce è utile anche quando la dimostrazione completa richiede più tempo.
 
+## Quanto costa prendere in prestito otto byte?
+
+In [prestito](../esempi/prestito.tale) i due intervalli sono disgiunti.
+La prima vista autorizza la lettura del tono e la seconda riceve il negativo.
+Il compilatore verifica [accessi, durate e rilascio](memoria.md) prima di
+emettere il calcolo scalare. Il sorgente diretto di confronto ha lo stesso
+contratto e restituisce `se tono == 0 { 255 } altrimenti { 255 - tono }`.
+
+Sul Mac Apple Silicon le [prove native](../prove/test_memoria_locale_nativa.py)
+confrontano i byte riscontrati delle immagini firmate sullo stesso percorso.
+Le due versioni hanno 744 byte di testo ARM64 su 33 104 byte di immagine.
+Il corpo usa 16 istruzioni, due salti condizionati, una selezione, nessuna
+chiamata e quattro accessi alla pila. Il picco temporaneo di 16 byte è comune.
+Il controllo usa `x0`, `x1`, `x19`, SP e NZCV. Proprietari e viste non richiedono
+registri aggiuntivi. La CPU combina un confronto e una sottrazione su un solo
+tono. L’esempio elabora un solo byte per ingresso e non propone un calcolo vettoriale autonomo.
+La [prova nativa](../prove/test_memoria_locale_nativa.py) confronta anche
+i risultati su tutti i 256 valori con quelli dell’interprete.
+
+Per ciascuna variante apri `./talec prestito.tale --continuo` su una copia
+privata. Cambia il massimo nella precondizione da 232 a 254, di uno alla volta.
+Cronometra da prima della scrittura alla risposta dopo Invio. Verifica
+fuori tempo la firma e il risultato all’estremo appena ammesso. Scarta
+le prime tre modifiche e prendi il diciannovesimo dei venti tempi ordinati.
+
+| Variante | Mediana | p95 |
+| --- | ---: | ---: |
+| Calcolo diretto | 33,6 ms | 66,7 ms |
+| Blocco con trasferimento, prestiti e due uscite | 31,3 ms | 50,0 ms |
+
+Durante la misura erano attive altre prove sulla stessa macchina. Le domande sui permessi
+rimangono identiche cambiando il limite, quelle sul dominio e sui valori dei
+byte vengono ricostruite. Il p95 osservato resta sotto 100 ms per entrambe.
+L’uguaglianza del codice eseguibile permette di attribuire la differenza dei
+tempi di compilazione alla preparazione, alle prove e alla variabilità del Mac.
+Per confrontare il costo di un accesso nativo l’esempio diretto e quello con
+viste compiono le stesse operazioni.
+
+## Qual è il costo di restituire una vista?
+
+In [viste](../esempi/viste.tale) il compilatore specializza tre funzioni
+private sullo stesso blocco. La [prova nativa](../prove/test_viste_native.py)
+confronta il testo ARM64 delle due immagini firmate sul medesimo percorso.
+Con il solo calcolo `255 - tono` e con i prestiti si ottengono gli stessi byte.
+Il corpo ha sei istruzioni, un salto condizionato, due accessi alla pila e
+zero chiamate. Il picco è 16 byte. Il piano riporta letture di NZCV, SP,
+`x0`, `x1`, `x19` e scritture di NZCV, SP, `x0`, `x1`. Il programma calcola
+un solo valore intero per ingresso. La CPU esegue il calcolo scalare e il
+compilatore risolve origini e durate prima di generare le istruzioni.
+
+Con `--continuo` ho ripetuto le modifiche della soglia da 232 a 254 con
+il metodo descritto sopra. Per ogni modifica ho verificato la firma e
+il valore al limite superiore fuori dal tempo misurato. Ogni serie comprende
+venti misure dopo tre modifiche di avvio.
+
+| Ordine delle serie | p95 diretto | p95 con viste |
+| --- | ---: | ---: |
+| Prima il calcolo diretto | 58,0 ms | 32,1 ms |
+| Prima il calcolo con viste | 30,4 ms | 31,9 ms |
+
+La prima serie diretta mostra la variabilità del Mac. Le modifiche cambiano
+il dominio di ingresso e conservano le formule sulle durate. I tempi
+descrivono il riuso delle prove in questo caso specifico.
+
+## Quanto costa scegliere il byte durante l’esecuzione?
+
+In [finestra](../esempi/finestra.tale) i due valori ammessi di `posizione`
+producono una selezione ARM64. Il compilatore usa la CPU scalare. La scelta
+fra due interi richiede una sola selezione e i byte locali diventano valori
+scalari prima dell’emissione. La [prova nativa](../prove/test_finestra_nativa.py)
+confronta il testo eseguibile con quello di
+`se posizione < 2 { tono } altrimenti { 255 - tono }` a parità di firma sorgente
+e contratto. I byte coincidono. Il corpo di 16 istruzioni contiene due salti
+condizionati, una selezione, zero chiamate e quattro accessi alla pila.
+Usa al massimo 16 byte di pila. Legge NZCV, SP, `x0`, `x1`, `x19`, `x21`
+e scrive NZCV, SP, `x0`, `x1`. I 512 ingressi del contratto sono verificati
+anche con `--compila --lotto -` e `--interpreta --lotto -`.
+
+In una prima misura con altre suite attive ho usato `--continuo`, cambiando
+il limite di `tono` da 232 a 254. Ho escluso tre avvii e verificato fuori tempo
+firma ed esito per entrambe le posizioni dopo ogni modifica. Sui venti tempi
+utili il calcolo diretto ha richiesto 84,5 ms di mediana e 162,5 ms al p95.
+Con le viste ho misurato 96,4 ms e 174,6 ms. In queste condizioni entrambi
+superano il traguardo dei 100 ms al p95. Per isolare il costo della prova
+degli indici occorre ripetere la misura a macchina libera.
+
 ## Quando si scende sotto 100 ms dalla modifica alla firma?
 
 Su Apple M4, macOS 27.3.1, Python 3.9.6 e Z3 5.5.0, apri un processo
@@ -50,12 +136,65 @@ Scarta i primi tre tempi di ciascuna serie e prendi il diciannovesimo
 dei venti ordinati per il p95. Una seconda serie con altre prove sul Mac
 ha dato un p95 di 54,4 e 80,1 ms per la modifica del risultato.
 
+### Che cosa cambia con le cornici più grandi?
+
 Il [gruppo di 16 funzioni](../prove/test_salti_estesi.py) supera il bersaglio.
 Cambiare la prima sottrazione di 52 in una sottrazione di 53 seguita
 da una somma di 1 ha richiesto 2420 ms in una singola ricompilazione.
 Su due revisioni profilate la lettura a canali pronti impiega 160 ms,
 la prova del sorgente 612 ms e la generazione con riscontro 1607 ms.
 Per queste dimensioni la ricostruzione dell’intera immagine domina il costo.
+
+Su questo ingresso due domande superano il milione di caratteri e una terza
+ne contiene 96 222. Tutte superavano il precedente limite di 65 536 caratteri
+per domanda. La [tabella incrementale](verifica.md#quando-due-controlli-possono-condividere-una-risposta)
+ora limita lo spazio complessivo. Il generatore e il lettore indipendente
+aggiungono le posizioni dei risultati di ciascun figlio una volta sola.
+Nel gruppo di prova i figli di un padre restituiscono 54 × 128 = 6 912 parole.
+Ricostruire il prefisso a ogni ripresa richiedeva 128 × (1 + … + 54) = 190 080
+nomi per padre anche nel solo calcolo delle posizioni dopo i ritorni.
+Adesso bastano 6 912 aggiunte per ciascuna delle due letture.
+
+Abbiamo alternato due copie isolate con gli stessi nuclei. Per ciascuna coppia
+abbiamo invertito l’ordine delle versioni e modificato il commento di revisione.
+Sul gruppo di 16 funzioni abbiamo alternato anche `- 52` e `- 53 + 1` nella
+prima funzione. Su [quadrato](../esempi/quadrato.tale) abbiamo aggiunto e tolto
+`+ 0` nel corpo. Per la guardia è cambiato soltanto il commento. Ogni sessione
+ha scartato tre coppie, poi ha misurato venti coppie da prima della scrittura
+alla conferma di pubblicazione. Il p95 è il diciannovesimo tempo ordinato.
+
+| Programma | Mediana prima → dopo (ms) | p95 prima → dopo (ms) |
+|---|---:|---:|
+| 16 funzioni | 3 163,69 → 1 162,67 | 3 942,77 → 1 495,22 |
+| Quadrato, prima serie | 29,39 → 27,74 | 31,83 → 59,50 |
+| Quadrato, seconda serie | 31,45 → 28,56 | 50,58 → 54,26 |
+| Quadrato, terza serie | 36,19 → 33,63 | 56,83 → 43,70 |
+| Guardia, prima serie | 28,74 → 29,17 | 55,22 → 36,34 |
+| Guardia, seconda serie | 29,98 → 30,08 | 49,81 → 38,72 |
+| Guardia, terza serie | 31,38 → 31,21 | 69,06 → 65,40 |
+
+Con `codesign --verify --strict` abbiamo controllato ogni firma fuori dal tempo
+misurato e confrontato i file byte per byte fra versioni. Il quadrato di 3
+ha dato 9, la guardia su 10 ha dato 10 e il gruppo su 1 ha restituito 2 e
+127 zeri. Il p95 del gruppo è sceso del 62,1% e resta sopra 100 ms. Sul
+quadrato la mediana diminuisce in tutte le serie ma il p95 sale in due
+serie su tre. Le richieste di un modello concreto continuano a raggiungere
+Z3 a ogni revisione.
+
+### Quanto incide la lettura delle istruzioni ARM64?
+
+Il lettore ora confronta le istruzioni nella stessa vista a parole di 32 bit
+usata per i salti. Controlla il confine del corpo prima di ogni confronto.
+Se una parola è diversa da quella attesa, indica la posizione della parola
+errata prima di avanzare. Il generatore usa gli stessi registri di prima.
+
+Abbiamo ripetuto il confronto a coppie per il quadrato e per le 16 funzioni
+con le correzioni alla sessione continua e al lettore. Su venti revisioni
+dopo tre di avvio, dal salvataggio alla conferma della firma, il quadrato
+passa da 27,36 a 27,16 ms di mediana e da 32,82 a 30,10 ms al p95.
+Le 16 funzioni passano da 950,94 a 936,80 ms di mediana e da 1 116,37 a
+1 068,61 ms al p95. Ogni coppia ha prodotto file identici con firma valida
+e gli stessi risultati. I tempi comprendono l’intera compilazione.
 
 ## Quanto costa firmare una guardia ricorsiva o una cornice estesa?
 
@@ -77,6 +216,142 @@ avviene una sola volta. I confronti e gli spostamenti conservano una
 istruzione ciascuno. Oltre l’indice 4095 ogni accesso richiede anche
 una o due istruzioni per costruire lo spostamento in byte.
 
+## Quanto costa far avanzare il lettore in TALE?
+
+Su Apple M4 abbiamo isolato il passaggio a `ruoli`, `delimitatori`, `confini`
+e [fasi](../compilatore/fasi.tale). La base usa già l’arena e le richieste
+native. Un processo nuovo parte con una cartella vuota. I canali pronti
+riusano gli strumenti nella stessa sessione. In entrambi i casi il tempo
+comprende la scrittura, la verifica del programma, il riscontro e la firma.
+I due carichi sono `quadrato` e la funzione `scegli` con 24 casi descritti
+nella [misura degli atomi](#quanto-costano-gli-atomi-e-i-nodi-impliciti-fino-alla-firma).
+Entrambi percorrono i tre nuovi lotti. Il nastro dei confini si apre alla
+prima lettura di un modulo composto.
+
+| Sorgente | Condizione | Mediana prima → dopo (ms) | p95 prima → dopo (ms) |
+|---|---|---:|---:|
+| quadrato | Processo nuovo | 1 203,45 → 1 338,08 | 1 835,09 → 2 087,09 |
+| 24 casi | Processo nuovo | 1 192,51 → 1 356,71 | 1 635,43 → 1 978,71 |
+| quadrato | Canali pronti | 68,25 → 69,49 | 115,77 → 117,79 |
+| 24 casi | Canali pronti | 69,10 → 74,53 | 76,56 → 104,06 |
+
+Con altre prove in esecuzione, abbiamo alternato venti coppie per riga
+dopo cinque coppie di riscaldamento. Il p95 è il diciannovesimo valore
+ordinato. In questa serie la mediana al primo avvio sale dell’11,19% e
+del 13,77%. Il carico concorrente limita la precisione della stima. Le cento
+coppie, incluse quelle di riscaldamento, hanno prodotto file identici per
+ciascuna variante. Abbiamo verificato le firme e gli esiti fuori tempo.
+
+Il passo `fasi` usa quattro parole in ingresso e due in uscita. Le 490 righe
+occupano 15 680 e 7 840 byte. Il processo di avvio esegue il lotto una volta.
+Il codice ARM64 conserva i registri del profilo a lotti e passa i due interi
+del risultato nella stessa riga. La scelta del ramo segue la parola corrente
+e il livello del chiamante. Il lavoro sui nuclei indipendenti si sovrappone
+sulla CPU. I trasferimenti e l’avvio di un secondo esecutore vettoriale
+inciderebbero su poche centinaia di decisioni per sessione.
+
+## Quanto si recupera all’avvio con un lotto per nucleo?
+
+Abbiamo cronometrato dalla scrittura del sorgente alla pubblicazione
+firmata, sullo stesso Apple M4 con Python 3.9.6. Il confronto usa tre copie
+private dello stesso compilatore, tutte con la stessa [arena](../compilatore/arena.tale).
+La prima usa la lettura precedente al trasferimento degli atomi e dei nodi
+impliciti. La seconda usa i due nuclei con richieste singole e riuso per
+lettura. La terza costruisce le [due tabelle](catena.md#come-si-riusa-una-decisione-del-lettore)
+e apre in anticipo i canali dei nodi e dell’arena.
+
+| Sorgente | Avvio | Mediana precedente → singole → lotti (ms) | p95 precedente → singole → lotti (ms) |
+|---|---|---:|---:|
+| quadrato | Processo nuovo | 646,06 → 701,27 → 524,48 | 775,98 → 815,51 → 630,81 |
+| 24 casi | Processo nuovo | 649,92 → 793,93 → 556,00 | 770,54 → 897,36 → 688,19 |
+| quadrato | Canali pronti | 31,30 → 31,35 → 31,53 | 65,73 → 58,43 → 49,38 |
+| 24 casi | Canali pronti | 48,87 → 49,03 → 44,94 | 82,93 → 81,68 → 71,67 |
+
+Con un processo nuovo il p95 migliora del 22,65% e del 23,31% rispetto agli
+scambi singoli. Rispetto al lettore precedente al trasferimento il guadagno
+è del 18,71% e del 10,69%. Entro ciascuna terna a processo nuovo i lotti
+battono le richieste singole 40 volte su 40 e il lettore precedente 38 volte
+su 40. A canali pronti la mediana di `quadrato` cresce di 0,18 ms rispetto
+agli scambi singoli. I lotti vincono 12 coppie su 20 per `quadrato` e 10 su
+20 per i 24 casi. La dispersione impedisce di attribuire alle tabelle un
+guadagno sistematico a caldo. I due p95 restano sotto 100 ms.
+
+Abbiamo usato gli stessi due sorgenti descritti nella sezione successiva.
+Per ogni riga abbiamo ruotato i sei ordini delle tre versioni, scartato
+cinque terne e misurato venti terne. Il p95 è il diciannovesimo valore
+ordinato. All’avvio della misura erano in esecuzione altre tre suite di prova.
+Il confronto vale entro questa serie. Il processo nuovo ricostruisce tutti
+i nuclei in una cartella vuota. A canali pronti si riusa `strumenti()` e si
+ripetono le prove del programma a ogni modifica. Fuori dal cronometro, per
+tutte le cento terne incluse quelle di riscaldamento, abbiamo controllato
+le firme con `codesign --verify --strict`, i risultati e l’identità dei file
+firmati a parità di sorgente.
+
+Il comando affianca al lavoro sull’immagine di avvio fino a quattro lavori
+per gli altri nuclei. I processi dei due lotti terminano appena hanno
+restituito le risposte. Il codice ARM64, gli ingressi in pila, i registri
+e le istruzioni per riga coincidono con quelli delle richieste singole.
+Le 1134 decisioni occupano 18 144 byte in uscita e i sette schemi 448.
+Il ciclo scalare riusa il protocollo su CPU. La piccola tabella e i percorsi
+diversi fra ruoli rendono dominante il costo di preparare un altro esecutore
+vettoriale o di trasferire i dati a GPU o Neural Engine.
+
+Su 55 sorgenti ammessi le tre versioni hanno dato gli stessi alberi con
+coordinate e lo stesso materiale di ingresso. Per i 38 programmi fra esempi
+e varianti del carico abbiamo confrontato anche obblighi e immagini prima
+della firma. Quattro variazioni di `esamina` hanno dato le stesse diagnosi.
+Abbiamo duplicato un caso, superato il limite negativo di 64 bit, lasciato
+un segno senza numero e troncato la somma del soggetto.
+
+## Quanto costano gli atomi e i nodi impliciti fino alla firma?
+
+Su Apple M4 abbiamo confrontato due copie isolate di `3de0c9c`. La seconda
+aggiunge [atomi](../compilatore/atomi.tale), [impliciti](../compilatore/impliciti.tale)
+e il collegamento al lettore. Il cronometro parte dalla scrittura del file e
+si ferma dopo la pubblicazione firmata. Per ogni riga abbiamo alternato
+l’ordine, scartato cinque coppie e misurato venti coppie. Il p95 è il
+diciannovesimo tempo in ordine crescente.
+
+| Sorgente | Preparazione | Mediana prima → dopo (ms) | p95 prima → dopo (ms) |
+|---|---|---:|---:|
+| quadrato | Processo nuovo | 420,75 → 467,14 | 474,16 → 547,28 |
+| 24 casi | Processo nuovo | 444,03 → 548,20 | 533,80 → 640,32 |
+| quadrato | Canali pronti | 29,14 → 29,07 | 29,74 → 29,97 |
+| 24 casi | Canali pronti | 30,89 → 31,07 | 58,40 → 64,45 |
+
+Con `./talec fonte.tale -o fonte` ogni processo ricostruisce, verifica e firma
+anche i due nuovi nuclei. Con `strumenti()` aperto ogni modifica ripete prove,
+generazione, riscontro e firma del programma. La mediana a canali aperti varia
+meno dell’1%. Il costo cresce soprattutto al primo avvio.
+
+In [quadrato](../esempi/quadrato.tale) si alternano `lato * lato` e
+`lato * lato + 0`. La funzione `scegli(indice: Intero)` garantisce un risultato
+fra 0 e 24. Un `esamina` restituisce l’indice nei casi da 1 a 24 e zero
+altrimenti. Solo il caso 19 alterna `19` e `19 + 0`. Fuori dal tempo misurato
+abbiamo verificato le firme, l’identità dei file fra le due copie e gli esiti
+per il lato 19 e per gli indici 0, 1, 19, 24 e 25.
+
+Abbiamo poi isolato il costo degli scambi fra lettore e nuclei. Entrambe le
+copie di questa seconda serie eseguono i due nuovi nuclei TALE. La prima
+li prepara alla prima richiesta, invia ogni decisione e usa il selettore
+ordinario per le riduzioni. La seconda anticipa la preparazione di `atomi`,
+`impliciti` e `nodi`, usa il [canale breve e il riuso per lettura](catena.md#come-si-riusa-una-decisione-del-lettore).
+La procedura è la stessa. I tempi di partenza diversi fra le due serie
+richiedono di confrontare le copie entro ciascuna serie.
+
+| Sorgente | Preparazione | Mediana diretta → ottimizzata (ms) | p95 diretto → ottimizzato (ms) |
+|---|---|---:|---:|
+| quadrato | Processo nuovo | 723,33 → 637,09 | 879,07 → 758,79 |
+| 24 casi | Processo nuovo | 830,84 → 589,36 | 1 028,00 → 827,08 |
+| quadrato | Canali pronti | 48,20 → 50,29 | 94,42 → 99,39 |
+| 24 casi | Canali pronti | 33,20 → 31,94 | 64,03 → 50,82 |
+
+Con 24 casi il lettore chiede una sola volta lo schema del confronto e
+della scelta. A canali pronti il p95 scende di 13,21 ms su questo programma
+e sale di 4,97 ms su `quadrato`. I due percorsi generano le stesse istruzioni
+ARM64. Il collegamento dei figli dipende dalle decisioni del lettore e rimane
+scalare sulla CPU.
+
 ## Quanto costa preparare le precedenze?
 
 Con [quadrato](../esempi/quadrato.tale) abbiamo misurato la preparazione
@@ -91,7 +366,8 @@ Ora il compilatore esegue il lotto appena ha verificato e firmato `precedenza`,
 mentre prepara il lettore. La lettura del modulo attende la tabella completa.
 Anche i nuclei con una sola funzione usano [un processo Z3 con contesti
 separati](verifica.md#quando-due-controlli-possono-condividere-una-risposta).
-La stessa scelta vale per la compilazione nativa di una funzione isolata.
+La stessa scelta vale per la compilazione nativa di una funzione isolata
+senza scansione, catena o ricorsione sospesa.
 Il comando carica l’interprete e gli strumenti di confronto dei lotti solo
 quando l’operazione li richiede.
 
@@ -110,8 +386,10 @@ Il p95 è il ventinovesimo valore in ordine crescente.
 | 3 | 347,22 → 328,94 | 387,17 → 374,82 | 56,30 → 40,21 | 74,89 → 80,08 |
 
 Con processo nuovo ogni comando ricostruisce anche i nuclei. A canali pronti
-ogni processo mantiene aperto `strumenti()` e ripete lettura, prova, generazione,
-riscontro e firma. Fuori dal tempo misurato abbiamo controllato ogni firma
+ogni processo mantiene aperto `strumenti()` e riusa la tabella delle precedenze.
+Il canale di `precedenza` si chiude appena termina lo scambio iniziale.
+Ogni modifica ripete lettura, prova, generazione, riscontro e firma.
+Fuori dal tempo misurato abbiamo controllato ogni firma
 con `codesign --verify --strict` e il risultato 361 per il lato 19. I file
 firmati coincidono byte per byte per ogni coppia. Abbiamo confrontato anche
 gli alberi e gli obblighi dei moduli del compilatore e delle due versioni di
@@ -1064,15 +1342,20 @@ già avviati e senza risultati riutilizzabili, per distinguere i due benefici.
 
 ## Come accorciare il ciclo
 
-Il [verificatore attuale](../tale/dimostra.py) avvia un processo di Z3 per
-domanda e un altro quando serve leggere il valore trovato. Prima di progettare
-un servizio permanente, confrontare sullo stesso sorgente un processo per domanda
-con una sessione delimitata da `push` e `pop`. Preparare un caso con un lemma
-vero seguito da uno falso e due funzioni con parametri omonimi. Se una premessa
-resta visibile nella domanda successiva, scartare l’ottimizzazione.
+Il [verificatore](../tale/dimostra.py) riusa un processo Z3 per ciascun
+nucleo di avvio e per la compilazione nativa di una funzione isolata senza
+scansione, catena o ricorsione sospesa. Prima di ogni domanda invia `reset`.
+Con più funzioni distribuisce le domande indipendenti fra processi separati.
+In [modalità continua](verifica.md#quando-due-controlli-possono-condividere-una-risposta)
+una risposta già controllata può evitare un nuovo avvio di Z3.
 
-Per riusare i risultati fra compilazioni successive il progetto prevede
-questa suddivisione del lavoro.
+Per valutare una sessione con `push` e `pop`, confrontala a parità di sorgente
+con i contesti azzerati. Prepara un caso con un lemma vero seguito da uno
+falso e due funzioni con parametri omonimi. Se una premessa resta visibile
+nella domanda successiva, scartare l’ottimizzazione.
+
+Per estendere il riuso dalle singole risposte alle dipendenze fra funzioni
+il progetto prevede questa suddivisione del lavoro.
 
 1. Associare ogni modifica a una versione immutabile del testo. Il lettore
    conserva le posizioni per le diagnosi e produce una forma tipata stabile.

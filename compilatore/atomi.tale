@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: Apache-2.0
+// I codici da 1 a 47 seguono il vocabolario di avvio. Seguono parentesi
+// aperta, meno, cifre, identificatore libero, punto e graffa aperta.
+struttura Lettura { azione: Intero, livello: Intero }
+
+pubblica funzione atomi(parola: Intero, ruolo: Intero, seguito: Intero) restituisce Lettura
+    richiede { 0 <= parola e parola <= 53 e 0 <= ruolo e ruolo <= 6 e 0 <= seguito e seguito <= 2 }
+    garantisce { risultato.azione ==
+        se parola == 48 { 1 }
+        altrimenti se parola == 36 { 2 }
+        altrimenti se parola == 17 { 3 }
+        altrimenti se parola == 39 { 4 }
+        altrimenti se parola == 26 { 5 }
+        altrimenti se parola == 49 { se seguito == 2 { 8 } altrimenti { 6 } }
+        altrimenti se parola == 50 { 7 }
+        altrimenti se parola == 52 e ruolo == 5 { 21 }
+        altrimenti se parola == 53 e ruolo == 5 { 22 }
+        altrimenti se parola == 51 o parola == 37 o parola == 46 o parola == 18 {
+            se ruolo == 5 { 16 }
+            altrimenti se ruolo == 6 { 17 }
+            altrimenti se seguito == 1 {
+                se ruolo == 2 { 18 } altrimenti se ruolo == 3 { 19 }
+                altrimenti se ruolo == 4 { 15 } altrimenti { 10 }
+            }
+            altrimenti se ruolo == 2 { 11 }
+            altrimenti se ruolo == 3 { 12 }
+            altrimenti se ruolo == 4 { 20 }
+            altrimenti se ruolo == 0 e parola == 46 { 13 }
+            altrimenti se ruolo == 0 e parola == 18 { 14 }
+            altrimenti { 9 }
+        }
+        altrimenti { 0 }
+    }
+    garantisce { risultato.livello == se risultato.azione == 5 { 3 }
+        altrimenti se risultato.azione == 4 o risultato.azione == 6 { 6 }
+        altrimenti { 0 } }
+{
+    esamina parola {
+        caso 48 { Lettura { azione: 1, livello: 0 } }
+        caso 36 { Lettura { azione: 2, livello: 0 } }
+        caso 17 { Lettura { azione: 3, livello: 0 } }
+        caso 39 { Lettura { azione: 4, livello: 6 } }
+        caso 26 { Lettura { azione: 5, livello: 3 } }
+        caso 49 { se seguito == 2 { Lettura { azione: 8, livello: 0 } } altrimenti { Lettura { azione: 6, livello: 6 } } }
+        caso 50 { Lettura { azione: 7, livello: 0 } }
+        altrimenti { Lettura { azione: riferimento(parola, ruolo, seguito), livello: 0 } }
+    }
+}
+
+funzione riferimento(parola: Intero, ruolo: Intero, seguito: Intero) restituisce Intero
+    richiede { 0 <= ruolo e ruolo <= 6 }
+    garantisce { risultato ==
+        se parola == 52 e ruolo == 5 { 21 }
+        altrimenti se parola == 53 e ruolo == 5 { 22 }
+        altrimenti se parola == 51 o parola == 37 o parola == 46 o parola == 18 {
+            se ruolo == 5 { 16 } altrimenti se ruolo == 6 { 17 }
+            altrimenti se seguito == 1 {
+                se ruolo == 2 { 18 } altrimenti se ruolo == 3 { 19 }
+                altrimenti se ruolo == 4 { 15 } altrimenti { 10 }
+            }
+            altrimenti se ruolo == 2 { 11 }
+            altrimenti se ruolo == 3 { 12 }
+            altrimenti se ruolo == 4 { 20 }
+            altrimenti se ruolo == 0 e parola == 46 { 13 }
+            altrimenti se ruolo == 0 e parola == 18 { 14 }
+            altrimenti { 9 }
+        }
+        altrimenti { 0 }
+    }
+{
+    se parola == 52 o parola == 53 {
+        se ruolo == 5 { parola - 31 } altrimenti { 0 }
+    }
+    altrimenti se parola != 51 e parola != 37 e parola != 46 e parola != 18 { 0 }
+    altrimenti {
+        esamina ruolo {
+            caso 0 {
+                se seguito == 1 { 10 } altrimenti se parola == 46 { 13 }
+                altrimenti se parola == 18 { 14 } altrimenti { 9 }
+            }
+            caso 1 { se seguito == 1 { 10 } altrimenti { 9 } }
+            caso 2 { se seguito == 1 { 18 } altrimenti { 11 } }
+            caso 3 { se seguito == 1 { 19 } altrimenti { 12 } }
+            caso 4 { se seguito == 1 { 15 } altrimenti { 20 } }
+            caso 5 { 16 }
+            altrimenti { 17 }
+        }
+    }
+}

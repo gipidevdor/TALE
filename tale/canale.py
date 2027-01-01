@@ -14,7 +14,11 @@ LIMITE_BYTE = 16 * _LIMITE
 _ATTESA = 30
 
 
-class RifiutoLotto(ValueError):
+class CanaleInterrotto(ValueError):
+    """La prossima richiesta richiede un nuovo processo."""
+
+
+class RifiutoLotto(CanaleInterrotto):
     """Il programma ha respinto una riga con il codice nativo 65."""
 
 
@@ -100,10 +104,11 @@ class Canale:
             corpo = memoryview(dati)
         ricevuti = bytearray()
         try:
-            # La posizione è un solo campo da quattro byte. I tubi sono
-            # non bloccanti. Se manca spazio o la risposta è parziale,
-            # riprendiamo dallo stesso punto con la scadenza ordinaria.
-            if not variabile and not dati and attesi and max(p.stdout.fileno(), p.stderr.fileno()) < 1024:
+            # La posizione del lettore e le riduzioni di una sola riga
+            # entrano in una scrittura. Se il tubo non è pronto o la
+            # risposta è parziale, riprendi dagli stessi byte e scadenza.
+            if (not variabile and corpo is None and 0 < attesi <= 512
+                    and max(p.stdout.fileno(), p.stderr.fileno()) < 1024):
                 try:
                     invio = invio[os.write(p.stdin.fileno(), invio):]
                     if not invio:
@@ -165,5 +170,8 @@ class Canale:
             nota = self.diagnosi.decode("utf-8", "replace").strip()
             if p.returncode == 65:
                 raise RifiutoLotto(f"Riga fuori dominio. {nota}".strip()) from errore
-            raise ValueError(f"{errore} {nota}".strip()) from errore
+            if isinstance(errore, BrokenPipeError):
+                messaggio = "Il programma ha chiuso il canale durante l’invio."
+                raise CanaleInterrotto(f"{messaggio} {nota}".strip()) from errore
+            raise CanaleInterrotto(f"{errore} {nota}".strip()) from errore
         return bytes(ricevuti)

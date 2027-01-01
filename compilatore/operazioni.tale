@@ -1,0 +1,72 @@
+// SPDX-License-Identifier: Apache-2.0
+// L'indice del nodo in postordine è anche il suo registro virtuale.
+// Per una chiamata il terzo campo è l'arità. Gli altri argomenti restano
+// nella tabella degli archi. Il chiamante controlla gli indici rimanenti.
+// «diretto» richiede parametri disponibili (per «se» solo i due rami).
+// «confronto» indica una guardia che confronta direttamente due parametri.
+predicato relazione(codice: Intero) {
+    codice == 33 o (codice >= 60 e codice <= 62) o codice == 316 o codice == 318
+}
+
+struttura Passo {
+    operazione: Intero, destinazione: Intero, primo: Intero, secondo: Intero, terzo: Intero
+}
+
+pubblica funzione operazioni(codice: Intero, indice: Intero, sx: Intero, dx: Intero,
+                             terzo: Intero, diretto: Intero, confronto: Intero) restituisce Passo
+    richiede { sx >= 0 e sx < indice e dx >= 0 e dx < indice }
+    richiede { diretto >= 0 e diretto <= 1 e confronto >= 0 e confronto <= 1 }
+    richiede {
+        se codice == 1 o codice == 3 { sx == 0 e dx == 0 e terzo == 0 }
+        altrimenti se codice == 2 { sx > 0 e terzo >= 1 e terzo <= 256 e (dx == 0) == (terzo == 1) }
+        altrimenti se codice == 126 o codice == 110 { sx > 0 e dx == 0 e terzo == 0 }
+        altrimenti se codice == 63 { sx > 0 e dx > 0 e terzo > 0 e terzo < indice }
+        altrimenti { sx > 0 e dx > 0 e terzo == 0 e
+            (codice == 43 o codice == 45 o codice == 42 o codice == 101 o codice == 111
+                o relazione(codice)) }
+    }
+    garantisce { risultato.destinazione == indice }
+    garantisce { risultato.primo == sx e risultato.secondo == dx e risultato.terzo == terzo }
+    garantisce { codice == 42 implica risultato.operazione == 7 + diretto }
+    garantisce { relazione(codice) implica risultato.operazione == 9 + diretto }
+    garantisce { codice == 63 implica risultato.operazione == 11 + diretto * confronto }
+    garantisce { codice == 2 implica risultato.operazione == se terzo == 2 { 15 + diretto } altrimenti { 15 } }
+{
+    Passo {
+        operazione: scegli(codice, terzo, diretto, confronto),
+        destinazione: indice, primo: sx, secondo: dx, terzo: terzo
+    }
+}
+
+funzione scegli(codice: Intero, terzo: Intero, diretto: Intero, confronto: Intero) restituisce Intero
+    richiede { diretto >= 0 e diretto <= 1 e confronto >= 0 e confronto <= 1 }
+    garantisce { risultato ==
+        se codice == 1 { 1 }
+        altrimenti se codice == 3 { 2 }
+        altrimenti se codice == 126 { 3 }
+        altrimenti se codice == 110 { 4 }
+        altrimenti se codice == 43 { 5 }
+        altrimenti se codice == 45 { 6 }
+        altrimenti se codice == 42 { 7 + diretto }
+        altrimenti se codice == 63 { se diretto == 1 e confronto == 1 { 12 } altrimenti { 11 } }
+        altrimenti se codice == 101 { 13 }
+        altrimenti se codice == 111 { 14 }
+        altrimenti se codice == 2 { se terzo == 2 { 15 + diretto } altrimenti { 15 } }
+        altrimenti { 9 + diretto }
+    }
+{
+    esamina codice {
+        caso 1 { 1 }
+        caso 2 { se terzo == 2 e diretto == 1 { 16 } altrimenti { 15 } }
+        caso 3 { 2 }
+        caso 42 { se diretto == 1 { 8 } altrimenti { 7 } }
+        caso 43 { 5 }
+        caso 45 { 6 }
+        caso 63 { se confronto == 1 e diretto == 1 { 12 } altrimenti { 11 } }
+        caso 101 { 13 }
+        caso 110 { 4 }
+        caso 111 { 14 }
+        caso 126 { 3 }
+        altrimenti { se diretto == 1 { 10 } altrimenti { 9 } }
+    }
+}

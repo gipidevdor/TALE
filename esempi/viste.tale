@@ -1,0 +1,32 @@
+// SPDX-License-Identifier: Apache-2.0
+// Il byte 2 del blocco diventa il byte 1 della fascia e il byte 0 del campione.
+pubblica funzione viste(tono: Intero) restituisce Intero
+    richiede { 0 <= tono e tono <= 255 }
+    garantisce { risultato == 255 - tono }
+{
+    sia dati = spazio(8)
+    sia fascia = cambia(dati, tono)
+    sia campione = parte(fascia)
+    sia originale = leggi(campione)
+    // L’ultima lettura conclude entrambi i prestiti.
+    scrivi dati[2] = 255 - originale
+    dati[2]
+}
+
+funzione cambia(dati: Vista modificabile, n: Intero) restituisce Vista modificabile
+    richiede { 0 <= n e n <= 255 }
+{
+    scrivi dati[2] = n
+    modifica dati[1, 5]
+}
+
+funzione parte(dati: Vista) restituisce Vista
+{
+    osserva dati[1, 3]
+}
+
+funzione leggi(dati: Vista) restituisce Intero
+    garantisce { risultato == dati[0] }
+{
+    dati[0]
+}

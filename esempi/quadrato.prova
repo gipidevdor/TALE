@@ -1,0 +1,8 @@
+aritmetica 1
+funzione quadrato lato
+testimone 3037000499
+dominio 0 3037000499
+calcolo lato lato * : 0 9223372030926249001
+corpo lato lato *
+garanzia risultato 0 >= : 0 9223372030926249001
+garanzia risultato = lato lato * : 0 0 1
