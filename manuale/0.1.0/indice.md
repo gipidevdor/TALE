@@ -2,13 +2,69 @@
 
 # Indice analitico
 
-Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la forma di una dichiarazione consulta la [grammatica](grammatica.md). Per cercare nel corpo dei capitoli premi il tasto `/`.
+Quando incontri un simbolo nel sorgente, cercalo nella prima tabella. La
+domanda accanto al simbolo ti aiuta a scegliere quale regola consultare.
+Per un concetto come «prestito» usa le voci alfabetiche. Premi `/` per
+cercare una parola o un’espressione in tutta l’edizione. Per ricostruire la forma di una dichiarazione, consulta le regole della
+[grammatica](grammatica.md).
+
+## Parole e simboli del sorgente
+
+Per distinguere due simboli simili, guarda dove compaiono. Nella dichiarazione
+`costante soglia: Intero = 6` il segno `=` introduce il valore della costante.
+Nella clausola `garantisce { risultato == soglia }` l’operatore `==` confronta
+il valore restituito con quello della costante. Il [lessico](lessico.md#identificatori)
+distingue le parole riservate dai nomi che acquistano un significato particolare
+soltanto in alcuni contesti.
+
+| Se trovi… | Quale domanda puoi porti | Esempio o regola |
+| --- | --- | --- |
+| `//`, `_` | Quale segno apre un commento e quale può far parte di un nome? | [Parole](lessico.md#separare-le-parole) e [identificatori](lessico.md#identificatori) |
+| `(`, `)`, `,`, `:` | Come si separano i parametri e dove si indica il tipo? | [Firma](grammatica.md#firme-e-contratti) |
+| `{`, `}` | Quale espressione dà il valore del blocco? | [Corpo della funzione](funzioni.md#firma-e-corpo) |
+| `[`, `]` | Stai passando tipi, leggendo un byte o ritagliando una vista? | [Parametri di tipo](tipi.md) e [intervalli di memoria](memoria.md) |
+| `.` | Il nome dopo il punto identifica un campo o un’alternativa? | [Accesso e costruzione](grammatica.md#espressioni-e-precedenze) |
+| `usa` | Quale nome entra nel file? | [Importare una funzione](funzioni.md#usare-una-funzione-di-un-altro-file) |
+| `costante` | Come dai un nome a un numero da usare in tutto il file? | [Numeri e costanti](lessico.md#numeri-e-costanti) |
+| `sia`, `=` | Dove puoi usare il nome appena introdotto? | [Legami locali](espressioni.md#dare-un-nome-a-un-espressione) |
+| `pubblica`, `funzione`, `restituisce` | Chi può chiamare la funzione e quale valore riceve? | [Firma e corpo](funzioni.md#firma-e-corpo) |
+| `Intero`, `Intero64` | Su quali valori puoi calcolare e quali limiti devi dimostrare? | [Algebra di TALE](algebra.md) e [firme](grammatica.md#firme-e-contratti) |
+| `Logico`, `vero`, `falso` | Quali valori può assumere una condizione? | [Tipi scalari](tipi.md) |
+| `da`, `a` | Quali estremi sono inclusi nella firma? | [Intervalli dipendenti](grammatica.md#intervalli-dipendenti) |
+| `richiede` | Quali ingressi deve fornire chi chiama? | [Dominio](contratti.md#stabilire-il-dominio) |
+| `diminuisce` | Quale quantità cala a ogni chiamata ricorsiva? | [Misura](ricorsione.md#scegliere-una-misura) |
+| `garantisce`, `risultato` | Che cosa può dedurre chi riceve il risultato? | [Garanzie](contratti.md#descrivere-il-risultato) |
+| `dimostra` | Quali proprietà sono state provate prima di questo passo? | [Ordine delle clausole](contratti.md#ordinare-le-clausole) |
+| `predicato` | Quale condizione si ottiene sostituendo gli argomenti? | [Predicati](contratti.md#dare-un-nome-a-una-condizione) |
+| `+`, `-`, `*` | Quale operazione si esegue per prima? | [Precedenze](espressioni.md#tipi-e-precedenze) |
+| `==`, `!=`, `<`, `<=`, `>`, `>=` | Che tipo hanno i valori confrontati? | [Confronti](espressioni.md#tipi-e-precedenze) |
+| `non`, `e`, `o`, `implica` | Quale parte della formula devi valutare? | [Ordine e cortocircuito](specifica.md#ordine-di-valutazione-e-sicurezza) |
+| `se`, `altrimenti` | Quale ramo fornisce il valore? | [Scelta](espressioni.md#scegliere-fra-due-valori) |
+| `esamina`, `caso` | Quali alternative restano da coprire? | [Interi](espressioni.md#distinguere-più-casi) e [varianti](varianti.md) |
+| `struttura` | Quali campi formano insieme un valore? | [Campi](tipi.md#dichiarare-e-costruire-una-struttura) |
+| `variante`, `fino` | Quali casi si escludono a vicenda? Quanto spazio riservi? | [Alternative e capienza](varianti.md) |
+| `ripeti`, `volte`, `applica` | Quante applicazioni esegui a partire dal valore iniziale? | [Ripetizione](funzioni.md#ripetere-un-passo) |
+| `Sequenza`, `di`, `per`, `ogni`, `in`, `calcola` | Quali elementi formano una chiamata? | [Una o due sequenze](tipi.md#applicare-una-funzione-a-una-o-due-sequenze) |
+| `spazio`, `scrivi`, `sposta` | Chi possiede il blocco e quali byte hanno già un valore? | [Memoria locale](memoria.md) |
+| `osserva`, `modifica` | Quali letture e scritture consente il prestito? | [Permessi](memoria.md) |
+| `Vista`, `modificabile` | Che cosa puoi fare con i byte ricevuti? | [Viste nelle firme](viste.md#scegliere-la-firma-privata) |
+| `parole`, `coordinate`, `riga`, `colonna` | Quali informazioni si aggiungono agli intervalli dei nomi? | [Scansione di byte](grammatica.md#scansione-di-byte) |
+| `direzione`, `inizio`, `iniziale` | Da dove comincia la lettura e con quale stato? | [Primo passo](scansione.md#sommare-i-byte) |
+| `accetta`, `valore`, `stato` | Come riconosci la fine e che cosa restituisci? | [Canale della scansione](scansione.md) |
+| `scansione`, `conserva`, `mentre`, `passo` | Quale proprietà del prefisso deve valere a ogni passo? | [Scansione di byte](scansione.md#sommare-i-byte) |
+
+Dopo `Intero` o `Intero64`, `da` apre un intervallo. Dopo `volte`, `da` introduce il valore
+iniziale di una [ripetizione](grammatica.md#rami-e-ripetizioni).
+
+Nella mappa `per ogni (x) in (dati) calcola doppio(x)`, `in` indica la sequenza
+e `calcola` introduce la funzione che riceve ciascun elemento.
 
 ## A – C
 
 | Voce | Regola o esempio |
 | --- | --- |
 | Albero binario | [Ordine dei figli, misura e lettura](alberi.md) |
+| Algebra di TALE | [Interi matematici, sottoinsiemi e operazioni](algebra.md) |
 | Alternative | [Casi e costruttori](varianti.md) |
 | Ambiente | [Python, Z3 e avvio](inizio.md) |
 | Apple Silicon | [Scelta delle unità](unita.md) e [misure](prestazioni.md) |
@@ -18,13 +74,16 @@ Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la for
 | Blocco | [Legami locali](espressioni.md) e [proprietà dei byte](memoria.md) |
 | Byte | [Scansione](scansione.md) e [prestiti](memoria.md) |
 | Campi | [Strutture](tipi.md) |
+| Correttezza totale | [Chiamate pure](chiamate-pure.md), [stato](chiamate-viste.md) e [traduzione](correttezza.md) |
 | Catena nativa | [Dal sorgente al processo](catena.md) |
-| Contesto di tipo | [Giudizi e ambienti](fondamenti.md#leggere-un-giudizio) |
 | Chiamata | [Firma e visibilità](funzioni.md), [discesa](ricorsione.md) |
+| Chiamata con viste | [Conservazione dei permessi e dei byte](chiamate-viste.md) |
+| Chiamata scalare | [Induzione ben fondata e correttezza totale](chiamate-pure.md) |
 | Colonne | [Righe di ingresso](esecuzione.md) e [posizione nel testo](lessico.md) |
 | Commento | [Separazione del testo](lessico.md) |
 | Compilazione | [Opzioni di talec](comando.md) |
 | Condizione | [Rami e valutazione breve](espressioni.md) |
+| Contesto di tipo | [Giudizi e ambienti](fondamenti.md#leggere-un-giudizio) |
 | Contratto | [Dominio e promesse](contratti.md) |
 | Controesempio | [Individuare il primo errore](verifica.md) |
 | Costante | [Dichiarazioni di file](funzioni.md) |
@@ -39,20 +98,23 @@ Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la for
 | Dimostrazione | [Lemma](contratti.md) e [ricontrollo](verifica.md) |
 | Durata | [Prestiti tra funzioni](viste.md) |
 | EBNF | [Produzioni della lingua](grammatica.md) |
-| Esercizi | [Programmi da modificare](esempi.md) |
 | Errore aritmetico | [Il ramo scelto e la somma fuori limite](laboratorio.md#riconoscere-tre-rifiuti-distinti) |
+| Esercizi | [Programmi da modificare](esempi.md) |
 | Firma | [Parametri](funzioni.md) e [programma nativo](esecuzione.md) |
+| Funzione applicativa | [Effetti sul sistema e interazioni con l’ambiente](algebra.md#funzioni-pure-e-funzioni-applicative) |
+| Funzione pura | [Spazio di calcolo e sostituzione](algebra.md#definizione-di-purezza) |
 | Garanzia | [Risultato ammesso](contratti.md) |
 | Generici | [Istanze e tipi concreti](tipi.md) |
 | Identificatore | [Accenti e parole riservate](lessico.md) |
-| Indice | [Posizioni nelle viste](viste.md) |
-| Intero | [Limiti e tipi](tipi.md) |
-| Intervallo dipendente | [Estremi inclusi](grammatica.md#intervalli-dipendenti) e [contratto implicito](contratti.md#leggere-il-contratto-nella-firma) |
-| Interprete | [Sessione](sessione.md) e [file](esecuzione.md) |
 | Identità | [Trasportare un termine lungo un’uguaglianza](fondamenti.md#identità-e-trasporto) |
+| Indice | [Posizioni nelle viste](viste.md) |
+| Intero | [Tipo astratto sugli interi matematici](algebra.md) |
+| Intero64 | [Sottoinsieme con segno a 64 bit](algebra.md) e [intervalli nelle firme](grammatica.md#intervalli-dipendenti) |
+| Interprete | [Sessione](sessione.md) e [file](esecuzione.md) |
+| Intervallo dipendente | [Estremi inclusi](grammatica.md#intervalli-dipendenti) e [contratto implicito](contratti.md#leggere-il-contratto-nella-firma) |
 | Invariante | [Conservazione del prefisso](scansione.md) |
-| Lista | [Capienza e terminazione](alberi.md) |
 | Limiti | [Interi](tipi.md), [sorgente](lessico.md#posizioni-e-limiti-del-sorgente) e [dimensione dei calcoli](funzioni.md#dimensione-dei-calcoli) |
+| Lista | [Capienza e terminazione](alberi.md) |
 | Logico | [Valori](tipi.md) e [operatori](espressioni.md) |
 | Lotto | [Righe e rifiuto](esecuzione.md) |
 
@@ -61,16 +123,16 @@ Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la for
 | Voce | Regola o esempio |
 | --- | --- |
 | Macchina a pila | [Compilazione del frammento scalare](semantica.md#compilazione-verso-una-macchina-a-pila) |
+| Marchio | [Formati e composizione](marchio.md) |
 | Memoria | [Spostamento e scrittura](memoria.md) |
 | Modulo | [Direttiva usa](funzioni.md) |
 | Nastro | [Transizione di stato](scansione.md) |
-| Marchio | [Formati e composizione](marchio.md) |
-| Nucleo | [Certificati e ipotesi](verifica.md) |
 | Notazione | [Lettura di una derivazione](laboratorio.md#leggere-una-formula) |
+| Nucleo | [Certificati e ipotesi](verifica.md) |
 | Operatore | [Precedenza e associatività](espressioni.md) |
-| Parametro | [Firma](funzioni.md) e [vista privata](viste.md) |
+| Parametro | [Firma](funzioni.md) e [parametro di tipo vista](viste.md) |
 | Predicato | [Riutilizzare una proprietà](contratti.md) |
-| Prelievo | [Intervalli e prestiti](memoria.md) |
+| Prestito | [Intervalli di memoria](memoria.md) e [durata delle viste](viste.md) |
 | Raffinamento | [Regole di tipizzazione](specifica.md#regole-di-tipizzazione) e [certificato di inclusione](verifica.md#seguire-una-prova-con-estremi-dipendenti) |
 | Registri | [Convenzione di chiamata](chiamate-arm64.md) |
 | Requisito | [Precondizione](contratti.md) |
@@ -84,10 +146,11 @@ Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la for
 | Struttura | [Campi e costruzione](tipi.md) |
 | Sviluppo | [Esperimento sul contratto](sviluppo.md) |
 | Terminazione | [Misura](ricorsione.md) e [struttura dei dati](alberi.md) |
+| Spazio di calcolo | [Confine della chiamata](algebra.md#il-confine-del-calcolo) |
 | Tipo dipendente | [Intervalli nelle firme e famiglie della teoria proposta](dipendenti.md) |
 | Trasporto | [Identità e sostituzione](fondamenti.md#identità-e-trasporto) |
-| Universo | [Livelli e famiglie](fondamenti.md#formare-universi-e-famiglie) |
 | Unicode | [UTF-8 e NFC](lessico.md) |
+| Universo | [Livelli e famiglie](fondamenti.md#formare-universi-e-famiglie) |
 | Variante | [Esame dei casi](varianti.md) |
 | Verifica | [Obblighi e piano](verifica.md) |
 | Vista | [Accesso in lettura e in scrittura](viste.md) |

@@ -15,9 +15,23 @@ tale> 2 * (lato + 1)
 
 ## Dare un nome al risultato
 
-Il legame `sia` conserva il valore. Scrivendo `sia doppio = 2 * lato` ottieni 6 e puoi valutare `doppio == 6`. La risposta è `vero`. Il nome resta occupato fino all’azzeramento o all’uscita. Una `costante` può anche servire nella dichiarazione di una funzione.
+Con `sia lato = 3` scegli il nome `lato` per il valore 3. Nella stessa sessione
+scrivi `sia doppio = 2 * lato`. Compare 6. Il segno `=` introduce il calcolo
+associato a `doppio`. Per chiedere se il dato è proprio 6, scrivi
+`doppio == 6`. Il segno `==` confronta i due valori e la risposta è `vero`.
 
-Il prompt `...` indica che la forma iniziata deve continuare. Incolla una funzione completa con [contratto](contratti.md), chiudi l’ultima graffa e inviala. Il nome diventa disponibile dopo la verifica. Un errore lascia disponibili le definizioni già accettate. Invia una sola dichiarazione alla volta. Ogni istruzione può occupare fino a 65 536 byte e la sessione accetta fino a 16 funzioni, comprese le private caricate da file.
+Prova ora `sia lato = 4`. La sessione conserva la prima dichiarazione.
+Il nome rimane occupato finché azzeri la sessione o esci.
+
+Quando compare `...` il lettore aspetta il resto del testo. Puoi incollare
+una funzione completa di [contratto](contratti.md). Dopo la graffa finale
+premi Invio. Se la verifica riesce, puoi chiamarla subito. Se fallisce,
+ritrovi ancora i nomi già accettati. Per fissare un numero da usare anche
+nella dichiarazione di una funzione, dichiaralo con `costante`.
+
+Invia una dichiarazione alla volta. Ogni istruzione può occupare fino a
+65 536 byte. Puoi conservare nella sessione fino a 16 funzioni, comprese
+le private caricate da file.
 
 ## Caricare un modulo
 
@@ -30,9 +44,23 @@ tale> quadrato(12)
 144
 ```
 
-Prova `area(101)` e subito dopo `area(5)`. Il requisito respinge la prima chiamata. La seconda restituisce 25. Quando modifichi il sorgente usa `:azzera` e ricaricalo.
+Perché puoi chiamare `quadrato(12)` se nel file la funzione è privata?
+La sessione ti permette di provare singolarmente le funzioni scalari del
+file, pubbliche e private. I nomi che il file importa con `usa` rimangono
+invece interni al modulo. Per sequenze e dati composti usa il
+[lotto](esecuzione.md).
 
-Il percorso parte dalla cartella in cui hai avviato il comando. Sono ammessi percorsi assoluti, il prefisso `~/` e le virgolette per nomi con spazi. La sessione controlla l’intero modulo, comprese le dipendenze. Puoi chiamare le funzioni scalari del file, pubbliche e private. I nomi importati con `usa` restano interni. Se un nome è occupato, l’intero caricamento fallisce. Per sequenze e dati composti usa il [lotto](esecuzione.md).
+Prova `area(101)` e subito dopo `area(5)`. La prima chiamata viola il
+requisito sulla misura. La seconda restituisce 25. Ora ripeti
+`:carica esempi/area.tale`. I nomi sono già occupati e TALE rifiuta
+l’intero caricamento. La versione che puoi ancora chiamare è quella
+già verificata. Per provare un sorgente aggiornato usa `:azzera` e
+ricaricalo.
+
+Il percorso parte dalla cartella in cui hai avviato il comando. Puoi
+indicare un percorso assoluto, usare il prefisso `~/` e racchiudere fra
+virgolette i nomi con spazi. Prima di registrare le nuove funzioni la
+sessione controlla il modulo e tutte le sue dipendenze.
 
 ## Comandi e cronologia
 
@@ -43,7 +71,15 @@ Il percorso parte dalla cartella in cui hai avviato il comando. Sono ammessi per
 | `:azzera` | Libera nomi, costanti e funzioni. |
 | `:esci` oppure Ctrl+D | Termina la sessione. |
 
-Con Tab completi il nome in corso. Usa ↑ e ↓ per richiamare e modificare una voce. Il terminale crea `~/.talec_cronologia` con permessi `0600` e vi registra una voce per blocco. Se il file personale è inaccessibile, puoi ancora scorrere i comandi della sessione corrente. Ogni nuova sessione inizia con i nomi liberi. Per ricreare un legame, richiama la dichiarazione e premi Invio.
+Con Tab completi il nome che stai scrivendo. Con ↑ e ↓ richiami le
+istruzioni precedenti e puoi modificarle prima di premere Invio. Un blocco
+su più righe occupa una sola voce nella cronologia.
+
+Il terminale crea il file personale `~/.talec_cronologia` con permessi
+`0600`. Solo il proprietario può leggerlo e scriverlo. Se il file è
+inaccessibile puoi ancora scorrere i comandi della sessione corrente.
+Alla riapertura ritrovi il testo delle vecchie dichiarazioni e i nomi
+tornano liberi. Per ricreare un legame richiama la dichiarazione e premi Invio.
 
 ## Usare un tubo
 
@@ -51,4 +87,10 @@ Con Tab completi il nome in corso. Usa ↑ e ↓ per richiamare e modificare una
 printf 'sia lato = 3\nlato * lato\n' | ./talec
 ```
 
-Ottieni 3 e 9 su righe diverse. Il processo risponde appena un blocco è completo. L’ingresso da tubo o da file resta fuori dalla cronologia. Per applicare la stessa funzione a molte righe, passa invece il percorso del sorgente a [talec](comando.md).
+Leggi 3 e 9 su due righe. Il primo dato conferma il legame, il secondo è il
+quadrato del lato. Il processo risponde appena un blocco è completo. Le
+istruzioni lette da un tubo o da un file restano fuori dalla cronologia.
+
+Per applicare la stessa funzione a molte righe, passa invece il percorso
+del sorgente a [talec](comando.md). Il comando interpreta ogni riga come
+una nuova serie di argomenti per la funzione pubblica.

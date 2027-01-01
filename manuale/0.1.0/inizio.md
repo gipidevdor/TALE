@@ -2,11 +2,22 @@
 
 # Il primo programma
 
-Fra due numeri, scegli il maggiore. Se i numeri sono uguali, puoi restituire l’uno o l’altro. Come si scrive una garanzia che escluda anche la risposta 100 quando gli ingressi sono 3 e 7?
+Qual è il maggiore fra 3 e 7? La risposta è 7. Eppure un programma che
+promette soltanto di restituire un intero grande almeno quanto i due dati
+potrebbe rispondere 100. In questo primo esempio scriverai la condizione
+che esclude 100, verificherai il calcolo e proverai a ingannare il verificatore.
 
 ## Preparare la cartella
 
-Scarica [i sorgenti di TALE](https://github.com/gipidevdor/TALE) e apri la cartella del progetto. Usa il compilatore con Python 3.9 o successivo e il comando `z3` nel `PATH`. Su macOS con Homebrew puoi installarli con `brew install python z3`. Apri il terminale nella radice di TALE. Tutti i percorsi degli esempi partono da qui.
+Scarica [i sorgenti di TALE](https://github.com/gipidevdor/TALE) e apri il
+terminale nella cartella che contiene `talec`. Tutti i percorsi degli esempi
+partono da qui.
+
+Servono Python 3.9 o successivo e il risolutore Z3. Su macOS, se usi
+Homebrew, puoi installarli con `brew install python z3`. I primi due comandi
+qui sotto stampano le versioni e ti permettono di controllare che il
+terminale trovi entrambi i programmi nel `PATH`. Il terzo elenca le opzioni
+del compilatore.
 
 ```sh
 python3 --version
@@ -18,7 +29,14 @@ Per generare un eseguibile ARM64 serve anche un Mac con Apple Silicon e gli stru
 
 ## Scrivere la scelta
 
-Apri `esempi/massimo.tale`. La prima riga stabilisce l’ordine dei due ingressi e il tipo del valore restituito. Le tre righe successive specificano come riconoscere una risposta corretta. Il corpo tra graffe calcola la risposta.
+Apri `esempi/massimo.tale` e cerca il nome `massimo`. La riga in cui
+compare è la firma. I nomi `primo` e `secondo` fissano l’ordine dei dati.
+Le tre righe successive specificano come riconoscere una risposta corretta.
+Il corpo tra graffe calcola la risposta.
+
+Nel file `Intero` indica un intero con segno su 64 bit. Quando passi
+alla [specifica](sviluppo.md#dalla-firma-al-file-eseguibile), troverai
+il nome `Intero64` per questo intervallo e `Intero` per gli interi matematici.
 
 ```tale
 pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero
@@ -34,7 +52,14 @@ pubblica funzione massimo(primo: Intero, secondo: Intero) restituisce Intero
 }
 ```
 
-Le prime due disuguaglianze ammettono 100. La terza condizione impone che la risposta sia uno dei due ingressi. Insieme individuano un valore unico, anche a parità di ingressi.
+Sostituisci `primo` con 3 e `secondo` con 7. Prova a leggere le tre
+garanzie una alla volta, mettendo 100 al posto di `risultato`. I confronti
+`100 >= 3` e `100 >= 7` sono entrambi veri. La condizione finale richiede
+che 100 sia uguale a 3 oppure a 7. Entrambe le uguaglianze sono false.
+
+Restano da confrontare le sole risposte 3 e 7. La seconda disuguaglianza
+esclude 3, quindi l’unico risultato ammesso è 7. Se i due dati coincidono,
+la terza garanzia ammette un solo valore già da sola.
 
 ## Verificare e calcolare
 
@@ -43,7 +68,9 @@ Le prime due disuguaglianze ammettono 100. La terza condizione impone che la ris
 printf '3 7\n7 3\n5 5\n' | ./talec esempi/massimo.tale
 ```
 
-La prima invocazione stampa `Contratto verificato per massimo.` La seconda legge tre coppie, una per riga. L’uscita è:
+Il primo comando stampa `Contratto verificato per massimo.`. Il secondo
+legge tre coppie, una per riga. Le prime due righe scambiano l’ordine degli
+ingressi. La terza mette alla prova la parità. Ottieni questi tre valori.
 
 ```text
 7
@@ -51,7 +78,11 @@ La prima invocazione stampa `Contratto verificato per massimo.` La seconda legge
 5
 ```
 
-Qui manca una clausola `richiede` perché la funzione può confrontare qualunque coppia di interi con segno a 64 bit. La prova copre anche il minimo e il massimo rappresentabili.
+La scelta fra i due rami richiede soltanto un confronto. Puoi quindi
+accettare tutte le coppie di interi con segno a 64 bit e omettere la
+clausola `richiede`. Nelle tre righe hai osservato entrambi i rami.
+Con `--verifica` il compilatore ha controllato le tre promesse su tutte
+le coppie ammesse, compresi gli estremi rappresentabili.
 
 ## Provocare un rifiuto
 
@@ -69,7 +100,17 @@ Se cambi invece `>` in `>=`, la verifica riesce. Il solo caso in cui cambia il r
 
 ## Come leggere questa edizione
 
-L’edizione 0.1.0 della specifica descrive il linguaggio riconosciuto da `talec` al momento della redazione. Per ogni regola distingui la forma ammessa, il valore prodotto e gli obblighi che il compilatore deve dimostrare. Le restrizioni quantitative e i profili nativi riguardano questa implementazione. La [specifica](specifica.md) raccoglie i criteri di validità. La [grammatica](grammatica.md) riunisce le produzioni e l’[indice analitico](indice.md) conduce alle regole di dettaglio.
+Questa edizione descrive il linguaggio riconosciuto da `talec` al momento
+della redazione. Per ogni regola chiediti come scrivere il programma, che
+valore produce e quali proprietà deve dimostrare il compilatore. Per
+esempio, la parola `se` introduce una condizione, la condizione sceglie
+un ramo e il valore del ramo deve rispettare tutte le garanzie.
+
+La [specifica](specifica.md) raccoglie i criteri di validità. La
+[grammatica](grammatica.md) elenca le forme ammesse. Se cerchi una parola,
+parti dall’[indice analitico](indice.md). I limiti numerici sulla grandezza
+dei sorgenti e le modalità di esecuzione nativa riguardano il compilatore
+di questa edizione.
 
 Per mettere alla prova un’altra ipotesi apri la [sessione](sessione.md). Per precisare quali risultati ammettere passa ai [contratti](contratti.md).
 
@@ -84,8 +125,7 @@ Per mettere alla prova un’altra ipotesi apri la [sessione](sessione.md). Per p
 | Leggere una dimostrazione di correttezza | [Assiomi](teoria.md), [passi di esecuzione](semantica.md) e [segnali fisici](elettronica.md) | Che cosa devi assumere per collegare il significato di una scelta al valore letto in uscita? |
 | Seguire la compilazione | [Lettore](lettore.md), [albero](costruzione.md) e [codice nativo](catena.md) | Quale controllo può ancora impedire la firma dopo la prova del contratto? |
 
-Nelle parti matematiche trovi sia programmi per `talec` sia modelli proposti.
-I riquadri con un sorgente completo specificano il programma da provare.
-Le lettere greche e le barre di inferenza servono a ragionare sui programmi.
-Per stabilire quali costrutti puoi usare nell’edizione 0.1.0 consulta la
-[specifica](specifica.md).
+La [specifica 0.1.0](specifica.md) assegna a `Intero` tutti gli interi
+matematici e a `Intero64` quelli compresi fra $-2^{63}$ e $2^{63}-1$.
+Segui nell’ordine l’[algebra](algebra.md), le [chiamate pure](chiamate-pure.md),
+le [viste](chiamate-viste.md) e la [correttezza della traduzione](correttezza.md).

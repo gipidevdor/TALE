@@ -8,6 +8,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+from bs4 import BeautifulSoup
 from markdown_it import MarkdownIt
 
 
@@ -41,6 +42,20 @@ def produzioni(blocchi):
     return len(regole)
 
 
+def voci_del_sorgente(grammatica, voci):
+    """Ogni simbolo della lingua corrente deve portare a una regola dall’indice."""
+    termini = set()
+    for blocco in grammatica:
+        corrente = re.split(r"^storico\s*=", blocco, maxsplit=1, flags=re.MULTILINE)[0]
+        for simbolo in re.findall(r'"([^"]+)"', corrente):
+            if not simbolo.isdecimal():
+                termini.add(simbolo)
+    mancanti = termini - voci
+    if mancanti:
+        raise ValueError(f"Voci della grammatica assenti dall’indice: {sorted(mancanti)}")
+    return len(termini)
+
+
 def verifica(sorgente, attesa, origine):
     prova = subprocess.run(
         [RADICE / "talec", sorgente, "--verifica"], cwd=RADICE,
@@ -58,18 +73,31 @@ def verifica(sorgente, attesa, origine):
 def controlla():
     versione = json.loads((BASE / "edizioni.json").read_text(encoding="utf-8"))[-1]
     cartella = BASE / versione
-    lettore = MarkdownIt()
+    lettore = MarkdownIt().enable("table")
     buoni = rifiuti = 0
     grammatica = []
+    voci = set()
     riservate = 0
     for capitolo in sorted(cartella.glob("*.md")):
         testo = capitolo.read_text(encoding="utf-8")
+        if capitolo.stem == "indice":
+            indice = BeautifulSoup(lettore.render(testo), "html.parser")
+            for riga in indice.select("tbody tr"):
+                if riga.select_one("td a[href]"):
+                    for voce in riga.select("td:first-child code"):
+                        voci.update(voce.get_text().split())
         # Un modulo introdotto da «usa» vede soltanto i file dello stesso capitolo.
         with TemporaryDirectory() as lavoro:
             for blocco in lettore.parse(testo):
                 if blocco.type != "fence":
                     continue
                 forma = blocco.info.strip()
+                riga = blocco.map[0] + 1
+                origine = f"{capitolo.name}:{riga}"
+                if not forma.startswith("tale") and re.search(
+                    r"^pubblica funzione\b", blocco.content, re.MULTILINE
+                ):
+                    raise ValueError(f"{origine}: specifica l’esito del programma con «tale» o «tale rifiuta: …».")
                 if forma == "text riservate" and capitolo.stem == "lessico":
                     if riservate:
                         raise ValueError("Elenco delle parole riservate ripetuto.")
@@ -78,8 +106,6 @@ def controlla():
                     grammatica.append(blocco.content)
                 if forma.split()[:1] != ["tale"] or forma == "tale frammento":
                     continue
-                riga = blocco.map[0] + 1
-                origine = f"{capitolo.name}:{riga}"
                 if forma != "tale" and not re.fullmatch("tale rifiuta: .+", forma):
                     raise ValueError(f"{origine}: esito atteso sconosciuto.")
                 attesa = forma.removeprefix("tale rifiuta: ") if forma != "tale" else ""
@@ -96,6 +122,7 @@ def controlla():
     if not buoni or not rifiuti:
         raise ValueError("Servono sia programmi validi sia esempi respinti.")
     print(f"TALE {versione}: {riservate} parole riservate, {produzioni(grammatica)} produzioni, "
+          f"{voci_del_sorgente(grammatica, voci)} simboli indicizzati, "
           f"{buoni} programmi verificati, {rifiuti} rifiuti confermati.")
 
 

@@ -2,28 +2,39 @@
 
 # Dalle parole all’albero delle espressioni
 
-Confronta `x + 1 * y` e `(x + 1) * y`. Per `x = 2` e `y = 3` ottieni 5 e 9
-secondo le [precedenze](espressioni.md). Qui puoi seguire
-la scelta degli operatori e ritrovare figli, genitori e coordinate nel
-[nastro del compilatore](canali.md). Per risalire dai nodi alle parole usa
+Confronta `x + 1 * y` e `(x + 1) * y`. Per `x = 2` e `y = 3` ottieni 5 e 9.
+Nel primo albero la radice è `+` e il prodotto è il figlio destro. Nel
+secondo la radice è `*` e la somma è il figlio sinistro.
+
+Parti dalle [precedenze](espressioni.md) e segui le due espressioni fino
+al [nastro del compilatore](canali.md). Per risalire dai nodi alle parole usa
 il [lettore del sorgente](lettore.md).
 
 ## Quando si legge un altro operatore o un’altra clausola?
 
-Il nucleo [fasi](../../compilatore/fasi.tale) riceve quattro interi e restituisce
-un’azione e la fase successiva. Nella fase zero il simbolo è il livello del
-prossimo operatore, oppure −1 in sua assenza. Il minimo varia da 0 a 6.
-L’ultimo ingresso vale 1 oltre la riga di un legame locale. Il lettore
-consuma l’operatore soltanto con azione 1. Un arresto lascia intatti sia
-l’operatore di livello inferiore sia l’inizio della riga successiva.
+Il nucleo [fasi](../../compilatore/fasi.tale) riceve quattro interi e indica
+che cosa fare e in quale fase proseguire. Nella fase zero il lettore sta
+costruendo un’espressione. Deve decidere se l’operatore che ha davanti
+appartiene a quell’espressione oppure a quella che la contiene.
+
+Il simbolo vale quanto la precedenza dell’operatore successivo, oppure −1
+se manca l’operatore. La soglia minima varia da 0 a 6. L’ultimo ingresso
+vale 1 quando si è superata la riga di un legame locale. Solo l’azione 1
+autorizza il lettore a consumare l’operatore. In caso di arresto la parola
+rimane disponibile per chi prosegue la lettura.
 
 ```sh
 printf '0 4 5 0\n0 4 4 0\n0 4 4 1\n2 4 0 0\n' | ./talec compilatore/fasi.tale
 ```
 
-Le prime tre righe danno `0 0`, `1 0`, `0 0`. La quarta dà `6 2` perché
-dopo la misura serve la prima garanzia. Per il contratto il lettore usa
-i codici 1, 2, 3 e 4 per `richiede`, `diminuisce`, `garantisce` e `dimostra`.
+Le prime due righe hanno lo stesso operatore, di livello 4. Con minimo 5
+è troppo debole e la risposta è `0 0`. Con minimo 4 viene accettato e la
+risposta è `1 0`. Nella terza riga il livello sarebbe sufficiente, ma il
+legame è finito alla riga precedente. La risposta torna a essere `0 0`.
+
+La quarta riga riguarda il contratto. La risposta `6 2` indica che dopo
+la misura occorre una garanzia, esplicita o derivata dal tipo del risultato.
+Nelle fasi del contratto i codici 1, 2, 3 e 4 indicano `richiede`, `diminuisce`, `garantisce` e `dimostra`.
 Il codice 0 rappresenta ogni altra parola, compresa la fine del testo.
 
 | Fase | richiede | diminuisce | garantisce | dimostra | Altro |
@@ -33,14 +44,27 @@ Il codice 0 rappresenta ogni altra parola, compresa la fine del testo.
 | 3 · garanzie | corpo | corpo | 4 → 3 | 5 → 4 | corpo |
 | 4 · passi di prova | corpo | corpo | corpo | 5 → 4 | corpo |
 
-Ogni coppia indica l’azione e lo stato dopo il blocco. L’azione 0 restituisce
-il controllo al lettore del corpo, che esige la graffa aperta. L’azione 6
-segnala la garanzia mancante. In entrambi i casi la parola resta disponibile
-per la diagnosi. Una misura compare al massimo una volta perché da 2 si può
-solo terminare con errore o passare a 3. Ogni cammino ammesso verso il corpo
-attraversa 3 consumando una garanzia. Ogni altro passo consuma una parola
-e un blocco, quindi la lettura termina anche se si ripete una clausola.
-La stessa [riduzione](../../tale/fasi.py) serve funzioni scalari e generiche.
+Leggi ciascuna coppia come azione da eseguire e fase da raggiungere dopo
+la lettura del blocco. Con l’azione 0 riprende il lettore del corpo, che
+si aspetta una graffa aperta. L’azione 6 segnala la garanzia mancante.
+In entrambi i casi la parola resta disponibile per la diagnosi.
+
+Per vedere perché la misura compare al massimo una volta, segui la fase 2.
+L’unica uscita valida porta alla fase 3 e consuma una garanzia. Anche
+partendo dalla fase 1, ogni percorso ammesso verso il corpo passa per 3.
+A ogni altro passo il lettore consuma una parola e un blocco. La lettura
+termina quindi anche in presenza di più clausole della stessa specie.
+
+Quando la firma dichiara `restituisce Intero da 0 a 1` nella grafia di `talec`
+(`Intero64 da 0 a 1` nella [specifica](tipi.md)), il lettore fornisce
+un simbolo 3 a `fasi` prima delle garanzie scritte. L’intervallo vale come
+prima garanzia senza consumare una parola del documento. Puoi così passare
+dalla misura al corpo o direttamente a `dimostra`. Per verificare la differenza usa
+`./talec esempi/restanti.tale --verifica`. In una copia togli soltanto
+`da 0 a lunghezza` dal risultato. La firma senza intervallo richiede ora una
+garanzia esplicita e il lettore si arresta davanti alla graffa del corpo.
+
+La stessa [regola](../../tale/fasi.py) vale per le funzioni scalari e generiche.
 Le [prove](../../prove/test_fasi.py) coprono tutte le 490 righe del contratto,
 incluse quelle fuori dalla grammatica corrente ma ammesse dal dominio.
 
@@ -65,17 +89,19 @@ il secondo è il livello minimo ammesso nell’operando destro. Una coppia
 di codici sconosciuta dà `-1 -1`. A `implica` spetta il livello 0, a `o` 1,
 a `e` 2, ai confronti 3, a `+` e `-` 4 e a `*` 5. Per esempio,
 `2 + 3 * 4` vale 14 perché il prodotto si calcola prima della somma.
-Per un operatore associativo a sinistra di livello `n` il minimo a destra è `n + 1`. Perciò in
-`8 - 3 - 1` il secondo meno resta fuori dall’operando destro e il risultato
-è 4. Per `implica` TALE restituisce `0 0`. Il lettore ammette a destra
-un’altra implicazione e legge `A implica B implica C` come `A implica (B implica C)`.
+Per un operatore di livello `n` associativo a sinistra la soglia per il
+lato destro è `n + 1`. Nella sottrazione `8 - 3 - 1`, dopo il primo meno
+di livello 4, il lettore esige almeno 5. Il secondo meno rimane quindi
+fuori dall’operando destro. Si ottiene `(8 - 3) - 1`, che vale 4.
+
+Per `implica` TALE restituisce `0 0`. Un’altra implicazione raggiunge il minimo
+richiesto a destra, così `A implica B implica C` significa `A implica (B implica C)`.
 
 Prima di usare la tabella, Python confronta entrambi i valori di ogni operatore
 con quelli del primo avvio. Una sola differenza interrompe la compilazione.
 Il lettore usa la precedenza per decidere se consumare l’operatore e il
 secondo valore per leggere l’espressione alla sua destra.
-Il primo avvio e la grammatica storica usano ancora le
-rispettive tabelle Python.
+Il primo avvio e la grammatica storica usano ancora le rispettive tabelle Python.
 
 Su macOS arm64 la [prova di rilettura](../../prove/test_avvio.py) usa la tabella
 prodotta da TALE per leggere di nuovo `precedenza.tale`. Confronta l’albero,
@@ -115,11 +141,16 @@ questo caso e gli operatori con più caratteri che producono un solo nodo.
 | `-` unario | 126 |
 | `non` | 110 |
 
-Di norma la seconda terna contiene tre zeri. Per `A implica B` con figli
-1 e 2, TALE produce `110 1 0 111 -1 2`. La prima terna costruisce `non A`.
-Nella seconda, −1 indica il nodo appena costruito, che diventa il figlio
-sinistro di `o`. Si ottiene così `(non A) o B`. Una grafia sconosciuta o un
-numero errato di operandi produce sei zeri.
+Di solito la seconda terna contiene tre zeri. Per capire quando occorre
+un secondo nodo, considera `A implica B`. Con gli indici 1 per `A` e 2 per
+`B`, TALE risponde `110 1 0 111 -1 2`.
+
+1. La terna `110 1 0` crea `non A`. Lo zero indica che manca il secondo operando.
+2. La terna `111 -1 2` costruisce la disgiunzione. Il valore −1 indica il nodo
+   appena creato, che diventa il figlio sinistro di `o`. Il figlio destro è `B`.
+
+L’albero rappresenta quindi `(non A) o B`. Una grafia sconosciuta o un numero
+errato di operandi produce sei zeri.
 
 ```sh
 printf '105 109 1 2\n110 111 1 0\n110 111 1 2\n' | ./talec compilatore/nodi.tale
@@ -137,34 +168,44 @@ e i byte dell’immagine a lotti prima della firma con quelli del primo avvio.
 
 ## Dove si chiude il corpo di una funzione generica?
 
-La prima lettura del modulo deve saltare un blocco senza perdere la posizione
-da cui specializzare il corpo. Per `{ se vero { 1 } altrimenti { 2 } }` la prima
-chiusura appartiene al ramo vero. Il [nastro dei confini](../../compilatore/confini.tale)
-collega l’apertura esterna all’ultima chiusura. Una cella di 32 byte contiene
-quattro interi. La cella zero dichiara il numero di parole senza la sentinella
-finale. Ogni altra cella porta 1 per una graffa aperta, 2 per una chiusa e
-0 per ogni altra parola. Un segno nel commento non entra nel nastro.
+La prima volta che legge una funzione generica, il compilatore ne salta il
+corpo e ne conserva la posizione per specializzarlo. Quale graffa chiude
+`{ se vero { 1 } altrimenti { 2 } }`? Le prime due chiusure terminano i rami
+di `se`. Il [nastro dei confini](../../compilatore/confini.tale) associa la prima
+apertura all’ultima chiusura.
 
-Il primo e il secondo campo della risposta indicano la profondità prima
-e dopo la parola. Il terzo indica, a partire da uno, la chiusura promessa
-all’apertura. Lo zero segnala un’apertura rimasta senza compagna. Il quarto
-campo collega temporaneamente ogni apertura alla madre e torna a zero
-prima della consegna. L’intestazione finale conserva la profondità residua.
+Ogni cella contiene quattro interi e occupa 32 byte. La cella zero dichiara
+il numero di parole, esclusa la sentinella finale. Per ogni parola il lettore
+scrive 1 se apre una graffa, 2 se la chiude e 0 negli altri casi. Le graffe
+all’interno dei commenti restano fuori dal nastro.
+
+Leggi i primi due campi della risposta per conoscere la profondità prima
+e dopo la parola. Per ogni apertura il terzo campo indica la posizione della
+chiusura corrispondente, contando da uno. Se manca la chiusura, il campo vale
+zero. Durante la scansione il quarto campo rinvia all’apertura che contiene
+quella corrente. Il nucleo lo azzera prima di consegnare il risultato e
+registra nell’intestazione la profondità residua.
 Il nastro ammette 65 536 parole più l’intestazione, anche se ogni parola
 occupa un solo byte. La [prova del limite](../../prove/test_confini_lettore.py)
 controlla anche il passaggio effettivo sul canale nativo.
 
-L’invariante lega la pila alle aperture del prefisso già visitato. Una graffa
-aperta salva la cima precedente e diventa la nuova cima. Una chiusura con
-pila non vuota richiede una seconda visita alla sola apertura più interna.
-La profondità è già stata diminuita. Si registra l’indice corrente e si
-ripristina la madre. Alla fine si svuota la pila senza assegnare chiusure.
-Le madri hanno indice strettamente inferiore. Ogni parola viene quindi
-visitata una volta e ogni apertura al massimo una volta in più, oltre ai due
-passi sull’intestazione. I contratti controllano il singolo passo. La
-[verifica della risposta](../../tale/confini.py) controlla la pila intera prima
-che un corpo sia usato. Le graffe mancanti vengono segnalate al momento della
-lettura del blocco interessato, conservando la priorità degli errori.
+Dopo ogni parola la pila contiene le aperture ancora prive di chiusura
+nel prefisso che il lettore ha esaminato. Questa è la proprietà da mantenere.
+
+Quando incontra una graffa aperta, il lettore salva la cima precedente e
+porta in cima la nuova posizione. Se incontra una chiusura e la pila contiene
+almeno un indice, diminuisce la profondità e torna all’apertura più interna.
+Lì registra la posizione della chiusura e rimette in cima l’apertura
+precedente. Alla fine del testo svuota la pila senza assegnare alle graffe
+rimaste una chiusura fittizia.
+
+Ogni rinvio a un’apertura precedente diminuisce strettamente l’indice.
+Basta una visita per parola e al massimo una visita in più per apertura,
+oltre ai due passi sull’intestazione. I contratti controllano un passo
+alla volta. La [verifica della risposta](../../tale/confini.py) ricostruisce
+la pila completa prima di utilizzare il corpo. Il lettore segnala le graffe
+mancanti quando arriva al blocco interessato. Così un errore in un corpo
+successivo mantiene la sua posizione nell’ordine delle diagnosi.
 
 ## Come inizia un’espressione?
 
@@ -205,9 +246,11 @@ printf '49 0 2\n49 0 0\n51 3 1\n' | ./talec compilatore/atomi.tale
 
 Il meno seguito da cifre dà `8 0`, quello davanti a un nome dà `6 6`.
 La terza riga dà `19 0` perché tenta di chiamare un legame locale.
-La scelta dell’azione richiede un ambiente già preparato. Python cerca il nome
-nelle dichiarazioni visibili e decide se la parentesi può ancora aprire una
-chiamata sulla riga di un legame. [Ruoli](../../compilatore/ruoli.tale) riceve
+
+Per distinguere un nome libero da un parametro o da un legame, il lettore
+ha bisogno delle dichiarazioni visibili in quel punto del testo. Python le
+consulta e controlla se la parentesi può ancora aprire una chiamata sulla
+riga di un legame. [Ruoli](../../compilatore/ruoli.tale) riceve
 otto indicatori e restituisce due decisioni. Per esempio, un parametro
 nasconde un legame omonimo. Se esiste anche un predicato con lo stesso nome,
 un riferimento sceglie il predicato e una nuova dichiarazione riceve l’errore 1.
@@ -223,10 +266,12 @@ parentesi. Se la parentesi c’è, il lettore segnala lo sconfinamento di riga.
 Il [lettore delle firme](../../tale/tipi.py) usa la stessa decisione per i tipi
 parametrici e i dati delle varianti. Python conserva il cursore e le diagnosi.
 
-Dopo la lettura del tipo,
-il nucleo distingue il punto dalla graffa. Con `52 5 0` e `53 5 0` si ottengono
-`21 0` e `22 0`. Lo stesso punto senza il ruolo di tipo, `52 0 0`, dà `0 0`.
-Python conserva le posizioni nel sorgente, espande i tipi e svolge
+Un altro caso dipende dal tipo appena letto. I dati `52 5 0` e `53 5 0`
+descrivono il punto e la graffa che seguono un nome di tipo. Le risposte sono
+`21 0` e `22 0`. Se cambi solo il ruolo del nome, la stessa richiesta
+per il punto diventa `52 0 0` e il risultato passa a `0 0`.
+
+Python conserva le posizioni nel sorgente, espande i tipi ed esegue
 i controlli semantici successivi.
 
 ## Da dove vengono i nodi impliciti?
@@ -316,17 +361,27 @@ i nodi crescono dalla fine del nastro verso il centro e gli archi da
 | `n + j` per l’arco `j` | Indirizzo del figlio, indirizzo dell’arco successivo dello stesso padre o zero, indirizzo del padre, ordine del figlio a partire da 1 |
 | 0 | Numero di nodi, numero di archi, `n`, zero |
 
-Per esempio, la forma implicita di `vero` usa due volte lo stesso zero
-nel confronto `0 == 0`. Se `vero` inizia alla prima colonna della prima riga,
-Python invia `(1, 0, 1, 1)`, `(61, 0, 1, 1)` e due volte `(1, 0, 0, 0)` dopo
-la cella iniziale. Se l’ultimo evento diventa `(2, 0, 0, 0)`, `richieste`
-rifiuta il riferimento al confronto ancora aperto. Con i quattro eventi
-validi entrambi i nodi ereditano la posizione 4 294 967 297. Le celle
-da 1 a 4 contengono `(1, 0, 4294967297, 0)`, `(61, 0, 4294967297, 2)` e due volte
-`(0, 1, 0, 0)`. La cella 8 contiene il numero e la 7 il confronto. Il primo
-arco in cella 5 vale `(8, 6, 7, 1)` e il secondo in cella 6 vale
-`(8, 0, 7, 2)`. Entrambi raggiungono il numero e conservano l’ordine
-degli operandi. La cella 0 diventa `(2, 2, 4, 0)`.
+Ripercorri la costruzione di `vero`. Il confronto `0 == 0` usa due volte
+lo stesso nodo numerico. Se `vero` inizia alla prima colonna della prima riga,
+Python invia quattro eventi dopo l’intestazione.
+
+1. `(1, 0, 1, 1)` crea il numero zero.
+2. `(61, 0, 1, 1)` apre il confronto.
+3. `(1, 0, 0, 0)` indica il numero come primo figlio.
+4. Un secondo `(1, 0, 0, 0)` indica lo stesso numero come secondo figlio.
+
+Se sostituisci l’ultimo evento con `(2, 0, 0, 0)`, `richieste` lo rifiuta
+perché il nodo 2 sarebbe il confronto ancora aperto.
+
+Con la sequenza valida entrambi i nodi ereditano la posizione 4 294 967 297.
+Le celle da 1 a 4 contengono `(1, 0, 4294967297, 0)`, `(61, 0, 4294967297, 2)`
+e due copie di `(0, 1, 0, 0)`. La cella 8 contiene il numero e la 7 il confronto.
+
+Parti dalla cella 7 e segui gli archi. Il primo, in cella 5, vale
+`(8, 6, 7, 1)`. Raggiunge il numero in 8 e rimanda al secondo arco in 6.
+Il secondo vale `(8, 0, 7, 2)`. Raggiunge di nuovo 8 e chiude la lista
+con zero. I due archi conservano l’ordine degli operandi anche quando
+coincidono le loro destinazioni. La cella 0 diventa `(2, 2, 4, 0)`.
 
 Durante la lettura le viste possono consultare gli eventi già raccolti.
 Python controlla i conteggi, i comandi restituiti, i nodi e ogni collegamento
@@ -358,12 +413,15 @@ Il [canale](../../tale/canale.py) antepone quattro byte per il numero di righe.
 | [delimitatori](../../compilatore/delimitatori.tale) | 96 | 4 608 | 1 536 |
 | [fasi](../../compilatore/fasi.tale) | 490 | 15 680 | 7 840 |
 
-Il primo lotto enumera il prodotto cartesiano dei codici, dei ruoli e dei
-seguiti. La riga `(p * 7 + r) * 3 + s` corrisponde a una sola terna
-`(p, r, s)`. Per la seconda tabella il lettore passa sempre gli indici locali
-da 1 al numero di figli, seguiti da zeri fino a quattro. Ciascuna delle sette
-forme ha una sola arità. Le altre disposizioni restano ammesse dal protocollo
-generale del nucleo secondo il suo contratto.
+La tabella di `atomi` contiene una riga per ogni combinazione di parola,
+ruolo e seguito. Per trovare la terna `(p, r, s)` usa la posizione
+`(p * 7 + r) * 3 + s`. Cambiare il seguito di un’unità fa avanzare di una
+riga. Per passare al ruolo successivo si saltano tre righe.
+
+Nella tabella di `impliciti` ciascuna delle sette forme ammette un numero
+preciso di figli. Il lettore usa gli indici locali da 1 fino al numero dei
+figli e completa i quattro campi con zeri. Il protocollo generale del
+nucleo ammette anche le altre disposizioni previste dal contratto.
 
 [Ruoli](../../tale/ruoli.py) enumera otto indicatori binari in ordine di firma.
 Per [delimitatori](../../tale/delimitatori.py) basta conservare l’uguaglianza
@@ -373,14 +431,17 @@ differisce. Il passo incondizionato ignora il confronto. Le tre operazioni
 e gli indicatori di fine e di riga completano la chiave. La prova del
 [dominio completo](../../prove/test_delimitatori.py) usa anche codici fino a 63.
 
-Il lettore conosce il conteggio e controlla la lunghezza esatta della risposta
-prima di consultarla. Ogni accesso richiede la chiave completa. Il
-[lettore](../../tale/lettura.py) confronta tutti i campi della riga richiesta
-con il primo avvio. Il contratto determina un solo risultato
-per quella chiave, perciò l’esecuzione in lotto equivale a una richiesta
-isolata. Per induzione sul numero di riduzioni, gli stessi figli producono
-gli stessi genitori. Il riferimento −1 si risolve nel primo nodo della
-riduzione corrente. Righe, colonne e figli provengono sempre dal nuovo testo.
+Prima di usare una risposta il lettore ne controlla la lunghezza esatta
+in base al numero di righe attese. Per accedere a una riga deve conoscere
+tutti i campi della chiave. Il [lettore](../../tale/lettura.py) confronta
+ciascun campo della riga richiesta con il risultato del primo avvio. Il
+contratto assegna un solo esito a quella chiave. Perciò cercare la riga di
+un lotto equivale a inoltrare una richiesta isolata.
+
+La stessa proprietà si estende all’albero per induzione sul numero di
+riduzioni. Se i figli coincidono, la regola costruisce gli stessi genitori.
+Il riferimento −1 si risolve nel primo nodo della riduzione corrente.
+A ogni modifica il testo aggiornato fornisce righe, colonne e figli.
 La [prova su più letture](../../prove/test_equivalenza_espressioni.py) conta un
 solo scambio per nucleo durante la sessione e respinge un lotto troncato.
 

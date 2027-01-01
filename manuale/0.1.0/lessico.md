@@ -2,10 +2,11 @@
 
 # Lessico e nomi
 
-TALE legge un sorgente in UTF-8. Prima di riconoscere i nomi normalizza
-il testo in forma Unicode NFC. Puoi quindi scrivere `metà` con una lettera
-accentata o con una `a` seguita dall’accento grave combinante. Le due
-grafie indicano lo stesso nome. `Metà` con la maiuscola indica un altro nome.
+Salva il sorgente in UTF-8. Il lettore riconosce lo stesso nome sia che tu
+scriva `metà` con la lettera finale `à`, sia che scriva `meta` seguita
+dall’accento grave combinante U+0300. Prima di confrontare i nomi TALE
+porta entrambe le grafie alla stessa forma Unicode, chiamata NFC.
+La distinzione tra maiuscole e minuscole rimane. `Metà` indica un altro nome.
 
 ## Separare le parole
 
@@ -34,7 +35,7 @@ Per esempio, `età`, `lato2` e `costo_netto` sono nomi ammessi.
 `_lato` e `2lati` violano la regola iniziale. `costo-netto` si legge
 come una sottrazione fra due nomi.
 
-Queste parole sono riservate nella grammatica corrente.
+Queste parole sono riservate nella grammatica di base.
 
 ```text riservate
 pubblica  funzione  restituisce  Intero  Logico  costante
@@ -42,22 +43,38 @@ richiede  garantisce  dimostra  risultato  predicato
 se  altrimenti  non  e  o  implica  sia  esamina  caso  ripeti
 ```
 
-Il lettore considera la parola intera. Puoi chiamare un dato `se_2` o
-`Se`. Altre parole hanno una funzione precisa solo in certe posizioni.
-Per esempio, `struttura` e `variante` aprono dichiarazioni di tipo, ma
-puoi usare le stesse parole come nomi di parametri. `usa` apre una direttiva
-in testa al file e `applica` introduce il nome del passo in una ripetizione.
-`vero` e `falso` indicano
-valori logici se nessun parametro o legame visibile porta quel nome.
-Se dichiari `vero: Intero`, la guardia `se vero` riceve un intero e il
-controllo dei tipi la rifiuta.
+`Intero64` è un nome di tipo predefinito. In posizione di tipo denota
+il sottoinsieme limitato definito nell’[algebra](algebra.md).
+
+La parola riservata `se` introduce una scelta. Basta aggiungere un carattere
+per ottenere un nome come `se2` o `se_`. Anche `Se` è un nome valido.
+
+Alcune parole acquistano un significato preciso per la posizione in cui
+le scrivi. `struttura` e `variante` introducono dichiarazioni di tipo.
+Puoi usarle come nomi di parametri in un file di sole funzioni scalari.
+Il lettore delle [dichiarazioni tipate](grammatica.md) le riserva anche
+nelle firme e nei campi. Per esempio, un parametro `struttura: Intero`
+accettato in un calcolo scalare viene respinto se anteponi al programma
+`struttura Punto { x: Intero }`. Preferisci un nome che indichi il dato.
+
+`usa` introduce una direttiva all’inizio del file. In una ripetizione,
+`applica` precede il nome della funzione che esegue il passo. In una
+[firma con intervalli](tipi.md) le parole `da` e `a` delimitano gli estremi.
+
+Quando leggi `se vero { 1 } altrimenti { 0 }`, cerca nella firma un parametro
+chiamato `vero` e nel blocco un legame locale con quel nome. In assenza
+di entrambi, `vero` indica il valore logico e la scelta restituisce 1.
+Con `vero: Intero` il compilatore si ferma sul tipo della guardia, che ora
+riceve un intero. La stessa regola vale per `falso`.
 
 ## Numeri e costanti
 
-Scrivi le cifre decimali di seguito, senza separatori. Un `Intero` occupa
-64 bit con segno e va da `-9223372036854775808` a `9223372036854775807`
-inclusi. Il minimo è un letterale valido. Cambiarne il segno durante
-il calcolo richiederebbe un intero maggiore del massimo.
+Scrivi le cifre decimali di seguito, senza separatori. Nella specifica
+0.1.0 [Intero](tipi.md) indica il tipo matematico puro. `Intero64`
+designa il sottoinsieme rappresentabile con 64 bit con segno, da
+`-9223372036854775808` a `9223372036854775807` inclusi. Il minimo è un
+letterale valido di `Intero64`. Il suo opposto appartiene a `Intero`
+e supera il massimo di `Intero64`.
 
 Per fissare una quantità nel file, scrivi `costante`, il nome, `: Intero`,
 `=` e un numero con eventuale segno. Scrivi una dichiarazione per riga
@@ -65,19 +82,23 @@ dopo le direttive `usa` e prima dei tipi e delle funzioni. Con
 `costante soglia: Intero = 3 + 3` il lettore segnala il testo oltre il
 numero. Scrivi direttamente `6`.
 
-Il compilatore sostituisce il numero anche nei contratti, nelle etichette
-`caso` e nel conteggio di `ripeti`. La costante è immutabile. Distingui
-il nome dalle funzioni dell’unità e dalle altre costanti, dai parametri
-e dai legami locali dello stesso file. Due file possono assegnare numeri
-diversi allo stesso nome. Per abbreviare un calcolo dentro un blocco
-usa invece [un legame locale](espressioni.md).
+Il compilatore sostituisce il numero anche negli estremi di una firma,
+nei contratti, nelle etichette `caso` e nel conteggio di `ripeti`.
+La costante è immutabile. Il lettore rifiuta `vero`, `falso` e `usa` come
+nomi di costanti.
+Scegli un nome diverso da quelli delle funzioni dell’unità e da quelli
+delle altre costanti, dei parametri e dei legami locali dello stesso file.
+Due file possono assegnare numeri diversi allo stesso nome. Per abbreviare
+un calcolo dentro un blocco usa invece [un legame locale](espressioni.md).
 
 ## Posizioni e limiti del sorgente
 
-Le righe e le colonne delle diagnosi iniziano da 1. Per un errore
-di codifica controlla il byte indicato nel file originale. Un carattere
-come `à` occupa due byte in UTF-8 nella forma composta e una colonna
-nel testo normalizzato.
+Le righe e le colonne delle diagnosi partono da 1. Prendi il testo `metà)`.
+La parentesi occupa la quinta colonna. Nel file originale i caratteri
+`m`, `e` e `t` usano un byte ciascuno e `à` composta ne usa due. Contando i
+byte da zero trovi la parentesi alla posizione 5. Con la grafia scomposta
+la trovi alla posizione 6, sempre nella quinta colonna. Se il lettore
+segnala un errore di codifica, cerca il byte nel file originale.
 
 I file di una stessa [unità di compilazione](funzioni.md) possono occupare
 insieme fino a 65 536 byte, compresi commenti e ritorni a capo. Per

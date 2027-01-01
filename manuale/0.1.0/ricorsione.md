@@ -10,7 +10,8 @@ Per dati che si consumano un nodo alla volta vedi [Liste e alberi](alberi.md).
 
 Immagina due recipienti. Ogni passo trasferisce un’unità dal primo al secondo.
 La quantità nel primo misura il lavoro rimasto. La somma indica quanto
-troverai nel secondo alla fine.
+troverai nel secondo alla fine. In questo esempio scegliamo la base [Intero64](algebra.md). Nella garanzia
+la somma si calcola sugli interi matematici.
 
 ```tale
 pubblica funzione trasferisci(origine: Intero, destinazione: Intero) restituisce Intero
@@ -23,11 +24,25 @@ pubblica funzione trasferisci(origine: Intero, destinazione: Intero) restituisce
 }
 ```
 
-Con `trasferisci(2, 7)` le coppie successive sono `(1, 8)` e `(0, 9)`.
-Nel secondo ramo la guardia e il requisito implicano `origine >= 1`.
-Quindi si può togliere uno senza diventare negativi. Il limite superiore
-sulla destinazione lascia spazio a tutte le aggiunte. Anche il requisito
-è sicuro perché `e` evita la sottrazione quando l’origine è negativa.
+Segui `trasferisci(2, 7)`. La misura conta le unità rimaste da trasferire.
+La somma delle quantità rimane costante.
+
+| Origine | Destinazione | Misura | Somma | Scelta |
+| --- | --- | --- | --- | --- |
+| 2 | 7 | 2 | 9 | Trasferisci un’unità |
+| 1 | 8 | 1 | 9 | Trasferisci un’unità |
+| 0 | 9 | 0 | 9 | Restituisci 9 |
+
+Perché il passo è sicuro per tutti gli ingressi ammessi? Nel secondo ramo
+sai che `origine` è diversa da zero e il requisito la vuole non negativa.
+Puoi quindi sottrarre 1. Il secondo confronto del requisito assicura che
+alla destinazione si possano aggiungere tutte le unità rimaste. Dopo il
+passo lo spazio libero diminuisce di uno, come il numero di unità da
+trasferire. Anche la nuova coppia soddisfa il requisito.
+
+Controlla infine il requisito stesso. Se l’origine è negativa, `e` interrompe
+la valutazione al primo confronto. Così si evita di sottrarre un numero
+negativo al massimo di `Intero64`.
 
 ```sh
 printf '0 7\n2 7\n' | ./talec esempi/trasferisci.tale
@@ -41,12 +56,15 @@ viola la terminazione, la seconda la garanzia.
 
 ## Scegliere una misura
 
-Dichiara `diminuisce { espressione }` dopo i requisiti e prima delle
-garanzie. L’espressione intera dei parametri ha valore matematico.
+Nella ricorsione su interi dichiara `diminuisce { espressione }` dopo
+i requisiti e prima delle garanzie. Nella visita di una [lista o di un
+albero](alberi.md) la struttura offre già una misura e puoi aggiungere
+un’espressione per chiedere una verifica ulteriore.
+L’espressione intera dei parametri ha valore matematico.
 Per ogni ingresso ammesso deve essere non negativa. Ogni chiamata
 raggiungibile deve soddisfare, nell’ordine, questi controlli.
 
-1. Il percorso e il calcolo degli argomenti sono sicuri a 64 bit.
+1. Il percorso e il calcolo degli argomenti sono definiti nella base scelta.
 2. Gli argomenti soddisfano i requisiti della funzione chiamata.
 3. La misura del destinatario sui nuovi argomenti è non negativa e
    strettamente minore di quella del chiamante sui suoi dati iniziali.
@@ -70,8 +88,14 @@ pubblica funzione segmento(inizio: Intero, fine: Intero, somma: Intero) restitui
 }
 ```
 
-Su `1 5 2` la distanza passa da 4 a 3. Dopo quattro passi il caso
-terminale restituisce 6. Le quattro aggiunte danno 10.
+Con `1 5 2` la distanza iniziale è 4. La prima chiamata riceve `2 5 3`.
+A ogni passo crescono sia `inizio` sia `somma` e la distanza diminuisce di 1.
+Al termine, `segmento(5, 5, 6)` restituisce 6.
+
+Rileggi ora `1 + segmento(...)`. Ciascuna delle quattro chiamate in attesa
+deve ancora aggiungere 1 al valore che riceve. I risultati al ritorno sono
+7, 8, 9 e 10. Il fattore 2 della garanzia tiene conto di entrambe le
+aggiunte per passo, una nell’argomento `somma + 1` e una al ritorno.
 
 ## Chiamate in coda e calcoli sospesi
 
@@ -81,7 +105,7 @@ In `segmento` rimane da aggiungere uno. Per una somma, un prodotto o una
 sottrazione col richiamo a sinistra il compilatore può introdurre un
 accumulatore. Deve provare sia il valore finale sia la sicurezza delle
 operazioni nel nuovo ordine. Un calcolo equivalente sugli interi matematici
-può superare i limiti in un passaggio intermedio.
+può superare i limiti di `Intero64` in un passaggio intermedio.
 
 Quando servono più risultati, considera questo corpo di Fibonacci.
 
@@ -128,14 +152,24 @@ funzione ritorno(m: Intero) restituisce Intero
 }
 ```
 
-Per `andata(2)` la visita a `ritorno(1)` produce −1. Il padre restituisce
-1 − (−1), cioè 2. Ogni verso del ciclo perde un’unità. Si può anche
+Segui `andata(2)` fino al caso base. A ogni chiamata sostituisci i dati
+nella misura della funzione che sta per partire.
+
+| Chiamata | Misura | Calcolo al ritorno | Risultato |
+| --- | ---: | --- | ---: |
+| `andata(2)` | 2 | 1 − (−1) | 2 |
+| `ritorno(1)` | 1 | −0 − 1 | −1 |
+| `andata(0)` | 0 | 0 | 0 |
+
+Leggi la colonna della misura dall’alto in basso per controllare la discesa
+e quella del risultato dal basso in alto per ricostruire il calcolo.
+Ogni verso del ciclo perde un’unità. Si può anche
 cambiare funzione a parità di argomento se la misura del destinatario è
 più piccola, per esempio da `2 * n + 1` a `2 * n`.
 
-Puoi far coincidere la pubblica con un membro, oppure usare la pubblica
-per delimitare il dominio e delegare l’intero corpo alla prima privata
-ricorsiva. Nel secondo caso lascia la pubblica senza misura. Passa gli
+Puoi far coincidere la funzione pubblica con un membro, oppure usare la funzione pubblica
+per delimitare il dominio e delegare l’intero corpo alla prima funzione privata
+ricorsiva. Nel secondo caso lascia la funzione pubblica senza misura. Passa gli
 argomenti nell’ordine della firma privata. Con soli interi puoi calcolarli
 dai parametri, anche con `se`, senza altre chiamate negli argomenti della
 delega. Controlla la sottrazione prima di usare una distanza come primo
@@ -162,10 +196,16 @@ altrimenti {
 }
 ```
 
-A 1 il primo livello è 0. Il programma evita sia la sottrazione sia la
-seconda visita. A 3 il primo livello è 2, la seconda visita riceve 1 e il
-risultato è `3 6`. Inverti il confronto con zero e riappare il valore −1
-a 1. Cambiando invece il meno in più, l’argomento torna uguale al padre.
+Per `n` uguale a 1 la prima visita restituisce `0 0`. La guardia seleziona
+il ramo che produce `1 2`. Se inverti il confronto, il programma tenta
+di visitare il livello −1, che il contratto esclude.
+
+Per `n` uguale a 3 la prima visita restituisce `2 4`. La seconda riceve
+`2 - 1` e restituisce `1 2`. Il livello finale si ricava dalla seconda
+visita, `1 + 2`, e il doppio dalla prima, `4 + 2`. Ottieni così `3 6`.
+Se cambi `prima.livello - 1` in `prima.livello + 1`, la seconda visita
+riceve 3. La misura resta quella della chiamata iniziale e manca la
+prova di discesa.
 
 Ogni chiamata distinta conta come una visita. Con `sia` più letture di
 campi condividono la visita. Le chiamate interne precedono quelle che ne

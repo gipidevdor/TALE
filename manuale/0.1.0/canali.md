@@ -3,9 +3,13 @@
 # Il processo e i canali binari
 
 Per preparare le righe da terminale parti da [esecuzione, ingressi e lotti](esecuzione.md).
-Qui segui i byte dopo la conversione in interi. Nel lotto il programma
-elabora più righe in una richiesta. Sul nastro una transizione può anche
-riscrivere una cella e indicare quale visitare al passo successivo.
+Qui segui i byte dopo la conversione in interi. Per scegliere il protocollo
+chiediti quale dato deve ricevere il processo.
+
+- Con un lotto invii più righe e ricevi i risultati nello stesso ordine.
+- Con un nastro invii una serie di celle. Ogni passo può riscrivere una cella
+  e stabilire quale visitare subito dopo.
+
 Confronta l’ordine delle operazioni con quello della [scansione](scansione.md).
 
 ## Come si trasmette un lotto
@@ -15,24 +19,38 @@ letto dall’ingresso ordinario. La forma esplicita è `--lotto -`. Con `--lotto
 il comando legge soltanto il file indicato. Per includere entrambi, specifica
 `--lotto - --lotto FILE` nell’ordine desiderato.
 
-Il [lettore](../../tale/lotto.py) accetta fino a 1 048 576 righe
-di testo, al massimo 256 byte ciascuna compreso l’eventuale fine riga.
-Usa una colonna per parametro, nell’ordine della firma. Ogni campo contiene
+Per la firma di `sequenza` il [lettore](../../tale/lotto.py) accetta fino a
+1 048 576 righe complessive di testo, al massimo 256 byte ciascuna
+compreso l’eventuale fine riga. Con più di undici parole in ingresso cambia
+la soglia per riga. Per le firme larghe conta anche il
+[limite di 16 MiB per direzione](esecuzione.md#calcolare-la-dimensione-ammessa).
+Per una firma composta usa una colonna per parola dopo aver separato i
+campi. Per una sequenza usa una colonna per parametro, nell’ordine della firma. Ogni campo contiene
 cifre decimali con un eventuale meno iniziale, entro i limiti dell’intero
 con segno a 64 bit. Gli spazi ripetuti e le tabulazioni separano i campi.
-Un ingresso vuoto produce zero risultati. Una riga vuota è un errore.
-TALE stampa i risultati soltanto dopo aver controllato l’intero lotto. Vedi [come confronta le unità](unita.md#un-lotto-quattro-percorsi-di-calcolo).
+Un file di zero byte contiene zero richieste e produce zero risultati.
+Un file con un solo fine riga contiene una richiesta vuota e provoca un errore.
+TALE controlla tutto il lotto prima di pubblicare i risultati. Consulta anche
+il [confronto fra unità](unita.md#un-lotto-quattro-percorsi-di-calcolo).
 
 Con `--compila --lotto -` o `--compila --lotto FILE` il comando genera un
 eseguibile arm64 temporaneo, lo firma localmente con `codesign` e
 controlla la firma con `--verify --strict`. Solo dopo che la CPU ha verificato
 il dominio di tutte le righe il comando invia i dati alle altre unità.
 
-Per generare l’eseguibile usa `--compila` (nome del sorgente senza `.tale`)
-oppure `-o PROGRAMMA` (destinazione esplicita). Il tipo decide il protocollo. Una funzione scalare
-accetta i numeri decimali descritti sopra. Una [funzione su sequenze](../../esempi/sequenza.tale)
-produce un programma CPU che riceve **richieste binarie** successive.
-Per inviarne due nello stesso processo, dalla radice su macOS arm64, esegui
+Con `--compila` il file eseguibile prende il nome del sorgente senza
+l’estensione `.tale`. Per scegliere la destinazione usa `-o PROGRAMMA`.
+
+Guarda ora la firma. Una funzione scalare legge gli
+[argomenti decimali](esecuzione.md#produrre-ed-eseguire-un-binario-decimale).
+Se invii una singola riga sull’ingresso ordinario usa un solo spazio fra
+le parole. Per esempio, con `5  2` il binario di `massimo` si ferma sul secondo
+spazio. Il lettore testuale di `--lotto` accetta la stessa riga.
+
+Per una [funzione su sequenze](../../esempi/sequenza.tale), TALE genera un
+programma per CPU capace di ricevere più **richieste binarie** di seguito.
+Per inviarne due allo stesso processo, esegui questi comandi dalla radice
+del progetto su macOS arm64.
 
 ```sh
 python3 -B - <<'PYTHON'
@@ -51,11 +69,15 @@ with TemporaryDirectory() as cartella:
 PYTHON
 ```
 
-Dopo la conferma di compilazione si leggono `(0, 1503)` e `(6,)`.
-[Canale](../../tale/canale.py) aggiunge il conteggio e raccoglie la risposta.
-Chi implementa il protocollo direttamente usa sempre l’ordine dal byte
-meno significativo al più significativo. Al limite di 1 048 576 coppie
-circolano 16 MiB di ingressi e 8 MiB di risultati per invio, oltre al conteggio.
+Dopo la conferma di compilazione leggi `(0, 1503)` e `(6,)`. La virgola finale
+indica che per la seconda richiesta è arrivato un solo risultato.
+[Canale](../../tale/canale.py) aggiunge il conteggio a ogni richiesta e raccoglie
+la risposta.
+
+Se scrivi il canale a mano, invia ciascun intero iniziando dal byte meno
+significativo. Conta due interi di 8 byte in ingresso e un intero di 8 byte
+in uscita per ogni coppia. Al limite di 1 048 576 coppie trasferisci 16 MiB
+all’andata e 8 MiB al ritorno, oltre al conteggio iniziale.
 
 | Fase | Dati sul canale |
 | --- | --- |
@@ -63,13 +85,25 @@ circolano 16 MiB di ingressi e 8 MiB di risultati per invio, oltre al conteggio.
 | Risposta | Un intero con segno a 64 bit per coppia, nell’ordine degli ingressi, senza intestazione. |
 | Fine | La chiusura dell’ingresso fra due richieste termina normalmente il processo nativo. Una richiesta di zero coppie lo lascia in attesa. |
 
-Il [programma nativo](../../tale/lotto_nativo.py) usa una pagina di 16 KiB sulla
-pila per leggere fino a 1024 coppie. Riusa la parte già consumata per i
-risultati. Se un dato viola il contratto o il flusso è troncato il processo
-termina con codice 65. Scarta l’intera richiesta anche se hai già ricevuto
-blocchi precedenti. Il riscontro copre anche il ciclo binario, compresi
-i rami per trasferimenti parziali e i ritorni dal calcolo. Le [prove native](../../prove/test_lotto_nativo.py)
-controllano protocolli troncati e trasferimenti frammentati.
+Il conteggio indica le righe. Per zero righe bastano quattro byte nulli.
+Per una riga di due zeri invia il conteggio 1 e sedici byte nulli. Nel primo
+caso la risposta è vuota, nel secondo `sequenza` restituisce 3 su otto byte.
+Il [limite del canale](../../tale/canale.py) di 1 048 576 righe vale anche
+quando passi direttamente le coppie a `Canale.esegui`.
+
+Il [programma nativo](../../tale/lotto_nativo.py) riserva sulla pila un blocco
+di 16 KiB, sufficiente per 1024 coppie. Man mano che consuma gli ingressi,
+ne riusa lo spazio per depositare i risultati.
+
+Una violazione del contratto o un’interruzione a metà richiesta fa terminare
+il processo con codice 65. Immagina di aver inviato 1025 coppie e di ricevere
+la risposta alle prime 1024 prima che il processo rifiuti l’ultima. Devi scartare
+anche i risultati già ricevuti.
+
+Il riscontro controlla il ciclo binario, compresi i rami che completano un
+trasferimento parziale e quelli che riprendono il ciclo al ritorno dal calcolo.
+Le [prove native](../../prove/test_lotto_nativo.py) controllano sia le richieste
+troncate sia i trasferimenti frammentati.
 
 Gli strumenti Swift ricevono una volta all’avvio le impostazioni precedute
 dalla loro lunghezza in byte su 32 bit. Seguono le richieste con le stesse
@@ -78,15 +112,20 @@ di trasporto o una scadenza di 30 secondi durante uno scambio chiude il
 processo. Le [prove del canale](../../prove/test_canale.py) simulano scritture
 concorrenti, risposte incomplete e diagnosi continue.
 
-Per il [lotto composto](../../tale/registri.py) il riscontro separa il calcolo
-delle basi dalla selezione di una colonna. Z3 dimostra su parole da 64 bit
-che `x20 = x25` e che `x20` e `x26` sono allineati e inferiori a 16 384.
-Per ogni coppia di scostamenti di 14 bit estesi con zeri a 64, dimostra
-che l’accesso a una colonna ammessa resta nella sua riga. La sostituzione
-delle basi reali è quindi lecita. Restano nel modello il passo fra righe,
-la separazione dei due intervalli, la capienza del blocco e la diminuzione
-del numero di righe residue. La [prova del limite](../../prove/test_lotto.py)
-esclude di abbassare l’estremo fino a perdere l’ultima parola utilizzabile.
+Nel [lotto composto](../../tale/registri.py) il riscontro distingue due domande.
+Dove inizia la riga? Dove finisce la colonna scelta?
+
+Su parole da 64 bit Z3 dimostra l’uguaglianza `x20 = x25` e verifica che
+`x20` e `x26` siano allineati e minori di 16 384. Per il secondo controllo
+considera una coppia qualsiasi di spostamenti di 14 bit, estesi a 64 bit
+aggiungendo zeri a sinistra. Dimostra che ogni colonna ammessa resta nella
+propria riga. Si possono quindi sostituire i valori di base reali nella
+proprietà così ottenuta.
+
+Il modello comprende anche il passo fra le righe, la separazione dei due
+intervalli, la capienza del blocco e la diminuzione delle righe da elaborare.
+La [prova del limite](../../prove/test_lotto.py) respinge un limite ridotto
+che escluderebbe l’ultima parola utilizzabile.
 
 ## Come si controlla un nastro?
 
@@ -99,22 +138,35 @@ Seguono `32 × n` byte. Ogni numero comincia dal byte meno significativo.
 Con zero il processo attende una nuova richiesta. Con 1 ≤ `n` ≤ 131 072
 restituisce tutte le celle aggiornate nello stesso ordine, senza prefisso.
 
-Lo stato iniziale comprende da 1 a 122 parole azzerate. Il primo passo legge
-la cella zero. Ogni chiamata riceve stato, cella e lunghezza. Restituisce
-lo stato successivo, gli indici `leggi` e `scrivi` e la nuova cella.
-Un indice `scrivi` negativo lascia intatto il nastro. Dopo l’eventuale
-scrittura, un `leggi` negativo termina la richiesta. L’ultimo passo può
-quindi ancora scrivere. Prima di ogni accesso il ciclo pretende un indice
-minore di `n`. Una richiesta troncata, una lunghezza eccessiva, un indice
-fuori limite o il tentativo di superare 2²⁸ passi causano l’uscita 65.
+All’inizio il processo azzera da 1 a 122 parole di stato e legge la cella zero.
+A ogni chiamata passa lo stato, la cella letta e la lunghezza. La funzione
+risponde con il nuovo stato, due indici chiamati `leggi` e `scrivi` e il nuovo
+contenuto da depositare.
 
-La pila riserva 16 KiB più 4 MiB. Fra le chiamate `x23` conserva la lunghezza,
-`x24` punta alla prima cella a `SP + 4096`, `x25` ai parametri a `SP` e
-`x26` ai risultati a `SP + 2048`. I due blocchi contengono al massimo 127
-e 128 parole. `x27` scala di uno prima di ogni lettura, compresa la prima.
-`x20` passa dall’indirizzo della cella `x24 + 32 × indice` a `x25` prima
-di `BL`. Nei trasferimenti parziali `x20` avanza dei byte trasferiti e
-`x22` conta quelli residui.
+1. Se `scrivi` è negativo, lascia intatto il nastro. In caso contrario
+   scrive la cella indicata.
+2. Poi esamina `leggi`. Se è negativo termina la richiesta. Altrimenti
+   riparte dalla cella indicata.
+
+Per esempio, con `scrivi = 0` e `leggi = -1` il processo aggiorna la cella
+iniziale e restituisce il nastro. Invertendo i controlli si perderebbe
+proprio l’ultima scrittura.
+
+Prima di ogni accesso il ciclo controlla che l’indice sia minore di `n`.
+Il processo termina con codice 65 se la richiesta è troncata, la lunghezza
+è eccessiva, un indice supera il limite o il ciclo tenta di superare 2²⁸ passi.
+
+Il ciclo riserva sulla pila 16 KiB più 4 MiB. Fra le chiamate `x23` conserva
+la lunghezza e `x24` punta alla prima cella all’indirizzo `SP + 4096`. I blocchi
+dei parametri e dei risultati cominciano rispettivamente in `SP` e
+`SP + 2048`. Il primo può contenere 127 parole e ha come base `x25`.
+Il secondo può contenerne 128 e ha come base `x26`.
+
+Il contatore `x27` diminuisce di uno prima di ogni lettura, compresa la prima.
+Durante la lettura `x20` punta alla cella in `x24 + 32 × indice`. Prima di
+`BL` riceve il valore di `x25` per passare gli argomenti alla funzione.
+In caso di trasferimento parziale `x20` avanza di tanti byte quanti ne sono
+passati e `x22` conta i byte che rimangono.
 
 Il [riscontro indipendente](../../tale/riscontro_nastro.py) rilegge istruzioni,
 campi, salti e destinazione della chiamata. Assumendo pila disponibile e
@@ -122,21 +174,26 @@ ripristinata al ritorno, Z3 controlla su parole di 64 bit la separazione
 dei blocchi, gli indirizzi delle celle, i trasferimenti parziali e il
 decremento del contatore. Le [prove di alterazione](../../prove/test_riscontro_nastro.py)
 controllano anche lo scarto di un salto che eluda la guardia.
-Il limite di passi protegge il processo. La terminazione del calcolo richiede
+Il limite di passi protegge il processo. Per dimostrare che il calcolo
+raggiunge da sé il proprio esito occorre anche
 una [misura per ogni fase](obblighi.md#come-si-collega-la-vista-unicode-al-testo-nfc).
 
 ## Quale codice esegue il lotto nativo?
 
-L’immagine Mach-O riscontrata esegue per prima il contratto scalare su ogni
-riga. Per i lotti con almeno due righe, il comando può avviare anche un
-[processo NEON](../../tale/neon.py) compilato da Clang. Questo processo usa la
-convenzione C in uno spazio di indirizzi separato. I registri vettoriali
-che modifica appartengono a quel processo. L’uscita passa per il confronto
-integrale del [gestore dei lotti](../../tale/lotto.py) prima della stampa.
+Il primo calcolo spetta all’immagine Mach-O riscontrata, che applica il
+contratto scalare a ogni riga. Per una funzione scalare priva di ricorsione
+e lotti di almeno due righe il comando può avviare anche un
+[processo NEON](../../tale/neon.py) compilato da Clang. Il processo segue la
+convenzione C e ha uno spazio di indirizzi separato. I registri vettoriali
+che modifica appartengono a quel processo.
+
+Il [gestore dei lotti](../../tale/lotto.py) confronta tutti i risultati prima
+della stampa. Per leggere la prova occorre distinguere i due percorsi.
 Il [piano scalare](prestazioni.md) descrive il corpo emesso da TALE.
-La convalida del percorso NEON copre i lemmi aritmetici e gli ingressi
-osservati. Il riscontro delle parole ARM64 di TALE riguarda il riferimento
-scalare e lascia il codice prodotto da Clang nella base di fiducia.
+Il riscontro sulle parole ARM64 copre questo riferimento scalare.
+Per il percorso NEON la verifica riguarda i lemmi aritmetici e gli ingressi
+osservati. La correttezza del codice prodotto da Clang resta fra le ipotesi
+da cui dipende il risultato.
 
 Per i criteri di confronto fra CPU, GPU e Neural Engine vedi
 le [unità di calcolo](unita.md). Per le ipotesi sul caricamento e sul

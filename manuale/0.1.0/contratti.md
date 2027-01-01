@@ -38,7 +38,7 @@ Ciascuna racchiude un blocco fra graffe.
 | Clausola | Quante | Significato |
 | --- | --- | --- |
 | `richiede` | Zero o più | Condizione logica sugli ingressi |
-| `diminuisce` | Una per funzione ricorsiva | Misura intera di [terminazione](ricorsione.md) |
+| `diminuisce` | Una per funzione ricorsiva, facoltativa nelle [visite strutturali](alberi.md) | Misura intera di [terminazione](ricorsione.md) |
 | `garantisce` | Una o più, facoltative se il risultato ha un intervallo | Proprietà logica dell’esito su tutto il dominio |
 | `dimostra` | Zero o più | Passo logico da provare prima delle garanzie |
 
@@ -60,18 +60,43 @@ pubblica funzione successivo(n: Intero) restituisce Intero
 { n + 1 }
 ```
 
-I requisiti valgono insieme nell’ordine scritto. Qui il dominio contiene
-i dieci interi da 0 a 9. Senza limiti sui parametri né clausole `richiede`,
+Leggi i due requisiti come due domande in successione. Con −1 basta il
+primo confronto per escludere l’ingresso. Con 10 è il secondo a escluderlo.
+Con 9 entrambi riescono e il corpo restituisce 10. Il dominio, cioè
+l’insieme degli ingressi ammessi, comprende i dieci interi da 0 a 9.
+
+Prova a sostituire 9 con −1. Nessun intero può essere al tempo stesso
+maggiore o uguale a 0 e minore o uguale a −1. In un dominio vuoto perfino
+una garanzia falsa per ogni intero supererebbe il controllo, perché
+mancherebbe un ingresso su cui smentirla. Per questo il verificatore
+richiede almeno un ingresso ammesso, anche per una funzione privata.
+
+Se la firma lascia liberi i parametri e ometti le clausole `richiede`,
 il requisito implicito è `0 == 0`. Ogni ingresso rappresentabile del tipo
-dichiarato è allora ammesso. Sostituisci 9 con −1 e il dominio diventa vuoto.
-Il verificatore richiede almeno un testimone ammesso, anche per una
-funzione privata.
+dichiarato è allora ammesso.
 
 I requisiti devono poter decidere in sicurezza se accettare qualunque
 ingresso, compreso quello che verrà escluso. Per proteggere `n + 1`
 scrivi prima `richiede { n < 9223372036854775807 }` e poi l’eventuale
 requisito che calcola la somma. Il secondo requisito viene valutato
 soltanto se il primo è vero.
+
+### Che cosa limita il dominio?
+
+Nella [specifica](algebra.md) il dominio di una funzione di un parametro
+di tipo $A$ con requisito $P$ è $D=\{x\in A\mid P(x)\}$. Per esempio,
+con il solo requisito $x\ge 0$ ottieni tutti i naturali se scegli come base
+l’intero matematico `Intero`. Con `Intero64` ottieni invece i valori da
+$0$ a $2^{63}-1$. Per restituire il successivo nello stesso tipo devi
+escludere l’ultimo ingresso.
+
+Prova a togliere
+il requisito `n <= 9` da `successivo`. Sul massimo rappresentabile la
+formula $n+1$ vale $2^{63}$ negli interi matematici. L’addizione nel
+corpo esce dall’intervallo prima che tu possa restituire quel valore.
+Se limiti `n` a 9223372036854775806, la somma è sicura ma la garanzia
+`risultato <= 10` fallisce già per 10. Il requisito iniziale protegge
+sia il calcolo sia la promessa sul risultato.
 
 ## Leggere il contratto nella firma
 
@@ -127,9 +152,15 @@ pubblica funzione seguente(minuti: Intero) restituisce Intero
 }
 ```
 
-Il predicato `minuto` esprime la stessa condizione all’ingresso e all’uscita.
-Per 58 il risultato è 59. Per 59 il risultato torna a zero. Il solo vincolo
-`minuto(risultato)` ammetterebbe anche una funzione che dà sempre zero.
+Espandi mentalmente `minuto(minuti)`. Ottieni `tra_zero_e(minuti, 59)`,
+cioè `minuti >= 0 e minuti <= 59`. All’uscita, `minuto(risultato)` impone
+lo stesso intervallo alla risposta. Questa sola garanzia permetterebbe di
+restituire sempre zero.
+
+Segui le altre due garanzie sul confine dell’ora. Per 58 vale la condizione
+`minuti < 59`, quindi il risultato deve essere 59. Per 59 vale invece
+`minuti == 59` e la risposta deve tornare a zero. Insieme, le due condizioni
+coprono tutti i minuti ammessi.
 
 Dichiara i predicati nel file prima delle funzioni. Ciascuno riceve uno
 o due interi e produce una condizione. Usa ogni parametro. Puoi riferirti
@@ -140,8 +171,12 @@ valori logici. Il predicato resta nel file che lo dichiara.
 Il lettore sostituisce simultaneamente i parametri nella formula. Passa
 nomi interi o numeri. Se scrivi `minuto(minuti + 1)` la diagnosi chiede
 un nome o una costante intera. Nella garanzia puoi usare direttamente
-`minuto(risultato)`. La formula espansa segue le regole aritmetiche
-del punto in cui compare. Una [funzione privata](funzioni.md) che
+`minuto(risultato)`. Un legame locale si espande prima di questo controllo.
+Nella garanzia puoi scrivere `sia dopo = minuti + 1` e sulla riga seguente
+`minuti < 59 implica (dopo >= 0 e dopo <= 59)`. Se provi ad abbreviare
+i due confronti con `minuto(dopo)`, il lettore ritrova la somma e la respinge.
+La formula espansa segue le regole aritmetiche del punto in cui compare.
+Una [funzione privata](funzioni.md) che
 restituisce `Logico` ha invece un proprio contratto e si chiama nel corpo.
 
 ## Seguire la verifica
@@ -160,8 +195,9 @@ restituisce `Logico` ha invece un proprio contratto e si chiama nel corpo.
 
 Nelle garanzie e nei passi di prova le operazioni lavorano sugli interi
 matematici. Per esempio, una garanzia può confrontare i quadrati di due
-numeri anche se il prodotto supera i 64 bit. Nel calcolo eseguito ogni
-intermedio deve rientrare nei limiti. In `successivo` prova a sostituire
+numeri anche se il prodotto supera i 64 bit. Nei requisiti e nel corpo ogni
+intermedio di base `Intero64` deve rientrare nel suo intervallo.
+In `successivo` prova a sostituire
 il passo con `dimostra { risultato > n + 1 }`. Il passo falso blocca
 la verifica anche se le due garanzie sono vere.
 
@@ -186,8 +222,8 @@ dovrebbe cambiare.
 ## Proteggere il controllo all’ingresso
 
 Un contatore deve poter avanzare di una posizione e, dopo l’avanzamento,
-essere positivo. Prova con −1, 0 e l’intero massimo. Il primo e l’ultimo dato
-devono essere respinti in sicurezza.
+essere positivo. Prova con −1, 0 e il massimo rappresentabile
+con segno su 64 bit. Il primo e l’ultimo dato devono essere respinti in sicurezza.
 
 ```tale
 pubblica funzione incremento(n: Intero) restituisce Intero
@@ -234,7 +270,7 @@ funzione intervallo(inizio: Intero da 0 a 900, fine: Intero da inizio a 900)
 { fine - inizio }
 ```
 
-Per `60 90` la privata riceve inizio 60 e fine 90. L’intervallo del ritorno
+Per `60 90` la funzione privata riceve inizio 60 e fine 90. L’intervallo del ritorno
 le consente ogni valore da 0 a 900. L’uguaglianza le impone 30. La pubblica
 usa questa uguaglianza sostituendo insieme i due argomenti e prova 30 + 60 = 90.
 
@@ -255,7 +291,7 @@ funzione intervallo(inizio: Intero da 0 a 900, fine: Intero da inizio a 900)
 ```
 
 Per esempio, a `0 900` la sola garanzia di tipo della privata ammetterebbe
-0, insufficiente per la pubblica. Il controesempio riguarda ciò che si può
+0, insufficiente per la funzione pubblica. Il controesempio riguarda ciò che si può
 dedurre dalla chiamata. Per riparare la prova ripristina la relazione fra
 l’esito e gli estremi.
 

@@ -4,13 +4,13 @@
 <article class="archivio">
   <div class="rubrica">Manuale di TALE</div>
   <h1>Edizioni</h1>
-  <p>Ogni edizione raccoglie le regole del linguaggio, gli esempi e i limiti del compilatore in un unico testo. Per citare un passaggio copia il collegamento al titolo della sezione.</p>
+  <p>Scegli l’edizione per cui è stato scritto il programma. L’indice elenca i capitoli dell’edizione scelta e la ricerca si limita al loro contenuto. Per citare una regola, apri il capitolo, seleziona il titolo della sezione e copia l’indirizzo completo. Il numero dell’edizione e il nome della sezione permetteranno a chi legge di ritrovare quel passaggio.</p>
   {% for codice, libro in edizioni.items() | reverse %}
   <h2><a href="{{ radice }}{{ codice }}/">{{ libro.titolo }}</a></h2>
   <p>{{ libro.capitoli | length }} capitoli · {% if codice == ultima %}Edizione corrente{% else %}Edizione precedente{% endif %}</p>
   <p><a href="{{ radice }}{{ codice }}/#indice">Indice dei capitoli</a> · <a href="{{ radice }}{{ codice }}/specifica/">Specifica</a> · <a href="{{ radice }}{{ codice }}/edizione/">Note all’edizione</a> · <a href="{{ radice }}{{ codice }}/grammatica/">Grammatica</a> · <a href="{{ radice }}{{ codice }}/indice/">Indice analitico</a></p>
   {% endfor %}
   <h2>Dalla descrizione alla specifica</h2>
-  <p>L’edizione 0.1.0 documenta il comportamento osservato. Per proporre una regola, indica l’edizione e la sezione, presenta un programma che la distingue da quella precedente e un caso che deve fallire. Le nuove regole entrano nel testo di riferimento quando le prove pubbliche ne confermano il comportamento.</p>
+  <p>L’edizione 0.1.0 descrive il comportamento del compilatore e raccoglie anche proposte di estensione, indicate come tali nei singoli capitoli. Per proporre una modifica a una regola, indica l’edizione e la sezione interessate. Mostra un programma che permetta di distinguere le due interpretazioni e spiega quale risultato ti aspetti. Aggiungi poi una variante che il compilatore deve respingere e precisa per quale motivo. Quando le prove pubbliche confermano entrambi gli esiti, la regola può entrare nella specifica.</p>
 </article>
 {% endblock %}

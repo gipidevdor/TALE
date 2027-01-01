@@ -9,6 +9,9 @@ in ogni punto del calcolo.
 
 ## Riservare, scrivere e leggere
 
+Il parametro e il risultato occupano una parola ciascuno.
+In questo esempio scegliamo la base [Intero64](algebra.md).
+
 Salva in `negativo.tale`. I nomi `ingresso` e `uscita` indicano due
 porzioni dello spazio riservato. L’ultima espressione restituisce un intero.
 
@@ -37,14 +40,21 @@ pubblica funzione negativo(tono: Intero) restituisce Intero
 printf '0\n17\n255\n' | ./talec negativo.tale
 ```
 
-Ottieni 255, 238 e 0. I due estremi provano che i byte ammettono sia
-il minimo sia il massimo. Con 17 puoi distinguere una lettura dell’originale
+Ottieni 255, 238 e 0. Gli estremi scambiano il nero col bianco. Con 17 puoi distinguere una lettura dell’originale
 da quella del negativo.
 
 `spazio(8)` riserva otto byte locali numerati da 0 a 7. La capienza
 richiede un numero o una costante intera da 1 a 4096. All’inizio ogni
-byte attende una scrittura. Leggere `dati[1]` subito dopo aver inizializzato
-`dati[0]` dà un errore. Una scrittura inizializza soltanto il byte indicato.
+byte attende una scrittura. Subito dopo la prima scrittura di `negativo`
+sostituisci `sia blocco = sposta dati` con due righe.
+
+```tale frammento
+scrivi dati[0] = dati[1]
+sia blocco = sposta dati
+```
+
+Il compilatore indica che il byte 1 di `dati` non è inizializzato.
+Per riprendere l’esempio togli la prima delle due righe. Una scrittura inizializza soltanto il byte indicato.
 
 Scrivi `scrivi nome[indice] = espressione` su una riga e vai a capo.
 Le letture e le [chiamate con viste](viste.md#seguire-la-durata-attraverso-una-chiamata)
@@ -89,16 +99,27 @@ byte comune per generare un conflitto fra due scrittori nello stesso blocco.
 
 ## Individuare l’ultimo uso
 
-Nel ramo `tono == 0` l’ultimo uso di `uscita` è la scrittura prima del
-bivio. Il proprietario può quindi scrivere di nuovo sul byte 4. Nell’altro
-ramo il prestito resta attivo fino alla lettura finale.
+Segui il byte 4. La vista `uscita` parte da quel byte, quindi `uscita[0]`
+e `blocco[4]` indicano la stessa posizione. La scrittura che precede
+il bivio usa la vista. Per capire quando il proprietario può riprendere
+il controllo, cerca l’ultima operazione che usa `uscita` in ciascun ramo.
 
-Cambia solo `blocco[4]` nell’ultima espressione del primo ramo in `uscita[0]`.
-Il risultato numerico sarebbe ancora 255. Ora però la scrittura precedente
-passa per il proprietario mentre la vista esclusiva serve ancora. Leggi nella
-diagnosi la posizione del conflitto, la nascita del prestito e il suo ultimo
-uso. Per correggere il programma usa lo stesso permesso per la scrittura
-e la lettura oppure anticipa l’ultima lettura e conservane una copia.
+- Con `tono` uguale a 0 la scrittura precedente al bivio è già l’ultimo uso.
+  Il proprietario può scrivere 255 in `blocco[4]` e rileggerlo.
+
+- Con `tono` uguale a 17 la lettura finale di `uscita[0]` richiede ancora
+  il prestito. Il risultato è 238.
+
+Cambia solo l’ultima lettura del primo ramo da `blocco[4]` a `uscita[0]`.
+Il valore sarebbe ancora 255. Per effettuare quella lettura, però, la vista
+esclusiva deve rimanere attiva durante la scrittura in `blocco[4]`.
+Il proprietario tenta così di scrivere su un byte ancora in prestito.
+
+Nella diagnosi cerca tre punti del sorgente. Dove nasce `uscita`?
+Dove tenta di scrivere il proprietario? Quale lettura tiene attivo il
+prestito fino a quel punto? Per correggere il programma usa lo stesso
+permesso per scrivere e leggere, oppure anticipa l’ultima lettura e
+conservane una copia.
 
 Per ricostruire il conflitto byte per byte consulta i
 [permessi associati a ciascun nome](permessi.md#quali-diritti-ha-un-nome).

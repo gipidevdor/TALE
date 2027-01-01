@@ -20,7 +20,7 @@ funzione attivo(x: Intero) restituisce Logico
 { x > 0 }
 ```
 
-Per 0 la funzione privata restituisce `falso` e la pubblica restituisce 0.
+Per 0 la funzione privata restituisce `falso` e la funzione pubblica restituisce 0.
 Per 1 i due valori sono `vero` e 1. Se provi `attivo(livello) + 1` il
 controllo dei tipi rifiuta l’addizione tra un logico e un intero.
 
@@ -63,22 +63,30 @@ funzione precedente(n: Intero da 1 a 1024) restituisce Intero
 printf '3 1\n3 3\n' | ./talec esempi/indice.tale
 ```
 
-Ottieni 0 e 2. Con `3 4` il comando rifiuta l’ingresso prima del calcolo.
-Per provare la chiamata a `precedente`, segui i [limiti della firma](tipi.md).
-La posizione è almeno 1 e al massimo pari alla lunghezza, che a sua volta
-è al massimo 1024. Quindi ogni posizione ammessa soddisfa il requisito
-della privata. Dopo la chiamata la sua garanzia dà il valore esatto.
+Ottieni 0 e 2. Prova anche `3 4`. La quarta posizione manca nella fila di
+tre elementi. Il comando lo riconosce dalla firma pubblica e respinge
+la riga prima di eseguire il calcolo.
+
+Il compilatore deve garantire che la chiamata privata sia lecita per
+**ogni** riga ammessa. Segui i [limiti della firma](tipi.md) da destra
+a sinistra. La posizione è compresa fra 1 e la lunghezza, che a sua volta
+può arrivare a 1024. Perciò `precedente` riceve sempre un valore fra 1 e
+1024. Al ritorno, la sua garanzia stabilisce che il risultato vale
+`posizione - 1`, proprio quanto promette `indice`.
 
 Su una copia abbassa a 1023 soltanto il massimo di `n`. La coppia
-`1024 1024` è ancora ammessa dalla pubblica e viola il nuovo requisito
-della privata. La [verifica](verifica.md) individua il problema nella chiamata.
+`1024 1024` soddisfa ancora la firma pubblica. La privata ora esclude
+l’ultima posizione di quella fila. Basta l’esistenza di questa coppia
+perché la [verifica](verifica.md) respinga la chiamata già in compilazione.
 
 ## Ordinare le dichiarazioni
 
-Apri il file con le eventuali direttive `usa`. Seguono le costanti, i tipi,
-i predicati, l’eventuale [scansione](scansione.md) e le funzioni.
+Apri il file con le eventuali direttive `usa`. Seguono le costanti, i
+[predicati](contratti.md) e l’eventuale [scansione](scansione.md).
+Se usi strutture o varianti dichiara il primo tipo prima delle funzioni.
+Poi puoi alternare altri tipi e funzioni.
 Scrivi una sola funzione pubblica nel file principale. Puoi collocare
-le private sia prima sia dopo la pubblica.
+le private sia prima sia dopo la funzione pubblica.
 
 I nomi delle funzioni sono distinti nell’unità. I parametri sono distinti
 all’interno della firma e visibili nella funzione a cui appartengono.
@@ -104,9 +112,9 @@ una risposta vera a zero e la prova di `ingresso` fallirebbe.
 
 Puoi usare la scelta del maggiore per imporre una soglia di dieci unità.
 Prepara [il modulo `fascia`](sintassi.md#usare-una-funzione-di-un-altro-file)
-accanto a `massimo.tale`. Da sola, `massimo` è pubblica. Nell’unità di
-`fascia` diventa privata e il compilatore ne verifica il contratto prima
-di quello della funzione che la chiama.
+accanto a `massimo.tale`. Compilata da sola, la funzione `massimo` è pubblica.
+Nell’unità di `fascia` diventa privata. Il compilatore ne verifica il
+contratto prima di quello della funzione che la chiama.
 
 Scrivi una sola direttiva per riga. Dopo `usa` serve un nome semplice.
 Con `usa massimo.tale` il punto rende la direttiva invalida. Il compilatore
@@ -117,7 +125,9 @@ costanti e predicati locali. Elenca tutte le dipendenze una volta sola nel
 principale. Un’altra direttiva in un file importato provoca un errore.
 
 Sono ammessi al massimo 15 file esterni. L’intera unità ha un limite di
-16 funzioni e [65 536 byte](lessico.md).
+16 funzioni e [65 536 byte](lessico.md). Ogni specializzazione di una
+[privata generica](tipi.md) conta una volta. Una funzione che restituisce
+più campi conta una volta sola anche se ogni campo ha un calcolo distinto.
 
 Per l’impronta delle prove conta il testo originale, compresi commenti
 e fine riga. Senza direttive l’impronta considera soltanto i byte del file
@@ -145,16 +155,24 @@ funzione aggiungi(x: Intero) restituisce Intero
 { x + 1 }
 ```
 
-Con 10 il calcolo passa da 10 a 11, poi a 12 e infine a 13. Il requisito
-di `aggiungi` riguarda gli ingressi 10, 11 e 12. Prova a scrivere `x < 12`
-al posto di `x < 13`. L’ultimo passo riceve un dato fuori dominio.
+Parti da 10. Ciascun risultato diventa l’argomento della chiamata successiva.
+
+| Passo | Argomento di `aggiungi` | Risultato |
+| --- | --- | --- |
+| Primo | 10 | 11 |
+| Secondo | 11 | 12 |
+| Terzo | 12 | 13 |
+
+Il requisito `x < 13` vale a ogni chiamata. Il 13 compare solo come
+risultato finale. Se restringi il requisito a `x < 12`, il terzo passo
+fallisce perché riceve proprio 12.
 
 Scrivi `ripeti` nel corpo, con un letterale o una costante da 1 a 47.
 Il valore dopo `da` avvia il calcolo. Dopo `applica` scrivi il nome della
 funzione privata che riceve un intero e restituisce un intero. Il lettore
 espande l’espressione in chiamate annidate. Ogni passo richiede una prova
-propria. Un parametro ricevuto all’avvio è troppo tardi per fissare il
-numero di copie.
+propria. Per stabilire quante chiamate costruire, il lettore deve già
+conoscere il numero di passi quando legge il sorgente.
 
 Per una quantità di passi che dipende dall’ingresso considera la
 [ricorsione](ricorsione.md). In un ciclo di chiamate scalari ogni membro
@@ -169,10 +187,13 @@ fino a 256 radici degli argomenti di chiamata. Il lavoro interno a ciascun
 argomento consuma il bilancio ordinario. La profondità massima è 48 durante
 la lettura, contando anche le parentesi, e nell’albero finale.
 
-Contano anche le forme implicite. Ogni `richiede` dopo il primo aggiunge
-una congiunzione. L’assenza di requisiti introduce `0 == 0`. Ogni `caso`
-intero duplica il soggetto nel confronto e `ripeti` introduce una chiamata
-per passo. Per i composti vale il limite prima della separazione dei campi
+Contano anche le forme implicite. Ogni intervallo nella firma introduce
+due confronti e una congiunzione. I requisiti degli ingressi, seguiti dai
+`richiede` espliciti, si uniscono con una congiunzione per ogni requisito
+dopo il primo. Se mancano entrambi il lettore inserisce `0 == 0`.
+Ogni etichetta intera di `esamina` richiede una copia del soggetto, un
+confronto e una scelta. `ripeti` introduce una chiamata per passo.
+Per i composti vale il limite prima della separazione dei campi
 e poi per ciascuna espressione scalare ottenuta. Se il lettore segnala
 troppi nodi, estrai un calcolo con un proprio contratto. Dare un nome
 con `sia` può ancora duplicare l’espressione a ogni uso.

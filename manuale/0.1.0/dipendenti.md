@@ -7,8 +7,8 @@ il confine finale. Usando 3 per leggere un altro elemento andresti oltre
 la fine. Un tipo che dipende dalla lunghezza permette di distinguere in
 anticipo i dati validi per le due operazioni.
 
-Nella lingua disponibile puoi scrivere estremi inclusivi nelle firme
-scalari e aggiungere confronti nei [contratti](contratti.md). Vediamo
+In TALE puoi scrivere estremi inclusivi nelle firme scalari e aggiungere
+confronti nei [contratti](contratti.md). Vediamo
 come derivare le regole che usa questo frammento. Per il passaggio a
 sequenze di lunghezza arbitraria e a termini di prova useremo la
 [teoria dei tipi proposta](fondamenti.md).
@@ -24,8 +24,13 @@ $$
 \end{aligned}
 $$
 
-Per un dato $n$ la **fibra** di una famiglia è il tipo ottenuto fissando
-proprio quel dato. Disegna gli spazi fra i byte e conta le due fibre.
+Il nome della famiglia indica la regola da applicare. Per esempio,
+$\mathrm{Indice}$ stabilisce quali posizioni possiamo leggere al variare
+della lunghezza. Quando scegli una lunghezza precisa, ottieni un singolo
+insieme di posizioni, detto **fibra** della famiglia in quel punto.
+Per $n=3$ la fibra degli indici contiene 0, 1 e 2. La fibra dei tagli
+contiene anche 3. Nel disegno ogni lettera occupa un byte e ogni barra
+verticale indica dove puoi separare due porzioni della sequenza.
 
 ```text
 tagli     0     1     2     3
@@ -40,18 +45,20 @@ porzione vuota è fuori limite. Le regole dei [prestiti](memoria.md) usano
 già questa distinzione per gli accessi e gli estremi delle viste.
 
 Nelle formule i nomi $\mathrm{Indice}$ e $\mathrm{Taglio}$ servono a parlare
-delle due famiglie. Oggi per un taglio scrivi `p: Intero da 0 a lunghezza`.
+delle due famiglie. Per un taglio scrivi `p: Intero64 da 0 a lunghezza`.
 Per una lettura aggiungi `richiede { p < lunghezza }`. L’espressione
 `lunghezza - 1` è un calcolo. La [grammatica](grammatica.md) degli estremi
 ammette un numero con segno facoltativo, una costante intera o un parametro
 intero precedente. I due vincoli hanno anche effetti diversi sul dominio.
-Con una lunghezza massima pari a zero il taglio 0 è ammesso. Aggiungendo
+Quando la firma ammette come lunghezza solo zero, il taglio 0 è ammesso. Aggiungendo
 la richiesta di lettura non resta alcuna coppia.
 
 ## Tre regole per i raffinamenti disponibili
 
-Sia $I$ l’insieme degli interi da $-2^{63}$ a $2^{63}-1$. Per estremi
-$a$ e $b$ valutati nello stesso ambiente poniamo
+Per raffinare [Intero64](tipi.md) nella specifica 0.1.0 prendiamo
+$I=I_{64}=\{x\in\mathbb Z\mid -2^{63}\leq x<2^{63}\}$.
+Per raffinare il tipo astratto `Intero` prendiamo invece $I=\mathbb Z$.
+Per estremi $a,b\in I$ valutati nello stesso ambiente poniamo
 
 $$
 [a,b]=\{x\in I\mid a\leq x\land x\leq b\}.
@@ -69,21 +76,26 @@ indichiamo con $v$ il suo valore nell’ambiente corrente.
    ricevere.
 2. **Introduzione.** Per ottenere $\Gamma\vdash e:[a,b]$ dimostra che
    $e$ dà in sicurezza un intero $v$ e che in ogni ambiente ammesso vale
-   $a\leq v\land v\leq b$. Anche un singolo calcolo intermedio fuori dai
-   64 bit impedisce la conclusione.
+   $a\leq v\land v\leq b$. Nel corpo, per ogni operazione su `Intero64`,
+   anche un singolo calcolo intermedio fuori dai 64 bit sul percorso
+   eseguito impedisce la conclusione. Nei requisiti eseguibili il controllo copre
+   ogni ingresso che raggiunge l’operazione. Le garanzie, le misure e i
+   passi di prova usano l’aritmetica di `Intero`.
 3. **Uso.** Da $x:[a,b]$ puoi usare $x$ come intero e assumere
    $a\leq x$ e $x\leq b$. Per passarlo a chi richiede $[c,d]$ dimostra
-   che ogni valore possibile soddisfa l’altro vincolo. L’operazione
-   conserva i bit del dato.
+   che ogni valore possibile soddisfa l’altro vincolo. Per esempio, quando passi il numero 3 da un intervallo
+   che ammette da 2 a 5 a un altro che ammette da 1 a 6, la parola che contiene
+   il 3 rimane identica. Cambia la proprietà che il destinatario può usare.
 
-Questi giudizi espongono il contenuto matematico della traduzione in
-requisiti e garanzie usata dal compilatore. Un raffinamento conserva la
-rappresentazione di [Intero](tipi.md) e occupa una sola parola.
+Un raffinamento di `Intero64` conserva la rappresentazione in una parola.
+Gli estremi sui parametri danno requisiti e quelli sul risultato
+danno garanzie.
 
 ## Dimostrare un’inclusione
 
 Scriviamo $[a,b]<:[c,d]$ quando ogni valore del primo intervallo è
-utilizzabile al posto di un valore del secondo. Con $z$ nuovo la regola è
+utilizzabile al posto di un valore del secondo. Scegli un nome $z$ che non compaia nel contesto.
+Usalo per indicare un elemento arbitrario del primo intervallo. La regola è
 
 $$
 \frac{\Gamma\models\forall z\in I.\ (a\leq z\land z\leq b)
@@ -91,7 +103,8 @@ $$
      {\Gamma\vdash [a,b]<:[c,d]}.
 $$
 
-Supponi $a\leq b$. Per provare l’inclusione basta $c\leq a$ e $b\leq d$.
+Supponi $a\leq b$. Per provare l’inclusione è sufficiente dimostrare entrambe le disuguaglianze
+$c\leq a$ e $b\leq d$.
 Infatti per ogni $z$ del primo intervallo ottieni
 $c\leq a\leq z\leq b\leq d$. Viceversa, se vale l’inclusione, puoi
 scegliere come $z$ prima $a$ e poi $b$. Entrambi appartengono al primo
@@ -99,14 +112,22 @@ intervallo e devono quindi soddisfare i limiti del secondo. Hai ricavato
 le due disuguaglianze necessarie.
 
 Ecco perché l’estremo inferiore è *controvariante* e il superiore
-*covariante*. Abbassare il minimo oppure alzare il massimo allarga
-l’insieme. Da $[2,5]$ puoi passare a $[1,6]$. Passando in senso opposto
-gli interi 1 e 6 forniscono due ragioni distinte per rifiutare l’inclusione.
+*covariante*. Diminuendo il minimo oppure aumentando il massimo,
+allarghi l’insieme dei valori ammessi. Un argomento di tipo $[2,5]$ soddisfa quindi i requisiti
+di un parametro di tipo $[1,6]$. Per controllare la direzione opposta,
+prova prima 1 e poi 6. Il primo valore è inferiore al minimo richiesto,
+il secondo supera il massimo.
 
-La premessa $a\leq b$ serve nel verso in cui scegli gli estremi come
-testimoni. Immagina che i limiti dipendano da parametri che, su un ingresso,
-valgono 4 e 2. La fibra $[4,2]$ è vuota e quindi inclusa in $[7,9]$ anche
-se $7\leq4$ è falso. Per una funzione TALE occorre comunque esibire
+Perché abbiamo chiesto che il primo intervallo contenga almeno un elemento?
+Per dimostrare che le due disuguaglianze sono necessarie abbiamo usato come
+esempi gli estremi del primo intervallo. Il ragionamento funziona solo se
+entrambi gli estremi appartengono all’intervallo.
+
+Supponi che, per una particolare scelta dei parametri, l’estremo inferiore
+valga 4 e quello superiore 2. Non esiste un intero che sia contemporaneamente maggiore o uguale a 4
+e minore o uguale a 2. L’intervallo $[4,2]$ è dunque vuoto. È incluso in $[7,9]$ perché
+non contiene alcun valore che possa smentire l’inclusione, sebbene
+$7\leq4$ sia falso. Per una funzione TALE occorre comunque esibire
 almeno un ingresso completo che soddisfi tutti i requisiti.
 
 ## Sostituire gli argomenti effettivi
@@ -132,7 +153,7 @@ $$
 $$
 
 Il contratto pubblico esplicita il valore esatto. Se rimanesse soltanto
-`restituisce Intero da 0 a lunghezza`, con $L=3$ e $p=2$ il chiamante
+`restituisce Intero64 da 0 a lunghezza`, con $L=3$ e $p=2$ il chiamante
 dovrebbe considerare anche il valore 3. Quel valore è un taglio valido.
 Usandolo come indice per leggere il quarto elemento falliresti.
 
@@ -220,7 +241,7 @@ controlla ogni operazione del corpo prima di usare la forma semplificata.
 ## Interpretare una famiglia su dati equivalenti
 
 Da qui in avanti sviluppiamo una **proposta**. Per ogni lunghezza $n$ scegli
-un tipo $B(n)$. Nel modello con [insiemi muniti di equivalenza](teoria.md),
+un tipo $B(n)$. Nel modello con [insiemi muniti di equivalenza](teoria.md#che-cos-è-un-tipo),
 i dati $x\approx_A y$ possono avere rappresentazioni distinte. Per confrontare
 un dato di $B(x)$ con uno di $B(y)$ occorre quindi un’operazione di trasporto
 $\tau_{xy}:B(x)\to B(y)$. Deve rispettare l’equivalenza delle fibre.
@@ -273,9 +294,17 @@ stabilisce su quali posizioni la funzione accetta argomenti. La
 
 ## Costruire e applicare una funzione dipendente
 
-Una funzione di tipo $\prod_{x:A}B(x)$ sceglie in modo uniforme un elemento
-della fibra sopra ogni argomento. Una scelta di questo genere è detta
-*sezione*. Se $t$ dipende da $x$, le regole sono
+Considera la famiglia dei tagli. Una funzione che riceve la lunghezza $n$
+e restituisce il taglio finale $n$ funziona anche per la sequenza vuota.
+Per ogni ingresso, il risultato appartiene alla fibra corrispondente a
+quell’ingresso. Invece la regola «restituisci sempre il taglio 1» fallisce
+proprio per $n=0$.
+
+In generale, una funzione di tipo $\prod_{x:A}B(x)$ associa a ciascun
+argomento $x$ un elemento del tipo $B(x)$. Una scelta uniforme di questo
+genere si chiama *sezione*. La prima regola qui sotto descrive come costruire
+la funzione a partire da un termine $t$ che dipende da $x$. La seconda
+stabilisce il tipo del risultato quando applichi la funzione a un dato $a$.
 
 $$
 \frac{\Gamma,x:A\vdash t:B(x)}
@@ -315,31 +344,50 @@ $$
 $$
 
 1. Il prodotto richiede una costruzione uniforme per tutti gli interi $x$.
-2. Ricevuta l’evidenza di $P(x)$, devi scegliere un valore $y$.
+2. Quando disponi di una prova che $x$ soddisfa $P$, devi fornire un valore $y$.
 3. Alla scelta alleghi sia una derivazione dell’esecuzione di $F$ con
    esito $y$, sia una prova della garanzia su quello stesso $y$.
+
+La formula esprime ciò che deve accadere sugli ingressi ammessi. Se $P$
+fosse sempre falsa, da una prova impossibile di $P(x)$ potresti concludere
+qualsiasi cosa. La [specifica](specifica.md#come-si-decide-se-un-programma-è-valido)
+richiede anche un testimone del dominio. Per un solo parametro serve
+quindi un dato di tipo $\sum_{x:I}P(x)$ oltre alla costruzione uniforme
+appena descritta. Per `restanti` sostituisci il singolo argomento con la coppia
+$(L,N)$. Per esempio $(0,0)$ soddisfa entrambi gli intervalli.
 
 Prendi come promessa $0\leq y\leq L$. La scelta costante zero è un
 testimone per ogni lunghezza ammessa da `restanti`. Per l’ingresso (3, 0)
 il corpo osservato restituisce 3. Senza il termine $\mathrm{Esegue}$ la
 coppia con zero proverebbe la realizzabilità del contratto scegliendo un
 altro calcolo. Con $\mathrm{Esegue}$ devi giustificare proprio il 3.
-Per funzioni con esiti multipli occorre anche quantificare su tutte le
-esecuzioni ammesse. La [semantica](semantica.md) precisa il caso deterministico.
+La lettura presuppone che $\mathrm{Esegue}$ descriva un calcolo che termina
+con successo. Per funzioni con esiti multipli occorre anche quantificare
+su tutte le esecuzioni ammesse ed escludere quelle che divergono o si
+bloccano. La [semantica](semantica.md) precisa il caso deterministico.
 
 ## Che cosa conservare dopo la prova
 
 Immagina un indice rappresentato dalla coppia $(i,p)$ con $p$ prova di
-$i<n$. Il programma calcola l’indirizzo usando $i$. Una futura cancellazione
-delle prove potrà eliminare $p$ se ogni comportamento osservabile si
-conserva. Dovrà mantenere $i$ o ricostruirlo con una trasformazione provata.
-Per una riga di tre byte sostituire ogni indice con zero conserverebbe la
-sicurezza dell’accesso e cambierebbe il risultato di una lettura in posizione 2.
+$i<n$. Qui $i$ è un naturale. Con un intero con segno occorre anche la prova di
+$0\leq i$. Il programma calcola l’indirizzo usando $i$. In una futura fase di compilazione, detta **cancellazione delle prove**,
+vorremmo eliminare dal codice eseguibile le informazioni che servivano
+soltanto a giustificare l’accesso. Prima di eliminare $p$ occorre dimostrare
+che tutti gli effetti osservabili rimangono gli stessi. Il codice deve quindi
+conservare $i$ o poterlo ricostruire mediante una trasformazione di cui sia
+stata provata la correttezza.
+Prendi i tre byte 10, 20 e 30. L’indice 2 seleziona il valore 30. Se il
+compilatore sostituisse l’indice con zero, la lettura rimarrebbe entro i limiti
+ma restituirebbe 10. Questo confronto spiega perché possiamo proporre di
+eliminare la giustificazione di un accesso soltanto dopo aver stabilito quali
+dati servono a riprodurre il risultato.
 
 Per collaudare un nucleo dipendente occorrerà controllare un vettore lungo
 $n$, una lettura con $i<n$ e il rifiuto della stessa lettura con $i=n$.
 Poi si dovrà alterare la lunghezza lasciando invariata la prova, confrontare
 sorgente e codice dopo la cancellazione e respingere ogni dipendenza nascosta.
-Una derivazione aritmetica accettata oggi dal [nucleo](prove.md) copre gli
-obblighi del suo profilo sul programma tipato. Estendere questa conclusione
+Nel sistema attuale il [nucleo](prove.md) può accettare una derivazione
+aritmetica che giustifica gli obblighi previsti dal suo profilo. La conclusione
+riguarda le operazioni del programma tipato. Per estenderla ai byte eseguiti,
+occorre ancora giustificare la traduzione. Estendere questa conclusione
 all’esecuzione richiede la [catena di traduzione](catena.md).

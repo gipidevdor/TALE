@@ -2,24 +2,30 @@
 
 # Tempi del lettore e della costruzione delle espressioni
 
-Segui due compilazioni dello stesso programma, una con i nuclei già pronti
-e una con i nuclei da preparare. Confronta ogni coppia nelle condizioni
-dichiarate nella prova. Il [lettore](lettore.md) prepara il testo e le
-coordinate. La [costruzione delle espressioni](costruzione.md) determina
-le precedenze e i figli. Le misure arrivano fino alla pubblicazione
-dell’immagine quando comprendono l’intero ciclo di compilazione.
+Quanto del tempo che aspetti dopo il salvataggio dipende dal lettore?
+Per rispondere, segui la stessa modifica due volte. Prima avvia il
+compilatore con i nuclei da preparare. Poi ripeti la modifica nella
+sessione che li ha già pronti.
+
+Il [lettore](lettore.md) prepara il testo e le coordinate. La
+[costruzione delle espressioni](costruzione.md) decide le precedenze e collega ogni
+operatore ai suoi operandi. Alcune prove si fermano quando l’albero è
+pronto, altre arrivano fino alla pubblicazione del programma firmato.
+Confronta le durate che partono e terminano negli stessi punti.
 
 ## Quanto costa far avanzare il lettore in TALE?
 
 Su Apple M4 abbiamo isolato il passaggio a `ruoli`, `delimitatori`, `confini`
-e [fasi](../../compilatore/fasi.tale). La base usa già l’arena e le richieste
-native. Un processo nuovo parte con una cartella vuota. I canali pronti
-riusano gli strumenti nella stessa sessione. In entrambi i casi il tempo
-comprende la scrittura, la verifica del programma, il riscontro e la firma.
-I due carichi sono `quadrato` e la funzione `scegli` con 24 casi descritti
-nella [misura degli atomi](#quanto-costano-gli-atomi-e-i-nodi-impliciti-fino-alla-firma).
-Entrambi percorrono i tre nuovi lotti. Il nastro dei confini si apre alla
-prima lettura di un modulo composto.
+e [fasi](../../compilatore/fasi.tale). La versione di partenza usa già l’arena e le richieste
+native. Per leggere le righe della tabella, distingui le condizioni di avvio.
+
+- **Processo nuovo.** Il comando parte da una cartella vuota e prepara i nuclei.
+- **Canali pronti.** Il comando riusa gli strumenti nella stessa sessione.
+
+Entrambe le misure comprendono la scrittura, la verifica del programma,
+il riscontro e la firma. I due programmi, `quadrato` e la funzione `scegli` con
+24 casi della [misura degli atomi](#quanto-costano-gli-atomi-e-i-nodi-impliciti-fino-alla-firma), usano i tre nuovi lotti. Il nastro
+dei confini si apre alla prima lettura di un modulo composto.
 
 | Sorgente | Condizione | Mediana prima → dopo (ms) | p95 prima → dopo (ms) |
 |---|---|---:|---:|
@@ -28,30 +34,40 @@ prima lettura di un modulo composto.
 | quadrato | Canali pronti | 68,25 → 69,49 | 115,77 → 117,79 |
 | 24 casi | Canali pronti | 69,10 → 74,53 | 76,56 → 104,06 |
 
-Con altre prove in esecuzione, abbiamo alternato venti coppie per riga
-dopo cinque coppie di riscaldamento. Il p95 è il diciannovesimo valore
-ordinato. In questa serie la mediana al primo avvio sale dell’11,19% e
-del 13,77%. Il carico concorrente limita la precisione della stima. Le cento
-coppie, incluse quelle di riscaldamento, hanno prodotto file identici per
-ciascuna variante. Abbiamo verificato le firme e gli esiti fuori tempo.
+Per ogni riga abbiamo eseguito cinque coppie di riscaldamento e venti
+coppie di misura, alternando l’ordine delle versioni. Per ricavare il p95
+prendi il diciannovesimo tempo dopo averli ordinati dal minore al maggiore.
+Al primo avvio le mediane crescono rispettivamente dell’11,19% e del 13,77%.
+Sul Mac erano attive altre prove e questo limita la precisione della stima.
 
-Il passo `fasi` usa quattro parole in ingresso e due in uscita. Le 490 righe
-occupano 15 680 e 7 840 byte. Il processo di avvio esegue il lotto una volta.
+A cronometro fermo abbiamo controllato le firme e i risultati. In tutte
+le cento coppie, comprese quelle di riscaldamento, i file prodotti per
+la stessa variante coincidevano.
+
+Il processo di avvio esegue il lotto di `fasi` una sola volta. Per capire
+quanto trasferisce, segui una riga. Invia quattro parole e ne riceve due.
+Per le 490 righe in tabella occorrono quindi 15 680 byte in ingresso
+e 7 840 byte in uscita.
+
 Il codice ARM64 conserva i registri del profilo a lotti e passa i due interi
-del risultato nella stessa riga. La scelta del ramo segue la parola corrente
-e il livello del chiamante. Il lavoro sui nuclei indipendenti si sovrappone
-sulla CPU. I trasferimenti e l’avvio di un secondo esecutore vettoriale
-inciderebbero su poche centinaia di decisioni per sessione.
+del risultato nella stessa riga. Il ramo dipende dalla parola corrente e dal
+livello del chiamante. La CPU può intanto preparare in parallelo i nuclei
+indipendenti. Avviare un secondo esecutore vettoriale richiederebbe anche
+di trasferire i dati fra le unità. Ogni sessione distribuisce questi costi
+su appena qualche centinaio di decisioni.
 
 ## Quanto si recupera all’avvio con un lotto per nucleo?
 
-Abbiamo cronometrato dalla scrittura del sorgente alla pubblicazione
-firmata, sullo stesso Apple M4 con Python 3.9.6. Il confronto usa tre copie
-private dello stesso compilatore, tutte con la stessa [arena](../../compilatore/arena.tale).
-La prima usa la lettura precedente al trasferimento degli atomi e dei nodi
-impliciti. La seconda usa i due nuclei con richieste singole e riuso per
-lettura. La terza costruisce le [due tabelle](costruzione.md#come-si-riusa-una-decisione-del-lettore)
-e apre in anticipo i canali dei nodi e dell’arena.
+Il tempo misurato va dalla scrittura del sorgente alla pubblicazione
+dell’eseguibile firmato, sullo stesso Apple M4 con Python 3.9.6. Abbiamo
+preparato tre copie isolate del compilatore. Tutte usano la stessa
+[arena](../../compilatore/arena.tale). Leggi i tre valori di ogni riga in quest’ordine.
+
+1. Il lettore svolge ancora il lavoro che passerà ad atomi e nodi impliciti.
+2. Il lettore chiede ai due nuclei una decisione alla volta e conserva la
+   risposta fino alla fine della lettura in corso.
+3. Il lettore prepara le [due tabelle](costruzione.md#come-si-riusa-una-decisione-del-lettore)
+   e apre in anticipo i canali dei nodi e dell’arena.
 
 | Sorgente | Avvio | Mediana precedente → singole → lotti (ms) | p95 precedente → singole → lotti (ms) |
 |---|---|---:|---:|
@@ -60,14 +76,18 @@ e apre in anticipo i canali dei nodi e dell’arena.
 | quadrato | Canali pronti | 31,30 → 31,35 → 31,53 | 65,73 → 58,43 → 49,38 |
 | 24 casi | Canali pronti | 48,87 → 49,03 → 44,94 | 82,93 → 81,68 → 71,67 |
 
-Con un processo nuovo il p95 migliora del 22,65% e del 23,31% rispetto agli
-scambi singoli. Rispetto al lettore precedente al trasferimento il guadagno
-è del 18,71% e del 10,69%. Entro ciascuna terna a processo nuovo i lotti
-battono le richieste singole 40 volte su 40 e il lettore precedente 38 volte
-su 40. A canali pronti la mediana di `quadrato` cresce di 0,18 ms rispetto
-agli scambi singoli. I lotti vincono 12 coppie su 20 per `quadrato` e 10 su
-20 per i 24 casi. La dispersione impedisce di attribuire alle tabelle un
-guadagno sistematico a caldo. I due p95 restano sotto 100 ms.
+Con un nuovo processo, su `quadrato` e sul programma con 24 casi il p95
+scende rispettivamente del 22,65% e del 23,31% passando dalle richieste
+singole ai lotti. Rispetto al lettore precedente al trasferimento, il calo è
+del 18,71% e del 10,69%. Nelle terne con un nuovo processo i lotti impiegano
+meno tempo delle richieste singole 40 volte su 40 e meno del lettore
+precedente 38 volte su 40.
+
+A canali aperti la mediana di `quadrato` aumenta di 0,18 ms rispetto alle
+richieste singole. I lotti sono più rapidi in 12 coppie su 20 per `quadrato`
+e in 10 su 20 per i 24 casi. I due p95 restano sotto 100 ms. Con questa
+dispersione non possiamo attribuire alle tabelle un vantaggio sistematico
+quando i nuclei sono già pronti.
 
 Abbiamo usato gli stessi due sorgenti descritti nella sezione successiva.
 Per ogni riga abbiamo ruotato i sei ordini delle tre versioni, scartato
@@ -112,10 +132,13 @@ diciannovesimo tempo in ordine crescente.
 | quadrato | Canali pronti | 29,14 → 29,07 | 29,74 → 29,97 |
 | 24 casi | Canali pronti | 30,89 → 31,07 | 58,40 → 64,45 |
 
-Con `./talec fonte.tale -o fonte` ogni processo ricostruisce, verifica e firma
-anche i due nuovi nuclei. Con `strumenti()` aperto ogni modifica ripete prove,
-generazione, riscontro e firma del programma. La mediana a canali aperti varia
-meno dell’1%. Il costo cresce soprattutto al primo avvio.
+Con `./talec fonte.tale -o fonte` ogni invocazione ricostruisce, verifica e
+firma anche i due nuovi nuclei. Il primo avvio assorbe quindi gran parte
+del costo aggiuntivo.
+
+Lasciando aperto `strumenti()` riusi i nuclei. Per il programma modificato
+ripeti comunque le prove, la generazione, il riscontro e la firma. In queste
+condizioni la mediana varia meno dell’1%.
 
 In [quadrato](../../esempi/quadrato.tale) si alternano `lato * lato` e
 `lato * lato + 0`. La funzione `scegli(indice: Intero)` garantisce un risultato
@@ -140,10 +163,13 @@ richiedono di confrontare le copie entro ciascuna serie.
 | 24 casi | Canali pronti | 33,20 → 31,94 | 64,03 → 50,82 |
 
 Con 24 casi il lettore chiede una sola volta lo schema del confronto e
-della scelta. A canali pronti il p95 scende di 13,21 ms su questo programma
-e sale di 4,97 ms su `quadrato`. I due percorsi generano le stesse istruzioni
-ARM64. Il collegamento dei figli dipende dalle decisioni del lettore e rimane
-scalare sulla CPU.
+della scelta. A canali pronti il p95 scende di 13,21 ms per questo programma
+e sale di 4,97 ms per `quadrato`. I due percorsi generano le stesse istruzioni
+ARM64.
+
+Per capire dove si ferma il riuso, immagina due confronti in righe diverse.
+La regola è la stessa, i figli da collegare dipendono da ciò che il lettore
+ha già costruito. La CPU collega quindi i figli in ordine, con codice scalare.
 
 ## Quanto costa preparare le precedenze?
 
@@ -178,22 +204,28 @@ Il p95 è il ventinovesimo valore in ordine crescente.
 | 2 | 360,27 → 327,57 | 426,66 → 397,99 | 54,99 → 43,42 | 106,85 → 87,98 |
 | 3 | 347,22 → 328,94 | 387,17 → 374,82 | 56,30 → 40,21 | 74,89 → 80,08 |
 
-Con processo nuovo ogni comando ricostruisce anche i nuclei. A canali pronti
-ogni processo mantiene aperto `strumenti()` e riusa la tabella delle precedenze.
-Il canale di `precedenza` si chiude appena termina lo scambio iniziale.
-Ogni modifica ripete lettura, prova, generazione, riscontro e firma.
-Fuori dal tempo misurato abbiamo controllato ogni firma
-con `codesign --verify --strict` e il risultato 361 per il lato 19. I file
-firmati coincidono byte per byte per ogni coppia. Abbiamo confrontato anche
-gli alberi e gli obblighi dei moduli del compilatore e delle due versioni di
-`quadrato`. Coincidono anche le immagini prima della firma per `quadrato` e
-`precedenza`. Le modifiche riguardano il comando e la verifica. Il generatore
-usa lo stesso percorso ARM64 e le stesse istruzioni per la stessa variante.
+Con un nuovo processo ogni comando ricostruisce anche i nuclei. Se invece
+mantieni aperto `strumenti()`, puoi riusare la tabella delle precedenze.
+Il canale di `precedenza` si chiude subito dopo lo scambio iniziale.
+A ogni modifica ripeti comunque lettura, prova, generazione, riscontro e firma.
 
-Nella terza serie a canali pronti il p95 aumenta di 5,19 ms. Il peggiore
-dei tre p95 scende da 106,85 a 87,98 ms. Il risultato riguarda questa
-funzione su una macchina locale. La dispersione fra le serie richiede altre
-misure per valutare carichi più ampi e l’obiettivo generale di 100 ms.
+Fuori dal tempo misurato abbiamo controllato ogni firma con
+`codesign --verify --strict`. Con il lato 19 abbiamo ottenuto il risultato
+atteso, 361, in tutte le esecuzioni. In ogni coppia i file firmati coincidevano
+byte per byte.
+
+Abbiamo verificato anche gli alberi e gli obblighi dei moduli del compilatore e
+delle due versioni di `quadrato`. Per `quadrato` e `precedenza` le immagini prima
+della firma coincidono. Le modifiche riguardano il comando e la verifica.
+A parità di variante il generatore usa lo stesso percorso ARM64 e le stesse
+istruzioni.
+
+La terza serie mostra perché conviene pubblicare tutte le ripetizioni.
+Con i canali pronti il p95 di questa serie aumenta di 5,19 ms. Se confronti
+invece il peggiore dei tre p95 prima e dopo la modifica, scende da 106,85
+a 87,98 ms. La misura riguarda una sola funzione e una macchina locale.
+Per valutare carichi più ampi e il traguardo generale dei 100 ms servono
+altre misure, vista la dispersione fra le serie.
 
 ## Quanto si risparmia alla prima compilazione Unicode?
 
@@ -215,14 +247,16 @@ aperti i canali in `strumenti(anticipa_unicode=True)` per tutta la sessione.
 | Già avviato | NFC | 283,01 → 104,13 | 63,21% | 324,78 → 125,11 | 61,48% |
 | Già avviato | NFD | 279,00 → 107,26 | 61,55% | 304,94 → 123,44 | 59,52% |
 
-Le copie partono dalla stessa revisione con il ciclo NFC già attivo.
-Il confronto isola i cambi a `comando`, `unicode`, `dimostra`, `registri`,
-`macchina` e `riscontro` dalle modifiche concorrenti alla lingua. Il carico
-ripete sia tratti Unicode sia formule di confronto. L’ASCII misura quanto
-incidono le ottimizzazioni comuni. Con processo nuovo la distanza fra NFD e
-NFC scende da 304,91 ms a −7,26 ms. Le misure sono troppo disperse per
-ordinare con sicurezza le due grafie dopo la modifica. Il p95 incrementale
-rimane sopra la soglia di 100 ms.
+Entrambe le copie partono dalla stessa revisione con il ciclo NFC già attivo.
+Il confronto separa le modifiche a `comando`, `unicode`, `dimostra`, `registri`,
+`macchina` e `riscontro` dalle modifiche contemporanee alla lingua.
+Il programma ripete sia tratti Unicode sia formule di confronto.
+
+Leggi la riga ASCII per stimare l’effetto delle ottimizzazioni comuni.
+Con un nuovo processo, sottraendo alla durata in NFD quella in NFC, lo scarto
+passa da 304,91 ms a −7,26 ms. Il segno cambia, ma i tempi dopo la modifica sono
+troppo dispersi per stabilire quale grafia sia più rapida. Dopo una modifica
+il p95 resta sopra la soglia di 100 ms.
 
 Il lettore invia al [nastro UTF-8](../../tale/unicode.py) una volta ciascun
 tratto multibyte distinto. In NFD, la base e l’accento grave senza ulteriori
@@ -235,16 +269,18 @@ e istruzioni ARM64. Il ciclo dipende dalla posizione appena letta. La CPU
 gestisce direttamente le decisioni e i canali, senza trasferire i dati a GPU
 o Neural Engine.
 
-La preparazione dei nuclei riutilizza il processo Z3 con contesti indipendenti.
-La prova dei campi del lotto Unicode con 17 ingressi e nove uscite richiede
-una mediana di 61,3 ms contro 175,3 ms in dieci coppie a processi alternati.
-Sul programma di prova si condividono anche le
-[domande identiche](obblighi.md#quando-due-controlli-possono-condividere-una-risposta)
-fra funzioni. Ogni obbligo rimane nel piano. La nuova lettura, la dimostrazione,
-l’emissione dell’immagine, il riscontro e la firma finale si ripetono per
-ogni modifica.
+Per preparare i nuclei il compilatore riusa il processo Z3 con un contesto
+autonomo per ciascuna prova. Considera la verifica dei campi del lotto Unicode,
+che comprende 17 ingressi e nove uscite. In dieci coppie, alternando le due
+modalità, abbiamo misurato una mediana di 61,3 ms con il riuso e di 175,3 ms
+con un processo nuovo per ogni prova.
 
-A cronometro fermo abbiamo verificato le firme e confrontato tutti i byte
+Nel programma di prova, se due funzioni pongono [domande identiche](obblighi.md#quando-due-controlli-possono-condividere-una-risposta),
+il compilatore può condividere la risposta. Il piano riporta comunque ogni
+obbligo. A ogni modifica il compilatore ripete la lettura, la dimostrazione,
+l’emissione dell’immagine, il riscontro e la firma finale.
+
+Fuori dal tempo misurato abbiamo verificato le firme e confrontato tutti i byte
 degli eseguibili per la stessa scelta fra versioni e grafie. In tutte le 126
 coppie, comprese quelle di riscaldamento, con gli argomenti 7 e 3 i due
 confronti hanno restituito rispettivamente 7 e 3. Con compilatore avviato
@@ -262,9 +298,13 @@ alternato l’ordine delle due versioni per 20 coppie. Il p95 è il diciannovesi
 tempo in ordine crescente.
 
 Il sorgente contiene otto funzioni con 24 assegnazioni ciascuna. A ogni giro
-cambiano il numero nei commenti e il confronto fra due interi (`>=` o `<`).
-In ASCII occupa 36 105 o 35 913 byte. Le 1 176 occorrenze di `à` aggiungono
-1 176 byte in NFC e 2 352 in NFD rispetto alla variante con `a`.
+cambiano il numero nei commenti e il confronto fra interi (`>=` oppure `<`).
+In ASCII il file occupa rispettivamente 36 105 o 35 913 byte.
+
+Per capire le differenze di lunghezza, conta le 1 176 lettere `à`. In ASCII
+una `a` occupa un byte. In NFC `à` occupa due byte. In NFD la `a` e l’accento grave
+separato ne occupano tre. Rispetto alla versione ASCII, il sorgente cresce di
+1 176 byte in NFC e di 2 352 in NFD.
 
 | Avvio | Grafia | Mediana prima → dopo (ms) | Variazione | p95 prima → dopo (ms) | Variazione |
 |---|---|---:|---:|---:|---:|
@@ -285,10 +325,13 @@ questa modalità. A cronometro fermo abbiamo controllato le firme, l’identità
 dei binari per la stessa scelta fra versioni e grafie e i risultati 7 e 3
 con gli argomenti 7 e 3.
 
-Con i nuclei già pronti il risparmio mediano è di 5,52 ms su NFC e 3,85 ms
-su NFD. L’aumento del p95 in tutte le serie lascia aperto l’obiettivo di
-100 ms. Con un processo nuovo la grafia decomposta richiede anche il nucleo
-di composizione. Il costo iniziale si ripete a ogni comando.
+Con i nuclei pronti, la mediana migliora di 5,52 ms per la forma composta
+NFC e di 3,85 ms per quella decomposta NFD. Il p95 aumenta in ogni serie.
+L’obiettivo di 100 ms resta aperto.
+
+Con un nuovo processo osserva soprattutto la riga NFD. Quando la base e
+l’accento arrivano separati, il lettore deve preparare anche il nucleo
+che li ricompone. Questa spesa si ripete a ogni invocazione.
 
 ## Quanto cambia il tempo fino alla firma con la vista Unicode in TALE?
 
@@ -318,27 +361,36 @@ Otto funzioni con 24 legami ciascuna confrontano `quantità >= limite` oppure
 | NFC | 553,05 → 541,47 | −2,10% | 565,91 → 556,54 | −1,65% |
 | NFD | 551,98 → 542,57 | −1,70% | 561,96 → 561,93 | −0,01% |
 
-Il percorso ASCII evita il nuovo canale, quindi il suo risparmio viene
-dalla sovrapposizione delle prove e del riscontro. Su Unicode il secondo
-nucleo richiede anche costruzione, firma e trasferimenti. Il beneficio
-mediano residuo è di 11,58 ms in NFC e 9,41 ms in NFD. Al p95 in NFD la
-differenza di 0,03 ms è trascurabile. L’obiettivo di 100 ms al p95 resta aperto.
-Il riscontro dei blocchi, delle chiamate e del lotto usa processi Z3
-indipendenti. Il piano conserva l’ordine delle formule. Un esito inconcluso o falso
-impedisce la firma.
+Il testo ASCII evita il nuovo canale. Il tempo risparmiato in questa serie
+misura quindi l’effetto dell’esecuzione contemporanea delle prove e del
+riscontro. Per un testo Unicode occorre anche costruire e firmare il secondo
+nucleo e trasferire i dati.
+
+Dopo aver incluso queste spese restano 11,58 ms di risparmio mediano per
+NFC e 9,41 ms per NFD. Al p95 in NFD la differenza di 0,03 ms è trascurabile.
+Resta aperto l’obiettivo di 100 ms al p95.
+
+Il compilatore verifica blocchi, chiamate e lotti in processi Z3 indipendenti.
+Il piano conserva l’ordine delle formule. Basta una risposta falsa o
+inconclusa per impedire la firma.
 
 ## Quanto costa calcolare le coordinate in TALE?
 
 Abbiamo confrontato il lettore a intervalli con lo stesso lettore che riceve
 anche [riga e colonna](obblighi.md#come-si-contano-righe-e-colonne). Su Apple M4
 abbiamo isolato le modifiche alla scansione in due copie del compilatore.
-Per ciascun carico abbiamo alternato l'ordine per 20 coppie dopo il riscaldamento.
-Otto funzioni con 24 legami ciascuna confrontano `quantità >= limite` oppure
-`quantità < limite`. Ogni legame ha un commento. Variamo la grafia di `à`
-fra composta (NFC), separata (NFD) e semplice `a` (ASCII). Con `>=` i file
-occupano rispettivamente 37 281, 38 457 e 36 105 byte.
+Per ciascun carico abbiamo alternato l’ordine per 20 coppie dopo il riscaldamento.
 
-La lettura parte dai byte e termina con l'albero tipato a compilatore pronto.
+Il lotto contiene otto funzioni con 24 legami ciascuna. Ogni legame ha un
+commento e usa `quantità >= limite` oppure `quantità < limite`. Con `>=` il file
+occupa 36 105 byte in ASCII, 37 281 in NFC e 38 457 in NFD. Per la versione
+ASCII sostituiamo `à` con `a`.
+
+Con `<` si risparmia un byte a ogni confronto. Ripeti il prodotto fra otto
+funzioni e 24 legami per verificare la differenza di 192 byte fra le due
+versioni. Il p95 è il secondo tempo più alto.
+
+La lettura parte dai byte e termina con l’albero tipato a compilatore pronto.
 La misura fino alla firma comprende la scrittura, un nuovo processo
 `./talec scegli.tale -o scegli`, le dimostrazioni, il riscontro e la firma.
 Per ciascuna variante le due versioni hanno prodotto eseguibili firmati
@@ -353,13 +405,15 @@ identici. Con gli argomenti 7 e 3 abbiamo verificato anche i risultati 7 e 3.
 | Modifica fino alla firma | NFD | 495,98 → 551,21 | +11,14% | 555,59 → 560,52 |
 | Modifica fino alla firma | ASCII | 506,05 → 551,75 | +9,03% | 606,67 → 644,71 |
 
-La singola richiesta per 3 665 unità riceve 35 060 byte contro 20 392.
-Riutilizzando la risposta, la mediana del solo lessico scende da 8,34 a
-1,20 ms in NFC, da 8,45 a 1,28 ms in NFD e da 1,28 a 1,10 ms in ASCII.
-Sul testo ASCII il risparmio di 0,18 ms non copre il lavoro aggiuntivo della
-scansione e del trasferimento. A ogni nuovo processo si verificano anche le
-formule per i contatori e la scrittura dei campi ARM64. Su tutti e tre i
-carichi il tempo fino alla firma cresce.
+Per 3 665 unità la risposta alla singola richiesta passa da 20 392 a
+35 060 byte. Una volta ricevute le coordinate, il lettore le riusa durante
+l’analisi lessicale. La mediana di questa sola fase scende da 8,34 a 1,20 ms
+in NFC, da 8,45 a 1,28 ms in NFD e da 1,28 a 1,10 ms in ASCII.
+
+Con ASCII il risparmio di 0,18 ms è inferiore al costo aggiuntivo di scansione
+e trasferimento. Ogni nuovo processo deve verificare anche le formule che
+descrivono i contatori e le istruzioni ARM64 che scrivono i campi. Su tutti
+e tre i carichi cresce il tempo fino alla firma.
 
 ## Quanto si guadagna leggendo spazi, commenti e operatori in TALE?
 
@@ -372,13 +426,15 @@ con 24 legami ciascuna. In una variante ciascuno dei 192 legami usa
 Confrontiamo il sorgente senza commenti e lo stesso testo con un commento
 finale per legame. Per esempio `// Ramo 3 nel modulo: se coda <= testa o testa == coda, controlla il prefisso.`
 
-Dopo una coppia di riscaldamento abbiamo alternato l'ordine per 20 coppie
-per carico. Il lettore pronto va dai byte all'albero tipato. La modifica fino
-alla firma comprende la scrittura, l'avvio di un nuovo `talec`, le dimostrazioni,
-la generazione, il riscontro e la firma. I valori sono **mediana / p95 in
-millisecondi**. Il p95 è il secondo tempo più alto. L'albero, i byte prima
-della firma e i programmi firmati coincidono. Con gli argomenti `7 3`
-otteniamo 7 oppure 3 su entrambe le versioni.
+Dopo una coppia di riscaldamento abbiamo alternato l’ordine per 20 coppie
+per carico. Con il lettore già pronto cronometriamo il percorso dai byte
+all’albero tipato. Fino alla firma contiamo anche scrittura, avvio di un
+nuovo `talec`, dimostrazioni, generazione, riscontro e firma.
+
+I tempi in tabella indicano **mediana / p95 in millisecondi**. Il p95 è il
+secondo tempo più alto. Le due versioni producono lo stesso albero, gli stessi
+byte prima della firma e gli stessi programmi firmati. Con gli argomenti
+`7 3` otteniamo 7 oppure 3 su entrambe le versioni.
 
 | Misura | Intervalli e parole | Separazione TALE | Mediana | p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -387,13 +443,16 @@ otteniamo 7 oppure 3 su entrambe le versioni.
 | Modifica fino alla firma con commenti | 541,923 / 595,238 | 553,382 / 609,500 | +2,11% | +2,40% |
 | Modifica fino alla firma senza commenti | 545,626 / 578,755 | 543,448 / 588,712 | −0,40% | +1,72% |
 
-Il nucleo pronto risparmia fra 0,34 e 0,51 ms sul passaggio all'albero.
-Il p95 fino alla firma aumenta su entrambi i carichi e supera l'obiettivo
-di 100 ms. La variante con `>=` riceve ora 20 392 byte in una sola risposta
-per entrambi i carichi, compresa l'intestazione. Prima ne riceveva 21 224
-con commenti e 8 936 senza. Anche i segni occupano spazio nel canale.
-Le due varianti con `>=` inviano rispettivamente 31 969 e 16 497 byte
-di sorgente, oltre ai quattro byte di intestazione.
+Con il nucleo già pronto si risparmiano da 0,34 a 0,51 ms per costruire
+l’albero. Se segui l’intero percorso fino alla firma, il p95 cresce per
+entrambi i carichi e supera la soglia dei 100 ms.
+
+Per capire la differenza fra i carichi guarda i byte scambiati con `>=`.
+Con i commenti il compilatore invia 31 969 byte di sorgente. Senza commenti
+ne invia 16 497. In entrambi i casi aggiunge quattro byte d’intestazione.
+Prima riceveva 21 224 byte con i commenti e 8 936 senza. Ora riceve sempre
+20 392 byte in una sola risposta, intestazione compresa. Anche i segni
+riconosciuti occupano spazio nel canale.
 
 Il [passo](../../compilatore/separa.tale) usa registri interi della CPU.
 Il primo confronto decide se leggere un altro byte. Un salto evita la
@@ -413,15 +472,18 @@ Ogni variante legge lo stesso programma in otto funzioni. Nel primo carico
 ciascuna funzione contiene 32 legami del tipo
 `sia dato1 = se testa >= coda { dato0 } altrimenti { coda }`. Nel secondo
 ciascuna contiene 128 legami fra nomi e una sola scelta finale. A ogni coppia
-cambiamo `>=` in `<` o viceversa e invertiamo l'ordine dei compilatori.
+cambiamo `>=` in `<` o viceversa e invertiamo l’ordine dei compilatori.
 
-Dopo il riscaldamento misuriamo 20 coppie per carico su macOS 27.3.1,
-Python 3.9.6 e Z3 5.5.0. La lettura va dai byte del documento all'albero
-tipato con il nucleo pronto. La misura fino alla firma parte dalla scrittura
-del sorgente, apre un nuovo `talec`, dimostra i contratti, rilegge l'immagine
-e firma. A parte controlliamo gli alberi, il testo macchina prima della firma,
-l'identità degli eseguibili firmati e i risultati 7 e 3 con gli argomenti
-`7 3`. La tabella riporta la mediana e il secondo tempo più alto in millisecondi.
+Dopo il riscaldamento abbiamo misurato 20 coppie per carico su macOS 27.3.1,
+Python 3.9.6 e Z3 5.5.0. Con il nucleo pronto misuriamo il tempo che intercorre
+fra la lettura dei byte e la costruzione dell’albero tipato. Per la misura
+completa partiamo dalla scrittura del sorgente, apriamo un nuovo `talec`,
+dimostriamo i contratti, rileggiamo l’immagine e firmiamo.
+
+A cronometro fermo confrontiamo gli alberi e il codice macchina prima della
+firma. Verifichiamo poi che gli eseguibili firmati coincidano e che gli argomenti
+`7 3` diano gli esiti 7 e 3. La tabella riporta in millisecondi la mediana
+e il secondo tempo più alto.
 
 | Carico | Intervalli | Codici TALE | Mediana | p95 |
 | --- | ---: | ---: | ---: | ---: |
@@ -433,23 +495,29 @@ l'identità degli eseguibili firmati e i risultati 7 e 3 con gli argomenti
 Il nucleo già avviato risparmia circa un millisecondo per documento.
 Con un nuovo processo il costo delle prove e della costruzione del nucleo
 si ripete per ogni compilazione. Il tempo fino alla firma cresce in entrambi
-i casi. Il p95 rimane sopra l'obiettivo di 100 ms.
+i casi. Il p95 rimane sopra l’obiettivo di 100 ms.
 
-Per i due carichi restano una richiesta e rispettivamente 8 680 e 12 936
-byte di risposta, intestazione compresa. Un codice con posizione occupa
-quanto i due estremi del nome. Nel lettore ASCII il codice evita di copiare
-la grafia e di ricercarla fra le riservate. Il nuovo lettore usa anche
-l'indice per byte e consuma direttamente i segni adiacenti ai nomi.
-Il confronto misura insieme queste modifiche al lessico.
+Entrambi i carichi richiedono un solo scambio. Le risposte occupano
+rispettivamente 8 680 e 12 936 byte, intestazione compresa. Un codice con
+posizione occupa lo stesso spazio dei due estremi del nome.
 
-L'immagine di avvio prima della firma cresce da 32 a 96 KiB. I 64 KiB
-aggiuntivi permettono una sola lettura indicizzata per byte consumato.
-La riga successiva dipende dalla precedente. Su questo carico scalare una
-tabella residente e uno stato in registro evitano il confronto parallelo con
-47 grafie di lunghezza diversa. Il separatore decide quando emettere il
-codice. Un confronto vettoriale su più byte richiederebbe protezioni di fine
-vista e una seconda gestione del separatore. CPU e nucleo comunicano una
-sola volta per file, senza trasferire la tabella a GPU o Neural Engine.
+Per un file ASCII il lettore ricava la parola direttamente dal codice.
+Risparmia così la copia della grafia e la ricerca fra le parole riservate.
+In questa versione usa anche l’indice per byte e consuma direttamente i
+segni accanto ai nomi. La misura comprende tutte queste modifiche al lessico.
+
+Prima della firma l’immagine di avvio passa da 32 a 96 KiB. I 64 KiB in più
+servono alla tabella. Ogni byte consumato richiede una sola lettura
+indicizzata. La riga usata per il byte successivo dipende dallo stato
+ottenuto con il byte corrente.
+
+Su questo carico scalare basta tenere la tabella in memoria e lo stato in
+un registro. Si evita così di confrontare in parallelo 47 grafie di lunghezza
+diversa. È il separatore che decide quando emettere il codice della parola.
+Un confronto vettoriale su più byte richiederebbe controlli sul limite della
+vista e un secondo trattamento del separatore. CPU e nucleo comunicano una
+sola volta per file e la tabella rimane sulla CPU, senza trasferimenti a GPU
+o Neural Engine.
 
 Per seguire la quantità di dati scambiati fra il nucleo e il compilatore
 passa alle [misure della scansione](misure-scansione.md).

@@ -2,17 +2,26 @@
 
 # Una scelta al limite degli interi
 
-Quanto vale il successivo del massimo intero di TALE? Per un contatore
-circolare scegliamo zero. Il programma deve calcolare il successivo ordinario
-in tutti gli altri casi. Con questo esempio possiamo seguire una stessa
-espressione dalla firma ai passi di esecuzione e individuare quale regola
-smette di valere quando cambiamo una parola.
+Immagina un contatore che mostri tutti gli interi da zero al massimo
+rappresentabile. Quando raggiunge l’ultimo numero, che cosa deve mostrare
+al passo successivo? Per questo esercizio scegliamo di ripartire da zero.
+Otteniamo così un **contatore circolare**. In ogni altro caso basta aggiungere
+un’unità al numero corrente.
+
+Seguiremo la stessa espressione dalla firma fino all’esecuzione.
+Alla fine cambieremo a turno una parola, un operatore e un numero per vedere
+quale regola viene violata in ciascun caso.
 
 ## Scrivere il contratto
 
-Salva la funzione in `contatore.tale`. I due intervalli includono gli estremi.
-Il massimo è $M=2^{63}-1$. Le clausole dividono il dominio in due parti
-disgiunte che coprono ogni ingresso ammesso.
+Salva la funzione in `contatore.tale`. Gli intervalli del parametro e del
+risultato comprendono entrambi gli estremi. Per evitare di ripetere nelle
+formule il numero 9 223 372 036 854 775 807, lo indichiamo con $M=2^{63}-1$.
+
+Leggi le due clausole `garantisce` come altrettanti casi. La prima riguarda
+un solo ingresso, quello in cui il contatore ha raggiunto il massimo. La
+seconda riguarda tutti i valori da zero a $M-1$. Per capire quale promessa
+si applica a un dato ingresso basta confrontarlo con $M$.
 
 ```tale
 pubblica funzione contatore(x: Intero da 0 a 9223372036854775807)
@@ -24,11 +33,13 @@ pubblica funzione contatore(x: Intero da 0 a 9223372036854775807)
 }
 ```
 
-La prima garanzia stabilisce il punto di ritorno a zero. La seconda usa
-un’implicazione per descrivere l’incremento. Con entrambe le garanzie,
-ogni ingresso ammesso determina un solo risultato. Per sapere quali
-proprietà siano deducibili dalla sola firma, copri le due clausole con
-una mano. Riusciresti a escludere una funzione che restituisce sempre zero?
+L’intervallo di ritorno dà già una garanzia. Per capire quanto aggiungono
+le due clausole esplicite, coprile per un momento. Una funzione che
+restituisse sempre zero rispetterebbe i limiti del tipo di ritorno.
+
+Scopri ora la seconda clausola e prova l’ingresso 4. La condizione è vera,
+quindi il risultato deve essere 5. Per $x=M$ la condizione della seconda clausola è invece falsa. Resta da stabilire che cosa restituire, ed è
+proprio ciò che precisa la prima clausola.
 
 ```sh
 ./talec contatore.tale --verifica
@@ -41,10 +52,19 @@ printf '0\n9223372036854775806\n9223372036854775807\n' | ./talec contatore.tale
 | 9223372036854775806 | falsa | `9223372036854775806 + 1` | 9223372036854775807 |
 | 9223372036854775807 | vera | `0` | 0 |
 
+Confronta le ultime due righe. Quando l’ingresso passa da $M-1$ a $M$,
+il risultato passa da $M$ a zero. Il programma può effettuare questo passaggio perché
+controlla il limite **prima** di sommare. Calcolare prima la somma e correggerla
+poi richiederebbe di rappresentare, anche solo per un istante, il numero
+$2^{63}$ come intero con segno a 64 bit.
+
 ## Leggere una formula
 
-Le lettere servono a parlare del programma. Leggi ogni riga della
-tabella come una frase.
+Per leggere le formule, riprendi la funzione `contatore`. La lettera $x$
+indica il parametro, $q$ indica il risultato del confronto con il massimo
+e $e$ indica l’espressione che sceglie fra i due rami. Puoi sostituire a
+$x$ prima il massimo e poi il suo predecessore. La regola che assegna un
+tipo all’espressione rimane la stessa, mentre cambia il ramo eseguito.
 
 | Scrittura | Lettura nel nostro esempio |
 | --- | --- |
@@ -62,8 +82,14 @@ tabella come una frase.
 Nelle [regole di inferenza](semantica.md#regole-di-inferenza) una linea
 orizzontale separa le ipotesi dalla conclusione. Per assegnare un tipo alla
 scelta servono tre premesse. Qui $q$ è il valore di `x == 9223372036854775807`.
-Il confronto appartiene al linguaggio completo. Il frammento studiato
-nel modello riceve già quel valore come dato logico.
+Il confronto appartiene al linguaggio completo. Nel modello astratto
+l’ambiente può assegnare alla guardia qualunque valore logico. Per applicare
+le regole al corpo di `contatore`, considera soltanto gli ambienti che
+rispettano la firma e il significato del confronto. Deve valere
+$0\leq\rho(x)\leq M$ e la guardia $\rho(q)$ deve essere vera se e soltanto
+se $\rho(x)=M$.
+Con $x=M$ e $q=\mathrm{falso}$ avresti dati ben tipati e una somma fuori
+limite, ma nessuna chiamata alla funzione può produrre quella coppia.
 
 $$
 \frac{\Gamma\vdash q:L \qquad \Gamma\vdash 0:I \qquad \Gamma\vdash x+1:I}
@@ -81,6 +107,8 @@ Useremo la notazione $s$ e $V$ della [semantica operazionale](semantica.md). Per
 confronto è vero. C4 seleziona il primo ramo e C1 dà il valore del letterale.
 
 $$
+D_\rho(q)=V(\mathrm{vero})
+\quad\Longrightarrow\quad
 D_\rho(s(q,0,x+1))=D_\rho(0)=V(0).
 $$
 
@@ -88,15 +116,32 @@ Per $x=M-1$ il confronto è falso. C4 seleziona la somma. C2 legge il
 parametro, C1 legge la costante e C3 controlla la somma sui due valori.
 
 $$
-D_\rho(s(q,0,x+1))=D_\rho(x+1)=V(M).
+\begin{aligned}
+D_\rho(q)&=V(\mathrm{falso}),\\
+D_\rho(s(q,0,x+1))&=D_\rho(x+1)\\
+                  &=S(M-1,1)=V(M).
+\end{aligned}
 $$
+
+Per $x=M$ controlla anche le due implicazioni. La prima chiede $0=0$.
+La seconda ha premessa falsa. In particolare l’espressione $x+1$ nella
+formula si interpreta sugli interi matematici. Nel corpo occorre verificare
+il limite della macchina soltanto sul ramo che esegue la somma.
 
 Considera ora un ingresso qualsiasi del secondo ramo. Dalla firma hai
 $0\le x\le M$ e dalla scelta hai $x\ne M$. Poiché gli interi sono discreti,
 $x\le M-1$. Sommando uno ottieni $1\le x+1\le M$. Questa disuguaglianza
 dimostra insieme la sicurezza della somma e l’appartenenza del valore al
-tipo promesso. Per la seconda garanzia devi conservare anche l’uguaglianza
-fra l’espressione calcolata e quella indicata nella promessa.
+tipo promesso. Per la seconda garanzia esplicita occorre inoltre identificare l’espressione
+calcolata con quella indicata nella promessa. Lo fai sostituendo il valore
+del ramo a `risultato`. Nell’uguaglianza rimane `x + 1 == x + 1`.
+
+Per ricostruire la prova, concentra l’attenzione su un ramo alla volta.
+Sul ramo che restituisce zero conosci l’uguaglianza $x=M$. Sul ramo che
+somma uno conosci la disuguaglianza $x<M$. Se perdessi questa seconda
+informazione, fra i valori da controllare per la somma tornerebbe a esserci
+il massimo. È così che una condizione sul percorso diventa un’ipotesi
+aritmetica della prova.
 
 ## Riconoscere tre rifiuti distinti
 
@@ -104,7 +149,7 @@ Riparti ogni volta dal programma originale. La posizione della prima
 diagnosi aiuta a capire quale domanda sta ponendo il compilatore.
 
 **Tipo.** Sostituisci lo zero del corpo con `falso`. Il ramo vero produce
-un `Logico` e il ramo falso un `Intero`. Manca la premessa che consente di
+un `Logico` e il ramo falso un `Intero64`. Manca la premessa che consente di
 assegnare lo stesso tipo ai due rami. Il compilatore segnala la scelta alla riga 6.
 
 ```tale rifiuta: i due rami di «se» devono avere lo stesso tipo
@@ -119,7 +164,9 @@ pubblica funzione contatore(x: Intero da 0 a 9223372036854775807)
 
 **Sicurezza.** Cambia il confronto del corpo in `<`. Per $x=M$ il ramo
 falso ora esegue $M+1$. I due rami continuano ad avere tipo intero.
-L’esecuzione della somma produrrebbe $E$ proprio all’estremo incluso.
+Il massimo è ancora un dato ammesso dalla firma. La somma supera il limite
+proprio per quell’ingresso e produce l’errore $E$. Una verifica limitata
+ai soli tipi dei rami lascerebbe passare questa modifica.
 
 ```tale rifiuta: Superamento dei 64 bit nel calcolo del risultato
 pubblica funzione contatore(x: Intero da 0 a 9223372036854775807)
@@ -144,6 +191,11 @@ pubblica funzione contatore(x: Intero da 0 a 9223372036854775807)
     se x == 9223372036854775807 { 1 } altrimenti { x + 1 }
 }
 ```
+
+Per diagnosticare un errore nuovo ripeti queste tre domande nell’ordine.
+I rami producono valori dello stesso tipo? Per ogni dato ammesso, le operazioni
+che verranno eseguite rientrano nei limiti? Fra i risultati rappresentabili,
+il programma sceglie proprio quello richiesto dal contratto?
 
 ## Dall’esempio al teorema
 

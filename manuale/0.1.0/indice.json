@@ -8,7 +8,7 @@
     "Esecuzione e verifica": ["scansione", "verifica", "esecuzione", "comando"],
     "Dimostrazioni e memoria": ["obblighi", "prove", "permessi", "risolutore"],
     "Teoria dei tipi": ["laboratorio", "fondamenti", "dipendenti"],
-    "Fondamenti matematici": ["teoria", "semantica", "elettronica"],
+    "Fondamenti matematici": ["algebra", "teoria", "semantica", "chiamate-pure", "chiamate-viste", "correttezza", "elettronica"],
     "Il compilatore": ["autocompilazione", "lettore", "costruzione", "catena", "chiamate-arm64", "canali"],
     "Misure su Apple Silicon": ["prestazioni", "misure-lettore", "misure-scansione", "unita"],
     "Il progetto": ["progetto", "sviluppo", "marchio"],

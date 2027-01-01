@@ -2,12 +2,21 @@
 
 # Grammatica di riferimento
 
-Parti da `programma` per il file principale, da `dipendenza` per un file
-indicato con `usa` e da `storico` per la forma precedente. Per leggere
-un calcolo parti da `espressione`. Le parole fra virgolette si scrivono
-alla lettera. I nomi
-senza virgolette rimandano ad altre regole. Ogni produzione termina
-alla riga che precede la definizione successiva o alla fine del riquadro.
+Questa grammatica descrive come si compone un sorgente. Ogni regola,
+detta **produzione**, ha un nome a sinistra del segno `=` e una descrizione
+a destra. Se la descrizione occupa più righe, leggila fino all’inizio della
+produzione successiva o alla fine del riquadro. Scrivi alla lettera ciò
+che trovi fra virgolette. Per ogni nome senza virgolette cerca la regola
+corrispondente e applicala nel punto in cui hai incontrato il nome.
+
+Le produzioni descrivono la [specifica 0.1.0](specifica.md). I due tipi
+interi si distinguono già nella produzione `tipo_intero`.
+
+Scegli il punto di partenza in base al testo che stai leggendo. Usa
+`programma` per il file principale, `dipendenza` per un file importato con
+`usa` e `storico` per un sorgente nella forma precedente. Per riconoscere
+un calcolo isolato parti da `espressione`. La tabella riassume i simboli
+della notazione EBNF, una forma estesa della notazione di Backus e Naur.
 
 | Notazione EBNF | Lettura |
 | --- | --- |
@@ -19,7 +28,13 @@ alla riga che precede la definizione successiva o alla fine del riquadro.
 | `A { "," A }` | Almeno un elemento, con virgole fra gli elementi |
 | `? descrizione ?` | Carattere definito dal lessico |
 
-In `[ tipi ]` le parentesi indicano una parte facoltativa. In
+Per esempio, leggi la regola `nome = lettera { lettera | cifra | "_" }`.
+Devi iniziare con una lettera. A ogni passo successivo puoi fermarti oppure
+aggiungere una lettera, una cifra o il carattere `_`. Perciò `a` e `a_2`
+rispettano la regola, mentre `2a` fallisce al primo carattere. Il
+[lessico](lessico.md) precisa quali nomi sono riservati.
+
+In `[ tipi ]` le parentesi quadre indicano una parte facoltativa. In
 `"[" tipo "]"` le parentesi fanno parte del sorgente. Così, in
 `Esito[Intero].Valore(0)` trovi un nome di tipo, un elenco di tipi
 concreti, un punto, il nome di un’alternativa e il suo dato fra parentesi.
@@ -57,16 +72,30 @@ programma       = { direttiva } { costante } { predicato } [ scansione ]
 direttiva       = "usa" nome fine_riga
 dipendenza      = { costante } { predicato } "pubblica" funzione
 dichiarazione   = dichiarazione_tipo | funzione | funzione_con_vista
-costante        = "costante" nome ":" "Intero" "=" numero_con_segno fine_riga
+costante        = "costante" nome ":" tipo_intero "=" numero_con_segno fine_riga
 predicato       = "predicato" nome "(" parametro_intero [ "," parametro_intero ] ")" blocco
-parametro_intero = nome ":" "Intero"
+parametro_intero = nome ":" tipo_intero
+tipo_intero      = "Intero" | "Intero64"
 ```
 
-Scrivi una sola funzione pubblica nel principale. In un file con tipi
-composti puoi alternare dichiarazioni di tipo e funzioni. Metti i predicati
-prima delle dichiarazioni di tipo. Ogni [direttiva](funzioni.md) sceglie
-un file vicino che segue `dipendenza` e dichiara la funzione omonima.
-Costanti e predicati restano locali al proprio file.
+Leggi la produzione `programma` da sinistra a destra. Puoi iniziare con
+una o più direttive `usa` oppure passare direttamente alle costanti. Le
+graffe permettono di omettere entrambi i gruppi. La parola `pubblica`
+compare invece una sola volta e introduce la funzione che si può invocare
+dall’esterno. Le dichiarazioni private possono precederla o seguirla.
+
+In un modulo con tipi composti, dopo le costanti e i predicati dichiara
+prima una struttura o una variante. Da quel punto puoi alternare tipi e
+funzioni. Il lettore riconosce le firme generiche anche quando mancano
+dichiarazioni di tipo. In queste firme e nelle dichiarazioni di tipo
+scegli nomi diversi da `struttura` e `variante`.
+
+Ogni [direttiva](funzioni.md) individua un file nella stessa cartella.
+Per esempio, con `usa massimo` il compilatore cerca il file `massimo.tale`.
+Il contenuto deve rispettare la produzione `dipendenza` e la funzione
+pubblica deve chiamarsi `massimo`. Il programma principale può richiamarla
+con quel nome. Le costanti e i predicati definiti in `massimo.tale` restano
+visibili soltanto all’interno di quel file.
 
 ## Firme e contratti
 
@@ -78,8 +107,8 @@ ingresso    = parametro_intero [ intervallo ]
 intervallo  = "da" estremo "a" estremo
 estremo     = numero_con_segno | nome_costante | nome_parametro
 nome_parametro = nome
-uscita      = ( "Intero" | "Logico" ) contratto
-            | "Intero" intervallo contratto_con_uscita
+uscita      = ( tipo_intero | "Logico" ) contratto
+            | tipo_intero intervallo contratto_con_uscita
 corpo       = blocco | blocco_locale
 funzione_tipata = "funzione" nome [ variabili ] "(" parametro { "," parametro } ")"
                   "restituisce" tipo contratto blocco
@@ -94,21 +123,36 @@ blocco      = "{" { legame } espressione "}"
 legame      = "sia" nome "=" espressione fine_riga
 ```
 
+Nella specifica 0.1.0 la produzione `tipo_intero` distingue il tipo puro
+`Intero`, che comprende tutti gli elementi di $\mathbb Z$, dal sottoinsieme
+`Intero64` degli interi rappresentabili con segno su 64 bit.
+L’[algebra di TALE](algebra.md) stabilisce quando un valore del primo
+tipo può essere usato nel secondo. Il nome predefinito `Intero64` ha
+precedenza su `nome` in posizione di tipo. Una dichiarazione di tipo con
+quel nome è esclusa per mantenere univoca la lettura delle firme.
+
 Scegli `funzione_scalare` per le firme ordinarie su interi. Per i moduli
 con tipi composti e le funzioni generiche usa `funzione_tipata`.
 La firma pubblica ordinaria specifica tipi concreti. Un valore logico
 pubblico appare in un campo o nel dato di una variante. Le variabili di tipo
 di una funzione privata si risolvono nelle istanze usate. I parametri
-scalari semplici sono interi. Una privata può restituire anche un logico.
-Le [funzioni ricorsive](ricorsione.md) usano la misura per provare la discesa.
+di una `funzione_scalare` sono interi. Una privata può restituire anche un
+logico. Per un parametro privato `attivo: Logico` serve invece una
+`funzione_tipata` in un modulo con composti o generici.
+Per dimostrare che le [funzioni ricorsive](ricorsione.md) terminano,
+il compilatore confronta la misura del problema corrente con quella
+del problema affidato alla chiamata successiva.
 Per [liste e alberi](alberi.md) si può dedurre la discesa dalla struttura.
-La misura è un blocco di valore intero. Nelle visite strutturali
+La clausola `diminuisce` contiene un blocco che produce un valore intero.
+Nelle visite strutturali
 `lunghezza(dati)` e `nodi(dati)` hanno la forma di una chiamata e indicano
 rispettivamente la lunghezza della lista e il numero di nodi interni
 dell’albero. La misura deve essere non negativa e diminuire strettamente
 a ogni richiamo.
 
-Una clausola `garantisce` è obbligatoria per il contratto ordinario.
+La produzione `contratto` richiede almeno una clausola `garantisce`.
+La produzione `contratto_con_uscita` consente di ometterle tutte perché
+il risultato porta già un intervallo da dimostrare.
 `risultato` è disponibile nelle garanzie e nei passi di prova.
 I [predicati](contratti.md) si espandono anche nelle clausole.
 Le chiamate ordinarie si scrivono nel corpo. I corpi con memoria e le
@@ -124,14 +168,24 @@ pubblica funzione indice(lunghezza: Intero da 1 a capienza, posizione: Intero da
 { posizione - 1 }
 ```
 
-In `indice(3, 3)` il risultato è 2. In `indice(3, 4)` il secondo ingresso
-supera la lunghezza. Gli estremi sono inclusi. Per ciascun ingresso `x` di
-tipo `Intero da basso a alto` il compilatore aggiunge
+Leggi la firma da sinistra a destra. La costante fissa il massimo della
+lunghezza. La lunghezza effettiva fissa a sua volta il massimo della posizione.
+Per `indice(3, 3)` gli ingressi sono ammessi e il risultato è 2. In
+`indice(3, 4)` la posizione supera la lunghezza anche se 4 rientra nell’intervallo
+da 1 a 1024 previsto per il primo parametro. Gli estremi sono inclusi.
+Per ciascun ingresso `x` di tipo `Intero da basso a alto` il compilatore aggiunge
 `richiede { x >= basso e x <= alto }`. Controlla questi requisiti nell’ordine
 della firma prima di valutare i requisiti espliciti.
 
-Un estremo numerico occupa un intero con segno a 64 bit. Puoi usare anche
-una costante del file o un parametro intero precedente. Per l’uscita sono
+Nella specifica gli estremi si interpretano in $\mathbb Z$. L’intervallo seleziona i valori
+del tipo dichiarato compresi fra i due estremi. Per esempio,
+`Intero da 0 a 9223372036854775808` include l’estremo superiore.
+Con `Intero64` e gli stessi estremi il massimo ammesso è 9223372036854775807,
+perché si interseca l’intervallo con il supporto di `Intero64`.
+
+Il lettore respinge il letterale 9223372036854775808 già nella firma.
+Il massimo che puoi scrivere come estremo è 9223372036854775807.
+Puoi usare anche una costante del file o un parametro intero precedente. Per l’uscita sono
 visibili tutti i parametri interi. Il segno esplicito precede solo le cifre.
 Sono validi `da -1 a +2` e `da 0 a capienza`. Il lettore rifiuta
 `da 0 a -capienza`, `da 0 a lunghezza - 1` e due estremi numerici invertiti,
@@ -157,7 +211,7 @@ struttura     = "struttura" nome [ variabili ] "{" membro { "," membro } "}"
 variante      = "variante" nome [ variabili ] [ "fino" "a" numero ]
                 "{" opzione { "," opzione } "}"
 variabili     = "[" nome [ "," nome ] "]"
-tipo          = "Intero" | "Logico" | nome [ tipi ]
+tipo          = tipo_intero | "Logico" | nome [ tipi ]
 tipi          = "[" tipo [ "," tipo ] "]"
 membro        = nome ":" tipo
 opzione       = nome [ "(" tipo ")" ]
@@ -205,6 +259,12 @@ Il tipo del valore distingue la lettura di un byte da un argomento di
 tipo tra parentesi quadre. Il punto dopo un valore seleziona un campo.
 Dopo il nome di una variante introduce invece un’alternativa.
 
+Le parentesi di raggruppamento conservano il valore semplice di un argomento
+di predicato. Per esempio, se `positivo` ha un parametro, `positivo((x))`
+è ammesso. Un legame locale si espande prima di questo controllo. Con
+`sia prossimo = x + 1` la forma `positivo(prossimo)` contiene ancora una
+somma. Per questa condizione scrivi direttamente `prossimo > 0`.
+
 Il meno unario precede il prodotto. Il segno `+` si usa fra due termini
 o davanti alle cifre di una costante dichiarata o di un estremo.
 Per confrontare usa `==`. Il segno `=` introduce il valore di una costante,
@@ -230,17 +290,23 @@ quantita      = numero | nome_costante
 nome_costante = nome
 ```
 
-Su interi `esamina` richiede etichette distinte per valore e un ramo finale
-`altrimenti`. Su varianti copri tutte le alternative, ciascuna con il proprio
-ramo. Scrivi `caso Fine { 0 }` per il caso vuoto e `caso Nodo(passo) { passo.testa }`
+Il tipo del soggetto e la forma dei casi distinguono le due letture di
+`esamina`. Su un intero puoi usare il nome di una costante del modulo per
+abbreviare un numero. Due etichette che indicano lo stesso numero sono in
+conflitto anche quando si scrivono in modo diverso. Il ramo finale
+`altrimenti` copre tutti gli interi rimasti.
+
+Su una variante copri tutte le alternative, ciascuna con il proprio ramo.
+Scrivi `caso Fine { 0 }` per il caso vuoto e `caso Nodo(passo) { passo.testa }`
 per legare il dato. Il nome fra parentesi è visibile nel blocco di quel ramo.
+
 `ripeti` accetta da 1 a 47 passi, ciascuno da intero a intero. Il valore
 dopo `da` diventa il primo argomento. Il nome dopo `applica` identifica
 la funzione privata da chiamare.
 
 ## Spazi e prestiti locali
 
-Nel corpo di una funzione scalare che usa [memoria locale](memoria.md),
+Quando una funzione scalare utilizza la [memoria locale](memoria.md),
 `blocco_locale` prende il posto di `blocco` anche nei rami di `se`.
 Ogni riga iniziale può introdurre un nome o scrivere un byte.
 L’espressione conclusiva produce il valore del blocco.
@@ -280,7 +346,7 @@ funzione_con_vista = "funzione" nome "(" parametro_locale { "," parametro_locale
                      { "richiede" condizione_vista } { "garantisce" condizione_vista }
                      corpo_locale
 parametro_locale = nome ":" tipo_locale
-tipo_locale      = "Intero" | "Vista" [ "modificabile" ]
+tipo_locale      = tipo_intero | "Vista" [ "modificabile" ]
 condizione_vista = "{" espressione "}"
 corpo_locale     = blocco_locale | "{" { riga_locale } uscita_vista "}"
 uscita_vista     = nome | prestito | chiamata_con_vista
@@ -315,14 +381,22 @@ mappa      = "funzione" nome "(" sorgente [ "," sorgente ] ")"
              "restituisce" sequenza
              "{" "per" "ogni" elenco "in" elenco "calcola" nome elenco "}"
 sorgente   = nome ":" sequenza
-sequenza   = "Sequenza" "di" "Intero"
+sequenza   = "Sequenza" "di" tipo_intero
 elenco     = "(" nome [ "," nome ] ")"
 ```
 
 I tre elenchi hanno la stessa lunghezza della lista dei parametri.
-Il primo assegna un nome a ciascun elemento corrente. Il secondo ripete
-i parametri della firma e il terzo i nomi del primo elenco, sempre nello
-stesso ordine. Il contratto appartiene alla funzione privata dopo `calcola`.
+Il primo assegna un nome nuovo e distinto all’elemento corrente di ogni
+sequenza. Il secondo ripete i parametri della firma e il terzo i nomi del
+primo elenco, sempre nello stesso ordine. Il contratto appartiene alla
+funzione privata indicata dopo `calcola`.
+
+Supponi di avere due sequenze, `prezzi` e `quantita`. In
+`per ogni (p, q) in (prezzi, quantita) calcola costo(p, q)`, alla prima
+applicazione `p` indica il primo prezzo e `q` la prima quantità. Alla
+seconda applicazione entrambi i nomi si riferiscono alla posizione successiva.
+L’ordine degli elenchi stabilisce quale valore riceve ciascun parametro di
+`costo`.
 
 ## Scansione di byte
 
@@ -337,8 +411,15 @@ scansione  = "scansione" "{"
              "valore" blocco "stato" blocco "garantisce" blocco "}"
 ```
 
-La [scansione](scansione.md) affianca una funzione pubblica con due ingressi
-interi e risultato intero. Tanto `parole` quanto `coordinate` richiedono
+Per leggere la produzione [scansione](scansione.md) segui il percorso di un
+byte. Prima di iniziare servono la direzione di lettura, la posizione di
+partenza e il valore iniziale dello stato. La condizione `mentre` stabilisce
+se eseguire un altro passo. Dopo il passo, il compilatore deve poter
+dimostrare che l’invariante dichiarato con `conserva` vale ancora e che la
+misura introdotta da `diminuisce` è scesa.
+
+La scansione affianca una funzione pubblica che riceve due interi e
+restituisce un intero. Tanto `parole` quanto `coordinate` richiedono
 `accetta`. Scrivi da 1 a 63 grafie distinte in `parole`, con al massimo
 254 prefissi distinti non vuoti. Le formule `dimostra` descrivono il
 passaggio al nuovo valore dopo `passo`.

@@ -9,13 +9,22 @@ nel contratto.
 
 ## Intero e Logico
 
-`Intero` contiene i numeri da −9 223 372 036 854 775 808 a
-9 223 372 036 854 775 807. Il segno occupa parte dei 64 bit. Anche un
-risultato intermedio deve rientrare nei limiti. Se scrivi `(x + 1) - 1`
-e ammetti il massimo, la somma fallisce prima che la sottrazione possa
-ripristinare `x`. Nei requisiti il controllo vale su tutti gli ingressi,
-nel corpo su quelli ammessi lungo il percorso eseguito. Le garanzie e i
-passi di prova usano invece gli interi matematici.
+Nell’[algebra di TALE](algebra.md) della specifica 0.1.0, `Intero` è il tipo
+puro astratto degli interi matematici $\mathbb Z$. Puoi sempre aggiungere
+uno a un intero. `Intero64` è il sottoinsieme degli interi da
+−9 223 372 036 854 775 808 a 9 223 372 036 854 775 807 inclusi.
+Ogni suo valore ha una rappresentazione in una parola a 64 bit con segno.
+
+Nelle garanzie, nelle misure e nelle prove, un valore di `Intero64` si usa in `Intero`
+per inclusione. Per assegnare un valore di `Intero` a `Intero64` occorre
+dimostrare che appartiene all’intervallo. Nel corpo, ogni operazione
+aritmetica su `Intero64` deve produrre un valore rappresentabile lungo
+ogni percorso eseguito. In `(x + 1) - 1` con `x` al massimo di `Intero64`
+la prima somma esce dall’intervallo, anche se la formula matematica vale `x`.
+
+Anche nei requisiti eseguibili ogni operazione su `Intero64` deve essere
+sicura per tutti gli ingressi che la raggiungono. Vedi il
+[caso al limite](espressioni.md#percorsi-e-limiti-degli-interi).
 
 `Logico` ha due valori, `vero` e `falso`. Un confronto come `dato > 0`
 produce un logico. Una condizione richiede proprio questo tipo. Per testare
@@ -24,14 +33,16 @@ logico scegli esplicitamente i due risultati con `se acceso { 1 } altrimenti { 0
 
 Nella firma pubblica di un calcolo singolo usa interi o tipi composti
 concreti. Per esporre un logico racchiudilo in un campo o nel dato di una
-[variante](varianti.md). Una funzione privata può ricevere e restituire
-direttamente un `Logico`.
+[variante](varianti.md). Una funzione privata può restituire direttamente
+un `Logico`. Per riceverlo come parametro usa una [firma tipata](grammatica.md)
+in un modulo con tipi composti o generici. Nelle firme scalari ordinarie
+ogni parametro ha base `Intero` o `Intero64`.
 
 ## Delimitare un intero nella firma
 
-Scrivi `Intero da minimo a massimo` per includere entrambi gli estremi.
-Il dato conserva la stessa parola a 64 bit di un `Intero`. Un estremo può
-essere un numero intero con segno facoltativo, una costante intera del
+Per una base intera `T`, la firma `T da minimo a massimo` seleziona i valori di
+`T` compresi fra gli estremi inclusi. La base delle operazioni resta `T`.
+Un estremo può essere un numero intero con segno facoltativo, una costante intera del
 modulo oppure un parametro intero che lo precede nella firma. Sul risultato
 puoi riferirti a tutti i parametri interi. Per esempio, con
 `lunghezza: Intero da 1 a 1024` puoi poi scrivere
@@ -102,9 +113,15 @@ pubblica funzione classifica(n: Intero) restituisce Coppia[Logico, Intero]
 }
 ```
 
-Per 0 escono le parole `1 0`, per −3 escono `0 -3`. Cambia `n >= 0`
-in `n > 0` nella sola costruzione e la prima garanzia pubblica fallisce
-per 0. Togliendo il secondo campo il compilatore si ferma già alla
+Con `n` uguale a −3 la struttura `dato` contiene −3 nel campo `primo` e
+`falso` in `secondo`. La chiamata a `scambia` riceve una `Coppia[Intero, Logico]`
+e restituisce una `Coppia[Logico, Intero]`. Per questo trovi `0 -3` in uscita.
+Lo zero iniziale rappresenta `falso`.
+
+Prova poi con 0. La condizione `n >= 0` è vera e ottieni `1 0`. Cambia
+`n >= 0` in `n > 0` nella sola costruzione. Per −3 il risultato resta lo
+stesso. Per 0 la prima parola passa a 0 e la garanzia pubblica fallisce.
+Se invece ometti il secondo campo, il compilatore si ferma già alla
 costruzione. Devi fornire ogni campo esattamente una volta. Si valutano
 solo i dati necessari sul percorso eseguito.
 
@@ -128,7 +145,8 @@ coordinate intere ciascuno richiede quattro parole.
 | --- | ---: |
 | Tipi dichiarati nel modulo | 16 |
 | Campi o alternative per dichiarazione | 128 |
-| Tipi concreti dopo la sostituzione dei parametri | 256 |
+| Tipi composti concreti dopo la sostituzione dei parametri | 256 |
+| Caratteri del nome di un tipo dopo la sostituzione, incluse parentesi e virgole | 1024 |
 | Parole per un tipo, compreso il risultato | 128 |
 | Parole complessive dei parametri in ingresso | 256 |
 
@@ -213,7 +231,7 @@ pubblica funzione arrotonda(centesimi: Intero da 0 a 99) restituisce Intero da 0
 
 La diagnosi indica il dato dopo `se`. Cambia la guardia in `centesimi >= 50`
 oppure riusa `metà` insieme alla sua dichiarazione. Un confronto tra due
-logici, per esempio `risultato == (x >= 50)` nella privata, esprime
+logici, per esempio `risultato == (x >= 50)` nella funzione privata, esprime
 l’uguaglianza dei valori di verità.
 
 ## Che cosa distingue due tipi con gli stessi campi?
@@ -275,9 +293,16 @@ pubblica funzione posizioni(n: Intero da 0 a 4, p: Intero da 0 a n)
 | 1 | 0, 1 | 1, 0 |
 | 4 | 0, 1, 2, 3, 4 | 4, 3, 2, 1, 0 |
 
-Il tipo di `p` si forma dopo aver introdotto `n`. Anche il risultato può
-usare `n` perché la firma lo ha già introdotto. Inverti la dipendenza
-lasciando fermi i nomi.
+Come si dimostrano i limiti del risultato? Sappiamo che `p` arriva al più
+a `n`, quindi `n - p` è almeno zero. Sappiamo anche che `p` è almeno zero,
+quindi `n - p` arriva al più a `n`. Entrambi gli estremi si possono ottenere.
+Con il cursore in fondo restano zero posti. Con il cursore all’inizio
+restano tutti e `n` i posti. Per una fila vuota le due situazioni coincidono.
+
+L’ordine dei parametri conta. Quando incontra `p`, il lettore conosce già
+`n` e può usarlo per fissare l’estremo superiore. Lo conosce anche quando
+legge il tipo del risultato. Prova a far dipendere i due parametri l’uno
+dall’altro.
 
 ```tale rifiuta: parametro precedente
 pubblica funzione posizioni(n: Intero da 0 a p, p: Intero da 0 a n)

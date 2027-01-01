@@ -2,20 +2,25 @@
 
 # Scelta delle unità su Apple Silicon
 
-Per seguire una scelta su un dato singolo leggi il
-[piano di macchina](obblighi.md). Per più righe di ingresso confronta
-i risultati del [lotto nativo](canali.md) con quelli del [lotto interpretato](esecuzione.md).
-La prima esecuzione comprende la preparazione. Il riuso del
-processo permette di misurare separatamente il costo degli scambi successivi.
+Supponi di aver scritto una funzione che elabora una coppia di numeri.
+Per un solo ingresso segui le istruzioni nel [piano di macchina](obblighi.md).
+Se hai un file pieno di coppie indipendenti, confronta l’uscita del
+[lotto nativo](canali.md) con quella del [lotto interpretato](esecuzione.md).
 
-**Requisito fondamentale.** Per ogni calcolo scegli la variante più veloce
-fra quelle equivalenti sul Mac di destinazione, entro i vincoli di memoria e
-di energia del carico. Conserva una variante scalare di riferimento.
-Registra modello, versione di macOS, dimensioni, distribuzione degli ingressi,
-costi di preparazione, tempo totale e incertezza della misura. Ogni nuova
-ottimizzazione deve superare il confronto sui risultati e sugli errori.
-Una pretesa di ottimalità richiede un insieme finito di alternative dichiarate
-e una funzione di costo esplicita.
+Al primo invio misura anche quanto serve per preparare il calcolo.
+Tenendo aperto il processo puoi poi misurare quanto costa ogni altro invio
+della stessa dimensione.
+
+**Criterio di scelta.** Su un dato Mac, per uno specifico carico, confronta
+le alternative che rispettano i limiti di memoria e di energia. Conserva una
+versione scalare di riferimento. Ogni ottimizzazione deve dare gli stessi
+risultati e riconoscere gli stessi errori. Scegli la variante più veloce
+fra quelle che superano il confronto.
+
+Registra il modello del Mac, la versione di macOS, la quantità e la distribuzione
+dei dati, il costo di preparazione, il tempo totale e l’incertezza della misura.
+Per sostenere che la scelta è ottimale occorre dichiarare quali alternative
+hai considerato, in numero finito, e con quale funzione ne hai calcolato il costo.
 
 | Calcolo | Decisione da verificare |
 | --- | --- |
@@ -36,22 +41,27 @@ conta comunque una volta. Per sapere quante volte viene eseguito e quanto
 costa occorre misurare il programma con ingressi dichiarati.
 
 Il piano descrive il calcolo di **una posizione**. La [regola `per ogni`](scansione.md#applicare-una-funzione-a-ogni-riga)
-permette di applicarlo a ingressi indipendenti. Anche per una sequenza il
-conteggio delle istruzioni del corpo resta scalare. Usa `--compila --lotto -` per
-[confrontare le unità sui dati](#un-lotto-quattro-percorsi-di-calcolo).
-Con `make -j4 esempi compilatore` si parallelizzano invece fino a quattro
-compilazioni distinte.
+applica lo stesso calcolo a ingressi indipendenti. Anche quando il programma
+riceve una sequenza, il piano conta le istruzioni del singolo corpo scalare.
+
+Con `--compila --lotto -` puoi [confrontare le unità sui dati](#un-lotto-quattro-percorsi-di-calcolo).
+Il parallelismo di `make -j4 esempi compilatore` interviene prima. Mentre
+prepari gli eseguibili, il Mac può gestire fino a quattro compilazioni distinte
+nello stesso momento.
 
 Il compilatore usa anche il parallelismo fra prove indipendenti di uno
 stesso sorgente. `--piano` riporta ogni gruppo e il limite dei processi Z3
 simultanei. Nel [nucleo di avvio](autocompilazione.md) si verificano prima
-`scorri` e `seleziona` insieme, poi `avvio`. Con il precedente passo
-a una cifra, sul Mac M4 con dieci nuclei
-logici, otto coppie di esecuzioni in ordine alternato hanno dato mediane di
-150,5 ms con un solo processo alla volta e 116,6 ms con i due risolutori
-indipendenti. La misura inizia a sorgenti letti e finisce alla consegna delle
-formule da `dimostra`. Gli obblighi prodotti coincidevano byte per byte.
-L’avvio completo comprende anche la generazione del nucleo e la firma.
+`scorri` e `seleziona` insieme, poi `avvio`. Perché attendere prima di verificare
+`avvio`? Il suo corpo usa i contratti dei due nuclei. Le prime due prove
+sono indipendenti e la terza ha bisogno di entrambe.
+
+Con il vecchio passo a una cifra abbiamo alternato l’ordine delle prove per
+otto coppie di esecuzioni su Mac M4 con dieci nuclei logici. La mediana è di
+150,5 ms con un solo processo alla volta e di 116,6 ms con i due risolutori
+indipendenti. Il cronometro parte a sorgenti letti e si ferma quando `dimostra`
+consegna le formule. Gli obblighi prodotti coincidevano byte per byte.
+Se misuri l’intero avvio devi aggiungere la generazione del nucleo e la firma.
 
 Il [piano](../../tale/unita.py) elenca le letture e le scritture esplicite
 del corpo, compresi gli indicatori e la pila. Ogni istruzione deve avere
@@ -98,12 +108,16 @@ di esecuzione varia con il numero di passi.
 
 ## Un lotto, quattro percorsi di calcolo
 
-Prendi [campioni](../../esempi/campioni.tale). Per ogni segnale e fondo fra
-−500 e 500, il risultato è il maggiore fra zero e `2 * segnale - fondo + 3`.
-Con le coppie `(0, 4)`, `(1, 5)` e `(500, -500)` si ottengono, in ordine,
-`0`, `0` e `1503`. I tre casi coprono il ramo negativo, la soglia e il
-massimo ammesso. Dalla radice del progetto, su macOS arm64, prova
-la [sequenza](../../esempi/sequenza.tale) e la sua variante scalare.
+Prendi [campioni](../../esempi/campioni.tale). Per ogni segnale e fondo fra −500 e 500,
+la funzione calcola `2 * segnale - fondo + 3` e restituisce il maggiore
+fra quel valore e zero. Verifica a mano tre ingressi.
+
+- Con `(0, 4)` il calcolo dà −1, dunque il risultato è `0`.
+- Con `(1, 5)` il calcolo arriva esattamente alla soglia e restituisce `0`.
+- Con `(500, -500)` raggiungi il massimo ammesso, `1503`.
+
+Prova ora gli stessi dati con la [sequenza](../../esempi/sequenza.tale) e la sua
+variante scalare. Esegui i due comandi dalla radice del progetto su macOS arm64.
 
 ```sh
 printf '0 4\n1 5\n500 -500\n' | ./talec esempi/sequenza.tale --compila --lotto -
@@ -128,19 +142,24 @@ il dominio di tutte le coppie. Solo dopo si preparano gli altri candidati.
 | [Metal](../../tale/grafica.py) | Il generatore traduce il corpo e le funzioni private. Il [programma Swift](../../strumenti/grafica.swift) compila una volta il nucleo e assegna una posizione della griglia a ogni coppia. Il chiamante deve avere già controllato il dominio. |
 | [Core ML](../../tale/rete.py) | Il traduttore riconosce `max(0, a*x + b*y + c)` in una funzione isolata o applicata direttamente a una sequenza. Il [programma Swift](../../strumenti/neurale.swift) accetta il modello solo se il piano preferisce il Neural Engine per lo strato affine. |
 
-Per Core ML, i coefficienti e gli ingressi devono avere modulo al massimo
-2048. Inoltre `|a*x| + |b*y| + |c| ≤ 2048` per ogni coppia. Il vincolo
-mantiene rappresentabili esattamente in FP16 anche prodotti e somme parziali.
-Nel caso di `campioni` la somma arriva a 1503. Il piano descrive una preferenza
-del sistema. Per attribuire un tempo al dispositivo occorre osservare dove
-è stata eseguita la previsione.
+Per Core ML controlla il modulo di ogni coefficiente e di ogni ingresso.
+Ciascuno deve essere al massimo 2048. Verifica poi
+`|a*x| + |b*y| + |c| ≤ 2048` per ogni coppia. Così FP16 rappresenta
+esattamente anche i prodotti e le somme parziali. In `campioni` l’espressione
+più grande ammessa è `2 * 500 + 500 + 3`, ossia 1503.
 
-Su macOS arm64 con Z3 e `swiftc` esegui le prove dalla radice. Il controllo
-neurale del piano richiede macOS 14.4 o successivo. I programmi Swift usano
-i moduli di sistema. `swiftc -O` li compila in una cartella temporanea a ogni
-invocazione. Il modello Core ML nasce dai coefficienti della funzione e
-lavora a blocchi di 65 536 posizioni, completando l’ultimo con zeri. Leggi anche i motivi
-delle eventuali prove saltate.
+Il piano indica quale dispositivo il sistema preferisce per questo calcolo.
+Per attribuire al dispositivo un tempo misurato devi anche osservare su
+quale unità il sistema ha eseguito la previsione.
+
+Su macOS arm64 con Z3 e `swiftc` esegui le prove dalla radice del progetto.
+Per il controllo neurale del piano occorre macOS 14.4 o successivo. Alla fine
+delle prove controlla i motivi di ogni eventuale esclusione.
+
+A ogni invocazione `swiftc -O` compila in una cartella temporanea i programmi
+Swift che usano i moduli di sistema. TALE ricava il modello Core ML dai
+coefficienti della funzione e lavora per blocchi di 65 536 posizioni.
+Se l’ultimo blocco è incompleto, aggiunge zeri fino a riempirlo.
 
 ```sh
 python3 -B -m unittest -v prove.test_canale prove.test_lotto_nativo
@@ -149,11 +168,14 @@ python3 -B -m unittest -v prove.test_grafica prove.test_rete prove.test_neurale
 
 ## Riutilizzare la scelta fra lotti
 
-Per misurare più file della stessa lunghezza, usa `--compila` e ripeti `--lotto`. Il primo lotto
-serve per confrontare i candidati. Per i successivi TALE tiene aperti i canali
-e ripete il controllo scalare sui nuovi valori. Una scelta precedente per
-Core ML richiede un nuovo controllo di esattezza. Un disaccordo esclude il
-candidato e il comando prosegue con il riferimento scalare.
+Usa `--compila` e ripeti `--lotto` per confrontare più file dello stesso
+numero di righe. Sul primo file TALE confronta i candidati e sceglie
+il più rapido fra quelli ammessi. Per il secondo tiene aperti i canali e
+ripete il controllo scalare sui dati appena letti.
+
+Se ha scelto Core ML, verifica di nuovo che i calcoli sui nuovi valori siano
+esatti. Quando trova un disaccordo esclude il candidato e prosegue con
+il riferimento scalare.
 
 ```sh
 mkdir -p build
@@ -178,19 +200,30 @@ e funzioni. `/usr/bin/clang` compila il sorgente in una cartella temporanea
 e `codesign` verifica la firma prima dell’avvio. Se manca lo strumento
 o un controllo fallisce, il confronto prosegue senza questo candidato.
 
-Una coppia di righe contiene `x₀ y₀ x₁ y₁`. Il caricamento intercalato
-forma i vettori `(x₀, x₁)` e `(y₀, y₁)`. Un confronto con segno produce
-una maschera per corsia. Così la prima riga può scegliere il ramo vero
-e la seconda il falso. Le operazioni aritmetiche usano parole senza segno
-modulo 2⁶⁴ anche nei rami scartati. TALE richiede la rappresentabilità dei
-passi sul percorso effettivamente scelto.
+Considera due righe consecutive. In memoria i quattro valori sono
+`x₀ y₀ x₁ y₁`. Il caricamento intercalato li separa per parametro.
+Nel primo vettore trovi `(x₀, x₁)` e nel secondo `(y₀, y₁)`. Un confronto
+con segno produce una maschera per corsia.
 
-Il prodotto usa due metà per operando. Ponendo B = 2³², il prodotto di
-`a + bB` e `c + dB` vale `ac + (ad + bc)B` modulo 2⁶⁴. Z3 controlla
-l’identità con il riporto e la selezione con maschera. Le [prove mirate](../../prove/test_neon.py)
-alterano le formule, verificano il rifiuto di un esito inconcluso e confrontano
-le risposte native. Questi controlli assumono la corretta traduzione degli
-intrinseci da parte di Clang. Il confronto con la CPU copre i dati del lotto.
+Per esempio, scegliendo il massimo fra due numeri, le righe `5 2` e `1 7`
+producono i vettori `(5, 1)` e `(2, 7)`. La prima corsia prende 5 dal
+primo vettore, la seconda prende 7 dal secondo. In un solo passo si possono
+quindi scegliere due rami diversi.
+
+Le istruzioni aritmetiche operano su parole senza segno modulo 2⁶⁴ anche nei
+rami scartati. TALE richiede che tutti i passi sul percorso scelto rientrino
+nei limiti del tipo.
+
+Per seguire il prodotto dividi ciascun fattore in due metà. Con B = 2³²,
+il prodotto di `a + bB` e `c + dB` ha quattro termini. Il termine `bdB²`
+è multiplo di 2⁶⁴, quindi il valore modulo 2⁶⁴ si riduce a `ac + (ad + bc)B`.
+Quando calcoli la metà alta devi includere anche il riporto da `ac`.
+
+Z3 verifica questa identità con il riporto e la scelta tramite maschera.
+Le [prove mirate](../../prove/test_neon.py) alterano le formule, verificano il rifiuto
+di una risposta inconclusa e confrontano gli esiti nativi. La prova assume
+che Clang traduca correttamente gli intrinseci. Il confronto con la CPU
+controlla gli ingressi del lotto.
 
 ```sh
 python3 -B -m unittest -v prove.test_neon
@@ -198,26 +231,35 @@ python3 -B -m unittest -v prove.test_neon
 
 ## Come leggere i tempi del lotto
 
-La prima esecuzione di ciascun acceleratore comprende la preparazione, la
-compilazione con Clang per NEON o con Swift per Metal e Core ML e il primo scambio. Ogni risposta deve coincidere byte per
-byte con quella nativa. Il confronto a regime comprende cinque giri con
-ordine di partenza alternato. Ogni durata include l’invio dei dati, il
-calcolo e la ricezione su un [canale già aperto](canali.md#come-si-trasmette-un-lotto).
-Il cronometro si ferma prima del confronto dei byte. Il comando riporta
-anche il minimo e il massimo. Una differenza in una sola posizione o un errore
-di trasporto esclude l’acceleratore. Un errore della CPU scalare ferma il confronto.
-La mediana più bassa decide la scelta. A parità prevale il primo candidato
-nell’ordine CPU scalare, NEON, Metal, Core ML. Il comando esegue un ultimo controllo sul
-vincitore. Se un acceleratore fallisce in questo passaggio usa la risposta
+La prima esecuzione comprende la preparazione, la compilazione e il primo
+scambio. Per NEON il compilatore è Clang, per Metal e Core ML è Swift.
+Ogni risposta deve coincidere byte per byte con quella nativa.
+
+A regime il comando esegue cinque giri alternando l’ordine di partenza.
+Il cronometro parte al momento dell’invio e comprende il trasferimento
+dei dati, il calcolo e la ricezione su un [canale già aperto](canali.md#come-si-trasmette-un-lotto).
+Si ferma prima del confronto dei byte. Oltre alla mediana il comando
+riporta il minimo e il massimo.
+
+Una differenza anche in una sola posizione o un errore di trasporto esclude
+l’acceleratore. Un errore della CPU scalare interrompe il confronto perché
+manca il risultato di riferimento.
+
+Il comando sceglie la mediana più bassa. A parità segue l’ordine CPU scalare,
+NEON, Metal, Core ML. Prima della stampa controlla il vincitore ancora una
+volta. Se a questo punto un acceleratore fallisce, il comando usa la risposta
 originale della CPU.
 
 La [prova Metal](../../prove/test_grafica.py) invia un nucleo scritto a mano.
-Il comando `--compila --lotto -` confronta invece il nucleo generato con la CPU sui dati
-forniti. La [prova neurale](../../prove/test_neurale.py) esercita due lotti
-successivi di 65 539 e 7 coppie. Il secondo permette di individuare risultati
-residui nel blocco parzialmente riempito. La coincidenza su questi dati
-vale per le richieste osservate. Una dimostrazione per ogni ingresso ammesso
-richiederebbe un modello anche delle traduzioni e delle librerie usate.
+Il comando `--compila --lotto -` confronta il codice generato con il riferimento
+CPU sui dati che gli hai fornito.
+
+La [prova neurale](../../prove/test_neurale.py) invia prima 65 539 coppie, poi altre 7.
+La seconda richiesta riusa solo una piccola parte del blocco. Se qualche valore
+della prima resta visibile fra le posizioni residue, questa prova può rivelarlo.
+La coincidenza dei risultati riguarda le richieste osservate. Per dimostrarla
+su ogni ingresso ammesso occorrerebbe modellare anche le traduzioni e le
+librerie usate.
 
 Per stimare quando convenga cambiare unità misura sullo stesso Mac lotti di
 1, 1024, 1025, 65 536 e 65 539 coppie. Registra separatamente la durata totale
@@ -243,11 +285,11 @@ Ciascuna riga riporta cinque invii dopo la preparazione.
 | 3 | 24,0 | 20,2 | 360,1 | 304,0 |
 | 65 536 | 988,2 | 206,6 | 833,8 | 1 103,4 |
 | 65 539 | 915,7 | 192,0 | 1 103,8 | 1 336,0 |
-
-Per tre righe lo scarto fra i due percorsi sulla CPU è di pochi microsecondi.
-La prima preparazione di NEON ha richiesto circa 158 ms in un’altra invocazione
-su tre coppie diverse. Chi esegue un lotto una volta sola deve contare anche
-questa spesa e la valutazione degli altri candidati.
+Per tre righe i tempi misurati sui due percorsi della CPU differiscono di pochi
+microsecondi. Con altre tre coppie, in un’invocazione separata, la preparazione
+iniziale di NEON ha richiesto circa 158 ms. Quando esegui un solo lotto,
+al tempo della singola elaborazione devi aggiungere questa spesa e il tempo
+necessario per valutare gli altri candidati.
 
 ## Quando il calcolo ripaga il trasferimento
 
@@ -263,9 +305,10 @@ in microsecondi per l’intero lotto. In grassetto compare la scelta del comando
 
 Per ripetere il confronto dalla radice, cambia il numero di righe della
 prima prova da 3 a 65 536. L’ordine delle scelte può cambiare a ogni lancio.
-Per tre elementi l'intervallo osservato della CPU era 20,8–53,5 µs e quello
-di NEON 19,0–41,9 µs. Una differenza di 0,3 µs fra le mediane richiede
-ulteriori ripetizioni per stabilire se sia stabile.
+Per tre elementi il tempo della CPU varia fra 20,8 e 53,5 µs e quello di NEON
+fra 19,0 e 41,9 µs. Gli intervalli si sovrappongono. Prima di attribuire
+un vantaggio stabile a una delle due unità, ripeti il confronto. Lo scarto
+fra le mediane è di appena 0,3 µs.
 
 ```sh
 python3 -c 'for i in range(3): print(i % 1001 - 500, (113 * i) % 1001 - 500)' |
@@ -275,9 +318,10 @@ python3 -c 'for i in range(131072): print(i % 1001)' |
 ```
 
 Nell’ultimo caso ciascuno dei 32 passi conserva l’intervallo da 0 a 1000.
-Metal ha impiegato circa 1,45 ms a regime. La preparazione con il primo
-invio ha richiesto 590,7 ms. Questo costo supera il risparmio di un solo
-invio. Le misure riguardano il Mac e i carichi dichiarati.
+Metal impiega circa 1,45 ms a regime. La preparazione con il primo invio
+richiede 590,7 ms. Immagina di aver bisogno del risultato una sola volta.
+In questo caso il tempo di preparazione supera il risparmio che ottieni
+sul calcolo. Questi tempi si riferiscono al Mac e ai carichi dichiarati.
 
 In una seconda esecuzione abbiamo riusato il processo vincitore per due file
 di 131 072 righe. Il primo contiene `i % 1001`, il secondo `(9 * i + 12) % 1001`

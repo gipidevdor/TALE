@@ -2,24 +2,24 @@
 
 # Sistema assiomatico di TALE
 
-Quanto vale `se vero { 7 } altrimenti { 9223372036854775807 + 1 }`?
-Puoi decidere fra 7 e un errore prima di scegliere un interprete o una
-macchina. Chiediti quando viene valutato il secondo ramo. La risposta
+Nel frammento con somme di tipo `Intero64`, quanto vale `se vero { 7 } altrimenti { 9223372036854775807 + 1 }`?
+Per rispondere basta conoscere la regola con cui TALE valuta la scelta. Chiediti quando viene valutato il secondo ramo. La risposta
 sta nell’equazione C4. Se interprete e codice compilato valutassero
 entrambi i rami, potrebbero concordare fra loro e sbagliare la risposta.
 
 La [specifica della lingua](specifica.md) descrive i programmi ammessi.
-Qui costruiamo un **modello matematico proposto** per motivare alcune delle
+Qui costruiamo un modello matematico per motivare alcune delle
 sue regole. C1–C4 determinano il significato delle espressioni del primo
 frammento. La [semantica operazionale](semantica.md) prova la concordanza
 fra tre modi di calcolarlo. Per la memoria, i circuiti e l’esecuzione su
 Apple Silicon elenchiamo le premesse aggiuntive e le conclusioni che
 consentono di trarre.
 
-Leggi le sezioni fino a «Come si esegue un calcolo?» per seguire la prova
-sulle espressioni. Per studiare i prestiti parti dal modello dei tipi e
-segui il passaggio dagli indici ai permessi. Per il dispositivo parti
-dagli assiomi elettronici e cerca dove entra ciascuna ipotesi.
+Il capitolo segue tre domande che puoi incontrare verificando un programma.
+
+- Per capire perché il primo esempio restituisce 7, applica le [quattro equazioni](#assiomi-equazionali-del-calcolo-scalare) seguendo il [calcolo a mano](#calcolare-una-scelta-a-mano).
+- Per stabilire quando puoi modificare un byte, parti dalla [definizione di tipo](#che-cos-è-un-tipo) e segui la suddivisione di una vista in [due porzioni disgiunte](#il-teorema-di-bipartizione).
+- Per collegare un risultato al dispositivo fisico, segui il percorso [dal segnale al bit](elettronica.md) e individua l’ipotesi usata a ogni passaggio.
 
 ## Leggere i simboli
 
@@ -31,16 +31,22 @@ dagli assiomi elettronici e cerca dove entra ciascuna ipotesi.
 | $D_\rho(e)=\mathrm{val}(v)$ | Il calcolo riesce proprio con il valore $v$? |
 | $H \models_T G$ | La garanzia vale in tutti i modelli delle ipotesi nella teoria scelta? |
 
-Usa la prima riga prima di assegnare i dati, la seconda quando hai scelto
-un ingresso, la terza e la quarta per calcolarne l’esito. L’ultima serve
-per ragionare su tutti i casi insieme. La distinzione fra regola, giudizio
+Prova a leggere le prime quattro righe per `x + 1`. Nella prima scrivi
+che `x` ha tipo `Intero64`. Nella seconda scegli un valore per `x`, per esempio
+6, e controlli che appartenga al tipo dichiarato. La terza chiede quale sia
+l’esito della somma e la quarta ti permette di scrivere che tale esito è il
+valore 7. Se ripeti il calcolo assegnando a `x` il massimo di `Intero64`, la prima
+riga resta valida e la terza descrive un errore aritmetico. Per escludere
+l’errore su un dominio intero devi usare l’ultima riga e precisare quali
+vincoli imponi a `x`. La distinzione fra regola, giudizio
 e derivazione è sviluppata nei [fondamenti](fondamenti.md).
 
 ## Quali assiomi servono?
 
 Fissiamo la teoria di base $T$, un insieme di ipotesi $H$ e una garanzia $G$.
-Una premessa aggiuntiva $A$ entra nel profilo di $G$ se sappiamo indicare
-il passaggio che la usa. Per giustificarne la **necessità relativa** chiediamo
+Supponi che una dimostrazione di $G$ richieda una premessa aggiuntiva $A$.
+Per dichiarare la dipendenza di $G$ da $A$ dobbiamo poter indicare il punto
+della dimostrazione in cui la usiamo. Per giustificarne la **necessità relativa** chiediamo
 due argomenti distinti.
 
 1. **Sufficienza.** Da $T,H,A$ si deriva $G$.
@@ -55,7 +61,7 @@ un errore oppure impedendolo alla fonte.
 
 | Livello | Che cosa si fissa | Che cosa si deve dimostrare |
 | --- | --- | --- |
-| Fondamenti | Giudizi di tipo, logica, uguaglianza, naturali e induzione nella [teoria di base proposta](fondamenti.md) | Correttezza delle regole rispetto al modello scelto. |
+| Fondamenti | Giudizi di tipo, logica, uguaglianza, naturali e induzione nella [teoria di base](fondamenti.md) | Correttezza delle regole rispetto al modello scelto. |
 | Calcolo TALE | Equazioni caratteristiche delle espressioni e regole di transizione delle risorse | Determinismo, sicurezza e terminazione nel frammento considerato. |
 | Interpretazione | Stati e passi dell’interprete, relazione fra ambiente e valori interni | L’interprete realizza il calcolo del sorgente. |
 | Compilazione | Traduzione, convenzione di chiamata e semantica delle istruzioni bersaglio | L’esecuzione del codice prodotto realizza lo stesso calcolo. |
@@ -69,9 +75,12 @@ circolare la verifica che ci interessa.
 
 Partiamo dalle espressioni pure, finite e senza chiamate. Assumiamo come
 base matematica i naturali con induzione e l’ordine usuale degli interi.
-Il dominio di `Intero` è $\mathbb{I}=[-2^{63},2^{63}-1]\cap\mathbb{Z}$. Il dominio dei valori
-logici è $\mathbb{B}=\{\mathrm{vero},\mathrm{falso}\}$. Un ambiente $\rho$ assegna a
-ogni variabile del contesto un valore del tipo dichiarato. Il giudizio
+Nell’[algebra di TALE](algebra.md) il tipo puro `Intero` ha supporto
+$\mathbb Z$. Restringiamo il primo nucleo a `Intero64` e `Logico`.
+Abbreviamo il supporto di `Intero64` con $\mathbb{I}=[-2^{63},2^{63}-1]\cap\mathbb{Z}$. I valori
+logici formano l’insieme $\mathbb{B}=\{\mathrm{vero},\mathrm{falso}\}$. Un **ambiente** $\rho$ è la corrispondenza fra i nomi e i valori che
+essi assumono durante una valutazione. A ogni variabile del contesto
+assegna un valore del tipo dichiarato. Il giudizio
 $\Gamma \vdash e : A$ restringe l’analisi alle espressioni ben tipate. Usiamo la
 [definizione di tipo](fondamenti.md) per distinguere un intero da un
 valore logico. La firma di questo frammento comprende letterali interi e
@@ -82,7 +91,12 @@ logici, variabili, somma di interi e scelta fra rami dello stesso tipo.
 Sia $D_\rho(e)$ l’esito di un’espressione ben tipata $e$. Per il tipo $A$
 l’esito appartiene alla somma disgiunta dei valori di $A$ e degli errori
 aritmetici. Scriviamo $\mathrm{val}(v)$ e $\mathrm{errore}(k)$ per le due
-iniezioni. Definiamo il concatenamento $r \triangleright f$ per casi. Su
+iniezioni. Entrambe contrassegnano un esito, in modo che un errore e un
+risultato si possano sempre distinguere. Per esempio, restituire zero e
+segnalare un errore identificato dal codice zero sarebbero esiti diversi
+anche se il numero contenuto nei due casi fosse lo stesso.
+
+Definiamo il concatenamento $r \triangleright f$ per casi. Su
 $\mathrm{val}(v)$ dà $f(v)$, su $\mathrm{errore}(k)$ conserva lo stesso errore.
 
 Fissiamo quattro equazioni per il significato di $D$. Qui $c$ è un letterale,
@@ -101,12 +115,17 @@ $$
 \end{aligned}
 $$
 
+La [semantica operazionale](semantica.md#regole-di-inferenza) usa una
+notazione più breve per derivare i passi. Il tipo $I$ ha supporto
+$\mathbb{I}$, il tipo $L$ ha supporto $\mathbb{B}$. Scriviamo $V(c)$ per
+$\mathrm{val}(c)$ ed $E$ per $\mathrm{errore}(\mathrm{superamento})$.
+
 Qui $S(a,b)$ restituisce il valore della somma matematica se appartiene
 a $\mathbb{I}$ e l’errore di superamento altrimenti. La funzione $\mathrm{ramo}$
 seleziona l’espressione $u$ per vero e $v$ per falso **prima** di valutarla.
 C3 concatena gli esiti da sinistra a destra. Le regole di passo rendono
 esplicito questo ordine anche quando il risultato da solo non lo distingue.
-C4 lascia senza effetti il ramo escluso. Queste equazioni sono assiomi quando
+Per C4 il ramo scartato non contribuisce all’esito. Queste equazioni sono assiomi quando
 $D$ è un simbolo astratto.
 Se si definisce $D$ per ricorsione strutturale, le stesse equazioni diventano
 leggi di calcolo derivate dalla definizione.
@@ -132,14 +151,22 @@ $$
 Cambiando solo il dato di $q$ in falso si ottiene
 $S(M,1)=\mathrm{errore}(\mathrm{superamento})$. Cambiando invece solo $x$
 in $M$ con guardia vera si ottiene lo stesso errore nel primo ramo.
-La sicurezza dipende da due dati distinti, la guardia che apre il cammino
-e il valore su cui si esegue l’addizione.
+Per stabilire se l’addizione è sicura servono due informazioni. Il valore
+della guardia ci dice quale addizione viene eseguita. Il valore dell’operando
+ci dice se quella particolare addizione rientra nei limiti.
 
-Per dare un significato preciso a «prima» distingui l’ordine dei passi
-dal solo esito. C3 costruisce prima l’esito di $u$ e vincola la seconda
-operazione al suo successo. Per osservare l’ordine quando entrambi gli
-operandi falliscono nello stesso modo serviranno le [riduzioni del
-sorgente](semantica.md#ordine-di-valutazione-e-propagazione).
+Con $x=6$ il ramo vero produce 7 e quello falso produce un errore.
+In questo caso l’esito ci dice quale ramo è stato eseguito. Con $x=M$ entrambi
+i rami producono invece lo stesso errore. Per ricostruire il percorso seguito
+occorre osservare almeno un passaggio intermedio.
+
+La stessa difficoltà si presenta quando cerchiamo di stabilire in quale
+ordine sono stati valutati gli operandi di una somma.
+Se entrambi producono lo stesso errore, osservare soltanto quell’errore
+lascia aperto quale dei due abbia fallito per primo. Le [regole di riduzione](semantica.md#ordine-di-valutazione-e-propagazione)
+permettono di ricostruire il percorso. In $(M+1)+x$, per esempio, la macchina
+astratta incontra l’errore prima di consultare $x$. In $x+(M+1)$ legge
+prima il valore di $x$ e incontra l’errore nel secondo operando.
 
 ### Perché bastano quattro equazioni
 
@@ -162,10 +189,19 @@ un modello delle equazioni residue che cambia un risultato osservabile.
 | C3 | La somma restituisce sempre il primo operando. | $1+1$ dà 1. |
 | C4 | Si valutano entrambi i rami e si propaga il primo errore. | Con guardia vera, ramo sinistro 7 e ramo destro $(2^{63}-1)+1$ si ottiene un errore. |
 
-Questa è una base indipendente per la firma scelta. Il linguaggio completo
-richiederà altre costruzioni, fra cui confronti, chiamate e ricorsione. Per
-esempio il frammento scalare stabilisce il risultato di una scelta, mentre
-la prova sui prestiti può ancora esaminare entrambi i rami per sicurezza.
+Considera in particolare l’ultima riga. Se entrambi i rami restituissero
+valori rappresentabili, un interprete che li valutasse entrambi potrebbe
+dare la risposta giusta per tutti gli esempi provati. Inserendo una somma
+fuori limite nel ramo scartato otteniamo un esempio che permette di decidere
+se l’interprete applica davvero C4.
+
+Le quattro equazioni sono dunque indipendenti rispetto ai simboli e alle
+interpretazioni ammesse in questo frammento. Per descrivere il linguaggio completo occorrono regole ulteriori per i
+confronti, le chiamate e la ricorsione. Considera per esempio la scelta fra
+due operazioni sulla memoria. C4 stabilisce quale ramo viene eseguito una
+volta noto il valore della guardia. Per dimostrare che ogni prestito è valido,
+il compilatore deve considerare tutti i rami che un ingresso ammesso potrebbe
+raggiungere.
 
 ## Come si esegue un calcolo?
 
@@ -183,7 +219,7 @@ prima di eseguire il seguito. Applicando i due lemmi all’espressione otteniamo
 la stessa risposta per due vie indipendenti.
 
 La [derivazione completa](semantica.md#una-derivazione-completa) segue una scelta
-in cui il ramo escluso contiene una somma fuori dai limiti di «Intero».
+in cui il ramo escluso contiene una somma fuori dai limiti di «Intero64».
 Propagare il superamento del ramo escluso produce un errore osservabile.
 Accorciare di un’istruzione il salto del ramo falso porta a un blocco
 con pila vuota. Entrambe le varianti violano il teorema.
@@ -192,9 +228,19 @@ Per i profili con memoria, chiamate e interazione esterna avremo bisogno di
 configurazioni con stato e passi etichettati da eventi. La prova scalare
 considera soltanto passi interni.
 
-Una **traccia** è la successione degli eventi visibili dopo aver nascosto
-i passi interni. Per ogni esecuzione massimale conserviamo la traccia e uno fra
-ritorno con valore, errore, blocco imprevisto e divergenza. Una divergenza
+Chi chiama una funzione vede quali dati invia e quale risposta riceve.
+Durante il calcolo l’interprete può creare e consumare cornici. Il codice
+compilato può spostare valori fra registri. Per confrontare le esecuzioni
+precisiamo prima che cosa il chiamante ha il diritto di osservare.
+
+Una **traccia** elenca, nell’ordine in cui si verificano, gli eventi visibili
+a chi osserva l’esecuzione. Per una funzione che legge un byte e poi lo
+restituisce, la traccia può registrare la lettura e la consegna del risultato.
+Le operazioni interne che non producono effetti visibili rimangono nascoste. Un’esecuzione si dice **massimale** quando è infinita oppure arriva a uno
+stato da cui non può più avanzare. Per ogni esecuzione massimale registriamo
+la traccia e l’esito. Distinguiamo il ritorno di un valore, l’errore, il blocco
+imprevisto e la divergenza. Un programma diverge quando continua a eseguire
+passi senza mai concludere il calcolo. Una divergenza
 silenziosa resta tale anche quando la traccia visibile è vuota. La sicurezza
 richiede che ogni prefisso dell’esecuzione rispetti i permessi. La terminazione
 richiede che tutti i percorsi ammessi raggiungano un esito finale consentito.
@@ -223,12 +269,12 @@ compilazione riesca sul profilo promesso e che ogni ingresso ammesso dia un
 ritorno. La seconda formula da sola sarebbe vera anche per un compilatore che
 rifiutasse ogni programma. Per il frammento C1–C4 la specifica dimostra
 l’esistenza della traduzione e la terminazione dei due modelli. Il
-[passaggio al codice ARM64](semantica.md#confine-con-il-compilatore-disponibile)
+[passaggio al codice ARM64](semantica.md#obblighi-di-una-realizzazione)
 richiede ulteriori lemmi di rappresentazione e di simulazione.
 
 **Caso decisivo.** Consideriamo una scelta fra il valore 7 e una somma che
 supera il limite di un intero. Se la guardia è vera, C4 dà 7. Un interprete
-che valutasse entrambi i rami potrebbe fallire. Un compilatore che emettesse
+che propagasse il superamento del ramo escluso darebbe invece un errore. Un compilatore che emettesse
 un ciclo infinito violerebbe la terminazione, anche se la frase «quando
 entrambi terminano i risultati coincidono» restasse vera. Un’istruzione
 macchina può anticipare un calcolo soltanto se la sua esecuzione preserva
@@ -290,12 +336,13 @@ ogni precisione naturale $p$ un razionale $q_p$ tale che
 $|x-q_p| \le 2^{-p}$. La radice di 2 è calcolabile. L’uguaglianza esatta di due
 reali calcolabili dati mediante tali algoritmi è in generale indecidibile.
 
-In particolare, il supporto di `Intero` è il segmento degli interi da
-$-2^{63}$ a $2^{63}-1$. Una funzione matematica totale è definita su ogni
-elemento del dominio. Un programma che la realizza deve anche terminare.
-Per $x=2^{63}-1$ l’identità $(x+1)-1=x$ vale in $\mathbb{Z}$. In TALE il primo
-passaggio esce dal dominio di `Intero`. Il contratto deve giustificare
-gli intermedi oltre al risultato.
+Il supporto di `Intero` è tutto $\mathbb Z$. Quello di `Intero64`
+è il sottoinsieme $\mathbb I$. Per $x=2^{63}-1$ l’identità
+$(x+1)-1=x$ vale in `Intero`. Se scegli entrambe le operazioni in
+`Intero64`, il primo passaggio supera il limite. Per la sola operazione
+finale in `Intero64` puoi invece calcolare l’espressione in `Intero`
+e poi dimostrare che il valore finale appartiene a $\mathbb I$.
+La posizione di ogni restrizione determina quali prove occorrono.
 
 ### Come può un tipo dipendere da un valore?
 
@@ -325,9 +372,11 @@ La proposizione «ogni indice valido di una sequenza vuota è pari» è vera
 per vacuità. Un contratto eseguibile di TALE deve invece ammettere almeno
 un ingresso.
 
-La [firma di restanti](dipendenti.md) usa già un intervallo che
-dipende dal parametro precedente. Le espressioni $\mathrm{Indice}(n)$ e
-$\mathrm{Taglio}(n)$ sono nomi matematici proposti per la specifica.
+La [firma di restanti](dipendenti.md#ricavare-una-garanzia-esatta-da-una-relazione)
+usa già un intervallo che dipende dal parametro precedente. Le famiglie $\mathrm{Indice}(n)$ e $\mathrm{Taglio}(n)$ servono nel modello
+matematico. Per un dato lungo $n>0$ il taglio $n$ è ammesso, mentre l’ultimo
+indice è $n-1$. Il [caso vuoto](dipendenti.md#indice-e-taglio) spiega perché
+la lettura richiede un vincolo ulteriore.
 
 ### Quali costruzioni entrano nella teoria?
 
@@ -342,9 +391,11 @@ $\mathrm{Taglio}(n)$ sono nomi matematici proposti per la specifica.
 | Somma dipendente | $\sum_{x:A} B(x)$ | Una coppia in cui il tipo del secondo valore dipende dal primo. |
 | Prodotto dipendente | $\prod_{x:A} B(x)$ | Una funzione che per ogni $x$ produce un valore del tipo corrispondente $B(x)$. |
 
-Il tipo delle sequenze finite di elementi di $A$ è una somma dipendente
-$\sum_{n:\mathbb{N}}(\mathrm{Indice}(n) \to A)$. Per ogni lunghezza, il dato
-è una funzione definita esattamente sulle posizioni valide. Questa definizione
+Il tipo delle sequenze finite di elementi di $A$ si descrive con la somma dipendente
+$\sum_{n:\mathbb{N}}(\mathrm{Indice}(n) \to A)$. La prima componente della coppia indica la lunghezza $n$. La seconda
+è una funzione che, per ciascuna posizione valida, restituisce l’elemento
+che vi si trova. Per la sequenza di lettere ABC, la prima componente vale 3
+e la seconda associa alle posizioni 0, 1 e 2 rispettivamente A, B e C. Questa definizione
 lascia aperta la scelta della rappresentazione in memoria.
 
 Per un contesto variabile scriviamo $[\![A]\!]_\rho$ per il tipo
@@ -363,7 +414,9 @@ l’uguaglianza ordinaria basta il trasporto identico.
 
 ## Che cosa si può dedurre dagli assiomi?
 
-Una **teoria assiomatica** ha una firma di simboli $\Sigma$, assiomi $Ax$ e
+Ogni **teoria assiomatica** specifica quali simboli si possono usare, quali
+proposizioni si possono assumere in partenza e quali passaggi permettono
+di dedurre nuove proposizioni. Indichiamo questi tre elementi con una firma di simboli $\Sigma$, assiomi $Ax$ e
 regole di inferenza $R$. Scriviamo $T=(\Sigma,Ax,R)$. Una definizione introduce un nome per una
 costruzione. Un assioma introduce una premessa ammessa senza derivazione.
 Un teorema esige una derivazione. Un lemma è un teorema usato in una prova.
@@ -371,20 +424,28 @@ Un teorema esige una derivazione. Un lemma è un teorema usato in una prova.
 La scrittura $\Gamma \vdash_T P$ indica che $P$ è derivabile nella teoria $T$.
 La scrittura $\Gamma \models_T P$ indica che $P$ vale in ogni modello di $T$ che
 soddisfa $\Gamma$. Il passaggio dalla prima affermazione alla seconda richiede
-un metateorema di **correttezza del sistema deduttivo**. Per escludere una
-teoria contraddittoria possiamo esibire un modello dei suoi assiomi.
+un metateorema di **correttezza del sistema deduttivo**. Se il sistema deduttivo è corretto, esibire un modello dei suoi assiomi
+basta per dimostrare la coerenza relativa. Infatti, derivando una proposizione
+e la sua negazione, entrambe dovrebbero valere nel modello. La logica ordinaria
+lo esclude.
 
 ### Una legge della libreria
 
-Dalla definizione di sequenza ricaviamo una legge della libreria. Definiamo
+Trasformare prima ciascun elemento e poi l’intera sequenza in un secondo
+passaggio può richiedere spazio per i risultati intermedi. Per capire quando
+si possono unire i due passaggi, riscriviamo il calcolo in termini delle
+funzioni applicate a ciascun elemento.
+
+Definiamo
 la trasformazione di $(n,s)$ mediante $f$ come $(n,f\circ s)$. Applicando
 prima $f:A\to B$ e poi $g:B\to C$ otteniamo $(n,g\circ(f\circ s))$. Per associatività
 della composizione questo valore è uguale a $(n,(g\circ f)\circ s)$. La prova vale
 anche per la sequenza vuota. La trasformazione mediante l’identità restituisce
 la sequenza iniziale. Queste due leggi fanno della costruzione delle sequenze
 un **funtore** sulla categoria dei tipi e delle funzioni pure totali del modello.
-Per fondere i due attraversamenti nel codice restano da controllare gli effetti
-osservabili e le risorse del programma.
+Queste leggi permettono di sostituire due trasformazioni successive con
+un’unica trasformazione che applica la funzione composta. L’esempio seguente
+mostra come passare dalla formula ai valori di una sequenza.
 
 **Esempio puntuale.** Prendi la sequenza di due elementi $s(0)=3$,
 $s(1)=5$, con $f(x)=x+1$ e $g(x)=2x$. Il primo attraversamento produce
@@ -406,11 +467,17 @@ Descriviamo una vista con origine $B$, base $a$, lunghezza $n$, modo
 di accesso $m$ e identità del prestito $r$. Il suo indice $i$ individua
 la posizione logica $(B,a+i)$. Per usare la vista occorre che il blocco sia
 vivo, che l’intervallo resti entro la sua capienza e che il prestito autorizzi
-l’operazione in quel punto del percorso. Leggere richiede anche il byte
-inizializzato. L’uguaglianza dei byte osservati è più debole dell’identità
-di origine e di permesso.
+l’operazione in quel punto del percorso. Per leggere un byte occorre inoltre
+che il programma lo abbia già inizializzato.
 
-Per una funzione con effetti il contratto mette in relazione stato iniziale,
+Immagina due blocchi distinti che contengano entrambi il byte 17 in posizione
+zero. Leggendo il primo byte di ciascun blocco ottieni lo stesso numero. Se modifichi il primo,
+una vista sul secondo continua a leggere 17. Ecco perché, per decidere se due
+accessi possono interferire, dobbiamo conoscere l’origine di ciascuna vista,
+la posizione nel blocco e i permessi di cui dispone chi la usa.
+
+Per una [funzione applicativa](algebra.md#funzioni-pure-e-funzioni-applicative)
+che agisce sulla memoria il contratto mette in relazione stato iniziale,
 risultato e stato finale. Il giudizio $\{P\}\ c\ \{v.Q(v)\}$ richiede che
 da ogni stato ammesso da $P$ ogni passo sia sicuro e ogni ritorno con valore
 $v$ soddisfi $Q(v)$ nello stato finale. La correttezza totale aggiunge
@@ -441,8 +508,11 @@ l’ultimo uso di `resto`. Sposta l’estremo iniziale della seconda vista
 da 1 a 0 e mantieni tutte le altre righe. Le due viste coprono allora il
 primo byte proprio mentre la scrittura ha bisogno di leggerlo attraverso
 `primo`. Il [controllo dei prestiti](viste.md) rifiuta la sovrapposizione.
-Il teorema seguente generalizza il motivo per cui il taglio iniziale
-consente i due accessi.
+Osserva la numerazione delle due viste. La posizione zero della prima
+corrisponde al byte 0 del blocco. La posizione zero della seconda corrisponde
+al byte 1. La prova deve dunque confrontare le posizioni nel blocco di origine.
+Il teorema seguente spiega perché un solo punto di taglio basta a garantire
+che le due porzioni siano disgiunte.
 
 ### Il teorema di bipartizione
 
@@ -517,7 +587,13 @@ Il capitolo sugli [assiomi elettronici](elettronica.md) segue il valore dal segn
 
 ## Che cosa dovrà controllare il nucleo?
 
-Il primo passo è fissare, per ogni enunciato, il contesto minimo dichiarato.
+Chi legge una dimostrazione accettata dal controllore deve poter risalire
+alle ipotesi da cui dipende la conclusione. Per esempio, un teorema
+sulla divisione di un intervallo in due parti deve restare valido se cambiamo
+il modello del registro. Una conclusione sul tempo entro cui il registro
+presenta il nuovo bit dipende invece dal profilo elettronico adottato.
+Per ogni enunciato elenchiamo perciò le ipotesi necessarie e identifichiamo
+i passaggi che le impiegano.
 
 | Enunciato | Dipendenze ammesse nel primo profilo |
 | --- | --- |
@@ -535,7 +611,7 @@ gli assiomi elettronici. Un lemma sul campionamento deve dichiarare E2 o
 derivarlo da ipotesi più fini. Aggiungere una dipendenza elettronica nascosta
 a una prova aritmetica deve bastare a respingerne l’importazione.
 
-Il [nucleo attuale](verifica.md#ricontrollare-una-derivazione-con-il-nucleo) dovrà essere
+Il [nucleo](verifica.md#ricontrollare-una-derivazione-con-il-nucleo) dovrà essere
 esteso per ricontrollare questi giudizi. Per la divisione di una vista
 chiediamo una sola prova simbolica dei permessi per tutti i 4097 tagli di
 un blocco da 4096 byte, compresi i due casi con una parte vuota.

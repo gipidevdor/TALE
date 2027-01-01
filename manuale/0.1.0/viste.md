@@ -9,6 +9,8 @@ puoi riscrivere il byte cerca l’ultima lettura che dipende dal prestito.
 
 ## Scegliere la firma privata
 
+In questo esempio scegliamo la base [Intero64](algebra.md).
+
 | Tipo | Che cosa puoi fare |
 | --- | --- |
 | `Intero` | Passare un numero o restituire la copia di un byte. |
@@ -136,8 +138,10 @@ i permessi degli argomenti effettivi.
 
 ## Calcolare un indice
 
-Salva in `finestra.tale`. Il chiamante inizializza due byte e riscrive
-un terzo byte mentre il prestito è ancora attivo.
+Salva in `finestra.tale`. Il chiamante inizializza i byte 2 e 3, ottiene
+in prestito uno di questi e scrive sul byte 1 prima di leggere la risposta.
+Per accettare la scrittura, il compilatore deve poter escludere che la
+vista restituita contenga il byte 1.
 
 ```tale
 pubblica funzione finestra(tono: Intero, posizione: Intero) restituisce Intero
@@ -164,14 +168,24 @@ funzione scegli(dati: Vista, indice: Intero) restituisce Vista
 printf '17 1\n17 2\n' | ./talec finestra.tale
 ```
 
-La fascia ha tre byte. La posizione 1 indica il byte assoluto 2 e restituisce
-17. La posizione 2 indica il byte assoluto 3 e restituisce 238. La scrittura
-sul byte 1 è libera in entrambi i casi.
+La fascia comincia dal byte 1 di `dati` e termina prima del byte 4. Per
+risalire all’indice assoluto aggiungi 1 all’indice nella fascia.
 
-Per una lettura o scrittura serve `0 <= indice < lunghezza della vista`.
-Per una porzione servono estremi ordinati da zero fino alla lunghezza
-compresa. Una vista `[3, 3]` della fascia è vuota e valida. Anche l’indice
-zero usato per leggerla risulta fuori limite.
+| Posizione | Porzione della fascia | Byte di `dati` letto con `campione[0]` | Valore |
+| --- | --- | --- | --- |
+| 1 | `[1, 2]` | 2 | 17 |
+| 2 | `[2, 3]` | 3 | 238 |
+
+Il byte 1 di `dati` corrisponde a `fascia[0]`. Il requisito di `finestra` limita
+l’argomento che riceve `scegli` a 1 o 2. In entrambi i casi il chiamante può
+scrivere sul byte 1 mentre il campione è ancora in uso.
+
+Per leggere o scrivere, l’indice deve essere almeno zero e strettamente
+minore della lunghezza della vista. Per ricavare una porzione puoi invece
+far coincidere l’estremo finale con la lunghezza. La fascia contiene tre
+byte. La porzione `[3, 3]` comincia e finisce subito dopo il terzo byte.
+È una vista valida di lunghezza zero. Anche leggere il suo primo byte
+con l’indice 0 sarebbe un accesso fuori limite.
 
 ## Delimitare le posizioni nel contratto
 
@@ -190,6 +204,11 @@ in un requisito ammette 1 e 2. Un’uguaglianza come `posizione == 2` fissa entr
 Il compilatore interseca i confronti collegati da `e` e le clausole
 successive. Un confronto fra due parametri, da solo, lascia aperti gli
 estremi. Limita entrambi separatamente.
+
+Usa l’intervallo nella firma pubblica. Il lettore delle firme con viste
+riconosce soltanto `Intero` per i parametri scalari. Sostituisci
+`indice: Intero` in `scegli` con `indice: Intero da 1 a 2` e verifica di nuovo.
+La diagnosi indica `da` perché il lettore attende già una parentesi di chiusura.
 
 TALE controlla le combinazioni dei valori possibili insieme ai rami
 del corpo. Con due indici indipendenti di quattro e otto valori hai 32
@@ -255,7 +274,7 @@ Nel corpo di `scambia` entrambi gli indici locali valgono zero.
 
 | Passo | Byte 0 | Byte 1 | Copia `prima` |
 | --- | ---: | ---: | ---: |
-| Ingresso nella privata | 12 | 90 | |
+| Ingresso nella funzione privata | 12 | 90 | |
 | Lettura di `x[0]` | 12 | 90 | 12 |
 | Scrittura su `x[0]` | 90 | 90 | 12 |
 | Scrittura su `y[0]` | 90 | 12 | 12 |

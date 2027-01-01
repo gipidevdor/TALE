@@ -7,12 +7,15 @@ Parti da una domanda precisa. Supponi di aver modificato la
 all’indice 5 se il primo salto è previsto all’indice 6?
 Confronta il vincolo sul risultato con la condizione che sceglie il ramo.
 Se la risposta dipende dal processore, esamina le istruzioni che decidono
-il salto. Fermati al primo livello che spiega lo scarto.
+il salto. Fermati appena riesci a riprodurre lo stesso errore con il più piccolo degli esempi.
 
 ## Ambiente di lavoro
 
-Dalla radice del progetto su macOS con Apple Silicon, controlla il profilo
-prima di misurare o attribuire un errore al compilatore.
+Apri il terminale nella cartella principale del progetto. Prima di
+confrontare due compilazioni, annota l’architettura del processo, la versione
+di macOS e quelle di Python e Z3. Se due persone ottengono risultati diversi
+con lo stesso sorgente, questi dati aiutano a riprodurre le condizioni di
+ciascuna prova.
 
 ```sh
 uname -m
@@ -23,13 +26,21 @@ z3 --version
 ```
 
 Per ripetere la verifica logica servono Python 3.9 o successivo e Z3.
-Su macOS arm64, con `--compila` o `-o`, il comando firma ed esegue anche il
-[nucleo di avvio](autocompilazione.md) per leggere le cifre e codificare
-una scelta fra registri.
-Su un Mac che usa Homebrew si possono installare con `brew install python z3`.
+Su macOS arm64, quando esegui `talec` con `--compila` o `-o`, il compilatore
+firma ed esegue anche il [nucleo di avvio](autocompilazione.md). Questo
+componente legge le cifre del sorgente e codifica, fra le altre operazioni,
+la scelta fra due registri.
+
+Su un Mac con Homebrew puoi installare entrambi i programmi con
+`brew install python z3`.
 La firma locale usa `/usr/bin/codesign`. Le prove native richiedono un
-processo arm64. Una sessione tradotta può vedere un’altra architettura.
-Le librerie Python utilizzate appartengono alla distribuzione ordinaria.
+processo arm64. Se il terminale viene eseguito tramite Rosetta, `uname -m` può indicare
+`x86_64` anche su un Mac con Apple Silicon. In tal caso ripeti la prova da un
+terminale eseguito in modalità nativa.
+
+Per eseguire il compilatore bastano i moduli della libreria standard di Python
+e il comando `z3`. Per [generare il manuale](#comporre-il-manuale) occorrono
+anche i pacchetti elencati in `manuale/requirements.txt`.
 
 ## In tre minuti, cambia una promessa
 
@@ -38,7 +49,9 @@ Il contratto impone il valore 0 per gli indici da 0 a 5 e un valore positivo
 al massimo pari a 12 per tutti gli altri. Supponi di voler garantire anche
 che la funzione valga 12 da 18 in poi.
 
-Per distinguere le due specifiche, sostituisci 12 con 11 nell’ultimo ramo.
+Parti da un ingresso che distingue le due specifiche. All’indice 18, il
+valore 11 soddisfa la promessa iniziale ma viola quella più precisa. Per
+osservare la differenza, sostituisci 12 con 11 nell’ultimo ramo.
 Il comando seguente prova la variante in una cartella temporanea, aggiunge
 la nuova garanzia e infine ripristina il valore 12.
 
@@ -75,7 +88,8 @@ libreria.
 ## Confrontare il calcolo singolo e il lotto
 
 Il comando con il solo sorgente interpreta un lotto dall’ingresso ordinario.
-Usa `--compila` per ottenere il binario con il nome del sorgente senza suffisso
+Con `--compila` ottieni un eseguibile che ha lo stesso nome del sorgente,
+privato del suffisso `.tale`
 oppure `-o` per scegliere la destinazione.
 
 In [sequenza](../../esempi/sequenza.tale) il legame `sia livello` abbrevia
@@ -88,16 +102,22 @@ zero e il limite superiore.
 printf '12 7\n-2 0\n500 -500\n' | ./talec esempi/sequenza.tale
 ```
 
-L’uscita ordinaria contiene 20, 0 e 1503 su righe distinte. Per ottenere le
+Leggi l’uscita dall’alto verso il basso. Il comando scrive 20 per la coppia
+`12 7`, zero per `-2 0` e 1503 per `500 -500`. I tre risultati conservano
+l’ordine dei dati in ingresso. Per ottenere le
 [misure locali](prestazioni.md) su macOS arm64, ripeti il comando con
-`--compila --lotto -`. Prova anche una prima riga ammessa e una seconda fuori dominio.
+`--compila --lotto -`. Per osservare che cosa accade quando il lotto contiene
+un dato fuori dal dominio, conserva la prima riga e cambia la seconda come
+nell’esempio seguente.
 
 ```sh
 printf '12 7\n501 0\n' | ./talec esempi/sequenza.tale
 ```
 
-Il comando restituisce 1 e lascia vuota l’uscita ordinaria. Il contratto
-del programma è ancora valido. È il lotto fornito a violare il requisito.
+Il comando termina con codice 1. La seconda riga contiene 501, un dato
+che il contratto esclude. Poiché il comando controlla l’intero lotto prima
+di consegnare i risultati, l’uscita ordinaria resta vuota anche se la prima
+riga, presa da sola, produrrebbe 20.
 Per isolare un errore, prova la sola riga sospetta. Nel lotto nativo una riga singola usa
 il riferimento scalare. Per verificare la gestione del canale senza un
 dispositivo particolare usa le [prove del protocollo](../../prove/test_canale.py).
@@ -111,11 +131,19 @@ e le [prove di selezione](../../prove/test_scelta.py) con tempi controllati.
 python3 -B -m unittest -v prove.test_neon prove.test_scelta
 ```
 
-Nelle misure di `--compila --lotto -` cerca la riga `CPU NEON`. Se il comando esclude il
-candidato, leggi la motivazione prima di confrontare i tempi. Per distinguere
-preparazione e costo a regime ripeti [due lotti della stessa dimensione](unita.md#riutilizzare-la-scelta-fra-lotti).
+Quando esegui `--compila --lotto -`, cerca la voce `CPU NEON` nel resoconto
+delle misure. Se il compilatore esclude l’esecuzione vettoriale, leggi la
+motivazione prima di confrontare i tempi. Per distinguere il tempo di preparazione
+dal costo a regime, esegui in successione [due lotti della stessa dimensione](unita.md#riutilizzare-la-scelta-fra-lotti).
 
 ## Dove spendere il tempo
+
+Scegli la prima riga della tabella che corrisponde al problema osservato.
+Se la modifica riguarda un contratto, comincia dalla verifica della funzione
+e annota quale clausola viene accettata o respinta. Se la verifica riesce
+ma il programma nativo dà un valore inatteso, conserva lo stesso ingresso e
+confronta il risultato con quello dell’interprete. La prima differenza
+riproducibile indica quale controllo conviene approfondire.
 
 | Domanda | Prima prova dalla radice | Evidenza da cercare |
 | --- | --- | --- |
@@ -131,18 +159,24 @@ preparazione e costo a regime ripeti [due lotti della stessa dimensione](unita.m
 Per controllare un solo comportamento si può invocare un metodo preciso
 dalla radice, per esempio
 `python3 -B -m unittest prove.test_tale.Tale.test_rami_pigri`.
-Nelle modifiche alla logica cerca prima l’ingresso che rompe la promessa.
-Nelle modifiche di macchina esegui il programma ottenuto sul Mac.
+Se modifichi una regola logica, cerca prima un ingresso che violi la promessa.
+Se modifichi la generazione del codice nativo, esegui sul Mac il programma
+prodotto e confronta l’esito con quello dell’interprete.
 
 ## Organizzare più persone o agenti
 
-Assegna le interfacce prima dei file. Per il controllo di una chiamata, una
+Prima di suddividere il lavoro, stabilisci quali dati si scambiano le parti
+del compilatore e chi ne controlla la validità. Per verificare una chiamata, una
 persona definisce l’informazione che il lettore passa alla verifica. Un’altra
 ricava gli obblighi al punto di chiamata. Chi lavora sulla macchina segue la
 convenzione di chiamata. Chi scrive i casi negativi conosce il contratto pubblico
 e può tentare di smentirlo senza leggere le soluzioni degli altri.
 
-Condividi una frase di ingresso, il tipo atteso e la proprietà da preservare.
+Condividi il sorgente di un programma minimo, il tipo atteso e la proprietà
+da dimostrare. Se due persone lavorano sulla stessa chiamata, entrambe devono
+sapere quale intervallo accetta la funzione e quale ingresso deve far fallire
+la verifica. Chi prepara il messaggio di errore potrà così usare gli stessi
+dati di chi modifica il controllore.
 Chi conclude un incarico indica i file interessati, una prova ripetibile e
 le eventuali lacune. Chi integra ricontrolla la differenza, riesegue i casi e
 verifica le ipotesi introdotte dalle singole parti. Il [mandato operativo](../../AGENTS.md)
@@ -153,8 +187,8 @@ alla proposta. Il controllo della prova rimane obbligatorio.
 
 Prendi la [funzione composta area](../../esempi/area.tale). Fissa il contratto del
 quadrato prima di modificare la chiamata. Il chiamante deve provare che
-l’argomento appartiene al dominio del quadrato. In cambio può usare le
-garanzie pubblicate del chiamato. Sostituisci il calcolo del quadrato con
+l’argomento appartiene al dominio del quadrato. Può quindi usare le
+garanzie dichiarate da `quadrato`. Sostituisci il calcolo del quadrato con
 un’implementazione equivalente e verifica che la prova del chiamante dipenda
 solo dall’interfaccia dichiarata. Poi indebolisci la garanzia che il chiamante
 usa. Quest’ultima modifica deve fermare il controllo del chiamante.
@@ -168,11 +202,19 @@ Per ogni capacità nuova prendi in esame quattro situazioni.
 
 Se una decisione cambia il significato di un sorgente, registra la frase
 prima e dopo, le conseguenze per i programmi esistenti e la prova che le
-distingue. Per una nuova parola scegli una forma italiana unica, verifica
-accenti e articoli ed esamina i nomi che la nuova riserva renderebbe illegali.
+distingue. Quando introduci una parola riservata, scegli una sola grafia italiana.
+Controlla come si legge insieme agli articoli e quali nomi già usati nei
+programmi esistenti diventerebbero illegali.
 Le diagnosi devono dire quale affermazione ha fallito e dove cercarla.
 
 ## Quando qualcosa si ferma
+
+Prima di riprovare, conserva una copia del sorgente su cui hai osservato il
+problema. Annota il comando completo, il codice di uscita e il messaggio
+ricevuto. Un dato che smentisce
+il contratto, una ricerca che esaurisce il tempo e un programma che non si
+avvia richiedono tre indagini diverse. La tabella indica quale esperimento
+fare per primo in ciascun caso.
 
 | Esito | Azione minima |
 | --- | --- |
@@ -186,26 +228,38 @@ Le diagnosi devono dire quale affermazione ha fallito e dove cercarla.
 Un file di destinazione già presente può appartenere a una compilazione
 precedente. Controlla lo stato di uscita prima di avviarlo. I file nativi,
 le formule esportate e le copie temporanee possono contenere dati del
-programma. Usa cartelle private e rimuovi i prodotti di prova non più utili.
+programma. Per le prove usa una cartella a cui accedi soltanto tu. Al termine rimuovi
+i file temporanei di cui non hai più bisogno.
 
 ## Consegna e licenza
 
 Se distribuisci una versione modificata del compilatore, controlla il
 contenuto del pacchetto con la [guida alla ridistribuzione](../../README.md#licenza)
 e la sezione 4 della [licenza Apache 2.0](../../LICENSE).
-Per una dipendenza documenta provenienza, versione, condizioni
-di ridistribuzione e nuove ipotesi di fiducia. Prima di proporre l’integrazione
-controlla `git status -sb`, `git diff --check` e i file nuovi. Riporta il
+Per ogni dipendenza documenta la provenienza, la versione, le condizioni
+di ridistribuzione e nuove ipotesi di fiducia. Prima di proporre l’integrazione, esegui `git status -sb` per vedere
+quali file hai modificato e `git diff --check` per individuare eventuali
+spazi superflui. Apri anche i file nuovi e verifica che contengano soltanto
+ciò che intendi distribuire. Riporta il
 comando che un’altra persona può ripetere e le condizioni che non hai potuto
 verificare. Le modifiche editoriali possono essere integrate dopo il controllo
 dei relativi esempi e riferimenti.
 
 ## Comporre il manuale
 
-Per verificare le formule guarda il [calcolo scalare](teoria.md#assiomi-equazionali-del-calcolo-scalare)
+Per controllare la resa delle formule, apri il capitolo sul [calcolo scalare](teoria.md#assiomi-equazionali-del-calcolo-scalare)
 e la [derivazione completa](semantica.md#una-derivazione-completa).
-Il generatore converte le formule fra `$` o `$$` in MathML. Controlla che
+Il generatore traduce in MathML le formule racchiuse fra due segni `$`
+nel testo e quelle delimitate da `$$` su righe separate. Controlla che
 frazioni e indici siano leggibili anche su uno schermo stretto.
+
+Per correggere una frase, apri il capitolo corrispondente in `manuale/0.1.0/`.
+Se vuoi spostare un capitolo, apri `indice.json` nella stessa cartella e
+sposta il suo nome nella parte in cui vuoi che compaia.
+Il generatore usa quell’ordine per costruire il sommario, numerare i capitoli
+e collegare ogni pagina alla precedente e alla successiva.
+Se aggiungi una sezione, controlla anche che sia raggiungibile dall’indice
+laterale e che una ricerca per il suo titolo porti al punto previsto.
 
 La cartella `manuale` nel ramo `main` conserva i sorgenti delle edizioni.
 La pubblicazione usa anche i file del marchio in `docs/identita`. Dalla radice,
@@ -244,6 +298,18 @@ edizione elencata. Nel Markdown usa questi indicatori dopo i tre accenti gravi.
 | `ebnf` | Produzione del capitolo sulla grammatica. Ogni nome deve avere una sola definizione. |
 | `text riservate` nel lessico | Elenco delle parole riservate, confrontato con quello del lettore. |
 
+Per una funzione pubblica completa indica sempre l’esito. Se la marchi
+come `text`, il controllo segnala il capitolo e la riga da correggere.
+Per le prove eseguibili consulta la [corrispondenza delle firme](#dalla-firma-al-file-eseguibile).
+
+Se aggiungi una parola o un simbolo nella [grammatica](grammatica.md),
+scrivilo fra accenti gravi nella prima colonna dell’[indice analitico](indice.md).
+Formula nella colonna centrale la domanda di chi legge il sorgente. Collega
+per prima la regola pertinente nell’ultima colonna. Chi cerca esattamente
+quel simbolo e preme Invio raggiunge la regola. Il controllo segnala le
+voci mancanti per la forma corrente. Per le cifre usa la voce collettiva
+[Numeri e costanti](lessico.md#numeri-e-costanti).
+
 Per documentare `usa`, presenta il modulo prima del programma che lo
 importa nello stesso capitolo. Il controllo salva ogni programma in una
 cartella temporanea con il nome della funzione pubblica. GitHub Pages esegue
@@ -281,3 +347,15 @@ controlla pagine e destinazioni. Gli esempi si verificano con il compilatore
 della versione descritta. Le pagine usano risorse locali. I caratteri latini
 WOFF2 provengono da Fontsource e conservano le rispettive licenze in
 [tema/font](../../manuale/tema/font/).
+
+### Dalla firma al file eseguibile
+
+| Valori | Nella specifica | Nel file per il compilatore attuale |
+| --- | --- | --- |
+| Tutti gli interi matematici | `Intero` | Le formule di prova usano questi valori. Manca una firma eseguibile per interi di grandezza arbitraria. |
+| Interi con segno su 64 bit | `Intero64` | Scrivi `Intero` nei parametri e nel ritorno. Il verificatore controlla anche i risultati intermedi raggiunti nel calcolo. |
+
+Per esempio, nella specifica il successivo di $2^{63}-1$ esiste in
+`Intero`. Se salvi una funzione con parametro e risultato `Intero` e corpo
+`{ x + 1 }`, il `talec` attuale respinge il calcolo per quel dato.
+Per ripetere le prove copia i programmi contrassegnati per `talec`.

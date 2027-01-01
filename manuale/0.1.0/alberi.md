@@ -129,19 +129,33 @@ pubblica funzione positivi(dati: Albero[Intero]) restituisce Intero
 }
 ```
 
-`nodi` conta i rami interni. Una foglia ha misura zero e contribuisce 0 o 1.
-Con s e d rami nei figli, il padre ne ha 1 + s + d. Ciascun figlio è più
-piccolo e deve rispettare il requisito. Sommando i due limiti superiori
-si ottiene s + 1 + d + 1, proprio il limite del padre. Questa induzione
-vale anche omettendo la misura strutturale esplicita.
+Perché il limite superiore contiene `+ 1`? Disegna prima una foglia.
+`nodi` conta solo i rami interni, quindi qui vale zero. La foglia può
+comunque contenere un intero positivo e contribuire 1 al risultato.
+
+Aggiungi un ramo che unisce due sottoalberi. Se il primo contiene `s` rami
+e il secondo `d`, il padre ne contiene `1 + s + d`. Entrambi i figli hanno
+misura strettamente minore del padre e devono soddisfare i requisiti.
+Puoi quindi usare le rispettive garanzie. Il primo contribuisce al più
+`s + 1`, il secondo al più `d + 1`. La somma arriva a `s + d + 2`, cioè
+al numero di rami del padre più uno. I due contributi sono inoltre non
+negativi. Hai dimostrato entrambi i limiti per induzione. La stessa prova
+vale se ometti la misura strutturale esplicita.
 
 Usa `esamina` sul parametro. Puoi invertire i casi nel corpo. Il ramo
 combina i risultati dei figli diretti in un’espressione intera, anche con
 confronti e `se`. Puoi leggere `nodi(ramo.primo)` e `nodi(ramo.secondo)`.
 Un richiamo su `dati` viene respinto. Per verificare la forza della garanzia
 prova a scambiare i due figli nella somma o a leggere due volte il primo.
-Solo nel secondo caso i due esiti possono superare il limite del padre su
-un albero sbilanciato.
+Per vedere la differenza, disegna un primo figlio con due foglie positive
+e un secondo figlio formato da una sola foglia negativa. Il padre ha due
+rami interni, quindi il limite è 3. Scambiando gli addendi ottieni ancora
+`0 + 2`. Se conti due volte il primo figlio ottieni `2 + 2`, che supera 3.
+
+Puoi riprodurre questo albero con la riga `2 0 42 0 11 1 0 -7 1`.
+Le due foglie del primo figlio contengono 42 e 11. Il primo indice 1
+le riunisce. La foglia −7 è il secondo figlio. L’ultimo 1 chiude la radice.
+La funzione originale restituisce 2.
 
 ## Leggere l’albero in ordine postfisso
 
@@ -161,10 +175,15 @@ printf '1 0 42 0 -7 1\n' | ./talec esempi/positivi.tale
 printf '1 0 42 0 -7\n' | ./talec esempi/positivi.tale
 ```
 
-Il primo comando scrive 1. Il secondo lascia due foglie in attesa e
-segnala «Serve un solo albero completo». Un ramo anticipato richiede
-invece due figli già disponibili. Un indice sconosciuto o un numero di
-rami diverso dal dichiarato invalida la riga.
+Segui la prima riga del comando. L’1 iniziale annuncia un ramo interno.
+Con `0 42` completi una foglia e metti da parte il risultato 1. Con `0 -7`
+completi un’altra foglia e metti da parte 0. L’ultimo 1 unisce i due
+risultati. Resta un solo albero con risposta 1.
+
+Al secondo comando manca l’ultimo 1. Restano due foglie in attesa e
+compare «Serve un solo albero completo». Se invece anticipi il ramo
+prima della seconda foglia, manca un figlio da combinare. Anche un indice
+sconosciuto o un numero di rami diverso da quello dichiarato invalida la riga.
 
 ## Spazio e confini dell’ingresso
 

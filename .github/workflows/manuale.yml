@@ -10,8 +10,7 @@ on:
       - 'esempi/**'
       - 'compilatore/**'
       - '.github/workflows/manuale.yml'
-      - 'docs/identita/logo.svg'
-      - 'docs/identita/favicon.svg'
+      - 'docs/identita/*.svg'
       - 'LICENSE'
       - 'NOTICE'
   workflow_dispatch:

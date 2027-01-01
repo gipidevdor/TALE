@@ -2,20 +2,26 @@
 
 # Dai byte del sorgente alle parole
 
-Quando il compilatore segnala un identificatore con un accento, il lettore
-deve riconoscere il nome normalizzato e indicare la posizione esatta nel
-file originale. Parti dalle regole del [lessico](lessico.md) e segui le due
-rappresentazioni del testo finché la diagnosi torna alla riga del sorgente.
-Per il formato delle richieste consulta il [canale di scansione](scansione.md)
-e il [nastro](canali.md).
+Immagina che il compilatore segnali un errore in `unità`. Chi ha scritto il
+sorgente potrebbe aver composto l’ultima lettera con due caratteri distinti.
+Il lettore deve riconoscere lo stesso nome in entrambi i casi e indicare il
+punto esatto nel file ricevuto.
+
+Parti dalle regole del [lessico](lessico.md) e segui le due rappresentazioni,
+il testo normalizzato e i byte del file. Il [canale di scansione](scansione.md)
+e il [nastro](canali.md) descrivono il formato dei messaggi che il compilatore
+scambia con i programmi di lettura.
 
 ## Dove finisce un identificatore?
 
-Il lettore incontra la prima lettera e chiede a TALE le posizioni iniziale
-e finale. Sono indici in byte a partire da zero. L’estremo finale è escluso.
-Nel sorgente `x unità_2)` la risposta è `(2, 10)`. La parentesi occupa il byte
-10 e sarà letta di nuovo. Se si scrive `à` come `a` e U+0300, la fine sale
-a 11. Il nome normalizzato e la colonna della parentesi restano gli stessi.
+Il lettore individua la prima lettera e chiede a TALE gli estremi del nome.
+Si contano i byte a partire da zero e si esclude l’estremo finale.
+
+In `x unità_2)` la risposta è `(2, 10)`. Fra i byte 2 e 9 ci sono sette
+caratteri. La `à` occupa due byte. Il lettore riprende dalla parentesi,
+alla posizione 10. Se scrivi `à` con `a` e l’accento grave U+0300, i due
+caratteri occupano in tutto tre byte. La parentesi passa alla posizione 11.
+Il nome normalizzato e la colonna della parentesi restano gli stessi.
 
 La [funzione carattere](../../compilatore/carattere.tale) riceve il byte e la
 distanza dalla base. Il [ciclo](../../compilatore/avvio.tale) verifica il primo
@@ -27,22 +33,31 @@ prima di inviare la vista al [nucleo](../../compilatore/avvio.tale).
 
 ## Chi prepara il testo NFC?
 
-Con `./talec compilatore/unicode.tale --verifica` si controllano la scelta
-della decomposizione canonica, la chiave di ordinamento, il blocco delle
-fusioni, la classe della testa e il confine del tratto. Per esempio in
-`A` U+0305 U+0301 il primo segno impedisce al secondo di unirsi alla base.
+Due grafie dello stesso nome possono corrispondere a sequenze diverse
+di caratteri Unicode. Prima di confrontare i nomi, TALE ricompone le
+sequenze equivalenti nella forma canonica NFC. Per controllare le regole
+di scomposizione, ordinamento e ricomposizione, esegui
+`./talec compilatore/unicode.tale --verifica`.
+
+Il controllo riguarda la scomposizione canonica, la chiave di ordinamento,
+il blocco delle fusioni, la classe del carattere iniziale e il confine del
+tratto. Per esempio, nella sequenza `A` U+0305 U+0301 il primo segno
+impedisce al secondo di unirsi alla base.
 La [prova del passo](obblighi.md#come-si-collega-la-vista-unicode-al-testo-nfc)
 spiega quali proprietà delle tabelle entrano nell’invariante.
 
 Il [decodificatore UTF-8](../../compilatore/utf8.tale) riceve finestre di quattro
-byte. Un byte ASCII separa sempre le sequenze multibyte. Il ponte invia
-ciascun tratto multibyte distinto una volta, in ordine di prima occorrenza,
-con uno zero fra tratti. TALE avanza della larghezza riconosciuta e si
-ferma sulla testa della prima sequenza errata. Il ponte ricostruisce il
-testo ed esprime ogni errore in byte del file. Per un file ASCII le due viste
-coincidono con i byte d’ingresso e il comando usa direttamente la scansione.
-Il [passo Unicode](../../compilatore/unicode.tale) sceglie mappa, classe, testa
-e allineamento. Riceve 17 parole per scalare e ne restituisce nove.
+byte. Un byte ASCII separa due tratti di caratteri codificati su più byte.
+Il ponte raccoglie i tratti distinti nell’ordine della prima occorrenza,
+li separa con uno zero e invia ciascuno una volta sola. TALE avanza di tanti
+byte quanti ne occupa il carattere appena riconosciuto. Se la sequenza è
+errata, si ferma sul primo byte della sequenza. Il ponte ricostruisce il
+testo e riporta gli errori alle posizioni in byte del file originale.
+
+Per un file ASCII entrambe le rappresentazioni coincidono con l’ingresso e il
+comando passa direttamente alla scansione. Per ogni altro sorgente il
+[passo Unicode](../../compilatore/unicode.tale) sceglie la mappa, la classe,
+la testa e l’allineamento. Riceve 17 parole per scalare e ne restituisce nove.
 
 I passi sul [nastro](canali.md#come-si-controlla-un-nastro) si compilano
 con `./talec compilatore/utf8.tale --nastro -o build/utf8` dopo avere creato
@@ -52,13 +67,15 @@ necessari e prima di usarli verifica i contratti, rilegge l’immagine ARM64
 e firma ogni eseguibile. Ogni canale dura quanto la compilazione.
 
 1. [Espandi](../../compilatore/espandi.tale) segue i rimandi canonici e
-   conserva l’indice in byte della prima posizione originale. L’uscita di
-   un blocco può continuare nel gruppo canonico del successivo.
-2. [Ordina](../../compilatore/ordina.tale) concatena le liste dei segni per
-   classe crescente. L’ordine di arrivo decide a parità di classe.
-3. [Componi](../../compilatore/componi.tale) visita la lista ordinata e cerca
-   le coppie della banca dati in un albero binario. Quando la coppia è libera
-   riscrive la base e lascia intatta la classe dell’ultimo segno separato.
+   conserva l’indice in byte della prima posizione originale. Un gruppo
+   canonico può estendersi oltre la fine di un blocco e proseguire nel
+   blocco successivo.
+2. [Ordina](../../compilatore/ordina.tale) riunisce i segni in ordine di
+   classe crescente. A parità di classe mantiene l’ordine di arrivo.
+3. [Componi](../../compilatore/componi.tale) percorre la lista ordinata e
+   cerca le coppie della banca dati in un albero binario. Quando è ammessa
+   la fusione, riscrive la base e conserva la classe dell’ultimo segno
+   rimasto separato.
 
 Il [ponte](../../tale/unicode.py) fornisce i dati Unicode e le celle di lavoro.
 Se le chiavi indicano che i dati sono già decomposti o già ordinati, evita
@@ -73,38 +90,48 @@ comprende le posizioni in byte.
 Le [misure fino alla firma](misure-lettore.md#quanto-costa-il-ciclo-nfc-fino-alla-firma)
 includono il costo di preparazione.
 
-Il testo NFC serve per leggere i nomi e le direttive `usa`. La vista ha
-la lunghezza del file originale, con una testa per scalare NFC. Per esempio
-U+0F43 si espande in U+0F42 e U+0FB7. Il confine fra i due può cadere
-all'interno della codifica originale. Il lettore recupera il nome nel testo
-composto usando la posizione fornita dal nucleo e il numero di teste
-nell'intervallo. L'impronta di compilazione conserva i byte ricevuti.
+Il lettore usa il testo NFC per riconoscere i nomi e le direttive `usa`.
+La vista che associa il testo al file occupa tanti byte quanti il sorgente
+originale e conserva una posizione iniziale, detta *testa*, per ogni
+scalare NFC.
+
+Per esempio, U+0F43 si espande in U+0F42 e U+0FB7. Il confine fra i due può
+cadere all’interno della codifica originale. Per recuperare il nome dal testo
+normalizzato, il lettore usa la posizione fornita dal nucleo e conta le
+teste nell’intervallo. Per calcolare l’impronta di compilazione conserva
+invece i byte ricevuti.
 
 ## In quale punto inizia la diagnosi?
 
-Il compilatore invia gli intervalli e le [coordinate](scansione.md#risposta-con-coordinate)
-nella stessa richiesta. Le celle aggiuntive si riferiscono ai byte del documento
-originale. TALE avanza anche negli spazi e nei commenti. Il [lettore moderno](../../tale/modello.py)
-usa i contatori del nucleo per il testo, i vincoli di riga dei legami e le
-diagnosi. Anche il [lettore delle direttive](../../tale/moduli.py) riceve questi
-dati. Escludere la riga di `usa` dal corpo conserva la posizione delle firme
-e permette di riaprire lo stesso documento. Ciascun modulo riparte da (1, 1).
+Il compilatore chiede gli intervalli e le [coordinate](scansione.md#risposta-con-coordinate)
+nello stesso messaggio. Le celle aggiuntive si riferiscono ai byte del
+documento originale. TALE aggiorna i contatori anche quando attraversa
+spazi o commenti.
+
+Il [lettore moderno](../../tale/modello.py) usa i contatori del nucleo per
+localizzare le parole, verificare i fine riga dei legami e indicare dove
+è nato un errore. Anche il [lettore delle direttive](../../tale/moduli.py)
+riceve le coordinate. Può quindi escludere la riga di `usa` dal corpo
+e riaprire lo stesso documento conservando la posizione delle firme.
+Ogni modulo riparte da (1, 1).
 
 Python decodifica l’UTF-8, consulta la banca dati Unicode, conserva gli
-intervalli e avvia il primo lettore. Il lettore storico ricostruisce le colonne secondo la
-sua grammatica. Le [prove pubbliche](../../prove/test_coordinate.py) confrontano
+intervalli e avvia il primo lettore. La grammatica storica segue invece la ricostruzione delle
+colonne del lettore Python. Le [prove pubbliche](../../prove/test_coordinate.py) confrontano
 la diagnosi per un nome scritto con l’accento composto o separato. La [prova
 del passo](obblighi.md#come-si-contano-righe-e-colonne) opera sulla vista ricevuta.
 
 ## Chi decide se una barra apre un commento?
 
 La [funzione separa](../../compilatore/separa.tale) classifica il primo byte.
-La [scansione di avvio](../../compilatore/avvio.tale) consuma le spaziature e
-riconosce l'eventuale secondo byte del confronto. Dopo una barra ammette
-solo un'altra barra, poi tutti i byte fino a LF escluso o alla fine del file.
-Il lettore moderno riceve le [unità ordinate](scansione.md#risposta-per-intervalli)
-e le usa anche per le direttive `usa`. Non cerca una seconda volta spazi,
-commenti o confronti con un'espressione regolare. Il [confronto con il primo
+La [scansione di avvio](../../compilatore/avvio.tale) consuma gli spazi e
+controlla se un segno di confronto prosegue con un secondo byte.
+Dopo una barra esige un’altra barra. Se trova `//`, salta i byte fino
+alla fine del file o fino a LF, lasciando LF alla scansione successiva.
+
+Il lettore moderno usa le [unità ordinate](scansione.md#risposta-per-intervalli)
+anche per le direttive `usa`. Dispone già di spazi, commenti e confronti
+senza doverli cercare di nuovo con un’espressione regolare. Il [confronto con il primo
 avvio](../../prove/test_separazione.py) esige gli stessi testi, le stesse
 posizioni e la stessa diagnosi per un segno incompleto. La grammatica
 storica conserva il commento con `;` nel lettore Python.
@@ -127,15 +154,20 @@ converte il testo in minuscolo e usa il proprio dizionario. Le [prove
 differenziali](../../prove/test_parole_chiave.py) confrontano alberi e diagnosi
 nelle due grammatiche, compresi suffissi e cambi di maiuscole.
 
-Il [canale](../../tale/comando.py) raggruppa le letture in una richiesta.
+Il [canale](../../tale/comando.py) invia l’intero documento in una sola richiesta.
 Il nucleo [emette un intervallo](../../tale/lotto_nativo.py) per ogni nome libero
-o costante e un codice con base per ogni parola del dizionario. Spazi e separatori lasciano fermo il puntatore di
-scrittura. L’inizio e l’ultimo byte consumato occupano due campi di 16 bit.
-Così `leggi.identificatore(inizio)` restituisce `(base, fine)`, con la fine
-esclusa, anche sul byte 65 535. Il lettore usa le origini degli intervalli
-per accedere al nome successivo e riparte dallo stesso documento se serve
-una lettura interna. Con `-9223372036854775808` una richiesta che salta il
-meno deve segnalare il superamento del limite positivo.
+o costante. Per una parola del dizionario emette un codice e la posizione
+iniziale. Un operatore come `>=` occupa un record di segno. Spazi e commenti
+lasciano fermo il puntatore di scrittura.
+
+Il canale registra l’inizio e l’ultimo byte consumato in due campi di
+16 bit. Quando `leggi.identificatore(inizio)` restituisce `(base, fine)`,
+somma uno all’ultima posizione inclusa. Può così indicare una fine esclusa
+di 65 536 anche quando l’ultimo byte occupa la posizione 65 535.
+Il lettore usa l’inizio di ogni intervallo per trovare il nome successivo
+e può riprendere la lettura nello stesso documento. Per esempio, con
+`-9223372036854775808` una richiesta che salti il meno deve segnalare
+il superamento del limite positivo.
 
 Lo [stesso nucleo](../../prove/test_avvio.py) rilegge i propri moduli e ricostruisce
 albero, obblighi e immagine prima della firma. Le [misure](misure-lettore.md#quanto-costa-calcolare-le-coordinate-in-tale)
@@ -151,30 +183,47 @@ Con `x-1` il lettore distingue il meno binario dal segno della costante e
 controlla che il valore positivo sia rappresentabile. Per le cifre Unicode
 della forma storica Python normalizza le cifre prima della richiesta isolata.
 
-Su ARM64 x25 punta al documento, x20 conserva la base assoluta, x23 la
-lunghezza, x27 il primo byte, x24 la direzione, x26 l’indice, x19 il
-prefisso e x21 il byte corrente. Il risultato passa in x0 e lo stato da
-x21 a x1. x28 conserva il ritorno della chiamata scalare. La pila riserva
-32 byte di controllo e 64 KiB di sorgente. Con le coordinate riserva 1 280 KiB per i risultati, altrimenti 1 MiB, con
-16 byte di spazio allineato per il conteggio. Dopo il caricamento x22
-punta alla prima posizione libera della risposta. Con una richiesta
-singola resta zero. Per il blocco x2 contiene prima il marcatore decimale
-e poi l’intervallo compresso. x20 avanza fino alla fine e al termine punta
-al conteggio da inviare. x22 diventa la lunghezza da trasferire. Il
+Su ARM64 il registro `x25` punta al documento. In `x20` si trova la base
+assoluta e in `x23` la lunghezza. Il primo byte passa in `x27`, la direzione
+in `x24`, l’indice in `x26`, il prefisso in `x19` e il byte corrente in `x21`.
+Il passo consegna il valore in `x0` e copia lo stato da `x21` a `x1`.
+Il registro `x28` conserva l’indirizzo di ritorno della chiamata scalare.
+
+La pila riserva 32 byte di controllo e 64 KiB per il sorgente. Per i risultati
+servono 1 280 KiB se la richiesta comprende le coordinate e 1 MiB negli altri
+casi. Al conteggio spettano altri 16 byte allineati.
+
+Dopo il caricamento `x22` punta alla prima posizione libera della risposta.
+Durante la scansione di una sola posizione `x22` resta a zero. Quando si legge un blocco, `x2`
+contiene prima il marcatore decimale e poi l’intervallo compresso.
+Il registro `x20` avanza fino alla fine, poi punta al conteggio da inviare.
+A quel punto `x22` contiene la lunghezza da trasferire. Il
 [protocollo degli intervalli](scansione.md#risposta-per-intervalli) usa quattro
-byte per nome e sedici per costante, compreso il suo valore.
+byte per nome e sedici per costante rappresentabile, valore compreso.
+Queste misure escludono le coordinate. Nel profilo con posizioni per
+`12` il corpo occupa 28 byte. Ai sedici della costante si aggiungono
+quattro per la prima cifra e otto per la posizione finale (1, 3).
+Il conteggio iniziale di quattro byte porta la risposta a 32 byte.
+Per `-12` il numero occupa ancora sedici byte ma ci sono due posizioni,
+quella del segno e quella della prima cifra. La risposta completa sale
+a 36 byte. In entrambi i casi il marcatore `65535, 0` precede l’intervallo.
 Il [riscontro indipendente](../../tale/riscontro.py)
 rilegge le espressioni del sorgente e le destinazioni dei salti prima della
 firma. La [prova sui byte alterati](../../prove/test_riscontro_scansione.py)
 cambia anche l’indice del caricamento e la quantità consumata dal passo.
 
-Il codice iniziale è 256 più il primo byte. `scorri` distingue meno (−1),
-più (1), cifra da rileggere (2) e candidato a nome (0). Almeno una cifra
-deve seguire il segno. Il ciclo applica il segno al codice ASCII.
-TALE riconosce le cifre da 48 a 57 e tiene il prefisso
-negativo o nullo. Prima di calcolare `prefisso * 10 - cifra` rifiuta i
-prefissi minori di −922337203685477580. A parità di prefisso ammette 7
-come ultima cifra positiva e 8 come ultima cifra negativa.
+All’inizio il lettore somma 256 al primo byte. In questa fase `scorri`
+restituisce −1 per il meno, 1 per il più, 2 se deve rileggere una cifra
+e 0 per un possibile nome. Dopo il segno occorre almeno una cifra.
+
+Durante il ciclo il segno si applica al codice ASCII della cifra. TALE
+riconosce i codici da 48 a 57 e conserva il prefisso negativo o nullo.
+Per esempio, leggendo `12` passa da 0 a −1, poi a −12. Il segno iniziale
+stabilisce se alla fine occorre cambiare il segno del valore accumulato.
+
+Prima di calcolare `prefisso * 10 - cifra`, il passo rifiuta i prefissi
+minori di −922337203685477580. Quando il prefisso coincide con quel limite,
+l’ultima cifra ammessa è 7 per un numero positivo e 8 per uno negativo.
 
 La clausola `conserva` tiene l’indice fra la base e la lunghezza e il prefisso
 entro il limite del segno. Un prefisso positivo interrompe la lettura.
@@ -184,11 +233,13 @@ matematica `successivo == prefisso * 10 - (byte - 48)` per ogni cifra ammessa.
 Per induzione, dopo zero cifre il prefisso vale zero e dopo ogni cifra valida
 vale l’opposto del valore decimale dei byte consumati dopo il segno.
 La clausola `diminuisce` prova che a ogni iterazione resta un byte in meno.
-All’uscita con stato zero l’indice coincide con la lunghezza oppure
-`fermato` è vero. Nel secondo caso il byte letto è fuori da 48…57 e
-l’indice lo indica ancora. Poiché ogni passo ha consumato esattamente una
-cifra, questo è il primo byte libero. Il segno determina il risultato. Le [prove di avvio](../../prove/test_avvio.py) alterano
-il trattamento dello zero e il limite positivo. Z3 respinge entrambe le versioni.
+Al termine con stato zero, l’indice ha raggiunto la lunghezza del testo
+oppure `fermato` è vero. Nel secondo caso il byte letto è fuori da 48…57.
+L’indice punta ancora a quel byte. Poiché ogni passo precedente ha consumato
+una cifra, il lettore sa esattamente da dove riprendere.
+
+Le [prove di avvio](../../prove/test_avvio.py) alterano il trattamento dello
+zero e il limite positivo. Z3 respinge entrambe le versioni.
 
 Per ripetere la verifica e leggere gli obblighi del ciclo, usa
 

@@ -2,10 +2,11 @@
 
 # Quanto passa fra una modifica e il programma?
 
-Per chi scrive una funzione la misura decisiva è il tempo tra il salvataggio
-e il momento in cui può eseguire il programma aggiornato. In TALE quel tempo
-comprende le dimostrazioni necessarie, il controllo dei byte e la firma locale.
-Una diagnosi veloce è utile anche quando la dimostrazione completa richiede più tempo.
+Salva una funzione e prova a eseguire il programma aggiornato. Quanto devi
+aspettare? Nel tempo fra i due gesti rientrano le dimostrazioni necessarie,
+il riscontro dei byte e la firma locale. Se il programma contiene un errore,
+conviene misurare anche il tempo che impiega il compilatore a indicarti dove
+intervenire.
 
 Per ripetere una misura, scegli prima il tratto da cronometrare. La
 [compilazione continua](comando.md) conserva i processi fra due modifiche.
@@ -16,8 +17,10 @@ di un lotto consulta la [scelta delle unità](unita.md).
 
 ## Obiettivi e metodo di confronto
 
-Sono requisiti di progetto. Ogni confronto deve conservare il significato,
-l’architettura, gli ingressi, la versione degli strumenti e le proprietà richieste.
+Ogni riga della tabella indica un obiettivo del progetto e il controllo che
+permette di dichiararlo raggiunto. Per confrontare due versioni mantieni
+invariati il significato del programma, l’architettura, gli ingressi,
+la versione degli strumenti e le proprietà da verificare.
 
 | Situazione | Soglia da raggiungere | Come stabilirlo |
 | --- | --- | --- |
@@ -26,7 +29,7 @@ l’architettura, gli ingressi, la versione degli strumenti e le proprietà rich
 | Esecuzione nativa ottimizzata | Competere con il codice prodotto da LLVM al livello `-O3` su arm64 | Obiettivo iniziale per l’insieme dei carichi: durata media geometrica al massimo 1,10 volte quella del riferimento. Pubblicare anche i casi peggiori e lo spazio occupato. |
 | Controllo di una grande libreria di prove | Riesaminare solo le dichiarazioni interessate con lavoro parallelo ripetibile | Per una modifica privata con interfaccia invariata, zero nuove verifiche dei soli chiamanti opachi. Confrontare anche il controllo completo da zero. |
 
-Il confronto con Rust misura l’esperienza di sviluppo. Va dichiarato
+Il confronto con Rust misura l’esperienza di sviluppo. Dichiara
 esattamente quali proprietà dimostra ciascuna catena. Il confronto con LLVM
 riguarda le prestazioni degli eseguibili. I due confronti richiedono programmi
 di dimensioni e struttura paragonabili. Sono traguardi ancora da misurare.
@@ -40,14 +43,19 @@ i nuclei di lettura. La prima risposta arriva dopo 390 ms per la guardia e
 Il processo conserva i canali dei nuclei e le [risposte alle formule identiche](obblighi.md#quando-due-controlli-possono-condividere-una-risposta).
 La sessione finisce quando chiudi l’ingresso ordinario.
 
-Prima della modifica, riaprendo il processo per ogni commento, il p95 era
-318,1 ms sulla guardia e 349,8 ms sulla tavola. Con i soli canali aperti,
-per la tavola una lettura richiedeva circa 6 ms, le prove del sorgente
-42–53 ms, la produzione con riscontro 28–29 ms e la pubblicazione circa
-18 ms. Il profilo continuo riutilizza le risposte sugli obblighi rimasti
-uguali. La CPU confronta le formule esatte e distribuisce le nuove domande
-su un massimo di quattro processi Z3. Ogni eseguibile passa dal riscontro
-dei salti, dalla verifica della memoria e dalla firma locale.
+Per interpretare i tempi della tabella distingui tre condizioni di avvio.
+
+1. Prima della modifica riaprivamo il processo anche per cambiare un commento.
+   Il p95 era di 318,1 ms per la guardia e 349,8 ms per la tavola.
+2. Tenendo aperti solo i canali, per la tavola la lettura impiegava circa 6 ms,
+   le prove del sorgente 42–53 ms, la produzione con riscontro 28–29 ms e
+   la pubblicazione circa 18 ms.
+3. Il profilo continuo riusa anche le risposte agli obblighi invariati.
+   La CPU confronta le formule esatte e distribuisce le nuove domande fra
+   un massimo di quattro processi Z3.
+
+Ogni eseguibile passa dal riscontro dei salti, dalla verifica della memoria
+e dalla firma locale.
 
 | Modifica | Guardia, mediana / p95 | Cornice da 4112 byte, mediana / p95 |
 | --- | ---: | ---: |
@@ -55,24 +63,29 @@ dei salti, dalla verifica della memoria e dalla firma locale.
 | Calcolo equivalente | 37,1 / 38,1 ms | 60,9 / 61,6 ms |
 | Risultato diverso | 37,6 / 37,9 ms | 60,8 / 63,3 ms |
 
-Per ripetere la misura usa [INTERI](../../prove/test_induzione_guardie.py) con
-argomento 10 e [larga(128)](../../prove/test_ricorsione_composta.py) con
-profondità 1 e campi da 0 a 127. Per ciascun programma esegui le tre serie
-in tabella nello stesso processo. In ogni serie varia i da 0 a 22 aggiungendo
-un commento con il numero di revisione. Nella seconda serie aggiungi
-`+ i - i` al calcolo di `conta(n - 2) + 2` o al valore di `c127`.
-Nella terza, per la guardia, aggiungi i al contratto sul risultato di
-`conta` e al valore ricevuto da `prepara(n)`, confronta il figlio con i
-e sottrai i da `conta(k - 1)` nel corpo della privata. Il risultato atteso
-è 10 + i. Per la tavola scrivi direttamente 127 + i nell’ultimo campo.
-Sostituisci sempre i con la cifra o le cifre corrispondenti.
+Per ripetere la misura usa [INTERI](../../prove/test_induzione_guardie.py) con argomento 10 e [larga(128)](../../prove/test_ricorsione_composta.py)
+con profondità 1 e campi da 0 a 127. Per ciascun programma esegui le tre serie
+della tabella nello stesso processo. In ogni serie fai variare `i` da 0 a 22.
+Nel sorgente scrivi sempre le cifre corrispondenti al valore di `i`.
 
-Cronometra da prima della scrittura fino alla lettura della conferma di
-pubblicazione. Fuori dal tempo controlla ogni eseguibile con
+1. **Commento.** Aggiungi un commento con il numero di revisione a ogni modifica.
+   Mantienilo anche nelle due serie successive.
+2. **Calcolo equivalente.** Aggiungi `+ i - i` a `conta(n - 2) + 2` o al valore
+   di `c127`. Con `i = 3`, per esempio, la nuova espressione contiene
+   `+ 3 - 3` e il risultato resta uguale.
+3. **Risultato diverso.** Per la guardia aggiungi `i` al risultato promesso da
+   `conta` e al valore ricevuto da `prepara(n)`. Nel corpo della funzione privata
+   confronta il figlio con `i` e sottrai `i` da `conta(k - 1)`. Devi ottenere
+   10 + i. Per la tavola scrivi direttamente 127 + i nell’ultimo campo.
+
+Avvia il cronometro subito prima di scrivere il file e fermalo quando leggi la
+conferma della pubblicazione. Poi controlla la firma di ogni eseguibile con
 `codesign --verify --strict` e confronta tutte le parole prodotte.
-Scarta i primi tre tempi di ciascuna serie e prendi il diciannovesimo
-dei venti ordinati per il p95. Una seconda serie con altre prove sul Mac
-ha dato un p95 di 54,4 e 80,1 ms per la modifica del risultato.
+
+Scarta i primi tre tempi di ciascuna serie e ordina i venti rimanenti dal
+più breve al più lungo. Il diciannovesimo è il p95, cioè il 95º percentile.
+Ripetendo la modifica del risultato con altre prove attive sul Mac,
+abbiamo misurato un p95 di 54,4 ms per la guardia e 80,1 ms per la tavola.
 
 ### Che cosa cambia con le cornici più grandi?
 
@@ -83,15 +96,20 @@ Su due revisioni profilate la lettura a canali pronti impiega 160 ms,
 la prova del sorgente 612 ms e la generazione con riscontro 1607 ms.
 Per queste dimensioni la ricostruzione dell’intera immagine domina il costo.
 
-Su questo ingresso due domande superano il milione di caratteri e una terza
-ne contiene 96 222. Tutte superavano il precedente limite di 65 536 caratteri
-per domanda. La [tabella incrementale](obblighi.md#quando-due-controlli-possono-condividere-una-risposta)
-ora limita lo spazio complessivo. Il generatore e il lettore indipendente
-aggiungono le posizioni dei risultati di ciascun figlio una volta sola.
-Nel gruppo di prova i figli di un padre restituiscono 54 × 128 = 6 912 parole.
-Ricostruire il prefisso a ogni ripresa richiedeva 128 × (1 + … + 54) = 190 080
-nomi per padre anche nel solo calcolo delle posizioni dopo i ritorni.
-Adesso bastano 6 912 aggiunte per ciascuna delle due letture.
+Su questo ingresso due formule superano il milione di caratteri e una terza
+ne contiene 96 222. Tutte e tre superavano il limite precedente di 65 536
+caratteri per domanda. Oggi la [tabella incrementale](obblighi.md#quando-due-controlli-possono-condividere-una-risposta)
+limita lo spazio occupato dall’insieme delle risposte.
+
+Anche il modo in cui si calcolano le posizioni dei risultati incide sul tempo.
+Nel gruppo di prova i 54 figli di un padre restituiscono 128 parole ciascuno.
+Dopo il primo ritorno il compilatore ricostruiva le posizioni di 128 parole.
+Dopo il secondo ricostruiva quelle delle prime 128 e delle 128 successive.
+Ripetendo il lavoro a ogni ripresa arrivava a
+128 × (1 + … + 54) = 190 080 nomi per padre per il solo calcolo delle posizioni.
+
+Ora il generatore e il lettore indipendente aggiungono soltanto i risultati
+del figlio appena tornato. Ciascuno dei due aggiunge quindi 6 912 posizioni.
 
 Abbiamo alternato due copie isolate con gli stessi nuclei. Per ciascuna coppia
 abbiamo invertito l’ordine delle versioni e modificato il commento di revisione.
@@ -147,12 +165,15 @@ il programma. Altre prove giravano sullo stesso Mac durante la serie.
 | [Interi con guardia e delega](../../prove/test_induzione_guardie.py), ingresso 10 | 362,4 ms | 423,4 ms | 33 104 byte |
 | [Tre risultati da 128 parole](../../prove/test_ricorsione_composta.py), profondità iniziale 1 | 384,9 ms | 438,6 ms | 33 104 byte |
 
-In queste misure con avvio separato la CPU esegue le visite
-in ordine perché ciascuna decisione può leggere gli esiti precedenti.
-Per la [cornice estesa](permessi.md) il caricamento del passo in `x26`
-avviene una sola volta. I confronti e gli spostamenti conservano una
-istruzione ciascuno. Oltre l’indice 4095 ogni accesso richiede anche
-una o due istruzioni per costruire lo spostamento in byte.
+Ogni prova qui comprende l’avvio di un processo distinto. La CPU esegue le
+visite nell’ordine previsto perché ogni decisione può leggere i risultati
+delle visite precedenti.
+
+Nella [cornice estesa](permessi.md) il caricamento del passo in `x26` avviene
+una volta sola. Per ciascun confronto e ciascuno spostamento di dati basta
+una singola istruzione. Il costo cresce quando l’indice supera 4095. Da
+quel punto servono una o due istruzioni in più per costruire lo spostamento
+in byte a ogni accesso.
 
 ## Prima misura e confronto dopo la modifica alla firma
 
@@ -175,11 +196,14 @@ Il sorgente di riferimento dichiara `pubblica funzione quadrato(lato: Intero) re
 Il confronto usa lo stesso contratto con due calcoli equivalenti. L’esperimento
 è stato ripetuto dopo l’introduzione delle firme con parametri tipati.
 
-Sono misure storiche su un singolo file e un solo Mac. Per confrontarle con
-il compilatore attuale ripeti entrambe le serie. Solo la serie con `--compila`
-include il nucleo di avvio.
-Ogni invocazione riparte dal sorgente. La differenza fra mediane comprende più operazioni e rumore di sistema.
-Per attribuire il costo alla firma occorre cronometrare direttamente la firma.
+Questa serie descrive una versione precedente su un singolo file e un
+solo Mac. Ripeti entrambi i comandi se vuoi confrontarla con la versione
+odierna. A ogni invocazione il compilatore riparte dal sorgente. Solo il
+percorso con `--compila` include il nucleo di avvio.
+
+Per misurare il costo della firma avvia il cronometro quando comincia la
+firma e fermalo appena finisce. Sottraendo fra loro le mediane delle due
+serie conteresti anche altre operazioni e le oscillazioni del sistema.
 Per il profilo incrementale usa la [misura a sessione aperta](#quando-si-scende-sotto-100-ms-dalla-modifica-alla-firma).
 
 Dalla radice del progetto si può ripetere l’esperimento. La cartella è
@@ -222,13 +246,16 @@ with TemporaryDirectory() as cartella:
 PY
 ```
 
-Per ciascuna serie si scartano cinque avviamenti e si ordinano trenta durate.
-Il 95º percentile è la ventinovesima durata. Una prova fallita interrompe
-la serie. Un rifiuto rapido si misura a parte. Prima di dichiarare raggiunta
-una soglia ripetere in tre sessioni a macchina scarica, specificando alimentazione,
-versioni, impronta delle fonti e carico concorrente. Per la soglia dei 100 ms
-usare il peggiore dei tre percentili. Registrare anche la durata con strumenti
-già avviati e senza risultati riutilizzabili, per distinguere i due benefici.
+Per ogni serie scarta cinque avvii e ordina le trenta durate successive.
+Il 95º percentile è la ventinovesima durata. Interrompi la serie se fallisce
+una prova. Cronometra a parte il tempo di risposta per un rifiuto rapido.
+
+Per stabilire se hai raggiunto la soglia, ripeti la prova in tre sessioni
+con la macchina libera. Annota alimentazione, versioni, impronta delle fonti
+e carico concorrente. Per la soglia dei 100 ms scegli il peggiore dei tre
+percentili. Per separare il beneficio degli strumenti già attivi da quello
+del riuso delle prove, misura anche una sessione con gli strumenti pronti
+e la tabella delle risposte vuota.
 
 ## Come accorciare il ciclo
 
@@ -241,8 +268,8 @@ una risposta già controllata può evitare un nuovo avvio di Z3.
 
 Per valutare una sessione con `push` e `pop`, confrontala a parità di sorgente
 con i contesti azzerati. Prepara un caso con un lemma vero seguito da uno
-falso e due funzioni con parametri omonimi. Se una premessa resta visibile
-nella domanda successiva, scartare l’ottimizzazione.
+falso e usa due funzioni con parametri omonimi. Se una premessa resta visibile
+nella domanda successiva, scarta l’ottimizzazione.
 
 Per estendere il riuso dalle singole risposte alle dipendenze fra funzioni
 il progetto prevede questa suddivisione del lavoro.
@@ -270,7 +297,7 @@ il progetto prevede questa suddivisione del lavoro.
    resta inconclusa. Per un risultato esterno ricontrolla la prova in isolamento.
 
 **Primo esperimento.** Due funzioni, una chiamata e la stessa promessa.
-Cambia soltanto un commento, poi il calcolo del chiamato e infine il suo
+Cambia soltanto un commento, poi il calcolo della funzione chiamata e infine il suo
 contratto. Registra quante dichiarazioni si ricontrollano. Ripeti senza
 riuso. Gli esiti devono coincidere in tutti e tre i casi. Una correzione che
 sposta una riga deve spostare anche la diagnosi. Prima di memorizzare prove
@@ -297,8 +324,11 @@ confrontano i byte riscontrati delle immagini firmate sullo stesso percorso.
 Le due versioni hanno 744 byte di testo ARM64 su 33 104 byte di immagine.
 Il corpo usa 16 istruzioni, due salti condizionati, una selezione, nessuna
 chiamata e quattro accessi alla pila. Il picco temporaneo di 16 byte è comune.
+
 Il controllo usa `x0`, `x1`, `x19`, SP e NZCV. Proprietari e viste non richiedono
-registri aggiuntivi. La CPU combina un confronto e una sottrazione su un solo
+registri aggiuntivi.
+
+La CPU combina un confronto e una sottrazione su un solo
 tono. L’esempio elabora un solo byte per ingresso e non propone un calcolo vettoriale autonomo.
 La [prova nativa](../../prove/test_memoria_locale_nativa.py) confronta anche
 i risultati su tutti i 256 valori con quelli dell’interprete.
@@ -314,13 +344,15 @@ le prime tre modifiche e prendi il diciannovesimo dei venti tempi ordinati.
 | Calcolo diretto | 33,6 ms | 66,7 ms |
 | Blocco con trasferimento, prestiti e due uscite | 31,3 ms | 50,0 ms |
 
-Durante la misura erano attive altre prove sulla stessa macchina. Le domande sui permessi
-rimangono identiche cambiando il limite, quelle sul dominio e sui valori dei
-byte vengono ricostruite. Il p95 osservato resta sotto 100 ms per entrambe.
-L’uguaglianza del codice eseguibile permette di attribuire la differenza dei
-tempi di compilazione alla preparazione, alle prove e alla variabilità del Mac.
-Per confrontare il costo di un accesso nativo l’esempio diretto e quello con
-viste compiono le stesse operazioni.
+Sul Mac erano attive altre prove durante la misura. In entrambe le versioni
+il p95 osservato resta sotto i 100 ms. Per capire che cosa cambia, segui
+una singola revisione. Aumentando il limite, il compilatore ricostruisce
+le domande sul dominio e sui valori dei byte. Quelle sui permessi restano
+identiche e le risposte si possono riusare.
+
+Nell’eseguibile le due versioni compiono esattamente le stesse operazioni
+per ogni accesso. I tempi di compilazione possono differire per il lavoro
+di preparazione, le prove e le variazioni di carico sul Mac.
 
 ## Qual è il costo di restituire una vista?
 
@@ -334,10 +366,10 @@ zero chiamate. Il picco è 16 byte. Il piano riporta letture di NZCV, SP,
 un solo valore intero per ingresso. La CPU esegue il calcolo scalare e il
 compilatore risolve origini e durate prima di generare le istruzioni.
 
-Con `--continuo` ho ripetuto le modifiche della soglia da 232 a 254 con
-il metodo descritto sopra. Per ogni modifica ho verificato la firma e
-il valore al limite superiore fuori dal tempo misurato. Ogni serie comprende
-venti misure dopo tre modifiche di avvio.
+Per ripetere il confronto con `--continuo`, cambia la soglia da 232 a 254
+con il metodo descritto sopra. Dopo ogni modifica abbiamo verificato la firma
+e il risultato al limite superiore fuori dal tempo misurato. Ogni serie
+comprende venti misure precedute da tre modifiche di avvio.
 
 | Ordine delle serie | p95 diretto | p95 con viste |
 | --- | ---: | ---: |
@@ -356,19 +388,26 @@ fra due interi richiede una sola selezione e i byte locali diventano valori
 scalari prima dell’emissione. La [prova nativa](../../prove/test_finestra_nativa.py)
 confronta il testo eseguibile con quello di
 `se posizione < 2 { tono } altrimenti { 255 - tono }` a parità di firma sorgente
-e contratto. I byte coincidono. Il corpo di 16 istruzioni contiene due salti
+e contratto.
+
+I byte coincidono.
+
+Il corpo di 16 istruzioni contiene due salti
 condizionati, una selezione, zero chiamate e quattro accessi alla pila.
 Usa al massimo 16 byte di pila. Legge NZCV, SP, `x0`, `x1`, `x19`, `x21`
 e scrive NZCV, SP, `x0`, `x1`. I 512 ingressi del contratto sono verificati
 anche con `--compila --lotto -` e `--interpreta --lotto -`.
 
-In una prima misura con altre suite attive ho usato `--continuo`, cambiando
-il limite di `tono` da 232 a 254. Ho escluso tre avvii e verificato fuori tempo
-firma ed esito per entrambe le posizioni dopo ogni modifica. Sui venti tempi
-utili il calcolo diretto ha richiesto 84,5 ms di mediana e 162,5 ms al p95.
-Con le viste ho misurato 96,4 ms e 174,6 ms. In queste condizioni entrambi
-superano il traguardo dei 100 ms al p95. Per isolare il costo della prova
-degli indici occorre ripetere la misura a macchina libera.
+Per questa prima misura erano attive altre prove sullo stesso Mac. In modalità
+`--continuo` abbiamo cambiato il limite di `tono` da 232 a 254, scartando i
+primi tre tempi. Dopo ogni modifica abbiamo verificato la firma e il risultato
+per entrambe le posizioni, a cronometro fermo.
+
+Sui venti tempi utili la mediana e il p95 del calcolo diretto sono 84,5 ms
+e 162,5 ms. Con le viste salgono rispettivamente a 96,4 ms e 174,6 ms.
+Entrambe le versioni superano il traguardo dei 100 ms al p95. Per isolare
+il costo della prova degli indici occorre ripetere il confronto sulla
+macchina libera.
 
 ## Come misurare i programmi nativi
 

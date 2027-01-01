@@ -8,7 +8,7 @@ import re
 import shutil
 import os
 import unicodedata
-from urllib.parse import unquote, urlsplit
+from urllib.parse import unquote, urljoin, urlsplit
 
 from bs4 import BeautifulSoup
 from jinja2 import Environment, FileSystemLoader, StrictUndefined, select_autoescape
@@ -76,6 +76,11 @@ def esempio(blocchi, indice, opzioni, ambiente):
     """Mostra al lettore la stessa diagnosi che il controllo richiede a talec."""
     forma = blocchi[indice].info.strip()
     codice = blocco_originale(blocchi, indice, opzioni, ambiente)
+    if forma == "tale" and ambiente.get("edizione") == "0.1.0":
+        nota = "Sorgente per talec"
+        if re.search(r"\bIntero\b", blocchi[indice].content):
+            nota += " · Intero nella firma corrisponde a Intero64 nella specifica"
+        return f'<figure class="esempio">{codice}<figcaption class="sorgente">{nota}</figcaption></figure>\n'
     if forma == "tale frammento":
         nota = "Frammento da inserire nel programma"
     elif forma.startswith("tale rifiuta: "):
@@ -98,7 +103,7 @@ def capitolo(edizione, nome, numero, parte):
     sorgente = BASE / edizione / (nome + ".md")
     testo = sorgente.read_text(encoding="utf-8")
     testo = testo.removeprefix("<!-- SPDX-License-Identifier: Apache-2.0 -->")
-    doc = BeautifulSoup(markdown.render(testo), "html.parser")
+    doc = BeautifulSoup(markdown.render(testo, {"edizione": edizione}), "html.parser")
     titolo = doc.h1.extract().get_text()
     sezioni = []
     usati = set()
@@ -121,11 +126,15 @@ def capitolo(edizione, nome, numero, parte):
             percorso = risorsa.relative_to(BASE.parent.resolve())
             if not risorsa.exists():
                 raise ValueError(f"{sorgente}: file mancante {percorso}")
+            if chiave == "src":
+                # Il capitolo sul marchio usa gli stessi originali del tema.
+                if percorso.parent != Path("docs/identita") or risorsa.suffix != ".svg":
+                    raise ValueError(f"{sorgente}: immagine del marchio inattesa {percorso}")
+                link[chiave] = "../../tema/" + risorsa.name
+                continue
             azione = "tree" if risorsa.is_dir() else "blob"
             base = ambiente.globals["repository"]
             link[chiave] = f"{base}/{azione}/main/{link[chiave][6:]}"
-            if chiave == "src":
-                link[chiave] += "?raw=true"
         elif url.path.endswith(".md"):
             if "/" in url.path:
                 raise ValueError(f"{sorgente}: rimando esterno all’edizione {url.path}")
@@ -184,7 +193,7 @@ def genera():
         shutil.rmtree(USCITA)
     shutil.copytree(TEMA / "font", USCITA / "tema/font")
     for file in chain(TEMA.glob("*.css"), TEMA.glob("*.js"), TEMA.glob("*.webp"),
-                      (BASE.parent / "docs/identita" / n for n in ("logo.svg", "favicon.svg"))):
+                      (BASE.parent / "docs/identita").glob("*.svg")):
         shutil.copy(file, USCITA / "tema")
     (USCITA / ".nojekyll").touch()
     for nome in ("LICENSE", "NOTICE"):
@@ -197,6 +206,7 @@ def genera():
             scrivi("", "copertina.html", **dati)
             scrivi("edizioni/", "edizioni.html", **dati)
         ricerca = []
+        rimandi_indice = []
         for i, cap in enumerate(ed["capitoli"]):
             scrivi(cap["url"], "capitolo.html", cap=cap, posizione=i, **dati)
             for sezione in re.split(r"(?=<h2 )", cap["corpo"]):
@@ -205,10 +215,19 @@ def genera():
                 id_sezione = "#" + voce["id"] if voce else ""
                 for espressione in blocco.select("math"):
                     espressione.replace_with(espressione.get_text())
+                # Una ricerca per simbolo porta alla regola della riga dell’indice.
+                if cap["nome"] == "indice":
+                    for riga in blocco.select("tbody tr"):
+                        termini = riga.select("td:first-child code")
+                        regola = riga.select_one("td a[href]")
+                        if termini and regola:
+                            url = urljoin(cap["url"], regola["href"])
+                            rimandi_indice.append([url, cap["titolo"], riga.td.get_text(),
+                                                   riga.get_text(" ", strip=True)])
                 ricerca.append([cap["url"] + id_sezione, cap["titolo"],
                                 voce.get_text() if voce else "", blocco.get_text(" ", strip=True)])
         (USCITA / prefisso / "ricerca.json").write_text(
-            json.dumps(ricerca, ensure_ascii=False), encoding="utf-8")
+            json.dumps(rimandi_indice + ricerca, ensure_ascii=False), encoding="utf-8")
         # Entrambi i prefissi storici identificano la stessa specifica.
         if codice == "0.1.0":
             for alias in ("01", "2026"):

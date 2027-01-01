@@ -2,24 +2,26 @@
 
 # Secondo traguardo di autonomia: riscrivere Z3 in TALE
 
-Dopo [l’autocompilazione](autocompilazione.md) il secondo traguardo è
-**riscrivere in TALE il risolutore oggi fornito da Z3**. Il compilatore e
-il risolutore dovranno potersi ricostruire insieme dai sorgenti su macOS.
-Oggi [il verificatore](../../tale/dimostra.py) avvia il programma esterno
-`z3` e si fida del suo giudizio.
+Oggi il [verificatore](../../tale/dimostra.py) avvia il programma esterno
+`z3` e si fida del suo giudizio. Dopo [l’autocompilazione](autocompilazione.md)
+il secondo traguardo è **riscrivere in TALE il risolutore oggi fornito da Z3**.
+Su macOS dovremo poter ricostruire insieme il compilatore e il risolutore
+a partire dai rispettivi sorgenti.
 
-Il lavoro ha due criteri di arrivo distinti. L’autonomia di TALE si raggiunge
-quando un Mac senza Z3 riesce a ricostruire e verificare l’intera catena,
-compilatore e risolutore compresi. La compatibilità generale con Z3 richiede
-inoltre una versione di riferimento fissata, un inventario delle capacità e
-prove per ogni famiglia dichiarata. Un primo risolutore aritmetico copre solo
-una parte del secondo obiettivo.
+Per stabilire a che punto siamo, distinguiamo due risultati.
+
+- **Autonomia di TALE.** Un Mac privo di Z3 deve poter ricostruire e verificare
+  l’intera catena, compresi il compilatore e il risolutore.
+- **Compatibilità generale con Z3.** Occorre fissare una versione di riferimento,
+  elencarne le funzionalità e preparare prove per ogni famiglia dichiarata.
+  Un primo risolutore aritmetico copre soltanto una parte di questo lavoro.
 
 ## La prima domanda che deve risolvere
 
-Il [quadrato](../../esempi/quadrato.tale) accetta lati interi da 0 a 3 037 000 499.
-C’è un lato ammesso il cui quadrato supera 2⁶³ − 1? Il [nucleo Python](../../tale/nucleo.py)
-ricontrolla la [prova per tutto il dominio](prove.md#quanto-può-valere-il-quadrato)
+Il programma [quadrato](../../esempi/quadrato.tale) accetta lati interi da 0
+a 3 037 000 499. Esiste un lato ammesso il cui quadrato supera 2⁶³ − 1?
+Il [nucleo Python](../../tale/nucleo.py) ricontrolla la
+[prova per tutto il dominio](prove.md#quanto-può-valere-il-quadrato)
 con l’aritmetica esatta degli interi, senza avviare Z3.
 
 ```sh
@@ -37,20 +39,39 @@ Ora alza di uno il limite in una copia privata e controlla il nuovo estremo.
 )
 ```
 
-Per questo solo ingresso il nucleo controlla la precondizione e ricostruisce
-il primo calcolo del corpo che supera i limiti. Il prodotto matematico vale
-9 223 372 037 000 250 000, oltre il massimo 9 223 372 036 854 775 807.
-Il dato basta a smentire la sicurezza del programma modificato. La ricerca
-di altri ingressi resta un compito del risolutore.
+Il nucleo verifica che il nuovo estremo sia ammesso dal requisito. Poi segue
+il corpo fino alla prima operazione che supera i limiti. In questo caso il
+prodotto matematico vale 9 223 372 037 000 250 000. Il massimo rappresentabile
+è 9 223 372 036 854 775 807. Questo singolo ingresso smentisce la sicurezza
+del programma modificato. La ricerca di altri ingressi spetta al risolutore.
 
-Per `--controesempio` passa gli interi decimali nell’ordine dei parametri.
-Nel caso aritmetico il nucleo ammette una funzione scalare autonoma.
-I requisiti confrontano ciascun parametro con costanti intere e si uniscono
-con `e`. Il corpo usa somme, differenze e prodotti. Il nucleo controlla
-ogni operazione prima di usare
-il risultato, anche se una sottrazione successiva lo riporterebbe nei limiti.
-Un ingresso escluso dal contratto o un calcolo che resta nei limiti viene
-respinto come controesempio.
+Con `--controesempio` passa gli interi decimali nell’ordine dei parametri.
+Per il profilo aritmetico scegli una funzione scalare autonoma. Il nucleo
+ricava un intervallo per parametro da confronti diretti con costanti intere
+uniti con `e`. Il corpo usa somme, differenze e prodotti. Un vincolo fra
+parametri come `letti <= lunghezza` richiede un altro metodo. Il profilo
+[`intervalli 1`](prove.md#controllare-le-inclusioni-senza-z3) può controllare
+la derivazione di `restanti` su tutte le coppie ammesse.
+
+Il nucleo controlla ogni operazione prima di usarne il risultato. Una
+sottrazione successiva può riportare un valore nei limiti, ma l’operazione
+precedente deve già essere sicura. Per smentire la sicurezza aritmetica
+l’ingresso deve appartenere al dominio e il calcolo deve oltrepassare almeno
+una volta l’intervallo degli interi con segno a 64 bit. Il compilatore attuale
+chiama questo tipo `Intero`. La [specifica](specifica.md) lo chiama `Intero64`
+e usa `Intero` per tutti gli interi matematici.
+
+Per provare il confine, lancia il controllo sul più grande ingresso ammesso
+dalla funzione originale.
+
+```sh
+python3 -B -m tale.nucleo esempi/quadrato.tale --controesempio 3037000499
+```
+
+Il nucleo termina con codice 1 perché quel quadrato rientra nei 64 bit con segno.
+Il controllo aritmetico cerca
+un’operazione fuori limite. Il controllo delle garanzie di ordine segue
+un’altra regola, descritta sotto.
 
 La [regola del quadrato](prove.md#quando-posso-usare-la-regola-del-quadrato)
 permette anche di dimostrare la non negatività quando il dominio attraversa
@@ -66,13 +87,16 @@ sull’uscita ordinaria dopo il controllo del nucleo.
 python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine
 ```
 
-La ricerca copre solo il profilo `ordine 1`. La guardia confronta due
-parametri e ciascun ramo restituisce uno dei due. Sostituendo il parametro
-scelto a `risultato`, anche le garanzie confrontano soltanto nomi. L’ordine
-fra gli ingressi determina quindi il ramo e la verità di ogni confronto.
-Bastano tre casi disgiunti per coprire tutte le coppie di interi a 64 bit
-con segno. Il risolutore prova nell’ordine `1 0` per `primo > secondo`,
-`0 1` per `primo < secondo` e `0 0` per `primo == secondo`.
+Per cercare il controesempio, il profilo `ordine 1` sfrutta la forma di
+`massimo`. La guardia confronta i due parametri e ciascun ramo restituisce uno
+dei due. Sostituisci nelle garanzie `risultato` con il parametro scelto.
+Restano soltanto confronti fra nomi. Conoscere l’ordine dei due valori basta
+quindi a stabilire quale ramo viene eseguito e se le garanzie valgono.
+
+Tutte le coppie di interi con segno a 64 bit ricadono in tre casi disgiunti.
+Il risolutore esamina un rappresentante per caso. Prova prima `1 0` per
+`primo > secondo`, poi `0 1` per `primo < secondo` e infine `0 0` per
+`primo == secondo`.
 
 Inverti la guardia in una copia privata e ripeti la ricerca.
 
@@ -86,19 +110,25 @@ Inverti la guardia in una copia privata e ripeti la ricerca.
 )
 ```
 
-Il primo comando Python termina con codice 1 e lascia vuota l’uscita ordinaria.
-Sull’uscita diagnostica indica `primo = 1, secondo = 0` e la prima garanzia
-violata alla riga 2. Il ramo falso restituisce 0, che è minore di 1. Il secondo comando
-ricontrolla soltanto la coppia fornita e termina con codice 0 perché ha
-confermato la violazione.
+Il primo comando Python cerca una derivazione valida. Termina con codice 1 e
+lascia vuota l’uscita ordinaria. Sul flusso di errore indica
+`primo = 1, secondo = 0` e la prima garanzia violata alla riga 2.
+Il ramo falso restituisce 0, che è minore di 1.
+
+Il secondo comando verifica se proprio la coppia fornita smentisce la
+garanzia. Termina con codice 0 perché il nucleo conferma la violazione.
 
 ## Interfaccia che ci serve oggi
 
-Per i contratti il traduttore genera formule SMT-LIB senza quantificatori,
-nella logica `QF_NIA`. Il primo parametro corrisponde a `dato`, il secondo,
-se presente, a `dato2`. Ciascun parametro è vincolato a 64 bit con segno.
-I termini intermedi usano interi matematici. Interpretare ogni moltiplicazione
-con il troncamento della macchina cambierebbe la domanda sul traboccamento.
+Per i contratti il traduttore genera formule SMT-LIB prive di quantificatori
+nella logica `QF_NIA`. Il primo parametro prende il nome `dato` e il secondo,
+se presente, `dato2`. Ciascun parametro deve rientrare fra gli interi con segno
+a 64 bit. I termini intermedi usano gli interi matematici.
+
+Considera ancora il lato 3 037 000 500. Il verificatore deve stabilire se
+il prodotto matematico supera il massimo. Troncare il prodotto a 64 bit
+prima del confronto eliminerebbe proprio l’informazione che serve per
+riconoscere il superamento.
 
 Per riprodurre le due famiglie di domande oggi necessarie, esegui
 
@@ -110,12 +140,12 @@ z3 -smt2 build/area.smt2
 z3 -smt2 build/area-piano.smt2
 ```
 
-Il primo file produce nove risposte `unsat`. Cerca, fra l’altro, una misura
-ammessa per cui la chiamata infrange la precondizione di `quadrato`. Ogni
-chiamata ha un simbolo `esito…` distinto. Sul percorso che la esegue,
-il simbolo rappresenta un intero con segno a 64 bit conforme alle garanzie
-della funzione chiamata. Al cambio di funzione `(reset)` elimina anche
-le dichiarazioni precedenti.
+Il primo file produce nove risposte `unsat`. Una delle nove domande cerca
+una misura ammessa da `area` che violi il requisito di `quadrato`.
+Ogni chiamata introduce un simbolo `esito…` distinto. Sul percorso che
+esegue la chiamata questo simbolo rappresenta un intero con segno a 64 bit
+che soddisfa le garanzie della funzione chiamata. Al passaggio alla funzione
+successiva il comando `(reset)` elimina anche le dichiarazioni precedenti.
 
 Il secondo file produce un solo `unsat`. La [convenzione privata](../../tale/registri.py)
 usa la logica `QF_BV` per descrivere come si salvano due registri da 64 bit in
@@ -133,28 +163,42 @@ Questa parte serve già per ripetere il piano di [massimo](../../esempi/massimo.
 | Limiti | Rispondere in modo distinto per formula non supportata, verifica inconclusa, risorse esaurite o ingresso malformato |
 
 Il [limite di cinque secondi](obblighi.md#quando-due-controlli-possono-condividere-una-risposta)
-vale per l’intero nucleo di avvio, per ciascuna domanda e per la chiusura
-nella sessione di una funzione nativa isolata, oppure per ogni invocazione
-separata. Quando cerca un testimone e riceve `sat`, il compilatore ripete
-la domanda con `get-value` per ottenere i parametri nell’ordine della firma.
-Controlla forma e intervallo dei valori ricevuti. Per il testimone del
-dominio produce un’ulteriore domanda con gli ingressi fissati.
+si applica all’intero nucleo di avvio. Per una funzione nativa isolata con
+una sessione aperta, ogni domanda ha un limite proprio di cinque secondi.
+Anche la chiusura del processo ha un limite di cinque secondi. Se il
+compilatore avvia processi separati,
+il limite vale per ciascuna invocazione.
+
+Quando cerca un testimone e riceve `sat`, il compilatore ripete la domanda
+aggiungendo `get-value`. Legge i parametri nell’ordine della firma e controlla
+il formato e l’intervallo dei valori ricevuti. Per confermare un testimone
+del dominio pone un’altra domanda, questa volta con gli ingressi fissati.
+
 Una risposta `unknown`, un esempio illeggibile o la scadenza del tempo
 impediscono la pubblicazione. Le [prove della convenzione privata](../../prove/test_registri.py)
-controllano anche il rifiuto di risposte vuote o contraddittorie.
+controllano anche che il compilatore rifiuti risposte vuote o contraddittorie.
 
-**Tre esiti logici.** Se la domanda ha una soluzione, ricontrollare il
-testimone sulla formula originale. Se è impossibile, ricontrollare la
-derivazione da premesse autorizzate. Se resta aperta, preservare la
-destinazione precedente e spiegare l’ostacolo. Una concordanza fra due
-risolutori serve a trovare scarti. L’autorità per accettare una dimostrazione
-spetta al nucleo indipendente. Anche i casi ritenuti ovvi seguono la regola.
+**Criterio per il futuro risolutore.** Il nucleo indipendente dovrà decidere
+se le giustificazioni bastano per accettare una dimostrazione. La ricerca
+potrà dare tre esiti.
+
+- Se la domanda ammette una soluzione, il nucleo ricontrollerà il testimone
+  sulla formula originale.
+- Se la domanda è impossibile da soddisfare, il nucleo ricontrollerà la
+  derivazione a partire dalle premesse autorizzate.
+- Se la domanda resta aperta, il compilatore conserverà il file precedente
+  e spiegherà che cosa ha impedito di concludere.
+
+Confrontare le risposte di due risolutori aiuterà a localizzare le differenze.
+Tutte le prove, comprese quelle dei casi più semplici, passeranno comunque
+dal nucleo indipendente.
 
 ## Percorso di riscrittura
 
 1. **Rileggere.** Riutilizzare il lettore di numeri dell’avviamento e
    rappresentare termini condivisi, tipi e ambienti. Dare al verificatore
-   due domande consecutive. La seconda perde le ipotesi locali della prima.
+   due domande consecutive separate da `reset`. La seconda deve essere libera
+   dalle ipotesi locali della prima.
 2. **Ricontrollare.** Scrivere in TALE un calcolatore esatto su interi di
    ampiezza variabile e un controllore delle prime derivazioni. Alterare una
    cifra, un segno o una premessa deve invalidare il passo interessato.
@@ -166,42 +210,49 @@ spetta al nucleo indipendente. Anche i casi ritenuti ovvi seguono la regola.
    libreria, del compilatore e del risolutore stesso. Mantenere il confronto
    esterno soltanto nelle prove di sviluppo. Qualunque dipendenza transitoria
    rimasta va dichiarata prima di attribuire l’autonomia alla catena.
-5. **Estendere.** Registrare per versione i formati, i comandi e le teorie
-   compatibili. Estendere la copertura degli interi e delle parole di bit,
-   poi introdurre gli array, le funzioni non interpretate, i tipi di dati,
-   i reali, i quantificatori
-   e le procedure di ottimizzazione secondo i programmi che ne hanno bisogno.
-   Documentare per ciascuna teoria le combinazioni sostenute e i casi aperti.
+5. **Estendere.** Registrare per ogni versione i formati, i comandi e le teorie
+   compatibili. Ampliare la copertura degli interi e delle parole di bit.
+   Quando i programmi lo richiedono, introdurre gli array, le funzioni non
+   interpretate, i tipi di dati, i reali, i quantificatori e le procedure di
+   ottimizzazione. Documentare per ciascuna teoria le combinazioni supportate
+   e i casi aperti.
 
-Prima di applicare i requisiti ci sono 2⁶⁴ valori per un parametro e
-2¹²⁸ coppie per due parametri. Esaminarli in sequenza sarebbe impraticabile. Le decisioni sul dominio vanno sfruttate
-anche per ridurre il costo della ricerca. Nel caso generale l’aritmetica
-intera non lineare è indecidibile. Un tempo limite protegge il ciclo di lavoro
-e comporta un esito inconcluso.
+Prima di applicare i requisiti ci sono 2⁶⁴ valori possibili per un parametro
+e 2¹²⁸ coppie per due parametri. Anche se l’insieme è finito, esaminarli tutti
+in sequenza sarebbe impraticabile. Conviene usare i limiti del dominio per
+restringere la ricerca, come nella prova di `quadrato`.
+
+Nel caso generale, con interi senza limiti, l’aritmetica intera non lineare
+è indecidibile. Una scadenza pone un limite al tempo di attesa. Se a quel
+punto la ricerca è ancora aperta, l’esito resta inconcluso.
 
 ## Prova di indipendenza su macOS
 
-Su una macchina pulita conserva solo gli strumenti dichiarati per l’avvio.
-Escludi installazioni e copie incorporate di Z3, interfacce Python, processi
-remoti e risposte precalcolate. Controlla la provenienza delle dipendenze
-e le librerie caricate, compresi i processi figli. Costruisci il primo
-controllore con regole elementari ricontrollabili anche durante l’avvio.
-Il risolutore può così essere verificato prima di essere usato per costruire
-la generazione che lo contiene.
+Per collaudare l’autonomia su una macchina pulita conserva soltanto gli
+strumenti dichiarati per l’avvio. Escludi installazioni e copie incorporate
+di Z3, interfacce Python, processi remoti e risposte precalcolate. Controlla
+l’origine delle dipendenze e le librerie caricate anche dai processi figli.
 
-Ricostruisci compilatore e risolutore, ripeti il confronto di due generazioni,
-verifica le prove da zero e compila una funzione nuova e una variante falsa.
+Il primo controllore deve usare regole elementari che puoi ricontrollare
+durante l’avvio. Con quel controllore verifica il risolutore prima di usarlo
+per costruire la generazione che lo conterrà.
+
+Ricostruisci compilatore e risolutore, confronta di nuovo due generazioni,
+verifica le prove da zero e compila una funzione nuova. Cambia il corpo in
+modo da violare la garanzia e controlla che la compilazione si fermi.
 Conserva i comandi, le impronte, il tempo e il primo scarto riproducibile.
-Il collaudo comprende un controesempio alterato, una prova mutilata, un’ipotesi
-scaduta e una risposta inconclusa. Ogni caso deve fermare la pubblicazione.
-Solo allora il secondo traguardo è raggiunto per il profilo dichiarato.
+
+Completa il collaudo con un controesempio alterato, una prova mutilata,
+un’ipotesi uscita dal suo ambito e una risposta inconclusa. Ogni caso deve
+impedire la pubblicazione. Il superamento di tutti i controlli stabilisce
+l’autonomia per il profilo dichiarato.
 
 ## Fonti per la compatibilità
 
 La [specifica SMT-LIB](https://smt-lib.org/language.shtml) definisce lo
 scambio, mentre il [catalogo delle logiche](https://smt-lib.org/logics-all.shtml)
 distingue i frammenti. La [guida degli autori di Z3](https://theory.stanford.edu/~nikolaj/programmingz3.html)
-descrive modelli, prove, interrogazioni successive e teorie. Per un eventuale
-riuso di sorgenti controllare la [licenza del componente](https://github.com/Z3Prover/z3/blob/master/LICENSE.txt)
-e conservare gli avvisi applicabili. La reimplementazione di TALE usa nomi e
+descrive modelli, prove, interrogazioni successive e teorie. Se riusi dei
+sorgenti, controlla la [licenza del componente](https://github.com/Z3Prover/z3/blob/master/LICENSE.txt)
+e conserva gli avvisi applicabili. La reimplementazione di TALE usa nomi e
 diagnosi in italiano. Le parole del formato di scambio restano quelle standard.

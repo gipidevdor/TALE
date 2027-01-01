@@ -27,7 +27,7 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
    Scrivi le guide tematiche nei capitoli di `manuale/0.1.0/` e registra ogni
    capitolo in `manuale/0.1.0/indice.json`. Per le Pages usa l’[ambiente del manuale](../../../manuale/0.1.0/sviluppo.md#comporre-il-manuale).
    Esegui `build/venv-manuale/bin/python -B manuale/verifica.py` per controllare
-   produzioni, programmi e diagnosi di rifiuto, poi
+   produzioni, voci dell’indice, programmi e diagnosi di rifiuto, poi
    `build/venv-manuale/bin/python -B manuale/genera.py` per i rimandi interni.
 3. Riusa la prova esistente più vicina. Dalla radice esegui
    `python3 -B .agents/skills/sviluppo-tale/scripts/prova.py` per vedere
@@ -204,6 +204,10 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
   Dopo `diminuisce` la prima garanzia è obbligatoria. Il passo
   `2 4 0 0` di `fasi.tale` deve dare `6 2` lasciando intatta la parola.
   Una graffa interna non può chiudere il corpo esterno.
+- Se un canale viene costruito alla prima richiesta, esegui da solo
+  `python3 -B -m unittest prove.test_unicode.Unicode.test_il_passo_rilegge_se_stesso_e_ricostruisce_il_lotto`.
+  La prima lettura deve preparare anche i canali necessari alle due successive,
+  che bloccano la normalizzazione Python.
 - Se cambi il passaggio da un lettore al successivo, esegui `make rilettura`
   e `python3 -B -m unittest -v prove.test_generazioni`. Ogni sorgente di
   `compilatore/` deve produrre la stessa immagine intera prima della firma

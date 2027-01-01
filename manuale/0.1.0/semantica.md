@@ -2,17 +2,25 @@
 
 # Semantica operazionale e preservazione del significato
 
-**Proposta di specifica per il nucleo scalare di TALE.** Consideriamo una
-scelta fra la somma di un parametro con 1 e la somma del massimo intero con 1.
-Quando la condizione è vera e il parametro vale 6, il risultato è 7. La seconda
-somma è ben tipata, ma eseguirla produrrebbe un errore. Come si dimostra che
-la scelta evita quell’errore anche dopo la traduzione?
+Il nucleo scalare limitato della specifica usa `Intero64` e `Logico`.
+Nell’[algebra di TALE](algebra.md), $I=I_{64}$ è il supporto di `Intero64`,
+un sottoinsieme del supporto $\mathbb Z$ di `Intero`. Consideriamo una
+scelta fra la somma di un parametro con 1 e quella di $2^{63}-1$ con 1.
+Con guardia vera e parametro 6 il risultato è 7. La seconda somma in
+`Intero64` è ben tipata, ma eseguirla produrrebbe un errore. Come si dimostra
+che la scelta evita quell’errore anche dopo la traduzione?
 
 I [quattro assiomi C1–C4](teoria.md#assiomi-equazionali-del-calcolo-scalare)
-fissano la denotazione $D_\rho(e)$. Costruiamo tre relazioni di passo distinte
-e dimostriamo che ciascuna raggiunge quell’esito. La prova riguarda le
-macchine matematiche qui definite. La sezione finale elenca gli obblighi
-per collegarle agli strumenti attuali.
+assegnano a ogni espressione $e$ un esito $D_\rho(e)$, detto **denotazione**,
+una volta fissati i valori dei nomi nell’ambiente $\rho$. Possiamo quindi
+calcolare la risposta attesa prima di esaminare le istruzioni generate.
+
+Per ricostruire il percorso che porta a quell’esito, seguiamo un passo alla
+volta la riduzione dell’espressione sorgente. Ripetiamo poi il calcolo prima
+nell’interprete astratto e infine sulla macchina che esegue il codice tradotto. Per ciascuno dei tre percorsi dimostriamo che
+l’esito finale coincide con quello assegnato dagli assiomi. La dimostrazione vale per le macchine astratte
+definite in questo capitolo. La sezione finale elenca gli obblighi
+per collegarle a una realizzazione concreta.
 
 | Oggetto | Domanda | Metodo di prova |
 | --- | --- | --- |
@@ -22,7 +30,7 @@ per collegarle agli strumenti attuali.
 
 ## Dal programma all’espressione
 
-Prova la funzione seguente in `successivo.tale`. La firma vincola l’ingresso
+Considera la funzione seguente. La firma vincola l’ingresso
 e il risultato. La scelta nel corpo è interamente traducibile nel frammento
 di questo capitolo.
 
@@ -34,13 +42,8 @@ pubblica funzione successivo(x: Intero da 0 a 6) restituisce Intero da 1 a 7
 }
 ```
 
-```sh
-./talec successivo.tale --verifica
-printf '0\n6\n' | ./talec successivo.tale
-```
-
-Ottieni 1 e 7. Sostituisci solo `vero` con `falso` e ripeti la verifica.
-Il compilatore segnala «Superamento dei 64 bit nel calcolo del risultato».
+Per 0 e 6 ottieni 1 e 7. Sostituisci solo `vero` con `falso`.
+Ora il ramo selezionato supera il limite di `Intero64` per entrambi i dati.
 Nella [specifica](specifica.md) trovi una versione in cui la guardia è un
 confronto. Qui fissiamo quel valore logico nell’ambiente. Possiamo così
 studiare separatamente le due scelte senza aggiungere una regola per
@@ -50,26 +53,46 @@ la guardia lo selezionasse.
 
 Riprendi la notazione dei [fondamenti](fondamenti.md). Scriviamo $s(q,u,v)$
 per $\mathrm{scelta}(q,u,v)$ del capitolo sugli [assiomi](teoria.md).
+Prendiamo come riferimento il significato matematico $D_\rho(e)$.
+A ogni passo teniamo distinti il valore già ottenuto e il calcolo che
+rimane da eseguire. Quando arriviamo alla fine, il
+[teorema di preservazione](#teorema-di-preservazione) precisa come leggere
+le tre risposte con la stessa convenzione.
 
 ## Regole di inferenza
 
-La forma dei termini è data dalla seguente grammatica astratta.
-$e ::= c \mid x \mid (e+e) \mid s(e,e,e)$. Nel termine $s(q,u,v)$ l’ordine
-dei figli è guardia, ramo vero, ramo falso. L’albero è già disambiguato.
+Una volta riconosciute le parole del programma e raggruppati gli operandi,
+possiamo rappresentare l’espressione come un albero. La **grammatica astratta**
+$e ::= c \mid x \mid (e+e) \mid s(e,e,e)$ elenca le quattro forme possibili.
+Un letterale e una variabile sono foglie. Una somma ha due figli e una scelta
+ne ha tre. Nel termine $s(q,u,v)$ l’ordine dei figli è fissato.
+Il primo è la condizione, detta anche **guardia**.
+Il secondo rappresenta il ramo da valutare quando la guardia è vera.
+Il terzo rappresenta il ramo da valutare quando è falsa.
+Per esempio, in $s(q,x+1,0)$ il valore logico $q$ determina se eseguire
+la somma. In $s(q,0,x+1)$ la somma appartiene al ramo opposto. Entrambi gli
+alberi rispettano la stessa grammatica e possono avere lo stesso tipo.
+Con $x=6$ e $q$ vero, il primo albero produce 7 e il secondo produce 0.
 
 L’ambiente dei tipi $\Gamma$ associa nomi distinti a tipi. I tipi di base sono
-$I$ per `Intero` a 64 bit con segno e $L$ per `Logico`. Un ambiente
+$I$ per `Intero64` e $L$ per `Logico`. Un ambiente
 di valori $\rho$ soddisfa $\Gamma$, scritto $\rho \models \Gamma$, quando assegna a ogni nome del
 contesto un valore del tipo dichiarato. $c$ è un letterale, $x$ una variabile.
-Le lettere sono metavariabili della specifica.
-I valori di `Intero` e `Logico` sono distinti anche quando
+Qui $c$ e $x$ sono **metavariabili**, cioè lettere con cui ci riferiamo
+a un’intera classe di espressioni. Ogni volta che applichi una regola,
+sostituisci la lettera con il caso che stai studiando.
+I valori di `Intero64` e `Logico` sono distinti anche quando
 la macchina li rappresenta con gli stessi bit.
 
-Il primo passo della specifica è distinguere i due giudizi.
-$\Gamma \vdash e:A$ chiede se un termine abbia il tipo $A$ nel contesto dato. La riduzione chiederà
-che cosa accade quando gli si assegnano dati concreti.
+Per vedere come collaborano i due ambienti, considera il nome `x` nella
+funzione `successivo`. Nel contesto $\Gamma$ compare la dichiarazione
+$x:I$. La puoi usare per derivare $\Gamma\vdash x+1:I$ una volta per tutte.
+Nelle due esecuzioni del riquadro precedente la dichiarazione di `x` resta
+la stessa. Cambia l’ambiente dei valori. Nel primo caso $\rho(x)=0$, nel secondo $\rho(x)=6$. Nelle due chiamate la stessa espressione dà rispettivamente 1 e 7. Il
+giudizio di tipo rimane valido in entrambe le chiamate.
 
-La barra separa le premesse, sopra, dalla conclusione, sotto. Il giudizio
+Ogni regola si legge come un’implicazione. Se valgono tutti i giudizi
+scritti sopra la barra, puoi derivare il giudizio scritto sotto la barra. Il giudizio
 $\Gamma \vdash e : A$ è generato dalle sole regole seguenti. In T1, $|A|$ è il supporto
 del tipo e il letterale porta l’indicazione del proprio tipo di base.
 
@@ -88,10 +111,12 @@ $$
      {\Gamma \vdash s(q,u,v):A}\;(\mathrm{T4})
 $$
 
-Useremo $V(a)$ per $\mathrm{val}(a)$, $E$ per l’errore aritmetico e $S$
-per la somma controllata di C3. In particolare $V$ e $E$ corrispondono rispettivamente a
-$\mathrm{val}$ e $\mathrm{errore}(\mathrm{superamento})$.
-Le frecce con asterisco indicano in ogni modello una successione finita di zero o più passi.
+Usiamo $V(a)$ per $\mathrm{val}(a)$ ed $E$ per
+$\mathrm{errore}(\mathrm{superamento})$. Scriviamo $S$ per la somma controllata
+di C3. Le frecce con asterisco indicano una successione finita di passi.
+La successione può anche essere vuota. Di conseguenza ogni stato è
+raggiungibile da sé in zero passi. Questa convenzione ci servirà quando una
+sottoespressione ha già prodotto il proprio risultato.
 
 **Inversione.** Una derivazione per una somma termina necessariamente con T3.
 Possiamo quindi ricavarne le due premesse. Lo stesso vale per ciascuna delle
@@ -118,9 +143,11 @@ dimostra sulle operazioni raggiunte dalla valutazione.
 
 ## Semantica del sorgente a piccoli passi
 
-Durante il calcolo estendiamo gli alberi con foglie di risultato $V(a)$ ed
-$E$. Un letterale è ancora un’espressione da leggere, $V(a)$ è il valore
-già ottenuto. L’ambiente resta fisso. Non ci sono scritture né eventi esterni
+Estendiamo l’albero delle espressioni con due nuove specie di foglie, $V(a)$
+ed $E$. Possiamo così distinguere una costante che dobbiamo ancora leggere
+da un valore che abbiamo già ottenuto. Per esempio, il nodo 3 rappresenta
+il letterale scritto nel sorgente, mentre $V(3)$ indica l’esito della sua
+valutazione. L’ambiente resta fisso. Non ci sono scritture né eventi esterni
 in questo nucleo. Scriviamo $p \to_{\rho} p'$ per un singolo passo interno e $\to_{\rho}^*$
 per zero o più passi in numero finito.
 
@@ -143,9 +170,16 @@ $$
 ### Ordine di valutazione e propagazione
 
 Un **contesto di valutazione elementare** $F$ è un’espressione con un solo
-posto libero $\square$. Le tre forme ammesse sono $\square +v$, $V(a)+\square$ e $s(\square,u,v)$.
-La notazione $F[p]$ inserisce $p$ nel posto libero. La relazione di passo è
-la minima chiusa per R1–R4 e per le due regole seguenti.
+posto libero $\square$. Le tre forme ammesse sono $\square +p$, $V(a)+\square$ e
+$s(\square,u,v)$. Il termine $p$ può già contenere esiti intermedi.
+Scriviamo $F[p]$ per inserire $p$ nel posto libero. Le cornici descrivono
+il cammino di valutazione da sinistra a destra. Nel termine $E+(1+1)$
+c’è già un errore a sinistra. La regola di propagazione lo fa risalire.
+Nel termine $V(2)+(1+1)$ la seconda cornice permette invece di cominciare
+la somma interna. Per costruire la relazione di riduzione, parti dalle transizioni R1–R4
+e aggiungi soltanto i passi che puoi ricavare applicando le due regole
+seguenti, anche più volte. In questo senso la relazione è la *minima* che
+soddisfa le sei regole.
 
 $$
 \frac{p \to_{\rho} p'}{F[p] \to_{\rho} F[p']}\;(\mathrm{Contesto})
@@ -161,8 +195,8 @@ scambiare due operandi puri che falliscono entrambi dà ancora $E$.
 
 ### Vedere l’errore che risale
 
-Fissa $w=M+1$ come albero. Nella somma esterna $w+x$ il lettore incontra
-la variabile $x$, ma la riduzione del termine si ferma prima di consultarla.
+Fissa $w=M+1$ come albero. Nella somma esterna $w+x$ la derivazione di tipo
+richiede $x:I$. La riduzione si ferma prima di consultarne il valore.
 
 $$
 \begin{aligned}
@@ -185,6 +219,13 @@ $$
 e \to_{\rho}^* r \quad\Longleftrightarrow\quad D_\rho(e)=r
 \qquad (r=V(a)\ \text{oppure}\ r=E).
 $$
+
+Per leggere l’equivalenza, parti dal verso che va da sinistra a destra.
+Se una sequenza di passi arriva a un esito, vogliamo sapere che si tratta
+dell’esito previsto dalle equazioni. Per il verso opposto dobbiamo anche
+escludere due ostacoli. Il calcolo potrebbe fermarsi quando restano ancora
+operazioni da eseguire, oppure continuare all’infinito. Perciò nella prova
+controlliamo sia la possibilità di avanzare sia la diminuzione della misura.
 
 **Prova.** Ogni passo conserva il tipo, assegnando a $V(a)$ il tipo del
 valore e permettendo a $E$ il tipo atteso. Per R2 si usa $\rho \models \Gamma$, per R3
@@ -222,11 +263,19 @@ $$
 
 Infatti, la regola di contesto solleva ogni passo della prima premessa
 dentro la guardia. R4 espone $u$. La seconda premessa conclude il calcolo.
-T4 chiede il tipo di $v$, mentre la derivazione del risultato può ignorarlo.
+La regola derivata presuppone che la scelta intera sia ben tipata.
+T4 chiede il tipo di $v$, mentre la derivazione del risultato può ignorarne
+il calcolo. Inverti il valore della guardia e ripeti il ragionamento con
+$v$ come seconda premessa. Per una somma la cornice di destra si apre solo
+dopo il ritorno di un intero a sinistra.
 
 ## Interprete a continuazioni
 
-Una **continuazione** è una pila di operazioni in attesa. La cima è a sinistra.
+Durante il calcolo di `(x + 1) + 2` l’interprete deve ricordare due lavori
+in sospeso. Appena conoscerà il valore di `x` dovrà sommarvi 1. Appena avrà
+ottenuto la prima somma dovrà aggiungervi 2. Ciascun lavoro prende il nome
+di **cornice**. L’intera pila delle cornici è la **continuazione** del calcolo.
+Scriviamo a sinistra la cima della pila, cioè il primo lavoro da riprendere.
 Scriviamo $K:A\Rightarrow B$ quando la continuazione attende un valore di tipo $A$ e,
 in caso di successo, conclude con un valore di tipo $B$. Teniamo fissi $\Gamma$
 e $\rho$. La pila vuota $\varepsilon$ ha tipo $A\Rightarrow A$ per ogni $A$. Le altre regole sono
@@ -427,8 +476,20 @@ $$
  Q\cdot \mathrm{seFalso}(|U|+1)\cdot U\cdot \mathrm{salta}(|W|)\cdot W}\;(\mathrm{G4})
 $$
 
-L’unità aggiunta in G4 conta l’istruzione che scavalca il ramo falso.
-La traduzione costruisce entrambi i rami. Il controllo ne percorre uno solo.
+Per leggere G4, immagina che la macchina abbia appena eseguito il codice $Q$
+della guardia e che in cima alla pila sia rimasto il valore logico ottenuto.
+Se la condizione è falsa, la macchina deve oltrepassare tutte le istruzioni
+di $U$ e il salto che le segue. Ecco da dove viene il termine $|U|+1$.
+Se la condizione è vera, la macchina esegue $U$. Quando il ramo restituisce
+un valore, la macchina incontra il salto.
+In questo caso restano da scavalcare soltanto le $|W|$ istruzioni del ramo
+falso. Entrambi i percorsi riprendono dalla prima istruzione successiva
+alla scelta.
+
+Il traduttore deve produrre le istruzioni di entrambi i rami, anche quando
+il valore della guardia dipende da un dato disponibile soltanto durante
+l’esecuzione. Ogni volta che la macchina arriva alla scelta e legge un
+valore logico valido, esegue le istruzioni del ramo indicato da quel valore.
 Per induzione sulle regole T1–T4 esiste una sola traduzione per ogni termine
 ben tipato e disposizione $\ell$ fissata. Le foglie producono un’istruzione e
 ogni altra regola concatena in modo univoco liste finite già costruite.
@@ -513,8 +574,16 @@ Chiamiamo $\mathrm{interpreta}(e,\rho)$ lo stato finale da
 $\mathsf{L}(e,\varepsilon)$ e $\mathrm{esegui}(B,R)$ quello da
 $\langle B,[]\rangle_R$.
 
-Per una qualunque espressione $\Gamma \vdash e:A$, un ambiente $\rho \models \Gamma$, la sua
-rappresentazione $R$ e la traduzione $\Gamma;\ell \vdash e \leadsto P$, abbiamo
+Per confrontare le tre esecuzioni osserviamo che cosa rimane al termine.
+Nel sorgente troviamo direttamente un esito. Nell’interprete leggiamo il
+valore restituito alla continuazione vuota. Nella macchina a pila dobbiamo
+anche decodificare la parola che contiene il risultato. Le funzioni di
+osservazione traducono queste tre rappresentazioni nella stessa notazione
+$V(a)$ oppure $E$.
+
+Fissiamo ora un’espressione $\Gamma \vdash e:A$, un ambiente $\rho \models \Gamma$,
+una tabella $R$ che rappresenta quell’ambiente e una traduzione
+$\Gamma;\ell \vdash e \leadsto P$. Il teorema afferma che
 
 $$
 \begin{aligned}
@@ -534,9 +603,24 @@ concordano. Nessuno dei due è stato usato come definizione del sorgente.
 
 **Corollario sui contratti.** Se la precondizione esclude $E$ e il valore
 di $D$ soddisfa la garanzia, entrambi gli esiti osservati soddisfano la
-garanzia. La sola garanzia può lasciare aperto quale valore restituire.
-Sull’ingresso 6, sia 7 sia 8 soddisfano «risultato maggiore di 6».
-La preservazione richiede lo stesso valore.
+garanzia. Confronta le tre promesse possibili per l’ingresso 6.
+
+| Promessa | Esito 6 | Esito 7 | Esito 8 |
+| --- | --- | --- | --- |
+| `risultato > x` | Respinto | Ammesso | Ammesso |
+| `restituisce Intero64 da 1 a 7` | Ammesso | Ammesso | Respinto |
+| `risultato == x + 1` | Respinto | Ammesso | Respinto |
+
+L’interprete che restituisse 7 e il generatore che producesse il valore 8
+rispetterebbero entrambi la prima promessa. La firma di `successivo` comprende
+le ultime due. La preservazione esige 7 anche se indebolisci il contratto
+lasciando intatti l’ingresso e il corpo.
+
+**Sicurezza e preservazione.** Sostituire `vero` con `falso` nel programma
+di apertura porta a $E$ sotto ogni assegnazione di $x$. Le due macchine preservano
+l’errore. La [regola di sicurezza](specifica.md#ordine-di-valutazione-e-sicurezza)
+lo esclude su ciascun ingresso ammesso. Per questo la prova di preservazione
+resta valida per quel termine anche quando il verificatore rifiuta la funzione.
 
 Il teorema riguarda gli esiti osservabili del calcolo. Le tre relazioni possono
 richiedere numeri diversi di passi interni.
@@ -551,8 +635,7 @@ entrambe si arrestano prima di eseguire il seguito. È la proprietà che
 permette di sostituire un operando dentro un calcolo più grande, dopo aver
 ricalcolato le distanze dei salti che lo attraversano.
 
-L’uguaglianza richiede attenzione all’intervallo. Prendiamo $M$ massimo
-rappresentabile. La riscrittura per associatività da $(M+1)+(-1)$ a
+L’uguaglianza richiede attenzione all’intervallo. Prendiamo $M=2^{63}-1$, massimo di `Intero64`. La riscrittura per associatività da $(M+1)+(-1)$ a
 $M+(1+(-1))$ cambia $E$ in $V(M)$. L’uguaglianza delle due somme in $\mathbb Z$
 non conserva il significato di C3. Per applicare la legge basta provare
 che in entrambe le forme tutti gli intermedi valutati restano in $I$.
@@ -561,7 +644,7 @@ che in entrambe le forme tutti gli intermedi valutati restano in $I$.
 
 Siano $\Gamma=\{q:L,x:I\}$, $\rho(q)=\mathrm{vero}$, $\rho(x)=6$ e $w=M+1$.
 Qui $w$ abbrevia l’albero di una somma, mentre $M$ è il letterale del massimo
-intero. Poniamo $e=s(q,x+1,w)$. Per T2 la guardia ha tipo $L$, per T1–T3
+di `Intero64`. Poniamo $e=s(q,x+1,w)$. Per T2 la guardia ha tipo $L$, per T1–T3
 entrambi i rami hanno tipo $I$ e per T4 l’intera scelta ha tipo $I$.
 
 **Denotazione.** C2 dà la guardia vera. C4 sceglie $x+1$. Per C2 e C1
@@ -632,36 +715,41 @@ non ha una derivazione G4. Perciò è possibile ottenere un blocco anche
 partendo dallo stesso albero ben tipato. Nel confronto scegli sempre lo stesso
 ambiente e decodifica il valore con il tipo della radice.
 
-## Confine con il compilatore disponibile
+## Obblighi di una realizzazione
 
 Il risultato dimostrato qui riguarda un frammento senza chiamate, effetti,
 allocazioni o ricorsione, con risorse astratte sufficienti. I segmenti
 costruiti nelle prove sono finiti. Tutti gli eventi interni sono invisibili.
 Non occorre alcun assioma elettronico per i tre teoremi.
 
-Per estendere la conclusione agli strumenti correnti rimangono i seguenti
+Per applicare il teorema a una realizzazione occorre soddisfare i seguenti
 obblighi di specifica.
 
 | Collegamento | Proprietà richiesta |
 | --- | --- |
 | Testo → albero tipato | Dimostrare che lettura, risoluzione dei nomi e precedenze producono proprio il termine del giudizio di tipo. |
 | Albero tipato → albero elaborato | Per ogni trasformazione conservare la relazione con il sorgente, compresa la selezione del ramo. |
-| Albero elaborato → [interprete attuale](../../tale/interprete.py) | Collegare le chiamate ricorsive dell’interprete alle continuazioni e gli interi dell’ospite ai valori di $I$ sui percorsi verificati. |
+| Albero elaborato → interprete | Collegare le chiamate ricorsive dell’interprete alle continuazioni e gli interi dell’ospite ai valori di $I$ sui percorsi verificati. |
 | Albero elaborato → [codice a registri virtuali](catena.md#come-si-traduce-un-espressione-scalare) | Provare il corrispondente del lemma del seguito con registri vivi, posizioni temporanee e bersagli di salto. |
 | Codice a registri → ARM64 | Giustificare la codifica, il contatore di programma, le condizioni NZCV, i registri preservati, l’allineamento e i limiti della pila. |
 | Immagine → esecuzione | Applicare le [ipotesi del profilo](elettronica.md#dal-segnale-al-risultato-osservabile) al caricamento, alla macchina fisica e al protocollo del processo. |
 
-L’[interprete scalare](../../tale/interprete.py) usa l’addizione dell’ambiente
-ospite, che può rappresentare anche somme oltre 64 bit. Per collegarlo a C3
-sul dominio verificato serve la prova di sicurezza degli intermedi. Sullo
-stesso dominio si dovrà giustificare ogni controllo omesso nel codice nativo.
-Il superamento esplicito introdotto nel modello serve a formulare questa
+Se l’interprete calcola la somma in `Intero`, per collegarlo a C3 sul
+dominio verificato serve la prova di sicurezza degli intermedi. Sullo
+stesso dominio occorre giustificare ogni controllo omesso nel codice nativo.
+Il superamento esplicito nel modello permette di formulare questa
 obbligazione anche sui casi che la verifica deve respingere.
 
-Il bersaglio a pila è una specifica ausiliaria. Un generatore a registri
-può dimostrare direttamente il proprio lemma sul sorgente oppure stabilire
-una simulazione con la macchina a pila. In entrambi i casi è necessario
-collegare la posizione del codice ai dati ancora vivi e dimostrare progresso.
+Per questo studio usiamo la macchina a pila come specifica intermedia. Possiamo seguirne
+le operazioni a mano perché ogni istruzione descrive esplicitamente quali
+valori toglie dalla pila e quali vi deposita. Per un generatore che usa registri, una prima strada consiste nel confrontare
+direttamente le istruzioni generate con le riduzioni del sorgente. Una seconda
+strada consiste nel mostrare che il codice a registri simula la macchina a pila.
+In entrambi i casi occorre sapere, in ciascun punto del codice, dove si
+trovano i dati che serviranno ancora. Occorre anche dimostrare che da ogni
+stato raggiungibile il calcolo può proseguire o ha già raggiunto un esito
+previsto.
 Il [riscontro del codice emesso](catena.md#obiettivo-di-preservazione-semantica)
-e il confronto fra esecuzioni forniscono oggi controlli parziali di tale
-corrispondenza.
+e il confronto fra esecuzioni possono smentire la corrispondenza
+su un caso particolare. La prova generale richiede tutti i collegamenti
+della tabella.

@@ -7,6 +7,10 @@ Parti dal caso in cui la sottrazione darebbe la risposta sbagliata.
 La funzione seguente calcola il precedente dei numeri positivi e lascia
 fermo lo zero.
 
+Il [tipo puro](algebra.md) `Intero` comprende tutti gli interi matematici.
+Il requisito limita gli ingressi ai naturali. Anche per $2^{63}$ il precedente
+è definito e vale $2^{63}-1$.
+
 ```tale
 pubblica funzione precedente(numero: Intero) restituisce Intero
     richiede { numero >= 0 }
@@ -20,13 +24,17 @@ pubblica funzione precedente(numero: Intero) restituisce Intero
 
 ## Una frase, una lettura
 
-Leggi la firma ad alta voce. «La funzione pubblica precedente riceve il
-numero intero e restituisce un intero». Poi chiediti quali numeri ammette.
-Il requisito esclude i negativi. Per 3 il secondo ramo dà 2. Per 0 il
-primo ramo dà 0. Se togli la scelta e scrivi soltanto `numero - 1`,
-l’ingresso 0 smentisce la prima garanzia. Se invece scrivi sempre 0, tutte
-le garanzie e il passo di prova restano veri. Per fissare il valore esatto
-aggiungi `garantisce { numero > 0 implica risultato == numero - 1 }`.
+Leggi la firma ad alta voce. «La funzione pubblica precedente riceve un
+intero chiamato numero e restituisce un intero». Il requisito esclude i
+negativi. Per 3 il secondo ramo dà 2. Per 0 il primo ramo dà 0. Se togli la
+scelta e scrivi soltanto `numero - 1`, l’ingresso 0 smentisce la prima garanzia.
+
+Che cosa succede invece con il corpo `{ 0 }`? Il valore zero è sempre
+ammesso dalle due garanzie. Anche il passo `dimostra` regge. A zero vale
+il primo confronto. Per ogni intero positivo vale `0 < numero`. Così un
+programma che restituisce 0 anche per 3 supera la verifica. Se vuoi
+escluderlo, aggiungi `garantisce { numero > 0 implica risultato == numero - 1 }`
+prima di `dimostra`. A 3 ora l’unico risultato ammesso è 2.
 
 Incolla la funzione nella [sessione](sessione.md) e confronta i risultati.
 
@@ -58,12 +66,24 @@ pubblica funzione limita(valore: Intero) restituisce Intero
 }
 ```
 
-Per 124 il risultato deve valere 123. Cambia soltanto la [costante](lessico.md#numeri-e-costanti)
-in `costante soglia: Intero = -3` e la stessa chiamata dà −3. Il numero
-sostituisce il nome anche nelle garanzie. In una copia cambia invece
-la guardia in `valore >= soglia`. A parità cambia il ramo e il risultato
-resta lo stesso. I dati all’ingresso, i [legami locali](espressioni.md#dare-un-nome-a-un-espressione)
-e le costanti si distinguono dal punto in cui ricevono un valore.
+Sulla coppia di ingressi 122 e 124 la funzione restituisce 122 e 123.
+Il confronto separa i valori che superano la soglia dagli altri.
+Cambia soltanto la [costante](lessico.md#numeri-e-costanti)
+in `costante soglia: Intero = -3` e ripeti le due chiamate. Ora entrambi
+i dati superano la soglia ed entrambe le risposte valgono −3.
+Il compilatore sostituisce il numero anche nelle garanzie.
+
+Ripristina 123 e prova il corpo `{ soglia }`. Con 122 ottieni 123.
+La prima garanzia consente il valore di confine e la seconda lo elenca
+fra le due risposte ammesse. Per conservare gli ingressi sotto la soglia
+aggiungi `garantisce { valore < soglia implica risultato == valore }`.
+Il corpo costante ora fallisce. Ripristina la scelta originale.
+
+Che cosa cambia se nella guardia scrivi `valore >= soglia`?
+La sola chiamata che sceglie un ramo diverso è `limita(123)`. I due rami
+valgono entrambi 123 su quell’ingresso. Per distinguere un nome fissato
+nel file da un valore che dipende dalla chiamata consulta le regole sui
+[legami locali](espressioni.md#dare-un-nome-a-un-espressione).
 
 ## Esaminare un intero
 
@@ -136,7 +156,9 @@ tipo logico e la chiamata fallisce prima della prova.
 
 ## Alberi senza capienza dichiarata
 
-Ora conta un ramo per ogni coppia di figli, qualunque valore porti il padre.
+In una gerarchia puoi contare i nodi che uniscono due sottoalberi ignorando
+il numero scritto su ciascuno di essi. Ogni incontro con `Vuoto` contribuisce
+zero. Ogni `Nodo` aggiunge uno al totale dei suoi due figli.
 Salva questo programma in `cardinalità.tale`.
 
 ```tale
@@ -173,9 +195,11 @@ la misura della discesa dalla proprietà del risultato.
 
 ## Come restringere il dominio di una visita
 
-Una funzione pubblica può accettare soltanto un tratto del dominio che
-due private sanno percorrere. In questo esempio la direzione cambia a ogni
-passo e il segno del valore cambia con essa.
+Perché dichiarare un limite anche quando le funzioni che svolgono il lavoro
+sanno trattare valori più grandi? Qui l’ingresso pubblico limita a un milione
+il numero di passi. Le due funzioni private accettano qualsiasi intero
+rappresentabile maggiore o uguale a zero. La prima promette di restituire
+il numero ricevuto, la seconda il suo opposto.
 
 ```tale
 pubblica funzione percorso(passi: Intero) restituisce Intero

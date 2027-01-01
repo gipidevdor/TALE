@@ -81,6 +81,7 @@ aside a[aria-current],.sezioni a[aria-current]{color:var(--verde);font-weight:60
 .sezioni a{display:block;color:var(--secondario)}
 .sezioni .stampa{margin-top:20px;border-top:1px solid var(--bordo);padding-top:12px}
 article{min-width:0;font:19px/1.67 Testo,Georgia,serif;overflow-wrap:anywhere;padding-bottom:70px}
+article img{max-width:100%;height:auto}
 .archivio{margin:65px auto;padding-inline:20px;max-width:760px}
 .rubrica b{font-size:9px;margin:0 10px;vertical-align:2px}
 article h1{font-size:clamp(42px,4.2vw,74px);margin:14px 0 28px;letter-spacing:-.04em}
@@ -110,6 +111,7 @@ pre code{display:block;overflow:auto;color:var(--inchiostro);padding-bottom:5px}
 .esempio{margin:0 0 1.4em}
 .esempio pre{margin:0}
 .esempio figcaption{padding:9px 16px;border-left:2px solid currentColor;font:600 16px/1.45 var(--interfaccia);color:var(--rosso)}
+.esempio .sorgente{color:inherit;font-weight:400}
 pre button{display:block;margin:0 0 5px auto;padding:0 2px;font:600 14px var(--interfaccia);color:var(--verde)}
 .k,.nb{color:#862f2c;font-weight:bold}
 .nf,.mi,.o{color:#195843}

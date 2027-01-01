@@ -2,7 +2,10 @@
 
 # Il comando talec
 
-Avvia `./talec` senza argomenti per la [sessione](sessione.md). Passa un sorgente per verificare il contratto e interpretare i dati. Aggiungi un’opzione per scegliere una diversa uscita.
+Avvia `./talec` senza argomenti per aprire la [sessione](sessione.md).
+Se indichi un file sorgente, `talec` verifica il contratto e poi interpreta
+i dati in ingresso. Puoi anche chiedergli di fermarsi dopo la verifica,
+di esportare gli obblighi o di produrre un eseguibile.
 
 ## Forme di invocazione
 
@@ -12,7 +15,9 @@ Avvia `./talec` senza argomenti per la [sessione](sessione.md). Passa un sorgent
 ./talec FILE.tale [modo] [--continuo | --lotto FILE] [--scansione | --nastro]
 ```
 
-Puoi scrivere `-h` o `--help` per ottenere la stessa guida. Scegli un solo modo nella tabella. Scrivi i nomi delle opzioni per esteso.
+Per leggere la guida puoi usare anche `-h` o `--help`. Con un sorgente,
+scegli una sola modalità fra quelle elencate. Scrivi per esteso i nomi
+delle opzioni.
 
 | Modo | Risultato |
 | --- | --- |
@@ -23,7 +28,9 @@ Puoi scrivere `-h` o `--help` per ottenere la stessa guida. Scegli un solo modo 
 | `--compila` | Produce il binario accanto al sorgente, oppure esegue un lotto nativo. |
 | `-o FILE` | Compila scegliendo la destinazione del binario. |
 
-Il percorso di un [modulo](funzioni.md) dipende dal sorgente che lo usa. I percorsi passati sulla riga di comando dipendono dalla cartella corrente.
+Il compilatore cerca un [modulo](funzioni.md) a partire dalla cartella del
+sorgente che lo importa. Risolve invece i percorsi relativi indicati sulla
+riga di comando a partire dalla cartella in cui avvii `talec`.
 
 ## Tre uscite per lo stesso file
 
@@ -34,7 +41,12 @@ mkdir -p build
 z3 -smt2 build/massimo.smt2
 ```
 
-Per ripetere il controllo del piano su Apple Silicon e avviare il programma:
+Una volta creata la cartella `build`, esegui le tre righe successive.
+La prima verifica il contratto di `massimo`. La seconda salva le domande a cui
+ha risposto Z3. Con la terza chiedi a Z3 di esaminarle di nuovo.
+
+Su Apple Silicon puoi controllare anche il piano di macchina, compilare la
+funzione e avviare il programma.
 
 ```sh
 ./talec esempi/massimo.tale --piano | z3 -in -smt2
@@ -42,7 +54,13 @@ Per ripetere il controllo del piano su Apple Silicon e avviare il programma:
 ./build/massimo 3 7
 ```
 
-La terza riga stampa 7. Leggi nella [verifica](verifica.md) la distinzione tra garanzie logiche, istruzioni ricontrollate e firma locale. Usa un percorso di uscita separato dai sorgenti. Controlla il codice di uscita prima di avviare il file, perché dopo un rifiuto puoi ancora trovare la versione precedente.
+L’ultimo comando confronta 3 e 7 e stampa 7. Il capitolo sulla
+[verifica](verifica.md) distingue le garanzie logiche, il riscontro
+delle istruzioni e la firma locale.
+
+Scegli per l’eseguibile un percorso distinto da quello dei sorgenti.
+Prima di avviarlo controlla il codice di uscita del compilatore. Se la nuova
+compilazione fallisce, sul disco può esserci ancora l’eseguibile precedente.
 
 ## Compilare a ogni salvataggio
 
@@ -52,23 +70,76 @@ cp esempi/gradino.tale build/scelta.tale
 ./talec build/scelta.tale -o build/scelta --continuo
 ```
 
-La prima compilazione parte subito. Salva il file con la soglia 5 al posto di 6 nel primo `se` e premi Invio nel terminale. Il controesempio indica l’ingresso 5. Con un altro terminale prova `./build/scelta 5`: la versione firmata prima della modifica restituisce ancora 0. Ripristina la soglia 6, premi Invio e termina con Ctrl+D.
+La prima compilazione parte subito. Nel primo `se` cambia la soglia da 6 a 5
+e salva il file. Premi Invio nel terminale in cui hai avviato `talec`.
+Il compilatore rilegge il sorgente e trova un controesempio per l’ingresso 5.
 
-Con `--continuo` puoi usare `--compila` o `-o`. Il compilatore riusa processi e risultati validi fra un invio e l’altro. Le modalità di sola verifica, interpretazione, esportazione e lotto escludono questo ciclo.
+Apri un secondo terminale nella stessa cartella ed esegui `./build/scelta 5`.
+Ottieni ancora 0 perché il programma firmato prima della modifica è rimasto
+al suo posto. Ripristina la soglia 6, salva, premi Invio nel primo terminale
+e chiudi la sessione con Ctrl+D.
+
+Per usare `--continuo` scegli `--compila` oppure `-o`. Fra un invio e l’altro
+il compilatore riutilizza i processi e i risultati ancora validi. La verifica
+da sola, l’interpretazione, l’esportazione e l’esecuzione di lotti richiedono
+invocazioni separate.
 
 ## Scegliere l’ingresso
 
-`--lotto FILE` si usa per l’interpretazione implicita, con `--interpreta` o insieme a `--compila`. Scrivi `-` per l’ingresso ordinario una sola volta. Puoi indicare fino a 64 lotti della stessa lunghezza. L’[esecuzione](esecuzione.md) precisa il formato di ogni riga e il comportamento su errore.
+Puoi aggiungere `--lotto FILE` quando lasci implicita l’interpretazione,
+quando scrivi `--interpreta` oppure quando scegli `--compila`. Puoi fornire
+fino a 64 lotti della stessa lunghezza. Per leggere uno dei lotti
+dall’ingresso ordinario scrivi `-` al posto del nome del file, una sola volta.
+Il capitolo sull’[esecuzione](esecuzione.md) spiega come preparare le righe
+e che cosa succede se una di esse contiene un errore.
 
-`--scansione` e `--nastro` sono alternativi. Per generare un canale scegli `--compila` o `-o` e ometti i lotti. Usa `--piano` per ispezionarlo. Con `--scansione` puoi anche scegliere `--verifica` o `--obblighi FILE` per controllare un modulo che dichiara una scansione. Con `--nastro` sono ammessi solo `--compila`, `-o` e `--piano`. I due profili usano i [canali binari](scansione.md) per leggere byte o celle.
+I [canali binari](scansione.md) hanno due profili alternativi. Usa
+`--scansione` per leggere byte e `--nastro` per elaborare celle. Per produrre
+l’eseguibile di uno dei due canali scegli `--compila` o `-o` e ometti i lotti.
+Per esaminare il piano usa `--piano`.
+
+Con `--scansione` puoi anche verificare il modulo con `--verifica` oppure
+esportarne gli obblighi con `--obblighi FILE`. Con `--nastro` le sole scelte
+ammesse sono `--compila`, `-o` e `--piano`.
 
 ## Interpretare gli esiti
 
-| Codice | Dove guardare |
-| --- | --- |
-| 0 | Controlla il risultato o il file richiesto dal modo scelto. |
-| 1 | Leggi la diagnosi del comando, il punto del sorgente e l’eventuale controesempio. |
-| 2 | Controlla la combinazione delle opzioni e la presenza del sorgente. |
-| 65 | Nell’eseguibile autonomo controlla forma dei dati, limiti e dominio. |
+Prima di riprovare, individua il processo che ha restituito il codice.
+In una riga di comando con una sola invocazione puoi leggere il codice
+scrivendo `echo "$?"` subito dopo il comando.
 
-Per distinguere un dominio vuoto da un obbligo inconcluso consulta [la lettura della risposta](verifica.md). Se il messaggio indica una riga di un lotto ripeti solo quella riga, poi riprova il lotto intero.
+| Processo | Codice | Che cosa è successo | Dove intervenire |
+| --- | --- | --- | --- |
+| `talec` | 0 | L’operazione richiesta è riuscita. | Leggi il valore, il piano o il file prodotto dalla modalità scelta. |
+| `talec` | 1 | Il comando ha accettato le opzioni e ha trovato un errore durante il lavoro. | Controlla il percorso del file, la diagnosi sul contratto o i dati del lotto. |
+| `talec` | 2 | La riga di comando è incompleta o combina opzioni incompatibili. | Consulta `./talec --aiuto`. |
+| Eseguibile autonomo | 65 | I dati violano il formato o il dominio della funzione. | Controlla gli argomenti e gli estremi inclusi nella firma. |
+
+### Distinguere le opzioni dai dati
+
+Prova due invocazioni che falliscono prima di stampare un risultato.
+
+```sh
+./talec esempi/massimo.tale --verifica --lotto -
+echo "$?"
+./talec esempi/massimo.tale --lotto - --lotto -
+echo "$?"
+```
+
+La prima termina con 2. La verifica da sola si ferma prima di leggere gli
+ingressi e quindi esclude un lotto. La seconda termina con 1. La modalità
+ammette più lotti, ma il programma trova due volte il nome `-` e rifiuta
+la richiesta. Una sola occorrenza permette di eseguire il calcolo.
+
+```sh
+printf '3 7\n' | ./talec esempi/massimo.tale --lotto -
+```
+
+Ottieni 7 e il comando termina con 0. Su Apple Silicon puoi riprodurre
+anche il [codice 65](esecuzione.md) compilando `quadrato` e passando −1
+all’eseguibile.
+
+Per distinguere un dominio vuoto da un obbligo rimasto aperto consulta
+[la lettura della risposta](verifica.md). Se il messaggio indica una riga di
+un lotto, ripeti il calcolo su quella sola riga. Dopo la correzione riprova
+l’intero lotto.

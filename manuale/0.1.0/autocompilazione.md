@@ -6,16 +6,17 @@
 il proprio sorgente e di verificare le proprie trasformazioni.** Il primo
 avvio deve riuscire su un Mac senza un compilatore TALE già installato.
 
-Oggi [talec](../../talec) avvia un compilatore scritto in Python. Il generatore
-scrive istruzioni AArch64 direttamente. È già possibile produrre un programma
-autonomo. Il compilatore dipende ancora da Python, Z3 e dagli strumenti
-di firma di macOS. Ogni modulo ha un ingresso pubblico e fino a quindici funzioni private.
+Oggi [talec](../../talec) avvia il compilatore Python. Su macOS il generatore
+emette direttamente le istruzioni AArch64 di un programma autonomo.
+Per costruirlo, il compilatore usa anche Z3 e gli strumenti di firma di
+macOS. Ogni modulo ammette una funzione pubblica e fino a quindici private.
 
-Questo è il primo dei due traguardi. Un compilatore in TALE può ancora
-chiedere aiuto a Z3 per la ricerca delle prove. Il [secondo traguardo](risolutore.md)
-sostituisce anche questo strumento con codice TALE. Per evitare un circolo,
-il controllore elementare deve poter controllare la prova del risolutore
-prima che la nuova generazione lo usi.
+Il primo traguardo riguarda il compilatore. Una volta scritto in TALE,
+potrà ancora affidare a Z3 la ricerca delle prove. Il [secondo traguardo](risolutore.md)
+è scrivere in TALE anche il risolutore. Prima di affidare la verifica
+a questa nuova versione, un nucleo indipendente dovrà ricontrollarne
+le prove. In questo modo il risolutore potrà contribuire alla verifica
+del proprio codice senza essere l’unico giudice della sua correttezza.
 
 Per seguire una compilazione sul Mac, comincia dall’ultima cifra di un
 intero. Segui il [lettore](lettore.md) fino alla [costruzione dell’albero](costruzione.md)
@@ -39,9 +40,18 @@ cifra dei due estremi, esegui
 ./build/compilatore/scorri -922337203685477580 -56
 ```
 
-Il byte 55 rappresenta 7 e il byte 56 rappresenta 8. Il primo passo produce
-−9223372036854775807. Il secondo restituisce il codice 1 per superamento.
-Il terzo riceve la cifra con direzione negativa e produce −9223372036854775808.
+Il primo argomento conserva il prefisso con segno negativo o nullo.
+Per il prefisso di cifre `922337203685477580` passa quindi
+`-922337203685477580` sia che il numero finale inizi col meno, sia che
+sia positivo. Il secondo
+indica quale cifra aggiungere e con quale segno. Il codice ASCII 55
+rappresenta la cifra 7, il 56 la cifra 8.
+
+Con 55 il passo restituisce −9223372036854775807. Con 56 servirebbe
+l’intero positivo 9223372036854775808, che supera il massimo di una unità.
+Il passo segnala il superamento con il codice 1. Con −56 la stessa ultima
+cifra appartiene a un numero negativo. Il risultato −9223372036854775808
+è esattamente il minimo rappresentabile.
 
 ### Come parte la compilazione sul Mac
 
@@ -49,26 +59,28 @@ Il terzo riceve la cifra con direzione negativa e produce −9223372036854775808
    `usa carattere`, `usa scorri`, `usa seleziona` e `usa separa` indicano le quattro funzioni che il
    [lettore dei moduli](../../tale/moduli.py) rende private nell’unità di avvio.
    Il lettore e il codificatore di avvio in Python costruiscono il primo programma.
-2. Z3 verifica `carattere`, `scorri`, `seleziona` e `separa`, poi il corpo di `avvio` e il ciclo con il suo invariante. Il riscontro controlla l’immagine. Il comando
-   firma il programma in una cartella temporanea e lo avvia una volta sola.
+2. Z3 verifica `carattere`, `scorri`, `seleziona` e `separa`, poi il corpo di
+   `avvio` e l’invariante del suo ciclo. Dopo il riscontro dell’immagine,
+   il comando firma il programma in una cartella temporanea e lo avvia
+   una volta sola.
 3. All’apertura di ciascun file il [lettore dei moduli](../../tale/moduli.py)
    invia al nucleo il testo completo. Riceve insieme gli intervalli dei nomi,
    le parole, i segni e i risultati decimali.
    [Le direttive `usa`](../../tale/moduli.py), le firme e il corpo conservano
-   le coordinate del documento originale. Il
-   [generatore](../../tale/nativo.py) affida a [operazioni](../../compilatore/operazioni.tale)
-   la scelta dei [passi scalari](catena.md#come-si-traduce-un-espressione-scalare)
-   e chiede a `seleziona` la codifica
-   della scelta con segno `>` per due registri.
+   le coordinate del documento originale.
+   Il [generatore](../../tale/nativo.py) affida a [operazioni](../../compilatore/operazioni.tale)
+   la scelta dei [passi scalari](catena.md#come-si-traduce-un-espressione-scalare).
+   Quando i due valori sono già nei registri, chiede a `seleziona`
+   di codificare la scelta che segue il confronto con segno `>`.
 4. Sul [canale privato](../../tale/canale.py) una posizione occupa quattro byte.
    La risposta contiene valore, stato e posizione assoluta su 64 bit ciascuno.
-   La [descrizione del canale](scansione.md#sommare-i-byte) distingue
+   La [descrizione del canale](scansione.md#il-canale-della-scansione) distingue
    caricamento, lettura, costante isolata e scelta dei registri.
 
-Questa parte di TALE gira durante la compilazione. L’eseguibile consegnato
-all’utente contiene il proprio calcolo e le sue funzioni. Il lettore degli
-argomenti a esecuzione avviata usa ancora il codice macchina di ingresso.
-Fuori da macOS arm64 restano disponibili le verifiche con il lettore Python.
+Questi nuclei lavorano mentre compili. Quando avvii l’eseguibile così
+ottenuto, il suo codice di ingresso legge gli argomenti e passa i valori
+alle funzioni del programma. Su altre piattaforme puoi verificare i
+sorgenti con il lettore Python.
 Le [prove di avvio](../../prove/test_avvio.py) osservano i dati realmente
 scambiati e confrontano le immagini prima della firma. Una prova rilegge
 anche i sorgenti del nucleo con il suo eseguibile e confronta l’albero,
@@ -93,16 +105,21 @@ scambiando i parametri nella firma.
 ## Quale parte si può trasferire adesso?
 
 Il [classificatore ASCII](../../esempi/cifre.tale) distingue cifre, segni
-e altri caratteri. Il legame `sia cifra = codice - 48` abbrevia l’espressione
-usata nel ramo residuale di `esamina`. Per osservare le tre classi, esegui
+e altri caratteri. In `esamina` i primi due casi riconoscono i segni.
+Nel ramo `altrimenti` si usa il legame `sia cifra = codice - 48` per
+controllare se il valore è fra 0 e 9. Invia il meno, lo zero e la lettera A.
 
 ```sh
 printf '45\n48\n65\n' | ./talec esempi/cifre.tale --lotto -
 ```
 
-Le righe contengono −2, 0 e −1. Ogni ingresso ricomincia da capo.
-Nella [vista del sorgente](../../prove/test_vista_decimale.py) `-0012)` letto
-a partire da zero restituisce −12 e 5. La parentesi occupa il byte 5.
+Il comando stampa −2, 0 e −1. Le righe sono indipendenti.
+
+Nella [vista del sorgente](../../prove/test_vista_decimale.py) prova invece
+a leggere `-0012)` dalla posizione zero. Il canale restituisce tre parole, −12, 0 e 5.
+La prima è il valore, la seconda lo stato di successo e la terza la posizione della parentesi,
+che il lettore deve ancora consumare.
+
 Il nucleo restituisce anche gli [intervalli degli identificatori](../../prove/test_identificatori.py)
 e il [codice delle parole complete](lettore.md#chi-riconosce-le-parole-chiave).
 TALE riconosce [spazi, commenti e operatori](lettore.md#chi-decide-se-una-barra-apre-un-commento).
@@ -114,10 +131,11 @@ TALE sceglie anche [come leggere gli atomi](costruzione.md#come-inizia-un-espres
 produce i [nodi impliciti](costruzione.md#da-dove-vengono-i-nodi-impliciti).
 [Richieste](costruzione.md#come-si-preparano-i-comandi) calcola le posizioni e le arità.
 [Arena](costruzione.md#dove-si-conservano-le-espressioni) dispone sul nastro i nodi e gli archi.
-Restano da trasferire la raccolta degli eventi,
-il controllo delle risposte, le viste sui nodi, la posizione del lettore,
-la gestione dei legami, l’espansione
-dei tipi e i controlli semantici successivi.
+Per seguire una nuova funzione dal sorgente alla firma resta da portare
+in TALE il codice che raccoglie gli eventi, controlla le risposte e offre
+le viste sui nodi. Occorre anche conservare la posizione del lettore,
+gestire i legami, espandere i tipi ed eseguire i controlli semantici.
+La tabella indica come verificare ciascun trasferimento.
 
 | Capacità da aggiungere | Parte del compilatore da scrivere in TALE | Confronto che decide il passaggio |
 | --- | --- | --- |
@@ -128,19 +146,25 @@ dei tipi e i controlli semantici successivi.
 | Blocchi, salti, disposizioni di memoria e scrittura di byte | Generatore e lettore indipendente dell’immagine nativa | Semantica preservata, codice alterato respinto, esecuzione osservata su macOS |
 | File, argomenti ed errori del sistema | Comando completo con pubblicazione atomica | Un solo programma TALE costruisce e verifica il compilatore successivo |
 
-Una parte promossa sostituisce il percorso precedente nel compilatore di
-lavoro. Mantieni nella catena iniziale solo ciò che serve a ricostruirlo.
-Dichiara le differenze di copertura se una tappa sa elaborare soltanto un
-sottoinsieme. Evita una seconda grammatica dedicata al sorgente del compilatore.
+Quando una parte supera il confronto, usala al posto della versione precedente
+nel compilatore di lavoro. Conserva nella catena di avvio ciò che occorre per
+ricostruire il compilatore. Se una generazione legge solo un sottoinsieme
+della lingua, specifica quali costrutti ammette. Usa la stessa grammatica
+per il compilatore e per i programmi che scrivono gli utenti.
 
 ## Come si ricostruiscono tre generazioni del lettore?
 
 Su macOS arm64 esegui `make rilettura`. Il [controllo](../../tale/generazioni.py)
-copia una volta i sorgenti di `compilatore/` in una cartella privata.
-Costruisce la prima serie con la grammatica iniziale. La seconda usa il
-lettore firmato della prima e affida a `operazioni` della prima la selezione
-dei passi scalari, anche per ricostruire `operazioni` stesso. Il nucleo
-`seleziona` codifica la scelta fra registri. La terza usa i programmi della seconda.
+copia una sola volta i sorgenti di `compilatore/` in una cartella privata.
+Ogni generazione lavora sulla stessa copia.
+
+1. Il lettore iniziale costruisce la prima serie di eseguibili.
+2. Il lettore firmato della prima generazione legge gli stessi sorgenti.
+   La funzione `operazioni` della prima generazione sceglie i passi scalari
+   anche durante la ricostruzione di `operazioni`. Il nucleo `seleziona`
+   codifica la scelta fra registri.
+3. La terza generazione ripete il lavoro usando gli eseguibili della seconda.
+
 I canali restano separati. Un solo lavoro alla volta usa il documento attivo
 e i registri della generazione precedente.
 
@@ -156,15 +180,18 @@ e confrontate con l’interprete su una riga ciascuna.
 Ogni generazione compila, firma ed esegue anche una funzione nuova che
 sceglie il maggiore di due interi. Il controllo registra la richiesta
 effettiva al selettore e confronta l’immagine prima della firma. Esegue
-entrambi i rami, il caso di uguaglianza e i due estremi a 64 bit. Sostituendo
-`>` con `<` pretende una garanzia violata con controesempio. Un esito
-inconcluso interrompe anche questa prova negativa.
+entrambi i rami, il caso di uguaglianza e i due estremi a 64 bit. Poi
+sostituisce `>` con `<`. Il verificatore deve trovare una coppia di ingressi
+che smentisca la garanzia. Un esito inconcluso interrompe anche questa prova
+negativa.
 
 La [prova negativa](../../prove/test_generazioni.py) cambia un’importazione,
 un obbligo, una voce del piano e un byte dell’immagine. Controlla anche che
-una generazione incompleta venga respinta. Il confronto copre i nuclei del
-lettore e la selezione delle operazioni scalari. Python continua a coordinare i passaggi, a generare le formule e
-a completare le immagini. Z3 decide gli obblighi.
+il sistema respinga una generazione incompleta.
+
+Il confronto copre i nuclei del lettore e la selezione delle operazioni
+scalari. Python coordina ancora i passaggi, genera le formule e completa
+le immagini. Z3 decide gli obblighi.
 
 ## Quando possiamo dire che TALE si ricompila?
 
@@ -180,26 +207,29 @@ di S con la semantica specificata, anche in combinazioni nuove.
 | C₂ | C₁ compila S e le librerie dalla stessa fotografia dei sorgenti | Prima generazione ottenuta per autocompilazione. Rieseguire i controlli esterni e le prove native |
 | C₃ | C₂ ripete la compilazione di S con le stesse regole e opzioni | Confronto byte per byte fra C₂ e C₃ prima della firma, poi verifica delle firme ed esecuzione di entrambe |
 
-Le generazioni usano destinazioni e cartelle separate. Per eseguire un
-compilatore su macOS si firma una copia dell’immagine previamente conservata.
-Si confronta **l’intera immagine prima della firma**. Sono inclusi i comandi
-di caricamento, i dati, le costanti, le librerie incorporate e il riempimento.
-Una discrepanza richiede di individuare il primo passaggio divergente. È
-vietato scartare byte differenti dopo aver osservato l’esito.
+Usa una cartella e una destinazione distinta per ogni generazione.
+Conserva l’immagine appena prodotta e firmane una copia per eseguirla su macOS.
+Confronta **l’intera immagine prima della firma**. Il confronto include
+comandi di caricamento, dati, costanti, librerie incorporate e byte di
+riempimento. Se cambia un byte, cerca il primo passaggio in cui i due
+percorsi divergono. Il criterio di confronto deve restare quello fissato
+prima di osservare l’esito.
 
-Ripetere da una seconda cartella senza risultati precedenti, poi su un secondo
-Mac con lo stesso profilo. Per ogni passaggio registrare impronte di ingressi e
-uscite, destinazione, opzioni, ipotesi, versioni e controlli eseguiti. Le
-impronte facilitano il confronto fra macchine. Dove sono disponibili i file,
-confrontare anche i byte. Una modifica intenzionale del compilatore deve
-propagarsi alle generazioni interessate. Questa prova esclude che una copia
-preconfezionata sia stata scambiata per una ricompilazione.
+Ripeti la costruzione da una seconda cartella vuota e poi su un secondo Mac
+con lo stesso profilo. A ogni passaggio registra le impronte di ingressi e
+uscite, la destinazione, le opzioni, le ipotesi, le versioni e i controlli
+eseguiti. Le impronte facilitano il confronto fra macchine. Quando hai entrambi
+i file, confronta anche i byte.
+
+Per verificare che sia avvenuta davvero una ricompilazione, modifica
+intenzionalmente il compilatore e osserva se la modifica si propaga alle
+generazioni interessate. Una copia preconfezionata fallirebbe questo controllo.
 
 ## Tre garanzie da tenere separate
 
 **Autocompilazione.** C₁ legge e compila S. Se un programma Python continua
-a interpretare una parte delle frasi o a emettere istruzioni per conto di C₁,
-annotare precisamente la parte ancora ospitata. Per dichiarare la piena
+a interpretare una parte del sorgente o a emettere istruzioni per conto di C₁,
+indica con precisione quali operazioni esegue. Per dichiarare la piena
 autonomia, anche la verifica ordinaria deve poter procedere in TALE, con
 un nucleo controllabile e nessuna dipendenza obbligatoria dall’ambiente Python.
 Gli strumenti di sistema necessari alla firma rimangono nel profilo macOS.
@@ -209,11 +239,12 @@ ripete il confronto. Un errore condiviso può riprodursi perfettamente.
 Una seconda catena iniziale indipendente permette di confrontare le costruzioni
 anche quando il primo avviatore non è considerato affidabile.
 
-**Correttezza del compilatore.** Un controllore separato verifica la prova
-che le trasformazioni conservano il significato. Va controllato anche il
-legame tra il compilatore provato e quello effettivamente avviato. Pubblicare
-la base di fiducia di ogni generazione, compresi gli strumenti di avvio e
-il [confine con macOS](catena.md). Questo è il criterio più forte dei tre.
+**Correttezza del compilatore.** Un controllore indipendente verifica
+la dimostrazione che ogni trasformazione preserva il significato del programma.
+Verifica anche che il compilatore eseguito corrisponda a quello oggetto della
+prova. Per ciascuna generazione dichiara da quali strumenti e ipotesi dipende
+il risultato, compresi gli strumenti di avvio e il [confine con macOS](catena.md).
+Questo è il criterio più forte dei tre.
 
 ## Esperienze da cui ricaviamo il metodo
 

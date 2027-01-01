@@ -4,15 +4,27 @@
 
 ![TALE tra graffe](../../docs/identita/logo.svg)
 
-Le graffe racchiudono il nome come in `garantisce { risultato >= 0 }`.
+Nel marchio, due parentesi graffe racchiudono il nome TALE. Sono le stesse
+che nel sorgente delimitano la proprietà da dimostrare, come nella clausola
+`garantisce { risultato >= 0 }`.
 La losanga segna il centro della composizione. Per l’avatar usa la sola
 T tra graffe e lascia visibile lo spazio avorio anche nel ritaglio circolare.
 
 ![La T tra graffe](../../docs/identita/simbolo.svg)
 
-Il frontespizio riprende la tradizione tipografica di Parma. Le quattro maiuscole, ispirate ai caratteri di Giambattista Bodoni, alternano aste robuste e grazie sottili. Due filetti ai lati di una losanga richiamano il tricolore.
+Il frontespizio riprende la tradizione tipografica di Parma. Le quattro
+maiuscole si ispirano ai caratteri di Giambattista Bodoni. Osserva la T
+del frontespizio. Il tratto verticale è largo, mentre i brevi tratti alle estremità
+sono sottili. In tipografia questi tratti terminali si chiamano **grazie**.
+Ai lati della losanga, due filetti richiamano il tricolore.
 
 ## File del marchio
+
+Scegli il formato in base alla destinazione. Per una pagina che si adatta
+alla larghezza dello schermo usa il file SVG. Il disegno conserva i contorni
+anche quando lo ingrandisci. Per un servizio che richiede un’immagine di
+dimensioni prestabilite scegli il PNG e controlla le misure nella tabella.
+La prima misura indica la larghezza in pixel, la seconda l’altezza.
 
 Prima di riusare il nome o il simbolo, consulta la sezione 6 della
 [licenza Apache 2.0](../../LICENSE). Il permesso che la licenza concede
@@ -37,7 +49,9 @@ l’origine dell’opera e riprodurre gli [avvisi](../../NOTICE).
 
 ![La T di TALE](../../docs/identita/iniziale.svg)
 
-Nella favicon le aste sono più spesse per mantenere leggibile l’iniziale anche a 16 pixel.
+Nell’icona che compare sulla scheda del browser, detta anche *favicon*,
+le aste sono più spesse. A 16 pixel questa correzione rende l’iniziale
+leggibile anche quando il fregio si distingue appena.
 
 ## Badge per GitHub
 
@@ -51,19 +65,26 @@ percorso dei tuoi sorgenti.
 [![Scritto in TALE](docs/badge.svg)](esempi/)
 ```
 
-Il badge nel README di TALE apre il nucleo di avvio. Il file è autonomo
-e si può visualizzare anche senza una connessione.
+Il badge nel README di TALE apre il nucleo di avvio. Il disegno del badge è contenuto interamente nel file SVG.
+Dopo averlo scaricato puoi visualizzarlo anche senza connessione.
+Il collegamento si trova nel testo Markdown che avvolge l’immagine.
+Per farlo puntare a un singolo esempio, sostituisci `esempi/` con il
+percorso del relativo file `.tale`.
 
 ## Frontespizio e anteprima
 
-Il frontespizio ha proporzioni 3∶1. Nella versione vettoriale le lettere e il
-fregio sono tracciati su un fondo avorio uniforme. La versione originale
-in PNG conserva la grana della carta. Per i collegamenti condivisi su GitHub
+La larghezza del frontespizio è pari a tre volte la sua altezza. Nella versione vettoriale le lettere e il
+fregio sono tracciati su un fondo avorio uniforme. Il file PNG originale
+conserva la grana della carta. Per i collegamenti condivisi su GitHub
 usa `sociale.png`, con proporzioni 2∶1 e il titolo «Programmare in italiano».
 
-Per esportare una nuova anteprima dalla radice del progetto usa
-`rsvg-convert` di librsvg.
-Il nome TALE è tracciato in vettoriale. Il sottotitolo usa Georgia e il badge usa Verdana.
+Per aggiornare l’anteprima, apri il terminale nella cartella principale del
+progetto e usa il comando `rsvg-convert` della libreria librsvg. I comandi
+seguenti scrivono i file PNG accanto ai corrispondenti sorgenti SVG.
+Nel file vettoriale il nome TALE è già disegnato mediante tracciati.
+Per comporre il sottotitolo usa Georgia. Per il testo del badge usa Verdana.
+Se il programma di esportazione sostituisce uno di questi caratteri,
+confronta il risultato con l’anteprima originale prima di distribuirlo.
 
 ```sh
 rsvg-convert docs/identita/logo.svg -o docs/identita/logo.png
@@ -75,7 +96,11 @@ rsvg-convert docs/identita/github.svg -o docs/identita/github.png
 
 ## Composizione
 
-Per i titoli usa Bodoni Moda Regular. Lascia intorno al marchio orizzontale almeno metà dell’altezza della T. Usa il verde a sinistra e il rosso a destra per le graffe o i filetti.
+Per i titoli scegli il carattere Bodoni Moda nel peso Regular. Per stabilire quanto spazio lasciare
+intorno al marchio, misura la T dopo aver scelto le dimensioni definitive.
+Se, per esempio, la T è alta 80 pixel, lascia almeno 40 pixel liberi su
+ciascun lato. Mantieni il verde a sinistra e il rosso a destra sia nella
+versione con le graffe sia in quella con i filetti.
 
 | Carta avorio | Inchiostro | Verde bosco | Rosso granata |
 | --- | --- | --- | --- |

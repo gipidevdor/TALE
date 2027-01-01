@@ -15,7 +15,7 @@ async function cerca() {
       const dati = await fetch(base + edizione + "/ricerca.json");
       indice = await dati.json();
     } catch {
-      risultati.textContent = "Ricerca non disponibile. Riprova o consulta l’indice.";
+      risultati.textContent = "Impossibile caricare la ricerca. Riprova o consulta l’indice.";
       return;
     }
   }
@@ -24,7 +24,8 @@ async function cerca() {
 
 function filtra() {
   if (!indice) return;
-  const parole = normalizza(campo.value.trim()).split(/\s+/).filter(Boolean);
+  const richiesta = normalizza(campo.value.trim());
+  const parole = richiesta.split(/\s+/).filter(Boolean);
   risultati.replaceChildren();
   if (!parole.length) {
     risultati.textContent = "Cerca una parola o un’espressione in questa edizione.";
@@ -35,7 +36,8 @@ function filtra() {
     const nome = normalizza(titolo || capitolo);
     const corpo = normalizza(testo);
     if (!parole.every(p => nome.includes(p) || corpo.includes(p))) continue;
-    const peso = parole.filter(p => nome.includes(p)).length;
+    const esatta = nome === richiesta || nome.split(", ").includes(richiesta);
+    const peso = esatta ? parole.length + 1 : parole.filter(p => nome.includes(p)).length;
     const inizio = Math.max(0, corpo.indexOf(parole[0]) - 45);
     const link = document.createElement("a");
     link.href = base + url;
@@ -47,7 +49,7 @@ function filtra() {
   }
   voci.sort((a, b) => b.peso - a.peso);
   for (const voce of voci) risultati.append(voce.link);
-  if (!voci.length) risultati.textContent = "Nessuna corrispondenza in questa edizione.";
+  if (!voci.length) risultati.textContent = "Nessun risultato in questa edizione. Prova con una sola parola.";
 }
 
 campo.addEventListener("input", filtra);
@@ -110,7 +112,7 @@ if (navigator.clipboard) {
         await navigator.clipboard.writeText(codice.textContent);
         copia.textContent = "Copiato";
       } catch {
-        copia.textContent = "Copia negata";
+        copia.textContent = "Seleziona e copia il testo";
       }
       setTimeout(() => { copia.textContent = "Copia"; }, 1600);
     };

@@ -10,13 +10,17 @@ un [albero](alberi.md) conta anche lo spazio occupato dai risultati dei figli.
 
 ## Come si chiama una funzione privata
 
-In [area](../../esempi/area.tale), il programma controlla all’ingresso che
-`misura` sia fra 0 e 100. Il requisito di `quadrato` è già stato
-[dimostrato alla chiamata](obblighi.md#quale-contratto-può-usare-chi-chiama).
-Il codice passa la misura in `x0`, chiama con `BL` e riceve il risultato in
-`x0`. Quando entrambi gli argomenti sono parametri li copia direttamente
-in `x0` e `x1`. Per due espressioni generiche conserva il primo valore sulla
-pila mentre calcola il secondo, che passa in `x1`.
+Segui una chiamata a `quadrato` in [area](../../esempi/area.tale).
+All’ingresso il programma verifica che `misura` sia compresa fra 0 e 100.
+Durante la compilazione TALE ha già [dimostrato alla chiamata](obblighi.md#quale-contratto-può-usare-chi-chiama)
+che questo intervallo soddisfa il requisito di `quadrato`. Il programma
+mette `misura` in `x0`, chiama la funzione con `BL` e ritrova il risultato
+in `x0` al ritorno.
+
+Che cosa succede se gli argomenti sono due? Quando sono entrambi parametri,
+il chiamante li copia direttamente in `x0` e `x1`. Per due espressioni
+generiche deve tenere da parte il primo risultato durante il calcolo del
+secondo. Lo salva quindi sulla pila e mette il secondo in `x1`.
 
 La convenzione interna mantiene la pila allineata a 16 byte. La funzione
 salva `x29`, `x30`, `x19` e `x21`, copia i parametri in `x19` e, se presente,
@@ -25,35 +29,46 @@ queste istruzioni, il corpo e la destinazione di ciascun `BL`. Accetta come
 destinazione solo l’ingresso di una funzione già controllata con il numero
 di parametri previsto.
 
-Il [modello della chiamata](../../tale/registri.py) controlla con Z3 anche il
-caso in cui entrambi gli argomenti leggono lo stesso registro o li leggono
-in ordine inverso. Assume spazio disponibile e un corpo che restituisca
-la pila e le celle salvate intatte. Il riscontro somma al consumo della
-chiamata i soli dati ancora presenti sulla pila. In [area](../../esempi/area.tale)
-la cornice di `quadrato` occupa 32 byte. Nelle [prove di chiamata](../../prove/test_chiamate_native.py)
-il primo risultato salvato durante la seconda chiamata porta il massimo a
-48 byte. Se quest’ultima ne chiama un’altra si arriva a 80 byte.
+Il [modello della chiamata](../../tale/registri.py) chiede a Z3 di verificare
+anche due casi facili da sbagliare. Gli argomenti potrebbero leggere lo
+stesso registro oppure richiedere i registri in ordine inverso. La prova
+assume spazio sufficiente e un corpo che restituisca la pila e le celle
+salvate intatte.
+
+Per ricavare il massimo, somma allo spazio della chiamata i soli valori
+ancora sulla pila quando la chiamata parte. In [area](../../esempi/area.tale) la
+cornice di `quadrato` occupa 32 byte. Nelle [prove di chiamata](../../prove/test_chiamate_native.py)
+occorre conservare il primo risultato in uno spazio allineato di 16 byte
+durante la seconda chiamata. Il massimo sale a 48 byte. Se la seconda
+funzione ne chiama una terza, occorrono altri 32 byte e si arriva a 80 byte.
 
 ### Come si riparte senza aggiungere una cornice
 
 In [trasferisci](../../esempi/trasferisci.tale), dopo la verifica della
 precondizione, ogni passo prepara i due argomenti in `x0` e `x1`.
-Un argomento può chiamare un’altra funzione privata. Il calcolo legge
-ancora i parametri precedenti in `x19` e `x21`. Solo alla fine copia i nuovi
-valori in questi registri. L’istruzione `B` riporta il controllo alla prima
-istruzione del corpo, dopo il prologo. Il caso base consegna il valore
-in `x0` e, per una funzione privata, attraversa l’epilogo una sola volta.
+Immagina che il secondo dipenda ancora dal vecchio valore del primo.
+Se il codice aggiornasse subito `x19`, il secondo calcolo leggerebbe
+il parametro del passo successivo.
+
+Per questo il corpo continua a leggere i vecchi valori in `x19` e `x21`
+anche quando uno degli argomenti richiede una chiamata privata. Trasferisce
+i nuovi valori solo alla fine. L’istruzione `B` riprende dalla prima
+istruzione del corpo, a prologo già eseguito. Il caso base consegna il
+valore in `x0`. Una funzione privata esegue l’epilogo una sola volta.
 
 Il lettore indipendente verifica la posizione in coda, i registri delle
 copie, il ripristino di `SP` e la destinazione precisa del salto. Z3
 controlla [un passo per parametri arbitrari](../../tale/registri.py).
-Con una pila allineata e disponibile fino al massimo riscontrato, l’eventuale
-deposito di 16 byte conserva il primo valore durante il secondo calcolo,
-lascia intatte le parole della cornice e viene liberato prima della ripresa.
-Le prove sulle chiamate ausiliarie e sul bilancio di ogni espressione
-sostengono queste ipotesi. La [prova della misura](obblighi.md) stabilisce
-che i passi sono finiti. Per induzione il picco di pila resta quello di un
-passo, anche con più rami ricorsivi.
+La prova presuppone che la pila sia allineata e disponibile fino al massimo
+calcolato dal riscontro. Quando serve conservare il primo valore durante
+il secondo calcolo, il generatore riserva 16 byte separati dalle parole
+della cornice e li libera prima del salto.
+
+Le prove sulle chiamate ausiliarie e sul bilancio di pila delle espressioni
+giustificano queste ipotesi. La [prova della misura](obblighi.md) stabilisce
+che il numero dei passi è finito. Poiché ogni passo restituisce la pila
+al livello iniziale, per induzione basta lo spazio di un passo anche
+quando la funzione ha più rami ricorsivi.
 
 Le [prove native](../../prove/test_coda_nativa.py) misurano il picco statico
 di una funzione privata con scambio e chiamate annidate. Le
@@ -82,14 +97,18 @@ eseguono un milione di passi e controllano il risultato dopo il ritorno.
 
 ### Quando i parametri occupano più di due parole
 
-Per tre o più parole il chiamante riserva un blocco di otto byte per parola,
-arrotondato al multiplo di 16 successivo o uguale. Calcola gli argomenti da
-sinistra a destra, li deposita in ordine e passa l’indirizzo del blocco in
-`x0`. La funzione privata salva `x19` e `x20` al posto di `x19` e `x21`,
-copia il puntatore in `x20` e legge la parola di indice `i` a distanza
-`8 * i` byte. Il chiamante libera il blocco subito dopo il ritorno.
-Per tre parole occorrono quindi 32 byte di argomenti e 32 di cornice,
-oltre ai temporanei vivi nel punto della chiamata.
+Con tre o più parole, il chiamante prepara un blocco di argomenti sulla
+pila. Conta otto byte per parola e arrotonda la dimensione per eccesso
+a un multiplo di 16. Calcola gli argomenti da sinistra a destra, li deposita
+nell’ordine della firma e passa in `x0` il puntatore al blocco.
+
+La funzione privata salva la coppia `x19`, `x20` al posto di `x19`, `x21`.
+Copia il puntatore in `x20` e raggiunge la parola di indice `i` aggiungendo
+`8 * i` byte alla base. Al ritorno il chiamante libera subito il blocco.
+
+Per tre parole i valori occupano 24 byte. L’allineamento porta il blocco a
+32 byte. Alla chiamata occorrono altri 32 byte di cornice, oltre ai risultati
+temporanei che attendono ancora sulla pila.
 
 Il riscontro controlla gli spostamenti di ciascun deposito e di ciascun
 caricamento, la destinazione della chiamata e il ripristino della pila.
@@ -106,12 +125,16 @@ La traduzione precedente occupava 11 istruzioni (44 byte), contando entrambi
 i rami. Il conteggio esclude lettura, precondizione e stampa. I tempi di
 esecuzione richiedono [misure separate](prestazioni.md).
 
-La scelta diretta richiede due parametri come operandi del confronto e un
-parametro per ciascuna alternativa. Per ottenere il valore logico del solo
-confronto, `CSET` scrive 1 o 0. Se un ramo contiene un calcolo, il generatore
-conserva i salti. Per esempio, con `se primo > secondo { secondo + 1 }
-altrimenti { primo }` e il secondo ingresso al massimo, anticipare la somma
-provocherebbe un traboccamento.
+La scelta diretta è possibile quando il confronto usa due parametri e
+ognuna delle alternative restituisce un parametro. Per il solo valore
+logico del confronto basta `CSET`, che scrive 1 o 0.
+
+Se uno dei rami contiene un calcolo, il generatore mantiene i salti.
+Prendi `se primo > secondo { secondo + 1 } altrimenti { primo }` e assegna
+a `secondo` il massimo di [`Intero64`](tipi.md), scritto `Intero` nella firma
+per `talec`. Nessun valore di `primo` può superarlo.
+Si deve quindi restituire `primo`. Anticipare la somma produrrebbe un
+traboccamento su un ramo che il sorgente esclude.
 
 Il lettore indipendente controlla registri, condizione e destinazione.
 Le [prove di alterazione](../../prove/test_sintassi.py) sostituiscono anche
@@ -121,26 +144,29 @@ per cui gli indicatori della macchina producano una scelta diversa da quella
 del sorgente, nella precondizione o nel corpo. La portata di questa prova
 si limita alle istruzioni modellate.
 
-Per una verifica su macOS arm64, dalla radice del deposito con Python e Z3
-disponibili, eseguire le prove, controllare la firma e osservare i due esiti.
+Per ripetere la verifica su macOS arm64, rendi disponibili Python e Z3.
+Dalla radice del progetto esegui le prove, controlla la firma e confronta
+i risultati delle due chiamate.
 
 ```sh
-make prova
-make esempi
-/usr/bin/codesign --verify --strict build/quadrato
-printf '12\n' | build/quadrato
-printf '3037000500\n' | build/quadrato
+make prova &&
+    make esempi &&
+    /usr/bin/codesign --verify --strict build/quadrato &&
+    printf '12\n' | build/quadrato &&
+    printf '3037000500\n' | build/quadrato
 echo "$?"
 ```
 
-Si attendono prima `144` e poi una diagnosi di precondizione con codice
-`65`. Annotare versione di macOS, architettura e prove saltate. Le prove
+Dopo il successo di `codesign` attendi prima `144`, poi una diagnosi di precondizione con codice
+`65`. Annota la versione di macOS, l’architettura e le prove saltate. Le prove
 dell’albero su un’altra piattaforma coprono soltanto parte di questa catena.
 
 L’eseguibile scalare accetta un argomento decimale per parametro, nell’ordine della
 firma. In assenza di argomenti legge dall’ingresso ordinario. Per due interi
 accetta un solo spazio fra le cifre dei due numeri oppure un fine riga
-fra i valori. Il secondo valore termina al fine riga o alla fine del file.
+fra i valori. Il secondo valore termina al fine riga o alla fine del file. Il processo
+emette una sola risposta. Con `printf '5 2\\n6 4\\n' | build/massimo` la
+prima riga dà 5 e il processo si chiude prima della seconda.
 Il meno è facoltativo e precede almeno una cifra. Il segno più, gli spazi
 aggiuntivi e un numero errato di argomenti provocano il rifiuto. Il processo
 controlla la precondizione dopo aver convertito tutti i dati e prima del calcolo.
@@ -172,15 +198,20 @@ l’esito. Ogni ripresa salva i campi del figlio nella [cornice del padre](perme
 prima di riusare il blocco degli esiti. Il lotto ricorsivo avvia lo stesso
 eseguibile decimale per ciascuna riga.
 
-Il processo riserva sulla pila 32 byte per la conversione, poi un blocco per
-gli ingressi e uno per i risultati, allineati separatamente a 16 byte.
-Durante la lettura `x22` avanza fra gli argomenti, `x21` conta le parole
-rimanenti e `x23` indica la prossima destinazione. Al termine `x20` punta
-al primo dato. Il calcolo deposita ogni risultato prima di iniziare la stampa,
-così l’uscita resta vuota se un componente fallisce. Con 256 ingressi e 128
-uscite la riserva è di 3104 byte oltre alla pila delle espressioni e delle
-chiamate. Il riscontro controlla i due cicli, gli indirizzi dei componenti
-e il ripristino della riserva prima della ripetizione.
+Prima della conversione il processo riserva sulla pila 32 byte di lavoro,
+poi un blocco per gli ingressi e uno per i risultati. Allinea ciascun
+blocco separatamente a 16 byte. Con 256 ingressi e 128 uscite calcola
+`32 + 256 * 8 + 128 * 8`. Sono 3 104 byte a cui si aggiunge la pila delle
+espressioni e delle chiamate.
+
+Segui il percorso di un dato. Durante la lettura `x22` passa da un argomento
+al successivo, `x21` conta le parole che mancano e `x23` indica la prossima
+destinazione. A lettura conclusa `x20` punta al primo dato.
+
+Il programma deposita tutti i risultati prima di iniziare la stampa. In
+questo modo l’uscita rimane vuota anche se fallisce l’ultimo componente.
+Il riscontro controlla i due cicli, gli indirizzi dei componenti e il rilascio
+della riserva prima di elaborare il gruppo successivo.
 Le [prove sul riscontro dei composti](../../prove/test_riscontro_composti.py)
 alterano singole istruzioni prima della firma, fra cui il deposito di una
 parola e il passo del contatore.
@@ -195,14 +226,21 @@ o un indirizzo finale che trabocca. `x27` indica la base e `x28` il limite
 escluso. La prima cella libera è in `x25`. Ogni cella contiene il risultato
 di un sottoalbero e il numero dei suoi nodi.
 
-Il caso vuoto controlla che resti spazio e deposita una coppia. Una riduzione
-richiede un nodo residuo in `x24` e almeno due celle vive. Legge i risultati
-sinistro e destro in `x19` e `x21`, le rispettive misure in `x12` e `x13`.
-Il dato eventuale si trova in `x10`. Calcola la misura del padre in `x14`
-e riusa la prima delle due celle per la nuova coppia. A fine riga occorrono
-zero nodi residui e una sola cella. Il programma legge la radice e chiama
-`munmap` prima di stampare. Su errore il processo termina e il sistema
-recupera le eventuali aree ancora riservate.
+La lettura di un caso vuoto controlla che resti spazio e deposita una
+coppia. Quando arriva il padre, il lettore deve poter sostituire le due
+coppie dei figli con una sola. Per esempio, con un unico nodo interno
+trova due casi vuoti. Le loro misure sono zero. La coppia del padre ha
+misura uno e occupa il posto del primo figlio.
+
+In generale la riduzione richiede che resti almeno un nodo in `x24` e
+che siano disponibili due celle. Legge i risultati sinistro e destro in
+`x19` e `x21` e le rispettive misure in `x12` e `x13`. L’eventuale dato
+si trova in `x10`. Calcola la misura del padre in `x14` e riusa la prima
+delle due celle per la nuova coppia.
+
+Alla fine della riga devono restare una sola cella e zero nodi da elaborare.
+Il programma legge la radice e chiama `munmap` prima di stampare. Se rileva
+un errore, il processo termina e il sistema recupera le aree ancora riservate.
 
 Il [riscontro](../../tale/riscontro_alberi.py) impone le guardie prima degli
 accessi. Z3 verifica [il passo sulla memoria](../../tale/memoria_alberi.py)

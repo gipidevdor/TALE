@@ -3,24 +3,28 @@
 # Dalla promessa alla prova controllabile
 
 La [guida alla verifica](verifica.md#ricontrollare-una-derivazione-con-il-nucleo)
-mostra come eseguire il controllo. Qui ricostruiamo le regole che giustificano
-ciascun passo e vediamo quale modifica basta a invalidarlo. Per ripetere
-gli esempi esegui i comandi dalla radice del progetto.
+mostra come eseguire il controllo. Qui seguiamo una derivazione passo per
+passo e vediamo quale modifica basta a invalidarla. Per ripetere gli esempi
+esegui i comandi dalla radice del progetto.
 
-Il nucleo disponibile controlla i profili aritmetici, d’ordine, di chiamata
-e di intervalli. La [proposta sui tipi dipendenti](#un-nucleo-per-i-tipi-dipendenti)
-estende il progetto alle prove sulle risorse e alla verifica delle dipendenze.
+Per le prove sui limiti fissiamo il dominio [Intero64](algebra.md).
+Le identità usate nelle derivazioni valgono in `Intero`.
+
+In [area](../../esempi/area.tale) servono due prove. La funzione privata
+`quadrato` deve soddisfare il proprio contratto per tutto il dominio
+dichiarato. La funzione pubblica `area` deve dimostrare la
+[validità della chiamata](obblighi.md#quale-contratto-può-usare-chi-chiama)
+per ogni misura che ammette in ingresso.
 
 Oggi `talec` verifica con Z3 ciascuna funzione prima di usarne il contratto.
-Per [area](../../esempi/area.tale) occorre controllare sia la dimostrazione di
-`quadrato` sia la [validità della chiamata](obblighi.md#quale-contratto-può-usare-chi-chiama)
-sugli ingressi ammessi da `area`.
-I [controlli attuali](obblighi.md) permettono di ripetere le domande
-al risolutore. Il file SMT-LIB contiene gli obblighi. Per accertarne
-l’esito serve un risolutore di cui ci si fida. Per
-`quadrato`, `dispari`, `massimo`, `area`, `scegli` e [restanti](#controllare-le-inclusioni-senza-z3)
-puoi anche ricontrollare le derivazioni
-con il nucleo Python senza avviare Z3.
+Puoi ripetere i [controlli attuali](obblighi.md) passando il file SMT-LIB
+a un risolutore di cui ti fidi. Per `quadrato`, `dispari`, `massimo`, `area`,
+`scegli` e [restanti](#controllare-le-inclusioni-senza-z3) puoi anche
+ricontrollare la derivazione con il nucleo Python senza avviare Z3.
+
+Le sezioni fino agli interi raffinati descrivono i profili disponibili.
+La [proposta sui tipi dipendenti](#un-nucleo-per-i-tipi-dipendenti) presenta
+le regole in progetto per i tipi, le risorse e i controlli sulle dipendenze.
 
 ## Quali controlli puoi ripetere oggi?
 
@@ -30,12 +34,12 @@ con il nucleo Python senza avviare Z3.
 | Il passaggio degli argomenti e il ritorno preservano lo stato previsto? | `./talec esempi/area.tale --piano` | Un modello della [convenzione privata](../../tale/registri.py) con ipotesi sulla pila e sul corpo chiamato |
 | Il confronto seguito dalla scelta restituisce il parametro atteso? | `./talec esempi/massimo.tale --piano` | Un confronto fra la [semantica delle istruzioni riconosciute](../../tale/macchina.py) e l’espressione del sorgente |
 
-Gli obblighi sul sorgente usano gli interi matematici per rilevare anche
-un valore intermedio fuori dai limiti. I piani usano parole di bit per
-descrivere registri e indicatori della macchina. Nei tre esempi ogni
-`check-sat` cerca di smentire una proprietà. La risposta attesa è `unsat`.
-Una modifica al traduttore può cambiare la proprietà interrogata. Per questo
-la ripetizione del calcolo richiede anche di leggere la formula e le ipotesi.
+Negli obblighi sul sorgente gli interi matematici permettono di rilevare
+anche un risultato intermedio fuori dai limiti. Nei piani le sequenze di bit
+rappresentano registri e indicatori della macchina. Nei tre esempi ogni
+`check-sat` cerca di smentire una proprietà, perciò attendi `unsat`.
+Leggi sempre la formula e le ipotesi. Se cambia il traduttore, la stessa
+risposta può riguardare una proprietà diversa.
 
 ### Che cosa si dimostra per un tipo composto?
 
@@ -55,20 +59,25 @@ Le undici risposte sono `unsat`. Sostituendo `-1` con `0` nel solo ramo
 `Vuoto`, il codice 47 smentisce la seconda garanzia. Anche altri ingressi
 possono comparire nel controesempio.
 
-Il compilatore rappresenta una variante con un indice e i dati dei casi.
-L’indice deve designare un caso dichiarato. I dati dei casi inattivi valgono
-zero o falso. L'eseguibile controlla questi vincoli all'ingresso pubblico.
-Per una chiamata privata deve dimostrarli il chiamante. Due valori dello stesso tipo sono uguali
-quando coincidono tutte le componenti, compreso l’indice.
-Per un risultato composto il compilatore verifica insieme tutte le componenti
-del corpo, la validità della rappresentazione e le garanzie sull'intero valore.
-Nelle [prove delle firme pubbliche](../../prove/test_pubblici.py) basta indebolire
-il contratto di una copia generica in `garantisce { vero }` perché chi la
-chiama perda la prova che il valore è stato conservato. Le
-[prove sui tipi](../../prove/test_tipi.py) includono una garanzia falsa sul dato
-di una variante e una precondizione troppo stretta su un campo.
-La trasformazione in espressioni scalari fa parte del compilatore di cui
-ci si fida. La prova vale per le specializzazioni concrete verificate.
+Per rappresentare una variante il compilatore conserva l’indice del caso e i
+dati di tutti i casi. L’indice deve scegliere un caso dichiarato. I campi
+inattivi devono valere zero o falso. All’ingresso pubblico l’eseguibile
+controlla questi vincoli. Per una chiamata privata li dimostra il chiamante.
+Due valori dello stesso tipo sono uguali quando tutte le componenti
+coincidono, indice compreso.
+
+Quando la funzione restituisce un valore composto, il compilatore verifica
+insieme i campi prodotti dal corpo, la validità della rappresentazione e le
+garanzie sull’intero valore. Nelle [prove delle firme pubbliche](../../prove/test_pubblici.py)
+la garanzia di una copia generica diventa `garantisce { vero }`. A quel punto
+il chiamante perde l’unica informazione che gli permetteva di dimostrare che
+la copia conserva il valore. Le [prove sui tipi](../../prove/test_tipi.py)
+includono una garanzia falsa sul dato di una variante e una precondizione
+troppo stretta su un campo.
+
+La prova copre le specializzazioni concrete verificate. La sua validità
+dipende anche dalla correttezza con cui il compilatore traduce il tipo
+composto in espressioni scalari.
 
 ## Quanto può valere il quadrato?
 
@@ -97,14 +106,17 @@ la prima garanzia, cambia il limite inferiore nel sorgente e nella riga
 quadrato lato lato * : 0 9223372030926249001
 ```
 
-Il nucleo confronta i coefficienti dei due fattori. Se coincidono, per
-ciascun ingresso i fattori hanno lo stesso valore. Quando il prodotto
-degli intervalli ammette valori negativi, la riga `quadrato` permette
-di alzare a zero il limite inferiore. Il limite superiore resta il massimo
-dei quattro prodotti. La riga `calcolo` conserva la regola generale.
-Per `lato * (0 - lato)` i due intervalli coincidono ma i coefficienti
-sono opposti. Il nucleo respinge il passo `quadrato` e con lato 1 si
-ottiene −1.
+Il nucleo confronta i coefficienti dei due fattori. Se coincidono, a ogni
+ingresso i fattori assumono lo stesso valore. Il loro prodotto è quindi
+un quadrato e il suo minimo è almeno zero. Quando il prodotto degli intervalli
+ammette valori negativi, la riga `quadrato` permette di alzare a zero il
+limite inferiore. Il limite superiore resta il massimo dei quattro prodotti.
+La riga `calcolo` conserva la regola generale.
+
+Prova ora `lato * (0 - lato)`. Sul dominio simmetrico i due fattori hanno
+lo stesso intervallo, ma il coefficiente di `lato` vale 1 nel primo e −1
+nel secondo. Il nucleo respinge il passo `quadrato`. Con lato 1 il prodotto
+vale infatti −1.
 
 ## Come ricontrollare la somma dei dispari senza Z3
 
@@ -114,11 +126,12 @@ Dalla radice del progetto esegui con Python 3.9 o successivo
 python3 -B -m tale.nucleo esempi/dispari.tale esempi/dispari.prova
 ```
 
-Il [nucleo aritmetico](../../tale/nucleo.py) legge il [sorgente](../../esempi/dispari.tale)
-e controlla la [derivazione](../../esempi/dispari.prova) con il lettore e il
-controllo dei tipi di TALE e l’aritmetica esatta di Python. Il messaggio
-`Prova controllata per dispari.` riguarda il programma tipato. La compilazione
-con `talec` continua a richiedere Z3 e il codice macchina ha un riscontro separato.
+Il [nucleo aritmetico](../../tale/nucleo.py) usa il lettore e il controllo dei
+tipi di TALE per ricostruire il programma dal [sorgente](../../esempi/dispari.tale).
+Poi controlla ogni passo della [derivazione](../../esempi/dispari.prova) con
+l’aritmetica esatta di Python. Il messaggio `Prova controllata per dispari.`
+vale per il programma tipato. Per compilare con `talec` serve ancora Z3.
+Il riscontro del codice macchina è un controllo separato.
 
 ### Le regole di `aritmetica 1`
 
@@ -130,11 +143,14 @@ mettono l’operatore dopo i due operandi. Per esempio `n 1 -` significa `n - 1`
    fra interi rappresentabili sono sicuri per qualsiasi ingresso. Il nucleo
    controlla che il `testimone` appartenga all’intervallo chiuso indicato da
    `dominio`. Per `dispari` basta 1. I passi seguenti valgono per tutto l’intervallo.
-2. **Calcolo.** Per ogni somma, differenza e prodotto del corpo, prima i figli
-   poi il genitore, una riga `calcolo` riporta l’espressione e i due limiti.
-   Il nucleo somma gli estremi corrispondenti, sottrae quelli opposti o prende
-   il minimo e il massimo dei quattro prodotti. Controlla ogni intervallo
-   nei 64 bit con segno. La riga `corpo` identifica anche un ritorno diretto.
+2. **Calcolo.** Parti dalle operazioni più interne del corpo. Prima di
+   giustificare una somma, una differenza o un prodotto devi conoscere i
+   limiti dei due operandi. Per ciascuna operazione una riga `calcolo` riporta
+   l’espressione e i due limiti. Il nucleo somma gli estremi corrispondenti,
+   sottrae quelli opposti oppure prende il minimo e il massimo dei quattro
+   prodotti. Controlla che l’intero intervallo rientri nei 64 bit con segno.
+   La riga `corpo` identifica il risultato anche quando la funzione restituisce
+   direttamente il parametro.
 3. **Lemmi e garanzie.** Per ogni `dimostra` serve una riga `lemma`, poi una
    riga `garanzia` per ogni `garantisce`. Per un limite come `risultato >= 0`
    il nucleo controlla l’intervallo del corpo. Per un’identità sostituisce
@@ -165,10 +181,11 @@ python3 -B -m tale.nucleo esempi/massimo.tale --genera-ordine
 
 Il secondo comando cerca una prova nel solo profilo `ordine 1`. Il nucleo
 ricontrolla il certificato prima di scriverlo sull’uscita ordinaria.
-Il testimone `0 0` dimostra che esiste un ingresso ammesso. Per
-controllare le tre garanzie di [massimo](../../esempi/massimo.tale) su **tutte**
-le coppie, il nucleo ricava dal confronto del sorgente due ipotesi disgiunte
-che coprono l’intero dominio.
+
+Il testimone `0 0` basta a dimostrare che almeno un ingresso è ammesso.
+Per estendere le tre garanzie di [massimo](../../esempi/massimo.tale) a **tutte**
+le coppie, il nucleo ricava dal confronto del sorgente due ipotesi. Ogni
+coppia soddisfa una e una sola delle due.
 
 | Ramo | Ipotesi | Corpo | `risultato >= primo` | `risultato >= secondo` | Valore scelto |
 | --- | --- | --- | --- | --- | --- |
@@ -192,13 +209,15 @@ dei 64 bit con segno. Il nucleo legge nome e parametri in ordine, controlla
 il testimone e il dominio, poi esige il confronto e i due rami in ordine.
 Ogni ramo riporta il corpo e tutte le garanzie del sorgente.
 
-In una riga come `garanzia risultato primo >= : >=` la parte prima dei due
-punti trascrive la clausola in forma postfissa. Dopo i due punti compare
-la relazione dedotta sostituendo il corpo a `risultato`. Due nomi uguali
-danno `=`. Per nomi diversi si usa l’ipotesi del ramo, invertendone il verso
-se gli operandi sono scambiati. Il nucleo verifica che ogni caso possibile
-della relazione dedotta soddisfi la clausola. Per esempio `>` implica `>=`,
-mentre `>=` ammette anche l’uguaglianza e quindi non basta per provare `>`.
+Leggi `garanzia risultato primo >= : >=` in due tempi. La parte prima dei
+due punti trascrive la clausola in forma postfissa. La parte successiva
+riporta la relazione che si ottiene sostituendo il valore del ramo
+a `risultato`. Se i due nomi coincidono, la relazione è `=`. Altrimenti usa
+l’ipotesi del ramo e inverti il verso se scambi gli operandi.
+
+Il nucleo verifica che la relazione ottenuta implichi la clausola per tutti
+i casi che ammette. Per esempio `>` implica `>=`. Se conosci soltanto `>=`
+resta possibile la parità e non puoi concludere `>`.
 
 Una garanzia può essere un confronto di ordine, un’uguaglianza o la
 disgiunzione di due confronti fra parametri e `risultato`. Per `o` si indica
@@ -233,7 +252,7 @@ testimone, qui zero in entrambi i casi.
    il nucleo dimostra che il risultato è proprio il quadrato del lato.
 2. **Requisito di chiamata.** La riga `requisito 0 100 entro 0 3037000499`
    giustifica il passaggio di `misura` a `quadrato`. Ogni valore ammesso da
-   `area` appartiene al dominio del chiamato, compresi gli estremi.
+   `area` appartiene al dominio della funzione chiamata, compresi gli estremi.
 3. **Garanzia del chiamante.** Sostituendo `misura` a `lato` nella garanzia
    dimostrata si ottiene `risultato == misura * misura`. I quattro prodotti
    degli estremi di `[0, 100]` danno 0, 0, 0 e 10 000. Ogni risultato compatibile
@@ -255,7 +274,7 @@ riproducono le tre varianti.
 
 ### Le regole di `chiamata 1`
 
-Il profilo copre una funzione pubblica e una privata nello stesso sorgente,
+Il profilo copre una funzione pubblica e una funzione privata nello stesso sorgente,
 entrambe da `Intero` a `Intero` con dominio chiuso come in `aritmetica 1`.
 Il chiamato usa il profilo aritmetico e dichiara una sola garanzia. Può
 definire `risultato` con un’uguaglianza il cui membro destro contiene soltanto
@@ -289,12 +308,15 @@ il risultato deve essere `x - 1`. Il nucleo ricostruisce questi passaggi.
 | `riduci(x)` | `x` da 1 a 2⁶³ − 1 | `risultato == x - 1` | `@1` da 0 a 2⁶³ − 2 |
 | `ultimo(y, riduci(x))` | `y` e `@1`, entrambi rappresentabili | `risultato == @1` | `@2` da 0 a 2⁶³ − 2 |
 
-I nomi `x` e `y` nella firma di `ultimo` sono locali. Il nucleo associa
-simultaneamente il primo a `y` del chiamante e il secondo a `@1`. Sostituirli
-uno dopo l’altro potrebbe trasformare entrambi in `@1`. Scambia invece
-gli argomenti nel corpo con `ultimo(riduci(x), y)`. Per `x = 1` e `y = 1`
-otterresti 1 al posto di 0. Anche una derivazione aggiornata fino al ritorno
-di `ultimo` fallisce sulla garanzia pubblica.
+I nomi `x` e `y` nella firma di `ultimo` sono locali. Il nucleo associa il primo
+a `y` del chiamante e il secondo a `@1` in un’unica sostituzione. Se sostituisse
+prima `x` con `y` e poi ogni `y` con `@1`, entrambi finirebbero per indicare il
+risultato di `riduci`.
+
+Per vedere perché l’ordine conta, scambia gli argomenti nel corpo e scrivi
+`ultimo(riduci(x), y)`. Per `x = 1` e `y = 1` otterresti 1 al posto di 0.
+Anche aggiornando la derivazione fino al ritorno di `ultimo`, il controllo
+fallisce sulla garanzia pubblica.
 
 ### Le regole di `chiamata 2`
 
@@ -324,7 +346,7 @@ di `ultimo` fallisce sulla garanzia pubblica.
   e per ogni ritorno privo di uguaglianza. Per i limiti si usano intervalli.
 
 Il profilo copre espressioni scalari intere con funzioni private nello stesso
-sorgente, anche quando una privata ne chiama un’altra. Richiede un ordine
+sorgente, anche quando una funzione privata ne chiama un’altra. Richiede un ordine
 senza cicli. Gli intervalli possono perdere dipendenze fra valori e il
 nucleo respinge i passi che non riesce a giustificare.
 Le [prove sulle chiamate annidate](../../prove/test_nucleo_annidate.py)
@@ -333,10 +355,10 @@ garanzia indebolita con un lemma esatto.
 
 ## Interi raffinati nelle firme
 
-Se un indice può raggiungere la fine di una sequenza, scrivi
-`indice: Intero da 0 a lunghezza`. I due estremi sono inclusi. A lunghezza
-zero resta l’indice 0, utile per indicare una posizione fra elementi.
-Per leggere un elemento occorre dimostrare anche `indice < lunghezza`.
+Per rappresentare un **taglio** nella sequenza puoi scrivere
+`cursore: Intero da 0 a lunghezza`. I due estremi sono inclusi. A lunghezza
+zero resta il taglio 0 fra due porzioni vuote. Per usare il cursore come
+**indice** di lettura devi dimostrare anche `cursore < lunghezza`.
 
 Chiamiamo `I` l’insieme degli interi rappresentabili con segno su 64 bit.
 Scriviamo `[a,b]` per gli x di I tali che a ≤ x ≤ b. Il contesto Γ contiene
@@ -346,27 +368,39 @@ formula a destra vale per ogni assegnazione ammessa a sinistra.
 
 | Giudizio | Condizione |
 | --- | --- |
-| Formazione `Γ ⊢ [a,b] tipo` | Ciascun estremo è un letterale intero con segno facoltativo, una costante intera del modulo o un parametro `Intero` già in Γ. |
+| Formazione `Γ ⊢ [a,b] tipo` | Ciascun estremo è un letterale intero con segno facoltativo, una costante intera del modulo o un parametro `Intero` già in Γ. Se entrambi gli estremi sono costanti, il minimo deve essere minore o uguale al massimo. |
 | Introduzione `Γ ⊢ e : [a,b]` | Il calcolo di e produce un `Intero` in sicurezza e `Γ ⊨ a ≤ e ∧ e ≤ b`. |
 | Sottotipo `Γ ⊢ [a,b] <: [c,d]` | `Γ ⊨ ∀x ∈ I. (a ≤ x ∧ x ≤ b) → (c ≤ x ∧ x ≤ d)`, con x nuovo. |
 
-Il limite inferiore è controvariante e quello superiore covariante.
-Quando a ≤ b, per l’inclusione bastano e servono c ≤ a e b ≤ d.
-Nelle chiamate si sostituiscono i parametri con gli argomenti effettivi,
-senza catturare nomi locali. La funzione può ricevere ogni dato ammesso
-dal chiamante e deve restituire un valore abbastanza preciso per lui.
-Quindi per sostituire una funzione si può allargare il dominio e restringere
-l’insieme degli esiti su ciascun ingresso originario. La regola confronta
-contratti, anche quando il limite di ritorno dipende dall’ingresso.
+Perché un intervallo `[a,b]` sia contenuto in `[c,d]` quando a ≤ b, occorre
+e basta che c ≤ a e b ≤ d. Il limite inferiore è quindi controvariante e il
+superiore covariante. Per esempio, per includere `[2,5]` in `[0,8]` confronta
+prima 0 con 2 e poi 5 con 8.
 
-Gli intervalli dei parametri si congiungono ai requisiti. Quello di ritorno
-aggiunge una garanzia sul risultato. Con `lunghezza: Intero` e
-`indice: Intero da 0 a lunghezza`, una lunghezza negativa rende vuota
-soltanto la scelta del secondo parametro per quel primo dato. La coppia
-(0, 0) testimonia che il dominio complessivo è abitato. Aggiungere
-`richiede { lunghezza < 0 }` elimina ogni coppia e blocca la prova.
-Un intervallo di ritorno vuoto anche per **un solo** ingresso ammesso
-rende impossibile mantenere la garanzia su quell’ingresso.
+Con estremi dipendenti, ragiona su una singola assegnazione alla volta.
+Se hai `lunghezza = -1`, l’intervallo `[0, lunghezza]` è vuoto e l’inclusione
+vale per vacuità. A `lunghezza = 0` contiene solo zero. Puoi usare zero come
+testimone di entrambi gli estremi. La [prova generale](dipendenti.md#dimostrare-un-inclusione)
+ricava i due versi e spiega quando si possono usare gli estremi.
+
+Nelle chiamate si sostituiscono i parametri con gli argomenti effettivi,
+senza catturare nomi locali. Una funzione che ne sostituisce un’altra deve
+accettare tutti gli ingressi ammessi dalla firma originaria. Per ciascuno
+di quegli ingressi deve mantenere almeno le garanzie già offerte.
+Può quindi allargare il dominio e restringere l’insieme degli esiti. La regola
+vale anche quando l’intervallo di ritorno dipende dall’ingresso.
+
+Gli intervalli dei parametri si aggiungono ai requisiti. Quello di ritorno
+aggiunge una garanzia sul risultato.
+
+Prendi la firma con `lunghezza: Intero` e `cursore: Intero da 0 a lunghezza`.
+Per una lunghezza negativa manca un cursore ammesso. La funzione ha
+comunque un ingresso valido, per esempio la coppia (0, 0). Se aggiungi
+`richiede { lunghezza < 0 }`, elimini anche le coppie con lunghezza
+non negativa. Il dominio diventa vuoto e il compilatore ferma la prova.
+
+Un intervallo di ritorno vuoto anche per **un solo** ingresso ammesso rende
+invece impossibile mantenere la garanzia su quell’ingresso.
 
 Il raffinamento conserva la rappresentazione a una parola. Il controllo
 ordinario dipende dalla traduzione delle clausole e dalle risposte di Z3.
@@ -410,7 +444,7 @@ respinto anche se il verificatore ordinario lo accetta.
 Scrivi ciascun confronto come `P ≥ 0`. Per `x < y` usa `y − x − 1 ≥ 0`
 perché i valori sono interi. Per un’uguaglianza prova entrambi i versi.
 L’ordine delle congiunzioni è quello di lettura. Per `restanti`, chiamati
-L la lunghezza, N gli elementi letti e M il massimo intero, i polinomi sono
+L la lunghezza, N gli elementi letti e M il massimo di `Intero64`, i polinomi sono
 L, M − L, N, L − N. La quarta ipotesi conserva la dipendenza.
 
 Una riga `somma` contiene un peso intero da 0 a M per ciascuna ipotesi.
@@ -439,17 +473,24 @@ testimone, il segno di un peso e la sicurezza di un calcolo intermedio.
 Le sezioni che seguono specificano le proprietà richieste a un futuro nucleo
 per i tipi dipendenti, i comandi con effetti e le loro dimostrazioni.
 
-La frase «per ogni ingresso ammesso esiste un risultato che mantiene
-la promessa» ha una lettura precisa come tipo dipendente.
+Puoi esprimere con un tipo dipendente la proprietà «per ogni ingresso
+ammesso esiste un risultato che soddisfa il contratto».
 
 ```text
 Π (x : Intero64). P(x) → Σ (y : Intero64). Esegue(F, x, y) × G(x, y)
 ```
 
-Il prodotto dipendente `Π` chiede una costruzione uniforme per ogni ingresso.
-La coppia dipendente `Σ` lega il valore scelto alla prova che il programma
-lo produce davvero. Senza `Esegue` basterebbe trovare un altro calcolo con
-lo stesso contratto. Il primo modello riguarderà funzioni pure e deterministiche.
+Il prodotto dipendente `Π` richiede un’unica costruzione che funzioni per
+ogni ingresso. La coppia dipendente `Σ` contiene il risultato scelto e la prova
+che il programma indicato lo produce e mantiene la garanzia. Se omettessimo
+`Esegue`, potremmo fornire un risultato ottenuto con un altro calcolo che
+rispetta la stessa promessa. Il primo modello riguarderà funzioni pure e
+deterministiche.
+
+Per applicare la specifica di TALE dovrai aggiungere alla formula
+il [testimone del dominio](dipendenti.md#legare-la-prova-al-programma-eseguito)
+per escludere un contratto privo di ingressi. Altrimenti, scegliendo
+una precondizione sempre falsa, la promessa varrebbe per vacuità.
 
 1. **Giudizi.** Specificare contesti, sostituzione senza cattura, formazione
    dei tipi, appartenenza e uguaglianza per calcolo. Partire da universi
@@ -471,20 +512,27 @@ lo stesso contratto. Il primo modello riguarderà funzioni pure e deterministich
    Una coppia che contiene un indice usato dal programma deve conservare l’indice.
 
 Un primo collaudo dovrà costruire un vettore di lunghezza `n`, accettare un
-indice accompagnato da `i < n` e respingere un testimone per `i = n`.
+indice naturale accompagnato da `i < n` e respingere un testimone per `i = n`.
+Per un indice intero con segno serve anche `0 <= i`. Le regole di
+[formazione e sostituzione](fondamenti.md) e il [taglio al limite](dipendenti.md#indice-e-taglio)
+separano le due richieste.
 Un’eventuale estensione cubica dovrà precisare intervallo, facce, composizione
 e trasporto. Richiederà nuove prove di normalizzazione e di decisione della
 conversione per il frammento esteso prima di entrare nel nucleo.
 
 ## Dalle espressioni alle risorse
 
-Una funzione che modifica una cella deve dire anche che cosa lascia intatto.
-Il prossimo giudizio avrà la forma `{P} c {v. Q(v)}`. La sua interpretazione
-richiederà una semantica a passi con stato, eventi, restituzione ed errori.
-Per correttezza parziale ogni prefisso ammesso dovrà essere sicuro e ogni
-ritorno dovrà soddisfare `Q`. La correttezza totale richiederà inoltre che
-ogni esecuzione ammessa termini. Un errore di risorse dovrà figurare tra gli
-esiti consentiti oppure essere escluso da una prova del consumo massimo.
+Una funzione che modifica una cella deve precisare anche che cosa lascia
+intatto. Nel giudizio proposto `{P} c {v. Q(v)}`, la precondizione `P` descrive
+lo stato da cui puoi eseguire il comando `c`. La postcondizione `Q(v)` descrive
+lo stato che deve risultare quando `c` restituisce `v`.
+
+Per interpretare il giudizio servirà una semantica che descriva, passo per
+passo, stati, eventi, restituzioni ed errori. La correttezza parziale richiederà
+che ogni prefisso ammesso sia sicuro e che ogni ritorno soddisfi `Q`.
+La correttezza totale richiederà inoltre che ogni esecuzione ammessa termini.
+Il contratto dovrà includere gli errori di risorse fra gli esiti permessi,
+oppure una prova del consumo massimo dovrà escluderli.
 
 La logica dovrà definire come si compongono i diritti su una risorsa.
 Scriviamo `P ∗ R` quando lo stato si può dividere in parti compatibili
@@ -495,11 +543,14 @@ il contratto locale dell’incremento, sotto l’ipotesi `n < 2⁶³ − 1`, sar
 { a ↦ n } incrementa(a) { a ↦ n + 1 }
 ```
 
-La regola di estensione dovrà permettere di aggiungere la stessa risorsa
-`R` ai due lati quando il comando preserva la parte separata e le variabili
-libere di `R`. La dimostrazione dovrà spiegare perché una seconda cella
-resta intatta. Il controllo dovrà respingere una seconda proprietà esclusiva
-della stessa cella, anche quando due nomi diversi indicano lo stesso indirizzo.
+Considera una seconda cella, distinta da `a`. Indica con `R` la proprietà
+che ne descrive il contenuto. La regola di estensione dovrà consentire di
+aggiungere la stessa risorsa `R` a entrambi i lati della specifica quando il
+comando conserva la porzione separata e le variabili libere di `R`.
+
+La dimostrazione dovrà spiegare perché la seconda cella resta intatta. Se
+due nomi diversi indicano lo stesso indirizzo, il controllore dovrà impedire
+che entrambi rivendichino la proprietà esclusiva della stessa cella.
 
 Prima di ammettere esecuzioni concorrenti serviranno un modello dei passi
 intercalati, regole di apertura e ripristino degli invarianti e una prova

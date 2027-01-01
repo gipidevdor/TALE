@@ -2,10 +2,11 @@
 
 # Esecuzione, ingressi e lotti
 
-Una riga di testo descrive una chiamata alla funzione pubblica o una
-posizione di una sequenza. Scegli chi legge le righe. `talec` raccoglie
-un intero invio prima di pubblicare i risultati. Un eseguibile autonomo
-segue il protocollo della sua firma.
+Una riga di testo descrive una chiamata alla funzione pubblica oppure una
+posizione di una sequenza. Se affidi le righe a `talec`, il comando raccoglie
+i risultati dell’intero invio prima di pubblicarli. Se avvii direttamente
+l’eseguibile, il formato dei dati e il momento in cui puoi leggere la risposta
+dipendono dalla firma della funzione.
 
 ## Eseguire una serie di chiamate
 
@@ -15,11 +16,12 @@ Dalla radice del progetto prova tre coppie, inclusa la parità.
 printf '5 2\n-8 -3\n7 7\n' | ./talec esempi/massimo.tale
 ```
 
-Il comando controlla il modulo, interpreta la funzione e stampa 5, −3 e 7
-su tre righe. Puoi scrivere anche `./talec esempi/massimo.tale --lotto -`
-oppure `./talec esempi/massimo.tale --interpreta --lotto -`. Al terminale
-termina i dati con Ctrl+D all’inizio di una riga. Per ottenere una risposta
-dopo ogni espressione usa la [sessione](sessione.md).
+Il comando controlla il modulo, interpreta la funzione e stampa 5, −3 e 7 su
+tre righe. Le forme `./talec esempi/massimo.tale --lotto -` e
+`./talec esempi/massimo.tale --interpreta --lotto -` leggono gli stessi dati.
+Se li digiti al terminale, premi Ctrl+D all’inizio di una riga per segnalare
+la fine dell’invio. Per ottenere una risposta dopo ogni espressione usa la
+[sessione](sessione.md).
 
 | Forma dopo il percorso del sorgente | Effetto |
 | --- | --- |
@@ -31,17 +33,26 @@ dopo ogni espressione usa la [sessione](sessione.md).
 | `-o build/calcolo` | Pubblica l’eseguibile al percorso scelto |
 | `--continuo -o build/calcolo` | Ricompila all’avvio e a ogni Invio fino a Ctrl+D |
 
-Indica fino a 64 lotti, una sola volta `-`. I file devono avere lo stesso
-numero di righe. Le risposte seguono l’ordine dei lotti e delle righe, senza
-separatori aggiuntivi. L’ingresso vuoto produce zero risposte. Una riga
-vuota conta come chiamata incompleta.
+Puoi indicare fino a 64 lotti con lo stesso numero di righe. Usa `-` una sola
+volta per leggere un lotto dall’ingresso ordinario. I risultati del primo
+lotto precedono quelli del secondo e così via. All’interno di ciascun lotto
+le righe mantengono il proprio ordine. Fra due lotti non compaiono separatori
+aggiuntivi.
+
+Un file di zero byte contiene zero chiamate e produce zero risposte. Un file
+che contiene soltanto un carattere di fine riga presenta invece una riga
+vuota, quindi una chiamata incompleta.
 
 ## Tradurre la firma in colonne
 
-Una parola contiene un intero con segno a 64 bit. Scrivi cifre decimali
-con eventuale meno iniziale, da −9223372036854775808 a 9223372036854775807.
-Nel formato a larghezza fissa puoi usare più spazi o tabulazioni fra i
-campi. Evita `+`, separatori delle migliaia e nomi dei costruttori.
+La tabella riporta i tipi nella grafia del compilatore.
+In questo esempio scegliamo la base [Intero64](algebra.md).
+
+Ogni parola rappresenta un intero con segno a 64 bit. Scrivilo in cifre
+decimali, precedute dal segno meno se il valore è negativo. Gli estremi
+ammessi sono −9223372036854775808 e 9223372036854775807. Nel formato a
+larghezza fissa puoi separare i campi con uno o più spazi o tabulazioni.
+Ometti il segno `+`, i separatori delle migliaia e i nomi dei costruttori.
 
 | Dato | Parole nell’ordine di lettura |
 | --- | --- |
@@ -67,10 +78,13 @@ printf '0 1\n0 0\n-3 1\n' | ./talec esempi/esito.tale
 0 -3
 ```
 
-Nella prima risposta lo zero è un dato. Nella seconda azzera il campo
-inattivo. `0 2` non rappresenta una misura perché il secondo campo è
-logico. `101 1` rappresenta una misura ma viola il requisito. Un controllo
-della rappresentazione precede il calcolo sul dominio ammesso.
+Nella prima risposta `0 0` il primo zero seleziona `Valore` e il secondo è il
+dato misurato. Nella seconda risposta `1 0` il primo campo seleziona `Assente`.
+In questo caso il campo di `Valore` è inattivo e deve contenere zero.
+
+Il controllo della rappresentazione precede quello del dominio. Con `0 2`
+il secondo campo non codifica un valore logico. Con `101 1` i campi hanno
+entrambi un formato valido, ma 101 supera il massimo ammesso per la misura.
 
 ## Rifiutare l’intero invio
 
@@ -79,35 +93,43 @@ printf '12 7\n-2 0\n' | ./talec esempi/sequenza.tale
 printf '12 7\n501 0\n' | ./talec esempi/sequenza.tale
 ```
 
-Il primo lotto scrive 20 e 0. Nel secondo la riga 2 supera il limite di
-500 per il segnale. `talec` restituisce codice 1, indica lotto e riga sul
-flusso di errore e lascia vuota l’uscita ordinaria. Anche il 20 già calcolabile
-rimane privato. Questa regola si estende agli altri file dello stesso invio.
-Usa `> risultati.txt` per tenere separati i dati dai tempi e dalle diagnosi.
-La shell tronca il file di uscita prima di avviare il comando. Per conservare
-un risultato precedente scrivi su un percorso nuovo.
+Il primo lotto produce 20 e 0. Nel secondo la riga 2 supera il limite di
+500 per il segnale. `talec` termina con codice 1, indica lotto e riga sul
+flusso di errore e lascia vuota l’uscita ordinaria. Trattiene anche il
+risultato 20 della prima riga e i risultati degli eventuali altri file
+dello stesso invio.
+
+Con `> risultati.txt` separi i dati dai tempi e dalle diagnosi. La shell
+svuota il file di destinazione prima di avviare il comando. Se vuoi conservare
+i risultati dell’invio precedente, scegli un nuovo percorso.
 
 ## Calcolare la dimensione ammessa
 
-Per una firma fissa conta n parole in ingresso e m parole in uscita.
-Un singolo valore occupa fino a 128 parole e tutti i parametri insieme
-fino a 256. Ogni riga testuale ammette il maggiore fra 256 e 22 × n byte,
-incluso l’eventuale fine riga.
+Se la firma ha larghezza fissa, conta le parole necessarie per una chiamata.
+Indica con `n` quelle in ingresso e con `m` quelle in uscita. Un singolo valore
+occupa fino a 128 parole e tutti i parametri insieme fino a 256. Ogni riga
+di testo può contenere fino a `max(256, 22 × n)` byte, compreso l’eventuale
+carattere di fine riga.
 
-La forma binaria interna usa otto byte per parola. Il percorso scalare
-riserva almeno due parole in ingresso anche per un solo parametro. Il
-comando provvede da sé allo zero di riempimento. Le firme composte usano
-le parole previste dai tipi. Per calcolare quante righe inviare somma
-tutti i lotti e applica insieme i tre limiti.
+Per il trasferimento interno conta otto byte per parola. Il percorso scalare
+riserva almeno due parole in ingresso. Se c’è un solo parametro, il comando
+aggiunge da sé lo zero di riempimento. Le firme composte occupano le parole
+previste dai tipi.
+
+Somma le righe di tutti i lotti. L’invio deve rispettare contemporaneamente
+i tre limiti seguenti.
 
 - Al massimo 1 048 576 righe.
 - Al massimo 16 MiB di dati binari in ingresso.
 - Al massimo 16 MiB di dati binari in uscita.
 
-Con 256 parole per riga servono 2048 byte per chiamata. Il massimo diventa
-8192 righe. Con un ingresso e un risultato da 128 parole è l’uscita a limitare
-il totale a 16 384 righe. Le varianti dinamiche usano un altro conteggio,
-16 MiB complessivi di testo e 1 048 576 righe.
+Con 256 parole in ingresso per riga servono 256 × 8 = 2048 byte per chiamata.
+Dividendo 16 MiB per 2048 ottieni al massimo 8192 righe. Con una sola parola
+in ingresso e 128 in uscita è il risultato a fissare il limite. Ogni risposta
+occupa 1024 byte, quindi puoi inviare fino a 16 384 righe.
+
+Per le varianti dinamiche il limite si applica al testo. I lotti insieme
+possono occupare fino a 16 MiB di testo e contenere fino a 1 048 576 righe.
 
 ## Produrre ed eseguire un binario decimale
 
@@ -121,17 +143,20 @@ cartella=$(mktemp -d)
     "$cartella/massimo" 5 2
 ```
 
-Ogni parola è un argomento separato. Per la firma decimale puoi anche
-omettere tutti gli argomenti e scrivere i dati sull’ingresso ordinario.
-Usa un singolo spazio fra le parole e termina la riga con un ritorno a capo.
-Per più chiamate nello stesso invio usa `--lotto` sul sorgente.
+Sulla riga di comando passa ogni parola come argomento separato. Per la firma
+decimale puoi anche omettere tutti gli argomenti e fornire una riga di dati
+sull’ingresso ordinario. In questo caso separa le parole con un solo spazio
+e termina la riga andando a capo. Per più chiamate nello stesso invio usa
+`--lotto` sul sorgente. Il programma decimale `massimo` legge una sola
+coppia e termina. Se gli passi due righe `5 2` e `6 4`, vedrai solo 5.
+Puoi anche terminare la seconda parola con la fine del file.
 
 ```sh
 printf '5 2\n' | "$cartella/massimo"
 ```
 
-In entrambi i casi attendi 5. All’eseguibile di `quadrato` passa −1 per
-controllare il rifiuto del dominio.
+Entrambi i modi di eseguire `massimo` restituiscono 5. Per vedere come
+l’eseguibile rifiuta un ingresso fuori dominio passa −1 a `quadrato`.
 
 ```sh
 ./talec esempi/quadrato.tale -o "$cartella/quadrato" &&
@@ -139,11 +164,16 @@ controllare il rifiuto del dominio.
 echo "$?"
 ```
 
-Dopo un avvio riuscito il processo che rifiuta il dato termina con codice 65.
-Anche una parola troncata, un numero fuori limite e un conteggio errato di
-argomenti causano il rifiuto. Il comando `talec` in modalità lotto riferisce
-il proprio codice di errore 1. Un consumatore deve verificare sia lo stato
-del processo sia il numero di risposte ricevute.
+Dopo il rifiuto leggi la diagnosi sul flusso di errore e `65` dopo `echo`.
+Puoi ripetere l’esperimento con 3037000499 e 3037000500. Il primo valore
+produce 9223372030926249001. Il secondo viola il requisito di `quadrato`
+prima della moltiplicazione.
+Questo codice vale anche per una parola troncata, un numero fuori limite o
+un numero errato di argomenti. Quando esegui il lotto tramite `talec`, il comando
+segnala il rifiuto con il proprio codice 1. Se la compilazione fallisce
+prima dell’avvio, `echo "$?"` mostra il codice di `talec`. Prima di usare i risultati
+controlla sia il codice di uscita del processo sia il numero di risposte
+ricevute.
 
 La [verifica](verifica.md) precede generazione, riscontro dei byte, firma
 locale e controllo della firma. Il programma viene pubblicato solo dopo
@@ -157,22 +187,25 @@ printf '12 7\n-2 0\n' | ./talec esempi/sequenza.tale --compila --lotto -
 printf '42 2\n' | ./talec esempi/consegna.tale --compila --lotto -
 ```
 
-Attendi 20 e 0 dal primo, `0 42 0 0` dal secondo. Le note sui tempi
-passano sul flusso di errore. La CPU controlla il dominio prima della
-selezione di eventuali percorsi paralleli. Per le [sequenze](scansione.md)
-ammissibili il comando confronta le unità disponibili sui dati forniti.
-Le trasformazioni vettoriali o su acceleratore devono conservare valori,
-rami e limiti. Una firma composta usa la CPU. Le liste, gli alberi dinamici
-e le [chiamate sospese](ricorsione.md) eseguono un processo per riga.
-La riserva privata richiede memoria disponibile anche quando la misura
-di terminazione è dimostrata.
+Il primo comando restituisce 20 e 0, il secondo `0 42 0 0`. I tempi compaiono
+sul flusso di errore. La CPU controlla che i dati rientrino nel dominio prima
+di scegliere un eventuale percorso parallelo. Per le [sequenze](scansione.md)
+che lo consentono, il comando confronta le unità disponibili sui dati forniti.
+Ogni trasformazione vettoriale o affidata a un acceleratore deve conservare
+i valori, le scelte dei rami e i limiti.
+
+Le firme composte usano la CPU. Per le liste, gli alberi dinamici e le
+[chiamate sospese](ricorsione.md) il comando avvia un processo per riga.
+La misura di terminazione garantisce che il calcolo avanzi verso la fine.
+Per ottenere anche la riserva privata occorre memoria disponibile.
 
 ## Comunicare con una sequenza compilata
 
-Con `-o` su una sequenza ottieni un processo persistente ARM64. Per inviare
-testo continua a usare `talec --compila --lotto -` col percorso del sorgente.
-Per pilotare direttamente il processo prepara messaggi binari in ordine
-dal byte meno significativo.
+Quando compili una sequenza con `-o` ottieni un eseguibile ARM64 che può
+elaborare più richieste nello stesso processo. Per continuare a inviare
+testo usa `talec --compila --lotto -` indicando il percorso del sorgente.
+Se avvii l’eseguibile direttamente, componi i messaggi binari scrivendo
+gli interi a partire dal byte meno significativo.
 
 1. Invia il numero di righe come intero senza segno a 32 bit. Zero lascia il
    processo in attesa. Chiudi l’ingresso fra richieste per terminare.
@@ -181,11 +214,13 @@ dal byte meno significativo.
 3. Leggi un intero con segno a 64 bit per riga, senza intestazione, nello
    stesso ordine. Completa la lettura prima di riutilizzare i risultati.
 
-Per la prima richiesta dell’esempio il conteggio è 2, le quattro parole sono
-12, 7, −2 e 0. Attendi 16 byte di risposta. Per grandi invii gestisci lettura
-e scrittura insieme perché il processo può iniziare a rispondere prima di
-ricevere l’intero blocco. Un errore successivo invalida anche il prefisso
-già ricevuto. Dopo un canale interrotto apri un nuovo processo.
+Per la prima richiesta dell’esempio invia 2 come conteggio e poi le quattro
+parole 12, 7, −2 e 0. La risposta occupa 16 byte, otto per ciascun risultato.
+
+Per grandi invii gestisci la lettura e la scrittura insieme. Il processo può
+iniziare a rispondere mentre sta ancora ricevendo i dati. Un errore successivo
+invalida anche le risposte già ricevute per quella richiesta. Se il canale si
+interrompe avvia un nuovo processo.
 
 Prova un messaggio breve con Python. Il prefisso `<` seleziona l’ordine dei
 byte, `I` il conteggio e `q` una parola con segno. La conclusione dell’invio

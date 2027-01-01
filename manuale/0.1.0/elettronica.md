@@ -8,12 +8,18 @@ il bit arriva dall’ambiente e vale esattamente 0 o 1. Se quel bit proviene
 dall’uscita di un registro, che cosa permette di leggere 1 proprio quando
 il selettore sceglie il ramo?
 
-Seguiremo tre passaggi. Una porta produce il confronto, il registro lo
-campiona e una cella lo conserva. Useremo una soglia di tensione per il
-primo problema e una finestra di tempo per il secondo. Alla fine potrai
+Segui il segnale dall’uscita della porta logica fino al circuito che sceglie
+il ramo. La porta produce una tensione. Il registro interpreta quella tensione
+in un preciso intervallo di tempo e una cella conserva il bit fino alla
+lettura. In questo percorso un livello elettrico corretto può arrivare troppo
+tardi. Viceversa, un segnale che arriva in tempo può avere un’ampiezza che il
+ricevitore non sa interpretare. Per distinguere questi casi servono sia soglie
+di tensione sia vincoli sui tempi. Alla fine potrai
 indicare quale premessa manca se la lettura restituisce il vecchio bit.
 Le formule di questo capitolo appartengono alla [proposta assiomatica](teoria.md).
-I valori numerici sono esempi didattici.
+Le tensioni e i tempi usati negli esempi servono a illustrare i calcoli.
+Per applicarli a un circuito reale occorre conoscere i valori garantiti
+per quel circuito nelle condizioni di impiego considerate.
 
 ## Assiomi elettronici
 
@@ -58,8 +64,16 @@ $$
 \forall s\in[t-t_{su},t+t_h],\quad D(v(s))=\mathrm{certo}(b).
 $$
 
-Qui $D$ decodifica una tensione. Il pedice $\rho$ distingue la denotazione
-$D_\rho$ di un’espressione nel capitolo sugli assiomi.
+Per leggere la formula, parti dall’istante $t$ in cui il registro campiona
+il dato. Arretra del tempo di preparazione $t_{su}$ e avanza del tempo di
+mantenimento $t_h$. A ogni istante $s$ della finestra così ottenuta il
+ricevitore deve riconoscere lo stesso bit $b$. La tensione può oscillare
+all’interno della fascia ammessa per quel bit. Basta però un solo istante
+nella zona indeterminata per far venir meno questa ipotesi di stabilità.
+
+In questa formula $D$ decodifica una tensione. Quando compare il pedice
+$\rho$, come in $D_\rho(e)$, stiamo invece usando il significato matematico
+dell’espressione di programma definito nel capitolo sugli assiomi.
 
 La stabilità è una definizione. L’effetto di un fronte sul registro
 richiede un’ipotesi sul circuito. Proponiamo tre schemi per un circuito
@@ -102,7 +116,7 @@ e $M_H=V_{OH,min}-V_{IH,min}$ per quello alto. Le lettere $I$ e $O$ indicano
 ingresso del ricevitore e uscita del trasmettitore. In questo modello, se
 $|\eta| \le \min(M_L,M_H)=0{,}1$ V, il livello logico si conserva.
 
-**Dimostrazione.** Per lo zero, $v+\eta \le 0{,}2+0{,}1=0{,}3$. Per l’uno,
+**Dimostrazione.** Quando il trasmettitore invia zero, $v+\eta \le 0{,}2+0{,}1=0{,}3$. Per l’uno,
 $v+\eta \ge 0{,}8-0{,}1=0{,}7$. Il margine è ottimale per queste sole ipotesi.
 Aumentandolo di un qualunque $\varepsilon>0$, basta prendere $v=0{,}2$ e
 $\eta=0{,}1+\varepsilon$ per uscire dalla zona garantita dello zero. Un livello nella zona
@@ -112,15 +126,26 @@ applicate a un dispositivo Apple.
 
 ## Dal segnale al risultato osservabile
 
-Per collegare due livelli chiediamo un **teorema di raffinamento**.
+Una **traccia** descrive ciò che accade nel tempo. Nel circuito possiamo
+registrare una sequenza di tensioni con gli istanti di campionamento. Nel
+modello del registro interessa quale bit è stato memorizzato. Nel programma
+interessa il ramo scelto e, infine, il risultato. Decidere che cosa osservare
+a ogni livello è il primo passo per confrontarli.
+
+Chiediamo che ogni comportamento del livello più concreto, una volta
+tradotto nelle osservazioni del livello superiore, sia ammesso dalle regole
+di quest’ultimo. Questa relazione prende il nome di **raffinamento**.
 Scriviamo $Tr(X)$ per le tracce massimali ammesse dal modello $X$, comprensive
 dell’esito, e $\alpha$ per la funzione che traduce una traccia concreta negli
 eventi visibili al livello superiore. L’obbligo è $\alpha(Tr(X)) \subseteq Tr(Y)$.
 Qui $\alpha(Tr(X))$ indica l’immagine di tutto l’insieme delle tracce
-sotto $\alpha$. La proiezione deve conservare anche la divergenza silenziosa
-e gli errori.
-Per giustificarla occorre escludere un’esecuzione infinita di soli passi
-interni quando il calcolo astratto deve terminare.
+sotto $\alpha$. La parola *massimale* indica che la traccia descrive l’intera esecuzione.
+Può essere finita, per esempio quando il dispositivo consegna il risultato,
+oppure infinita. Se un dispositivo continua a compiere passi interni senza
+mai consegnare il risultato, osserviamo una **divergenza silenziosa**. Una
+proiezione che cancellasse quei passi e trattasse la traccia come una breve
+attesa nasconderebbe la mancata terminazione. Per questo la proiezione deve
+conservare sia la divergenza sia gli errori.
 
 ### Quali assiomi elettronici usa una prova?
 
@@ -130,26 +155,36 @@ Sia $x$ l’ingresso e sia $g(x)$ il bit atteso. L’obiettivo locale $G$ è
 che il selettore riceva proprio $g(x)$ all’istante di lettura $u$.
 
 Supponiamo ingressi validi e stabili a partire da $s$ fino alla fine della
-finestra di campionamento. La porta e il registro sono collegati da un canale
-che conserva il livello logico. La sua latenza è inclusa in $d_{max}$.
-Il profilo garantisce alimentazione, controlli validi, assenza di aggiornamenti
-successivi e le due disuguaglianze
+finestra di campionamento. Nel profilo applichiamo E1 alla porta
+insieme al canale fino al punto di campionamento. Il canale conserva il
+livello logico e la sua latenza è inclusa in $d_{max}$. Al tempo di uscita
+valida di E2 la lettura stabile della cella coincide con il bit presentato
+in uscita. Questa premessa permette di applicare E3 alla stessa cella.
+Consideriamo la lettura del selettore come osservazione diretta del registro.
+Il profilo garantisce alimentazione, controlli validi, assenza di scritture,
+azzeramenti e guasti esterni dopo l’acquisizione e le due disuguaglianze
 
 $$
 s+d_{max} \le t-t_{su},\qquad t+t_{cq,max}\le u.
 $$
 
-1. **E1** applicato a ogni istante della finestra, risalendo di $d_{max}$,
-   assicura il livello $g(x)$ sull’ingresso del registro per tutta la finestra.
-2. **E2** garantisce che l’uscita codifichi quel bit dopo il fronte attivo.
-3. **E3** sulla cella del registro conserva il bit fino a $u$. Segue $G$.
+1. **E1.** Scegli un istante $r$ nella finestra. Per la prima disuguaglianza
+   vale $s\le r-d_{max}$. Gli ingressi restano ai livelli previsti su
+   $[r-d_{max},r]$. E1 sul cammino completo dà il livello $g(x)$ all’istante
+   $r$. Poiché $r$ era arbitrario, il livello vale in tutta la finestra.
+2. **E2.** All’istante $t+t_{cq,max}$ il registro presenta il bit acquisito.
+   Assumiamo che questo punto di osservazione coincida con la lettura stabile
+   della cella a cui applichiamo E3.
+3. **E3.** La seconda disuguaglianza permette di estendere la lettura
+   da $t+t_{cq,max}$ fino a $u$, in assenza delle interferenze escluse da E3.
+   Il selettore riceve quindi $g(x)$.
 
 **Esempio numerico.** In nanosecondi scegli $s=4$, $d_{max}=4$, $t=10$,
 $t_{su}=2$, $t_h=1$, $t_{cq,max}=3$ e $u=15$. Il confronto è garantito
 all’istante 8, proprio all’inizio della finestra. Per assicurare anche il
 livello all’istante 11, E1 usa la stabilità degli ingressi sul tratto
-$[7,11]$. Il registro dà il bit entro l’istante 13. E3 copre il tratto
-$[13,15]$. Portando soltanto $s$ a 5, il limite sul tempo di arrivo diventa
+$[7,11]$. Il bit è garantito all’uscita del registro all’istante 13.
+E3 copre il tratto $[13,15]$. Portando soltanto $s$ a 5, il limite sul tempo di arrivo diventa
 9 e la prova lascia scoperto l’inizio della finestra.
 
 Proviamo a togliere una premessa per volta. Scegliamo $g(x)=1$, un registro
@@ -158,9 +193,9 @@ valida. Nel modello di questo collegamento si possono costruire tre alternative.
 
 | Premessa omessa | Comportamento compatibile con le altre due | Bit letto |
 | --- | --- | --- |
-| E1 | La porta presenta uno zero stabile e il registro lo memorizza correttamente. | 0 |
-| E2 | La porta presenta uno stabile 1 e il registro conserva il vecchio zero anche al fronte abilitato. | 0 |
-| E3 | Il registro cattura 1 e la cella perde il bit prima della lettura, a controlli invariati. | 0 |
+| E1 | La porta mantiene stabile il livello che codifica 0 e il registro memorizza quel valore. | 0 |
+| E2 | La porta mantiene stabile il livello che codifica 1. Al fronte attivo il registro è abilitato, ma conserva il precedente valore 0. | 0 |
+| E3 | Il registro acquisisce il valore 1. La cella perde il bit prima della lettura, anche se i segnali di controllo restano invariati. | 0 |
 
 Questi modelli dimostrano l’indipendenza relativa dei tre obblighi per
 questo collegamento. Il margine di rumore è una possibile giustificazione
@@ -185,15 +220,28 @@ $$
 Questo argomento richiede che entrambe le proiezioni usino la stessa
 nozione di traccia del registro. Se una lettura incerta può bloccare la
 selezione, il blocco deve restare visibile anche dopo la composizione.
-Per l’ingresso con guardia vera del [calcolo scalare](semantica.md),
-una lettura stabile errata sceglierebbe il ramo della somma fuori limite.
-La regola G4 sceglie il ramo indicato dal bit ricevuto. La prova del
-collegamento deve assicurare che sia il bit atteso.
+Nel [calcolo scalare](semantica.md#una-derivazione-completa) con guardia vera
+il selettore riceve 1. Se il registro fornisse 0, il calcolo raggiungerebbe
+il ramo della somma fuori limite.
+La [regola G4](semantica.md#regole-di-traduzione) genera il codice dei due
+rami e i salti che li collegano. Durante l’esecuzione, l’istruzione `seFalso`
+usa il bit ricevuto per selezionare il ramo. La prova del collegamento fra
+circuito e macchina astratta deve assicurare che quel bit coincida con
+l’esito del confronto.
 
 ### Che cosa assumiamo su Apple Silicon?
 
-Per un’immagine $B$ e un dominio di ingressi $U$ la premessa architetturale
-del profilo nativo è
+Indichiamo con $B$ la sequenza di byte dell’eseguibile caricato in memoria.
+Fissiamo un insieme $U$ di ingressi e scegliamo un dato $y$ in questo insieme.
+Sul Mac
+possono cambiare l’ordine delle operazioni interne e il tempo necessario a
+completarle. Per confrontare due esecuzioni ci interessa sapere quali effetti
+diventano visibili al programma. Indichiamo con $\alpha_{arch}$ la proiezione
+che trattiene proprio questi effetti.
+
+La formula seguente esprime l’ipotesi che, per ogni ingresso ammesso,
+ciascuna esecuzione osservabile del dispositivo rientri fra i comportamenti
+previsti dal modello di ARM64 e macOS.
 
 $$
 \forall y\in U,\quad

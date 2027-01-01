@@ -2,42 +2,108 @@
 
 # Note all’edizione 0.1.0
 
-L’edizione 0.1.0 è il testo di riferimento per la specifica del linguaggio TALE in italiano. La lettura dei vecchi sorgenti è trattata nel [lessico](lessico.md). Per le decisioni ancora aperte si applica il criterio illustrato nell’archivio delle edizioni.
+Queste note ti aiutano a capire quali regole puoi applicare ai programmi
+scritti per l’edizione 0.1.0. Se stai aggiornando un vecchio sorgente, parti
+dal [lessico](lessico.md) e confronta le parole che vi compaiono con quelle
+della [grammatica storica](grammatica.md#lettura-dei-sorgenti-storici).
+Se invece ti interessa un’estensione in discussione, controlla quali ipotesi
+richiede e quale esempio dovrebbe diventare accettabile.
 
 ## Ambito della specifica
 
-La [specifica](specifica.md) riunisce le condizioni per accettare un programma
-e i risultati osservabili. La [grammatica](grammatica.md) dà la forma del
-sorgente. Le regole contestuali nei capitoli indicati completano le produzioni.
-Per esempio, una firma può rispettare la forma di un intervallo e usare un
-parametro ancora invisibile.
+La [grammatica](grammatica.md) stabilisce come si scrive una frase.
+La [specifica](specifica.md) riunisce le condizioni per accettarla e descrive
+che cosa puoi osservare quando la esegui.
+
+Per provare una firma usa la [corrispondenza fra i tipi numerici](sviluppo.md#dalla-firma-al-file-eseguibile).
+Le due firme seguenti usano la grafia del compilatore attuale. Gli intervalli
+sono abbastanza piccoli da dare gli stessi valori su entrambe le basi intere.
+
+Confronta due firme che differiscono solo nell’ordine dei parametri.
+
+| Parametri | Esito | Motivo |
+| --- | --- | --- |
+| `lunghezza: Intero da 0 a 4, usati: Intero da 0 a lunghezza` | Ammessi | Quando legge il limite di `usati`, il compilatore conosce già `lunghezza`. |
+| `usati: Intero da 0 a lunghezza, lunghezza: Intero da 0 a 4` | Respinti | Il nome `lunghezza` compare prima della propria dichiarazione. |
+
+Entrambe le firme rispettano la produzione `intervallo`. Per decidere quale
+accettare serve anche la regola di [visibilità degli estremi](grammatica.md#intervalli-dipendenti).
 
 Questa revisione documenta gli [intervalli nelle firme](grammatica.md#intervalli-dipendenti),
 la garanzia di ritorno implicita e il [controllo delle inclusioni](verifica.md#seguire-una-prova-con-estremi-dipendenti).
 I contratti già scritti con `richiede` e `garantisce` restano validi.
+Per esempio, con `restituisce Intero da 0 a lunghezza` chi chiama la funzione
+può dedurre che il risultato è compreso fra zero e la lunghezza, estremi
+inclusi. Al compilatore spetta dimostrare entrambi i limiti anche quando il
+sorgente omette le corrispondenti clausole `garantisce`.
 I casi di [accettazione e rifiuto](specifica.md#ingressi-esito-e-controesempio)
 permettono di distinguere una garanzia sul risultato da un controllo sui dati.
 
 ## Come leggere gli approfondimenti
 
-Per seguire una garanzia dal sorgente ai byte, parti dagli [obblighi](obblighi.md),
-leggi come si [controlla la prova](prove.md) e confronta il risultato con la
-[catena nativa](catena.md). Il [progetto](progetto.md) distingue ciò che il
-compilatore verifica oggi dai traguardi di autonomia. Il [sistema assiomatico](teoria.md)
-e la [semantica operazionale](semantica.md) sono proposte matematiche.
+Prendi una regola e chiediti quale controllo puoi ripetere sul tuo Mac.
+La domanda cambia a seconda del capitolo.
+
+| Ambito | Esempio | Come interpretarlo |
+| --- | --- | --- |
+| Regola della lingua | [Estremi dipendenti](grammatica.md#intervalli-dipendenti) | La validità del nome dipende dall’ordine dei parametri. |
+| Obbligo sul programma | [Inclusione fra due firme](dipendenti.md) | La prova deve valere per ogni combinazione ammessa. |
+| Scelta del compilatore | [Istruzioni e firma](catena.md) | Il controllo riguarda il codice emesso per la destinazione indicata. |
+| Modello matematico proposto | [Assiomi](teoria.md) e [semantica operazionale](semantica.md) | Un teorema vale per i costrutti e le macchine definiti nelle sue ipotesi. |
+| Obiettivo di progetto | [Autocompilazione](autocompilazione.md) e [risolutore](risolutore.md) | Il capitolo indica quale prova permetterà di dichiarare raggiunto il traguardo. |
+| Misura sperimentale | [Tempi dopo una modifica](prestazioni.md) | Il risultato dipende da macchina, sorgente e condizioni della prova. |
+
+Per seguire una garanzia dal sorgente ai byte, ricostruisci prima gli
+[obblighi](obblighi.md), poi [ricontrolla la derivazione](prove.md) e
+individua i controlli che precedono la [firma](catena.md).
+Il [progetto](progetto.md) elenca le dipendenze ancora necessarie.
 
 ## Criteri per le revisioni
 
-Una modifica alla specifica deve indicare a quale programma si applica, in quale ordine valuta i dati, quale risultato è osservabile e in quali casi la verifica si ferma. Se due interpretazioni coincidono sugli esempi pubblicati, serve almeno un nuovo ingresso che le distingua.
+Quando proponi di cambiare una regola, indica a quali programmi si applica
+e descrivi come cambia l’esecuzione. Precisa in quale ordine il programma
+valuta i dati, quali risultati può osservare chi lo chiama e quando il
+verificatore deve fermarsi.
 
-Per esempio, nel [primo programma](inizio.md) passare da `>` a `>=` cambia il percorso alla parità e preserva il risultato. Una specifica che chiedesse anche l’identità dell’argomento scelto dovrebbe rendere osservabile la posizione. Si potrebbe restituire una [struttura](tipi.md) con due campi, valore e posizione. La modifica della firma richiederebbe una regola di migrazione per chi legge le due colonne.
+Se gli esempi pubblicati producono lo stesso risultato con entrambe le
+interpretazioni, cerca un dato che permetta di distinguerle. Se il valore
+restituito coincide per ogni ingresso, chiediti quale altra informazione
+vorresti osservare per capire quale regola è stata applicata.
+
+Nel [primo programma](inizio.md) prova a chiamare `massimo(7, 7)`. Con
+`primo > secondo` la funzione sceglie il secondo argomento. Con
+`primo >= secondo` sceglie il primo. In entrambi i casi chi ha chiamato la
+funzione riceve 7. Osservando soltanto quel numero è impossibile risalire al
+ramo percorso.
+
+Se ti interessa sapere anche da quale argomento proviene il valore,
+devi rendere osservabile la posizione. La funzione potrebbe restituire una
+[struttura](tipi.md) con due campi. Nell’esempio il primo conterrebbe 7, il
+secondo indicherebbe la posizione dell’argomento scelto. Chi legge l’uscita
+del programma riceverebbe allora due colonne. Le note alla nuova edizione
+dovrebbero spiegare come aggiornare i programmi che ne aspettano una sola.
 
 ## Come citare una regola
 
-Indica il numero dell’edizione, il capitolo e il titolo della sezione. Usa l’indirizzo sotto `/0.1.0/` e il frammento che compare quando selezioni il titolo. La ricerca è circoscritta all’edizione che stai leggendo.
+Indica il numero dell’edizione, il capitolo e il titolo della sezione.
+Per ottenere un collegamento diretto, seleziona il titolo della sezione e
+copia l’indirizzo dalla barra del browser.
+Verifica che il percorso contenga `/0.1.0/` e che dopo il segno `#` compaia
+il nome della sezione. Chi apre il collegamento ritroverà la stessa regola
+anche quando la pagina iniziale del manuale presenterà un’altra edizione.
+La ricerca riguarda soltanto l’edizione che stai leggendo.
 
-La [grammatica](grammatica.md) definisce l’ordine delle parole. I capitoli sui tipi e sulle espressioni descrivono il significato dei costrutti. I capitoli sull’esecuzione descrivono l’interfaccia attuale. Un limite operativo, come il numero massimo di righe di un lotto, può cambiare senza introdurre nuove parole nella lingua.
+Quando citi un limite, indica dove viene stabilito. La [grammatica](grammatica.md)
+determina quali forme puoi scrivere nel sorgente. I capitoli sui tipi e sulle
+espressioni spiegano come interpretarle. Il capitolo sull’[esecuzione](esecuzione.md)
+precisa come fornire i dati e leggere l’esito. Un limite operativo, come il
+numero massimo di righe di un lotto, può cambiare anche se il linguaggio
+continua ad ammettere esattamente gli stessi programmi.
 
 ## Crediti
 
-Testi ed esempi di TALE Contributors, licenza Apache 2.0. Il marchio fra graffe riprende il frontespizio tipografico di TALE. Il paesaggio del frontespizio è un’illustrazione generata per il manuale. Bodoni Moda, Source Serif 4 e Source Sans 3 sono distribuiti con licenza SIL Open Font License 1.1.
+TALE Contributors pubblica i testi e gli esempi con licenza Apache 2.0.
+Il [marchio fra graffe](marchio.md) riprende il frontespizio tipografico
+di TALE. Il paesaggio di copertina è un’illustrazione generata per il manuale.
+I caratteri Bodoni Moda, Source Serif 4 e Source Sans 3 sono distribuiti
+con licenza SIL Open Font License 1.1.

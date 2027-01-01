@@ -2,22 +2,27 @@
 
 # Tempi di scansione di nomi e costanti
 
-Una lettura di un file richiede il trasferimento del sorgente, la ricerca
-dei confini e la consegna dei risultati. Le prove qui raccolte cambiano
-la quantità di dati trasmessi e il lavoro di ciascuna richiesta. I
-[limiti di un intero](lettore.md) e le coordinate di ogni parola permettono
-di controllare che le varianti accettino gli stessi testi e segnalino
-l’errore nello stesso punto.
+Quanto costa riconoscere un nome e quanto costa comunicarne la posizione?
+Il lettore riceve il sorgente, trova i confini delle parole e restituisce
+i risultati. Le prove qui raccolte variano sia il numero dei byte in viaggio
+sia il lavoro che il nucleo compie a ogni richiesta.
+
+Prima di confrontare le durate verifica che le versioni accettino gli stessi
+testi. Prova gli [estremi di un intero](lettore.md) e confronta le coordinate
+dell’errore. Una lettura più rapida che perde la posizione di un segno cambia
+il comportamento del compilatore.
 
 ## Quanto si guadagna inviando solo gli intervalli?
 
 Sul modulo da 1 024 legami la risposta di [avvio](../../compilatore/avvio.tale)
-scende da 421 008 a 12 936 byte, **il 96,93% in meno**. Il lettore riceve
-3 233 intervalli da quattro byte e il conteggio iniziale. Il nucleo legge
-sempre gli stessi 26 313 byte nella variante con `>=`. Una richiesta copre
-ancora l’intero documento. Nella variante con `<` la risposta passa da
-420 880 a 12 936 byte. I campi, la fine inclusa e il marcatore decimale
-sono descritti nel [protocollo](scansione.md#risposta-per-intervalli).
+scende da 421 008 a 12 936 byte, **il 96,93% in meno**. Puoi ricostruire la
+seconda dimensione dalla risposta. I 3 233 intervalli da quattro byte
+occupano 12 932 byte. I quattro byte del conteggio portano il totale a 12 936.
+
+Nella variante con `>=` il nucleo legge sempre gli stessi 26 313 byte.
+Anche qui basta una richiesta per l’intero documento. Con `<` la risposta
+passa da 420 880 a 12 936 byte. Il [protocollo](scansione.md#risposta-per-intervalli)
+descrive i campi, l’estremo finale incluso e il marcatore decimale.
 
 Per controllare il rallentamento originario abbiamo ripetuto a parte la
 lettura dei soli nomi con tre lettori sullo stesso Mac. Il [lettore di avvio](../../tale/modello.py)
@@ -34,12 +39,14 @@ Per ogni terna i tre alberi devono coincidere. Le cifre indicano millisecondi.
 | TALE con una cella per byte | 8,797 | 8,925 |
 | TALE con un intervallo per nome | **6,233** | **6,331** |
 
-Gli intervalli riducono la mediana del **29,15%** rispetto alla tabella e del
-**3,67%** rispetto al lettore Python. In ciascuna delle 60 terne il tempo degli
-intervalli è stato il più breve. I valori iniziali differiscono dalla
-[misura storica](#quanto-costa-leggere-gli-identificatori-in-tale) perché le
-altre parti del compilatore sono avanzate. Abbiamo perciò ripetuto il
-confronto in condizioni comuni.
+La mediana scende del **29,15%** rispetto alla tabella e del **3,67%**
+rispetto al lettore Python. In tutte le 60 terne il percorso con gli
+intervalli ha dato il tempo più breve.
+
+Perché il valore di partenza differisce dalla [misura storica](#quanto-costa-leggere-gli-identificatori-in-tale)?
+Nel frattempo sono cambiate anche altre parti del compilatore. Per
+distinguere l’effetto degli intervalli, abbiamo ripetuto il confronto
+usando la stessa versione per tutto il resto.
 
 ### Che cosa cambia fino alla firma?
 
@@ -69,29 +76,35 @@ anche gli eseguibili firmati e i risultati. Il modulo dei nomi usa `7 3` e
 dà 7 con `>=` e 3 con `<`. I moduli con costanti ricevono 1 e scelgono
 l’estremo positivo o negativo.
 
-In queste 20 coppie la lettura dei nomi risparmia 2,75 ms per modulo. Il [lettore](../../tale/modello.py)
-usa direttamente i confini ASCII, salta i nomi già riconosciuti e conserva
-le posizioni in parole immutabili più piccole. La cifra comprende tutte
-queste modifiche. Con 256 costanti lunghe le risposte scendono da 207 888 a
-7 260 byte per la versione con `>=`. Il [canale](../../tale/canale.py)
-trasferisce anche il valore per usare la costante senza una nuova richiesta.
-I tempi fino alla firma variano fra carichi e rimangono sopra i 100 ms al p95.
+Sulle 20 coppie il tempo di lettura dei nomi diminuisce di 2,75 ms per
+modulo. Il dato comprende tre modifiche al [lettore](../../tale/modello.py).
+Usa direttamente i confini ASCII, salta i nomi già riconosciuti e conserva
+le posizioni in parole immutabili più piccole.
 
-Su ARM64 il cursore dipende dalla fine appena trovata. Il nucleo decide con
-salti se depositare una parola, aggiungere il valore o avanzare senza scrivere.
-Non replica più la stessa cella con un ciclo per byte. La CPU scalare esegue
-il deposito del nome con una sola scrittura a 32 bit. Distribuire le posizioni
-su NEON richiederebbe ricostruire gli intervalli che attraversano le corsie
-e l’ordine dei risultati di lunghezza variabile. Per moduli fino a 64 KiB il
-trasporto aggiuntivo verso GPU o Neural Engine pesa sul percorso di lettura.
+Con 256 costanti lunghe e il confronto `>=`, la risposta scende da 207 888 a
+7 260 byte. Il [canale](../../tale/canale.py) include anche il valore della
+costante, che il lettore può usare subito senza inviare una nuova richiesta.
+Fino alla firma il guadagno dipende dal carico. Il p95 resta sopra i 100 ms.
+
+Su ARM64, per sapere da quale byte riprendere la lettura, occorre aver trovato
+la fine dell’unità corrente. I salti decidono se scrivere una parola, aggiungere
+il valore o avanzare lasciando intatta la risposta. Ora la CPU scalare registra
+un nome con una sola scrittura a 32 bit. Prima un ciclo ripeteva la stessa
+cella per ciascun byte.
+
+Con NEON bisognerebbe ricostruire i nomi che attraversano più corsie e
+rimettere in ordine risultati di lunghezza variabile. Per moduli fino a
+64 KiB peserebbe anche il trasferimento aggiuntivo verso GPU o Neural Engine.
 
 ## Quanto costa leggere gli identificatori in TALE?
 
-Il lettore precedente delegava a TALE le costanti, una posizione alla volta,
-e delimitava i nomi con una regex Python. Ora [avvio](../../compilatore/avvio.tale)
-legge nomi e costanti dallo stesso documento. Il [canale](../../tale/comando.py)
-restituisce una tabella con un’unica richiesta. Misuriamo insieme scansione,
-trasporto e integrazione nel lessico.
+Il lettore precedente riconosceva i nomi in Python con un’espressione regolare.
+Delegava a TALE solo le costanti, chiedendone una alla volta. Oggi [avvio](../../compilatore/avvio.tale)
+legge nomi e costanti dallo stesso documento. Una sola richiesta sul
+[canale](../../tale/comando.py) restituisce la tabella completa.
+
+In questa prova il cronometro comprende la scansione, il trasferimento dei
+dati e il lavoro necessario al lettore per usare la risposta nel lessico.
 
 Abbiamo confrontato due copie isolate su Apple M4, macOS 27.3.1, Python
 3.9.6 e Z3 5.5.0. Stesse modifiche concorrenti nelle due copie, riscaldamento
@@ -118,13 +131,15 @@ alberi e le immagini prima della firma coincidono fra le versioni. Per
 entrambi i carichi compilati abbiamo anche confrontato gli eseguibili
 firmati byte per byte e controllato l’uscita con argomento 1 a ogni coppia.
 
-Con 256 costanti lunghe la tabella evita 257 richieste. Per la variante
-con `>=` la risposta passa da 6 168 a 207 888 byte. Sul carico di soli nomi
-il lettore precedente lavorava tutto in Python. Oggi la variante più lunga
-trasferisce 26 317 byte e ne riceve 421 008. Il costo della tabella si vede
-anche sui piccoli programmi. Il tempo complessivo fino alla firma resta
-sopra il traguardo dei 100 ms al p95. Con venti campioni il p95 corrisponde
-al secondo tempo più alto.
+Ridurre il numero di richieste può far crescere la quantità di dati trasferiti.
+Con 256 costanti lunghe la tabella evita 257 richieste. Nella variante con
+`>=` la risposta cresce da 6 168 a 207 888 byte. Sul carico dedicato ai nomi il
+lettore precedente faceva tutto il lavoro in Python. Oggi la variante più
+lunga invia 26 317 byte e ne riceve 421 008.
+
+Il costo della tabella si avverte anche nei programmi piccoli. Misurando
+fino alla firma, il p95 resta sopra il traguardo dei 100 ms. Per ricavarlo
+da venti campioni prendi il secondo tempo più alto.
 
 La CPU scalare usa un indice e si ferma sul primo separatore. L’uscita per
 ogni prefisso influenza la base seguente. Il contratto distingue il primo
@@ -138,12 +153,17 @@ moduli di al massimo 64 KiB.
 Il confronto parte dal ciclo TALE che riceveva una costante già delimitata.
 Il nuovo [lettore](../../compilatore/avvio.tale) riceve il modulo una volta,
 poi una posizione per costante. Ogni risposta comprende anche la posizione
-del primo byte libero. Per la richiesta di posizione sul Mac usiamo una scrittura non
-bloccante e `select` sui due canali di uscita. Se la risposta è parziale,
-il [canale](../../tale/canale.py) completa lo scambio entro la stessa scadenza.
-La CPU scalare mantiene l’ordine fra prefissi e può arrestarsi sul separatore.
-La dipendenza fra cifre e il costo di avviare un calcolo per poche decine di
-byte favoriscono questo percorso rispetto a NEON, GPU e Neural Engine.
+del primo byte libero. Per esempio, una lettura che riconosce `12` all’inizio
+di `12)` lascia il cursore sulla parentesi. La risposta indica sia il valore
+12 sia la posizione 2 da cui riprendere.
+
+Sul Mac il chiamante scrive la posizione senza bloccarsi e usa `select` sui
+due canali di uscita. Se riceve solo una parte della risposta, il
+[canale](../../tale/canale.py) completa lo scambio entro la scadenza iniziale.
+La CPU scalare esamina i prefissi in ordine e può fermarsi al separatore.
+Su poche decine di byte la dipendenza fra le cifre e il costo di avviare
+il calcolo rendono questo percorso conveniente rispetto a NEON, GPU e
+Neural Engine.
 
 Su Apple M4, macOS 27.3.1, Python 3.9.6 e Z3 5.5.0 abbiamo alternato
 l’ordine di 20 coppie dopo il riscaldamento. La tabella riporta mediana
@@ -188,12 +208,15 @@ lettore per le altre estensioni in sviluppo. La prima copia usa il riscontro
 delle istruzioni del vecchio ciclo, la seconda rilegge l’albero delle
 espressioni e ripete le prove di equivalenza sui confronti fra registri.
 
-Mediana e 95º percentile in millisecondi su 20 coppie in ordine alternato
-dopo il riscaldamento. La lettura diretta include lo scambio col processo
-persistente. Il [carico di compilazione](#quanto-costa-leggere-una-costante-intera)
-alterna i due confronti, con 272 o 271 byte per due costanti e 12 993 o
-12 992 per 256. Gli alberi coincidono, le richieste restano 3 e 257.
-Gli eseguibili firmati coincidono byte per byte e danno il valore atteso con 1.
+La tabella riporta mediana e 95º percentile in millisecondi. Dopo il
+riscaldamento abbiamo alternato l’ordine delle versioni per 20 coppie.
+La lettura diretta comprende lo scambio con il processo già in esecuzione.
+
+Per il [carico di compilazione](#quanto-costa-leggere-una-costante-intera) alterna i due confronti.
+Con due costanti i file occupano 272 o 271 byte e il lettore invia 3 richieste.
+Con 256 costanti i file occupano 12 993 o 12 992 byte e le richieste sono 257.
+Per ogni modifica i due lettori producono lo stesso albero. Gli eseguibili
+firmati coincidono byte per byte e con ingresso 1 danno il valore atteso.
 
 | Carico | Ciclo precedente, mediana / p95 | Ciclo TALE, mediana / p95 | Variazione della mediana |
 | --- | ---: | ---: | ---: |
@@ -204,16 +227,20 @@ Gli eseguibili firmati coincidono byte per byte e danno il valore atteso con 1.
 | Modifica fino alla firma, due costanti | 290,029 / 345,424 | 290,718 / 342,080 | +0,2% |
 | Modifica fino alla firma, 256 costanti | 291,058 / 295,487 | 290,884 / 296,061 | −0,1% |
 
-Sul carico lungo il passo lascia a zero il prefisso per ogni zero iniziale,
-evitando una chiamata privata. La relazione `dimostra` prova anche questo ramo.
-Per la compilazione ordinaria le differenze nelle mediane sono inferiori
-a un millisecondo. Il costo di dimostrare e firmare il nucleo a ogni avvio
-mantiene il p95 oltre il traguardo dei 100 ms.
+Per capire il risultato della riga con 65 536 zeri, segui il prefisso.
+Ogni volta che arriva uno zero iniziale il prefisso vale ancora zero.
+Il passo può dunque lasciarlo intatto e risparmiare una chiamata privata.
+La relazione `dimostra` giustifica anche questo ramo.
 
-Il prefisso di una cifra serve alla successiva. La CPU scalare esegue un
-passo alla volta. NEON, GPU e Neural Engine richiederebbero di combinare
-blocchi con una prova che conservi il primo errore. Il controllo della
-guardia precede il caricamento del byte anche quando il ramo è prevedibile.
+Nella compilazione ordinaria le mediane differiscono di meno di un millisecondo.
+A ogni avvio si devono dimostrare i contratti e firmare il nucleo. Il p95
+resta quindi sopra il traguardo dei 100 ms.
+
+Il prefisso ottenuto dopo una cifra serve a elaborare la successiva. La CPU
+scalare procede un passo alla volta e verifica la guardia prima di caricare
+il byte, anche se il salto è prevedibile. Per passare a NEON, GPU o Neural
+Engine bisognerebbe dimostrare che, combinando più blocchi, si segnala
+ancora lo stesso primo errore.
 
 ## Quanto costa leggere una costante intera?
 
@@ -233,13 +260,15 @@ Ogni eseguibile ha restituito l’estremo previsto con ingresso 1.
 | 256 | Lettura a nucleo pronto | 24,229 / 31,699 | 5,858 / 7,015 | −75,8% |
 | 256 | Modifica fino alla firma | 256,057 / 284,651 | 243,816 / 253,687 | −4,8% |
 
-Con 256 costanti e lo zero della guardia le richieste passano da 2561 a 257.
-Il nucleo scorre i byte su CPU scalare. Il passo dipende dal prefisso precedente
-e dal segno. Il guadagno deriva dalla riduzione degli scambi fra processi.
-Con due costanti le richieste passano da 21 a 3. Il risparmio mediano di
-0,149 ms in lettura viene assorbito dal resto della compilazione, che a ogni
-invocazione verifica, genera e firma anche il nucleo. Il tempo completo sul
-carico piccolo è aumentato e il p95 resta sopra l’obiettivo di 100 ms.
+Con 256 costanti e lo zero della guardia il numero di richieste passa da
+2561 a 257. Il nucleo legge i byte in sequenza sulla CPU scalare. A ogni
+cifra usa il prefisso precedente e il segno. Il risparmio viene dagli scambi
+in meno fra processi.
+
+Con due costanti si passa da 21 richieste a 3. La lettura risparmia 0,149 ms
+di mediana. Se misuri fino alla firma, il tempo complessivo per il programma
+piccolo cresce. Ogni avvio richiede infatti anche di verificare, generare e
+firmare il nucleo. Il p95 resta sopra l’obiettivo dei 100 ms.
 
 ## Quanto costa leggere due cifre insieme?
 
@@ -266,10 +295,11 @@ versioni. Per ogni modifica abbiamo confrontato gli eseguibili firmati
 byte per byte ed eseguito entrambi con ingresso 1.
 
 Con 256 costanti le richieste scendono da 4865 a 2561, compreso lo zero
-della guardia. Il prefisso successivo dipende dal risultato precedente.
-Il calcolo scalare ARM64 riduce gli scambi fra processi e conserva i controlli
-di superamento. Con due costanti la differenza sul tempo completo rientra
-nella variabilità osservata.
+della guardia. Elaborando due cifre insieme, la CPU scalare ARM64 può
+comunicare meno spesso con il processo chiamante. Il passo corrente
+continua a dipendere dal prefisso precedente e a controllare il superamento
+del limite. Per due costanti la differenza di tempo sulla compilazione
+completa rientra nelle variazioni osservate.
 
 Per ripetere il confronto sul programma completo usa il [metodo di
 misura fino alla firma](prestazioni.md).

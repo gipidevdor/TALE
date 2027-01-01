@@ -53,14 +53,16 @@ dentro `garantisce` e scrivi una proprietà logica per ogni alternativa.
 Salva l’esempio in `leggi.tale`. Modifica il ramo finale del calcolo in
 `caso Spento { 0 }`. L’intervallo della prima garanzia resta valido.
 La seconda garanzia respinge proprio il sensore spento. Eliminando invece
-l’intero ramo ottieni la diagnosi «manca il caso Spento» prima della prova.
+l’intero ramo il compilatore segnala che manca il caso `Spento` prima
+di verificare le garanzie.
 
 ## Leggere una riga di dati
 
 Conta i casi da zero nell’ordine della dichiarazione. Dopo l’indice
 riserva posto ai dati di **tutti** i casi, ciascuno secondo il proprio
-tipo. Metti zero in ogni parola inattiva. Per un caso senza dato basta
-il suo indice nella prima parola della variante.
+tipo. Metti zero in ogni parola inattiva. Anche quando il caso scelto è
+senza dato, la riga deve avere la larghezza dell’intera variante. Per
+`Spento` scrivi `2 0 0`. La riga `2` da sola è incompleta.
 
 | Riga per `leggi` | Caso | Risposta |
 | --- | --- | ---: |
@@ -73,16 +75,29 @@ il suo indice nella prima parola della variante.
 printf '0 0 0\n0 8 0\n1 0 3\n2 0 0\n' | ./talec leggi.tale
 ```
 
-La riga `1 8 3` contiene una misura inattiva diversa da zero. La riga
-`1 0 0` ha la forma corretta ma viola il requisito sul codice. Correggi
-prima la rappresentazione, poi controlla il dominio del caso scelto.
+Parti dalla riga valida `1 0 3`. L’indice 1 seleziona `Guasto`, la seconda
+parola riserva il posto della misura e la terza contiene il codice 3.
+Il ramo scelto restituisce −3. Cambia ora una parola per volta.
+
+- Con `1 8 3` la posizione della misura contiene 8, benché il caso attivo
+  sia `Guasto`. Il lettore respinge la rappresentazione prima di applicare
+  il contratto.
+
+- Con `1 0 0` ogni parola è al suo posto. Il requisito di `Guasto` ammette
+  però solo codici da 1 a 9, quindi esclude lo zero.
+
+Per vedere che cosa decide il solo indice, confronta `1 3 0` e `0 3 0`.
+Il primo ingresso mette 3 nel posto inattivo della misura. Nel secondo,
+la stessa coppia di parole rappresenta una misura valida di valore 3.
 
 ## Distinguere costanti intere
 
 Su un `Intero`, `esamina` confronta il soggetto con numeri precisi
 nell’ordine scritto. Serve almeno un caso e un ultimo ramo `altrimenti`.
 I valori devono essere distinti, quindi 0 e −0 contano come lo stesso caso.
-I rami producono tutti un intero oppure tutti un logico.
+I rami devono avere lo stesso tipo. In un calcolo scalare puoi produrre un
+intero o un logico. In un modulo con tipi composti puoi anche costruire lo
+stesso tipo di struttura o variante in tutti i rami.
 
 ```tale
 pubblica funzione direzione(codice: Intero) restituisce Intero
@@ -159,13 +174,21 @@ pubblica funzione conta(dati: Lista[Intero], totale: Intero) restituisce Intero
 }
 ```
 
-La riga `42 3 2 7 11` contiene l’accumulatore, il numero di nodi e tre
-teste. Il risultato è 45. La funzione può usare la testa per calcolare
-il nuovo accumulatore. La chiamata finale deve ricevere proprio la coda.
-Cambiando `passo.coda` in `dati` la lunghezza resta invariata e la prova
-di discesa fallisce. Con una variante come
-`variante Naturale { Zero, Successore(Naturale) }` il dato ricorsivo è
-diretto. Scrivi solo l’eventuale accumulatore e la lunghezza.
+Nella riga `42 3 2 7 11`, 42 è il totale iniziale, 3 è il numero di nodi
+e 2, 7, 11 sono le teste. A ogni visita il totale cresce di uno. La lista
+perde la testa e il totale passa da 42 a 43, poi a 44 e infine a 45.
+Cambia le tre teste in zeri. Il conteggio resta 45 perché `conta` usa
+soltanto la lunghezza.
+
+Una funzione che somma i dati può invece usare la testa per calcolare
+il nuovo accumulatore. In entrambi i programmi la chiamata finale deve
+ricevere proprio la coda. Se sostituisci `passo.coda` con `dati` la lunghezza
+resta invariata e la prova di discesa fallisce.
+
+Con `variante Naturale { Zero, Successore(Naturale) }` ciascun successore
+contiene direttamente il predecessore. Per comunicare il valore 3 bastano
+tre passi a partire da zero. Sulla riga scrivi solo l’eventuale accumulatore
+e la lunghezza 3.
 
 ## Scegliere la rappresentazione ricorsiva
 
