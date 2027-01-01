@@ -107,6 +107,9 @@ th{color:var(--verde);border-color:currentColor}
 code{font: .84em/1.6 var(--codice);color:#77322b}
 pre{position:relative;background:#efede3;padding:21px 20px 17px;border-left:2px solid var(--verde);font-size:17px}
 pre code{display:block;overflow:auto;color:var(--inchiostro);padding-bottom:5px}
+.esempio{margin:0 0 1.4em}
+.esempio pre{margin:0}
+.esempio figcaption{padding:9px 16px;border-left:2px solid currentColor;font:600 16px/1.45 var(--interfaccia);color:var(--rosso)}
 pre button{display:block;margin:0 0 5px auto;padding:0 2px;font:600 14px var(--interfaccia);color:var(--verde)}
 .k,.nb{color:#862f2c;font-weight:bold}
 .nf,.mi,.o{color:#195843}

@@ -69,6 +69,24 @@ def formula(testo, opzioni):
 
 markdown = MarkdownIt("commonmark", {"highlight": evidenzia, "html": False}).enable("table")
 markdown.use(dollarmath_plugin, renderer=formula, allow_labels=False)
+blocco_originale = markdown.renderer.rules["fence"]
+
+
+def esempio(blocchi, indice, opzioni, ambiente):
+    """Mostra al lettore la stessa diagnosi che il controllo richiede a talec."""
+    forma = blocchi[indice].info.strip()
+    codice = blocco_originale(blocchi, indice, opzioni, ambiente)
+    if forma == "tale frammento":
+        nota = "Frammento da inserire nel programma"
+    elif forma.startswith("tale rifiuta: "):
+        attesa = escape(forma.removeprefix("tale rifiuta: "))
+        nota = f"Rifiuto atteso · «{attesa}»"
+    else:
+        return codice
+    return f'<figure class="esempio">{codice}<figcaption>{nota}</figcaption></figure>\n'
+
+
+markdown.renderer.rules["fence"] = esempio
 
 
 def ancora(titolo):
