@@ -27,6 +27,25 @@ concreti. Per esporre un logico racchiudilo in un campo o nel dato di una
 [variante](varianti.md). Una funzione privata può ricevere e restituire
 direttamente un `Logico`.
 
+## Delimitare un intero nella firma
+
+Scrivi `Intero da minimo a massimo` per includere entrambi gli estremi.
+Il dato conserva la stessa parola a 64 bit di un `Intero`. Un estremo può
+essere un numero intero con segno facoltativo, una costante intera del
+modulo oppure un parametro intero che lo precede nella firma. Sul risultato
+puoi riferirti a tutti i parametri interi. Per esempio, con
+`lunghezza: Intero da 1 a 1024` puoi poi scrivere
+`posizione: Intero da 1 a lunghezza`, come in [indice](funzioni.md).
+
+Per un solo valore usa due estremi uguali, per esempio `Intero da -3 a -3`.
+Se due estremi costanti sono invertiti, il lettore segnala un intervallo
+vuoto. Il segno si applica al numero. Per un estremo calcolato come
+`lunghezza - 1` esprimi invece il confronto in una [clausola](contratti.md).
+
+Gli intervalli si scrivono nei parametri interi e sul risultato intero
+delle funzioni scalari ordinarie. Le firme con viste, i generici, i tipi
+composti e le sequenze conservano la propria sintassi.
+
 ## Dichiarare e costruire una struttura
 
 Salva il programma in `lettura.tale`. Dichiara i tipi prima delle funzioni.

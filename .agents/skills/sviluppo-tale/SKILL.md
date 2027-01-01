@@ -24,6 +24,10 @@ segui anche [programma-tale](../programma-tale/SKILL.md).
    che lo smentirebbe. Riproduci entrambi con `./talec` in una cartella
    temporanea privata. Per una revisione usa il caso per verificare il rilievo.
    Per la sola redazione controlla i riferimenti e i comandi interessati.
+   Per le Pages usa l’[ambiente del manuale](../../../manuale/README.md).
+   Esegui `build/venv-manuale/bin/python -B manuale/verifica.py` per controllare
+   produzioni, programmi e diagnosi di rifiuto, poi
+   `build/venv-manuale/bin/python -B manuale/genera.py` per i rimandi interni.
 3. Riusa la prova esistente più vicina. Dalla radice esegui
    `python3 -B .agents/skills/sviluppo-tale/scripts/prova.py` per vedere
    quali prove importano direttamente i moduli modificati, quali sono cambiate

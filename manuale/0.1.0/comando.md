@@ -58,9 +58,9 @@ Con `--continuo` puoi usare `--compila` o `-o`. Il compilatore riusa processi e 
 
 ## Scegliere l’ingresso
 
-`--lotto FILE` si usa per l’interpretazione implicita o insieme a `--compila`. Scrivi `-` per l’ingresso ordinario una sola volta. Puoi indicare fino a 64 lotti della stessa lunghezza. L’[esecuzione](esecuzione.md) precisa il formato di ogni riga e il comportamento su errore.
+`--lotto FILE` si usa per l’interpretazione implicita, con `--interpreta` o insieme a `--compila`. Scrivi `-` per l’ingresso ordinario una sola volta. Puoi indicare fino a 64 lotti della stessa lunghezza. L’[esecuzione](esecuzione.md) precisa il formato di ogni riga e il comportamento su errore.
 
-`--scansione` e `--nastro` sono alternativi. Scegli `--piano`, `--compila` o `-o` e ometti i lotti. I due profili usano i [canali binari](scansione.md) per leggere byte o celle.
+`--scansione` e `--nastro` sono alternativi. Per generare un canale scegli `--compila` o `-o` e ometti i lotti. Usa `--piano` per ispezionarlo. Con `--scansione` puoi anche scegliere `--verifica` o `--obblighi FILE` per controllare un modulo che dichiara una scansione. Con `--nastro` sono ammessi solo `--compila`, `-o` e `--piano`. I due profili usano i [canali binari](scansione.md) per leggere byte o celle.
 
 ## Interpretare gli esiti
 

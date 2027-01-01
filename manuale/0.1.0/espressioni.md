@@ -103,7 +103,10 @@ Il lettore traduce ogni caso intero in una scelta con un confronto di
 uguaglianza. Prova le etichette in ordine e calcola solo il ramo scelto.
 Ogni confronto conta una copia del soggetto. Con più casi un soggetto
 che contiene una chiamata, anche tramite un nome locale, viene respinto.
-Per distinguere le alternative di una variante vedi [Tipi](tipi.md).
+Se devi distinguere soltanto lo zero dagli altri numeri puoi usare
+`esamina x { caso 0 { vero } altrimenti { falso } }` come condizione.
+Tutti i rami devono restituire lo stesso tipo. Per distinguere le alternative
+di una [variante](varianti.md) scrivi invece un ramo per ogni caso dichiarato.
 
 ## Dare un nome a un’espressione
 

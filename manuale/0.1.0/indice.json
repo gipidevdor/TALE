@@ -6,6 +6,6 @@
     "I dati": ["tipi", "varianti", "memoria", "viste"],
     "Calcoli ricorsivi": ["ricorsione", "alberi"],
     "Esecuzione e verifica": ["scansione", "verifica", "esecuzione", "comando"],
-    "Riferimenti": ["grammatica", "indice", "edizione"]
+    "Riferimenti": ["specifica", "grammatica", "indice", "edizione"]
   }
 }

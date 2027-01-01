@@ -4,6 +4,20 @@
 
 L’edizione 0.1.0 è il testo di riferimento per la specifica del linguaggio TALE in italiano. La lettura dei vecchi sorgenti è trattata nel [lessico](lessico.md). Per le decisioni ancora aperte si applica il criterio illustrato nell’archivio delle edizioni.
 
+## Ambito della specifica
+
+La [specifica](specifica.md) riunisce le condizioni per accettare un programma
+e i risultati osservabili. La [grammatica](grammatica.md) dà la forma del
+sorgente. Le regole contestuali nei capitoli indicati completano le produzioni.
+Per esempio, una firma può rispettare la forma di un intervallo e usare un
+parametro ancora invisibile.
+
+Questa revisione documenta gli [intervalli nelle firme](grammatica.md#intervalli-dipendenti),
+la garanzia di ritorno implicita e il [controllo delle inclusioni](verifica.md#seguire-una-prova-con-estremi-dipendenti).
+I contratti già scritti con `richiede` e `garantisce` restano validi.
+I casi di [accettazione e rifiuto](specifica.md#ingressi-esito-e-controesempio)
+permettono di distinguere una garanzia sul risultato da un controllo sui dati.
+
 ## Criteri per le revisioni
 
 Una modifica alla specifica deve indicare a quale programma si applica, in quale ordine valuta i dati, quale risultato è osservabile e in quali casi la verifica si ferma. Se due interpretazioni coincidono sugli esempi pubblicati, serve almeno un nuovo ingresso che le distingua.

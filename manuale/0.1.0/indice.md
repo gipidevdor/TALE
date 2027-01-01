@@ -40,9 +40,11 @@ Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la for
 | Identificatore | [Accenti e parole riservate](lessico.md) |
 | Indice | [Posizioni nelle viste](viste.md) |
 | Intero | [Limiti e tipi](tipi.md) |
+| Intervallo dipendente | [Estremi inclusi](grammatica.md#intervalli-dipendenti) e [contratto implicito](contratti.md#leggere-il-contratto-nella-firma) |
 | Interprete | [Sessione](sessione.md) e [file](esecuzione.md) |
 | Invariante | [Conservazione del prefisso](scansione.md) |
 | Lista | [Capienza e terminazione](alberi.md) |
+| Limiti | [Interi](tipi.md), [sorgente](lessico.md#posizioni-e-limiti-del-sorgente) e [dimensione dei calcoli](funzioni.md#dimensione-dei-calcoli) |
 | Logico | [Valori](tipi.md) e [operatori](espressioni.md) |
 | Lotto | [Righe e rifiuto](esecuzione.md) |
 
@@ -58,11 +60,14 @@ Cerca il concetto o la parola che hai appena incontrato nel sorgente. Per la for
 | Parametro | [Firma](funzioni.md) e [vista privata](viste.md) |
 | Predicato | [Riutilizzare una proprietà](contratti.md) |
 | Prelievo | [Intervalli e prestiti](memoria.md) |
+| Raffinamento | [Regole di tipizzazione](specifica.md#regole-di-tipizzazione) e [certificato di inclusione](verifica.md#seguire-una-prova-con-estremi-dipendenti) |
 | Requisito | [Precondizione](contratti.md) |
 | Ricorsione | [Coda, rientro, gruppi e misure](ricorsione.md) |
 | Ripetizione | [Numero fisso di passi](funzioni.md) |
 | Scansione | [Stato, prefisso e coordinate](scansione.md) |
 | Sequenza | [Operazione per elemento](scansione.md) |
+| Sottotipo | [Inclusione fra intervalli](specifica.md#regole-di-tipizzazione) |
+| Specifica | [Criteri di validità](specifica.md) e [grammatica di riferimento](grammatica.md) |
 | Struttura | [Campi e costruzione](tipi.md) |
 | Terminazione | [Misura](ricorsione.md) e [struttura dei dati](alberi.md) |
 | Unicode | [UTF-8 e NFC](lessico.md) |

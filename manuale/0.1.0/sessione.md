@@ -17,7 +17,7 @@ tale> 2 * (lato + 1)
 
 Il legame `sia` conserva il valore. Scrivendo `sia doppio = 2 * lato` ottieni 6 e puoi valutare `doppio == 6`. La risposta è `vero`. Il nome resta occupato fino all’azzeramento o all’uscita. Una `costante` può anche servire nella dichiarazione di una funzione.
 
-Il prompt `...` indica che la forma iniziata deve continuare. Incolla una funzione completa con [contratto](contratti.md), chiudi l’ultima graffa e inviala. Il nome diventa disponibile dopo la verifica. Un errore lascia disponibili le definizioni già accettate.
+Il prompt `...` indica che la forma iniziata deve continuare. Incolla una funzione completa con [contratto](contratti.md), chiudi l’ultima graffa e inviala. Il nome diventa disponibile dopo la verifica. Un errore lascia disponibili le definizioni già accettate. Invia una sola dichiarazione alla volta. Ogni istruzione può occupare fino a 65 536 byte e la sessione accetta fino a 16 funzioni, comprese le private caricate da file.
 
 ## Caricare un modulo
 
@@ -43,7 +43,7 @@ Il percorso parte dalla cartella in cui hai avviato il comando. Sono ammessi per
 | `:azzera` | Libera nomi, costanti e funzioni. |
 | `:esci` oppure Ctrl+D | Termina la sessione. |
 
-Con Tab completi il nome in corso. Usa ↑ e ↓ per richiamare e modificare una voce. Il terminale conserva il testo dei blocchi in `~/.talec_cronologia` con permessi `0600`. Ogni nuova sessione inizia con i nomi liberi. Per ricreare un legame, richiama la dichiarazione e premi Invio.
+Con Tab completi il nome in corso. Usa ↑ e ↓ per richiamare e modificare una voce. Il terminale crea `~/.talec_cronologia` con permessi `0600` e vi registra una voce per blocco. Se il file personale è inaccessibile, puoi ancora scorrere i comandi della sessione corrente. Ogni nuova sessione inizia con i nomi liberi. Per ricreare un legame, richiama la dichiarazione e premi Invio.
 
 ## Usare un tubo
 

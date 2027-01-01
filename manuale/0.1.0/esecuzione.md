@@ -16,7 +16,8 @@ printf '5 2\n-8 -3\n7 7\n' | ./talec esempi/massimo.tale
 ```
 
 Il comando controlla il modulo, interpreta la funzione e stampa 5, −3 e 7
-su tre righe. La forma esplicita è `--interpreta --lotto -`. Al terminale
+su tre righe. Puoi scrivere anche `./talec esempi/massimo.tale --lotto -`
+oppure `./talec esempi/massimo.tale --interpreta --lotto -`. Al terminale
 termina i dati con Ctrl+D all’inizio di una riga. Per ottenere una risposta
 dopo ogni espressione usa la [sessione](sessione.md).
 
@@ -122,6 +123,8 @@ cartella=$(mktemp -d)
 
 Ogni parola è un argomento separato. Per la firma decimale puoi anche
 omettere tutti gli argomenti e scrivere i dati sull’ingresso ordinario.
+Usa un singolo spazio fra le parole e termina la riga con un ritorno a capo.
+Per più chiamate nello stesso invio usa `--lotto` sul sorgente.
 
 ```sh
 printf '5 2\n' | "$cartella/massimo"

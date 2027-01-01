@@ -101,10 +101,9 @@ e la lettura oppure anticipa l’ultima lettura e conservane una copia.
 
 ## Controllare i percorsi
 
-Usa gli spazi locali nelle funzioni scalari, con `se` per scegliere il
-percorso. Alla confluenza un byte è leggibile solo se è inizializzato
-su entrambe le uscite. Qui il primo ramo conserva una copia del byte
-prima di azzerarlo.
+Usa gli spazi locali nelle funzioni scalari. Un byte deve essere inizializzato
+su ogni percorso che conduce alla sua lettura. Qui il primo ramo di `se`
+conserva una copia del byte prima di azzerarlo.
 
 ```tale
 pubblica funzione acceso(x: Intero) restituisce Intero

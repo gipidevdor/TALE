@@ -164,9 +164,11 @@ del calcolo deve rientrare negli [interi con segno a 64 bit](tipi.md).
 Anche se il valore finale è zero, `9223372036854775807 + 1 - 1 - 9223372036854775807`
 supera il massimo alla prima somma.
 
-Per ogni ingresso che determina un indice indica direttamente il limite
-inferiore e superiore in `richiede`. Anche `0 < posizione e 3 > posizione`
-ammette 1 e 2. Un’uguaglianza come `posizione == 2` fissa entrambi i limiti.
+Per ogni ingresso che determina un indice indica un intervallo che contenga
+da 1 a 64 interi consecutivi. Puoi dichiarare
+`posizione: Intero da 1 a 2` nella firma pubblica e togliere il secondo
+`richiede` di `finestra`. Anche `0 < posizione e 3 > posizione`
+in un requisito ammette 1 e 2. Un’uguaglianza come `posizione == 2` fissa entrambi i limiti.
 Il compilatore interseca i confronti collegati da `e` e le clausole
 successive. Un confronto fra due parametri, da solo, lascia aperti gli
 estremi. Limita entrambi separatamente.

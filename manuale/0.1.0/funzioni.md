@@ -31,11 +31,47 @@ e infine il corpo. L’ultima espressione del corpo fornisce il risultato.
 Nel corpo ordinario puoi introdurre [nomi locali](espressioni.md) prima
 dell’espressione finale.
 
-La firma pubblica scalare accetta interi o [tipi composti](tipi.md) concreti.
+La firma pubblica di un calcolo singolo accetta interi o [tipi composti](tipi.md) concreti.
 Un campo può essere logico. Dopo aver separato i campi, l’ingresso dispone
 di 256 parole a 64 bit complessive e il risultato di 128. Per esempio,
 due interi occupano due parole. Le funzioni private possono anche restituire
 direttamente un `Logico`.
+
+## Passare una posizione a una funzione privata
+
+Per una fila di tre elementi la posizione 1 indica il primo elemento,
+di indice 0. La posizione 3 indica l’ultimo, di indice 2. In
+`esempi/indice.tale` la lunghezza della fila determina le posizioni ammesse.
+
+```tale
+pubblica funzione indice(lunghezza: Intero da 1 a 1024, posizione: Intero da 1 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+    garantisce { risultato == posizione - 1 }
+{
+    precedente(posizione)
+}
+
+funzione precedente(n: Intero da 1 a 1024) restituisce Intero
+    garantisce { risultato == n - 1 }
+{
+    n - 1
+}
+```
+
+```sh
+./talec esempi/indice.tale --verifica
+printf '3 1\n3 3\n' | ./talec esempi/indice.tale
+```
+
+Ottieni 0 e 2. Con `3 4` il comando rifiuta l’ingresso prima del calcolo.
+Per provare la chiamata a `precedente`, segui i [limiti della firma](tipi.md).
+La posizione è almeno 1 e al massimo pari alla lunghezza, che a sua volta
+è al massimo 1024. Quindi ogni posizione ammessa soddisfa il requisito
+della privata. Dopo la chiamata la sua garanzia dà il valore esatto.
+
+Su una copia abbassa a 1023 soltanto il massimo di `n`. La coppia
+`1024 1024` è ancora ammessa dalla pubblica e viola il nuovo requisito
+della privata. La [verifica](verifica.md) individua il problema nella chiamata.
 
 ## Ordinare le dichiarazioni
 

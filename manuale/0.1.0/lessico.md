@@ -36,7 +36,7 @@ come una sottrazione fra due nomi.
 
 Queste parole sono riservate nella grammatica corrente.
 
-```text
+```text riservate
 pubblica  funzione  restituisce  Intero  Logico  costante
 richiede  garantisce  dimostra  risultato  predicato
 se  altrimenti  non  e  o  implica  sia  esamina  caso  ripeti
@@ -44,8 +44,10 @@ se  altrimenti  non  e  o  implica  sia  esamina  caso  ripeti
 
 Il lettore considera la parola intera. Puoi chiamare un dato `se_2` o
 `Se`. Altre parole hanno una funzione precisa solo in certe posizioni.
-Per esempio, `usa` apre una direttiva in testa al file e `applica`
-introduce il nome del passo in una ripetizione. `vero` e `falso` indicano
+Per esempio, `struttura` e `variante` aprono dichiarazioni di tipo, ma
+puoi usare le stesse parole come nomi di parametri. `usa` apre una direttiva
+in testa al file e `applica` introduce il nome del passo in una ripetizione.
+`vero` e `falso` indicano
 valori logici se nessun parametro o legame visibile porta quel nome.
 Se dichiari `vero: Intero`, la guardia `se vero` riceve un intero e il
 controllo dei tipi la rifiuta.

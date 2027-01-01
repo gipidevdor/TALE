@@ -150,12 +150,13 @@ Le parole riservate sono
 
 ```text
 pubblica  funzione  restituisce  Intero  Logico  costante
-struttura  variante
 richiede  garantisce  dimostra  risultato
 se  altrimenti  non  e  o  implica  sia  esamina  caso  ripeti  predicato
 ```
 
-Alcune parole acquistano significato dalla posizione. Per esempio,
+Alcune parole acquistano significato dalla posizione. `struttura` e
+`variante` introducono dichiarazioni di tipo e possono anche dare il nome
+a un parametro. Per esempio,
 [`usa`](sintassi.md#usare-una-funzione-di-un-altro-file) introduce un modulo
 in testa al file. Dopo il numero di ripetizioni, `volte da` introduce il
 valore iniziale e `applica` indica la funzione da eseguire a ogni passo.

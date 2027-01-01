@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - 'manuale/**'
+      - 'talec'
+      - 'tale/**'
+      - 'esempi/**'
+      - 'compilatore/**'
       - '.github/workflows/manuale.yml'
       - 'docs/identita/logo.svg'
       - 'docs/identita/favicon.svg'
@@ -32,6 +36,11 @@ jobs:
           cache: pip
           cache-dependency-path: manuale/requirements.txt
       - run: python -m pip install -r manuale/requirements.txt
+      - name: Controlla la grammatica e i programmi dell’edizione corrente
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y z3
+          python -B manuale/verifica.py
       - run: python -B manuale/genera.py
       - uses: actions/upload-pages-artifact@v4
         with:

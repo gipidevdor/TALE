@@ -14,6 +14,7 @@ build/venv-manuale/bin/python -m pip install -r manuale/requirements.txt
 Per ricostruire il sito e controllare i collegamenti usa:
 
 ```sh
+build/venv-manuale/bin/python -B manuale/verifica.py
 build/venv-manuale/bin/python -B manuale/genera.py
 python3 -m http.server 8837 --bind 127.0.0.1 --directory build/manuale
 ```
@@ -23,6 +24,26 @@ Apri [la copertina](http://127.0.0.1:8837/). Il generatore ricrea interamente
 [Manuale di TALE](../.github/workflows/manuale.yml) genera e pubblica su
 GitHub Pages quando cambiano i sorgenti o il tema su `main`. Scegli GitHub Actions
 come origine delle Pages. Il collegamento a GitHub segue `GITHUB_REPOSITORY`.
+
+## Controllare la specifica
+
+Per verificare gli esempi servono Python 3.9 o successivo e Z3 nel `PATH`.
+[Il controllo](verifica.py) prende l’ultima
+edizione elencata. Nel Markdown usa questi indicatori dopo i tre accenti gravi.
+
+| Indicatore | Esito atteso |
+| --- | --- |
+| `tale` | Programma completo che supera `./talec FILE --verifica`. |
+| `tale rifiuta: Garanzia violata` | Programma respinto con codice 1, uscita ordinaria vuota e la diagnosi indicata dopo i due punti. |
+| `tale frammento` | Estratto che richiede il contesto spiegato nel testo, per esempio un ramo. |
+| `ebnf` | Produzione del capitolo sulla grammatica. Ogni nome deve avere una sola definizione. |
+| `text riservate` nel lessico | Elenco delle parole riservate, confrontato con quello del lettore. |
+
+Per documentare `usa`, presenta il modulo prima del programma che lo
+importa nello stesso capitolo. Il controllo salva ogni programma in una
+cartella temporanea con il nome della funzione pubblica. GitHub Pages esegue
+la verifica degli esempi prima di pubblicare. Per le edizioni archiviate
+usa il compilatore dell’edizione corrispondente.
 
 ## Preparare un’edizione successiva
 

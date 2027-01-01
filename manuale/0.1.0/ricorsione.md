@@ -85,7 +85,7 @@ può superare i limiti in un passaggio intermedio.
 
 Quando servono più risultati, considera questo corpo di Fibonacci.
 
-```tale
+```tale frammento
 se n <= 1 { n }
 altrimenti { fibonacci(n - 1) + fibonacci(n - 2) }
 ```
@@ -153,7 +153,7 @@ In `esempi/gradini.tale` la struttura `Quota` conserva livello e doppio.
 La garanzia stabilisce `risultato.livello == n e risultato.doppio == 2 * n`.
 Nel ramo con n positivo il calcolo segue questo ordine.
 
-```tale
+```tale frammento
 sia prima = gradini(n - 1)
 se prima.livello == 0 { Quota { livello: 1, doppio: 2 } }
 altrimenti {

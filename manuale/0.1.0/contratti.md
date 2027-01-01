@@ -39,7 +39,7 @@ Ciascuna racchiude un blocco fra graffe.
 | --- | --- | --- |
 | `richiede` | Zero o più | Condizione logica sugli ingressi |
 | `diminuisce` | Una per funzione ricorsiva | Misura intera di [terminazione](ricorsione.md) |
-| `garantisce` | Una o più | Proprietà logica dell’esito su tutto il dominio |
+| `garantisce` | Una o più, facoltative se il risultato ha un intervallo | Proprietà logica dell’esito su tutto il dominio |
 | `dimostra` | Zero o più | Passo logico da provare prima delle garanzie |
 
 L’ultimo blocco contiene il calcolo. `risultato` indica il valore di quel
@@ -61,9 +61,9 @@ pubblica funzione successivo(n: Intero) restituisce Intero
 ```
 
 I requisiti valgono insieme nell’ordine scritto. Qui il dominio contiene
-i dieci interi da 0 a 9. L’assenza di requisiti equivale alla condizione
-sempre vera `0 == 0`. Ogni ingresso rappresentabile del tipo dichiarato
-è allora ammesso. Sostituisci 9 con −1 e il dominio diventa vuoto.
+i dieci interi da 0 a 9. Senza limiti sui parametri né clausole `richiede`,
+il requisito implicito è `0 == 0`. Ogni ingresso rappresentabile del tipo
+dichiarato è allora ammesso. Sostituisci 9 con −1 e il dominio diventa vuoto.
 Il verificatore richiede almeno un testimone ammesso, anche per una
 funzione privata.
 
@@ -72,6 +72,39 @@ ingresso, compreso quello che verrà escluso. Per proteggere `n + 1`
 scrivi prima `richiede { n < 9223372036854775807 }` e poi l’eventuale
 requisito che calcola la somma. Il secondo requisito viene valutato
 soltanto se il primo è vero.
+
+## Leggere il contratto nella firma
+
+In `successivo` puoi spostare i due requisiti e la prima garanzia nella
+firma usando gli [intervalli inclusivi](tipi.md). Mantieni l’uguaglianza
+e il passo di prova.
+
+```tale
+pubblica funzione successivo(n: Intero da 0 a 9) restituisce Intero da 1 a 10
+    garantisce { risultato == n + 1 }
+    dimostra { risultato > n }
+{ n + 1 }
+```
+
+TALE controlla gli intervalli dei parametri nell’ordine della firma,
+poi le clausole `richiede` nell’ordine scritto. Se aggiungi
+`richiede { n + 1 <= 9 }`, il controllo della somma riguarda solo gli
+interi da 0 a 9. Il nuovo dominio va da 0 a 8.
+
+L’intervallo di ritorno aggiunge la garanzia
+`risultato >= 1 e risultato <= 10`. Con il solo `restituisce Intero` serve
+almeno una clausola `garantisce`. Con l’intervallo sul risultato puoi
+ometterle tutte. Riparti dall’esempio senza requisiti aggiuntivi, togli il blocco
+e cambia il corpo in `{ 10 }`. Anche il passo `risultato > n` resta vero,
+ma per 0 ottieni 10 anziché 1.
+
+Un limite può dipendere da un altro parametro. Con `n: Intero` e
+`p: Intero da 0 a n` la coppia (0, 0) è un testimone. Per `n = -1`
+manca un valore ammesso di `p`. Aggiungendo `richiede { n < 0 }` elimini
+tutte le coppie. Sul risultato basta invece un solo ingresso ammesso
+con estremi invertiti per smentire la promessa. Per esempio, con
+`n: Intero da 0 a 1` e `restituisce Intero da n a 0` nessun calcolo
+può soddisfare il contratto per 1.
 
 ## Dare un nome a una condizione
 
@@ -121,8 +154,9 @@ restituisce `Logico` ha invece un proprio contratto e si chiama nel corpo.
    verifica gli argomenti e il dominio della funzione chiamata.
 3. Prova i passi `dimostra` nell’ordine scritto. Ciascun passo provato
    diventa disponibile per quelli successivi e per le garanzie.
-4. Per ogni garanzia cerca un ingresso ammesso che la renda falsa.
-   La prova riesce quando ha escluso ogni violazione.
+4. Per ogni garanzia, inclusi i limiti del risultato nella firma, cerca un
+   ingresso ammesso che la renda falsa. La prova riesce quando ha escluso
+   ogni violazione.
 
 Nelle garanzie e nei passi di prova le operazioni lavorano sugli interi
 matematici. Per esempio, una garanzia può confrontare i quadrati di due

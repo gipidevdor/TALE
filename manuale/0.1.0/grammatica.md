@@ -2,8 +2,10 @@
 
 # Grammatica di riferimento
 
-Parti da `programma` per leggere un file e da `espressione` per leggere
-un calcolo. Le parole fra virgolette si scrivono alla lettera. I nomi
+Parti da `programma` per il file principale, da `dipendenza` per un file
+indicato con `usa` e da `storico` per la forma precedente. Per leggere
+un calcolo parti da `espressione`. Le parole fra virgolette si scrivono
+alla lettera. I nomi
 senza virgolette rimandano ad altre regole. Ogni produzione termina
 alla riga che precede la definizione successiva o alla fine del riquadro.
 
@@ -15,6 +17,7 @@ alla riga che precede la definizione successiva o alla fine del riquadro.
 | `[ A ]` | Zero o una volta |
 | `{ A }` | Zero o più volte |
 | `A { "," A }` | Almeno un elemento, con virgole fra gli elementi |
+| `? descrizione ?` | Carattere definito dal lessico |
 
 In `[ tipi ]` le parentesi indicano una parte facoltativa. In
 `"[" tipo "]"` le parentesi fanno parte del sorgente. Così, in
@@ -25,20 +28,26 @@ concreti, un punto, il nome di un’alternativa e il suo dato fra parentesi.
 
 ```ebnf
 nome        = lettera { lettera | cifra | "_" }
+lettera     = ? lettera ammessa in testa a un identificatore NFC ?
+lettera_ascii = ? lettera da A a Z o da a a z ?
 numero      = cifra { cifra }
+numero_con_segno = [ "+" | "-" ] numero
 cifra       = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
 grafia      = lettera_ascii { lettera_ascii }
 fine_riga   = [ commento ] ritorno
 commento    = "//" { carattere_di_riga }
+carattere_di_riga = ? carattere del sorgente diverso da LF ?
+ritorno     = ? fine riga LF ?
 ```
 
-`lettera` segue il [lessico dei nomi](lessico.md) dopo la normalizzazione
-NFC. Escludi dai nomi le parole riservate. `lettera_ascii` va da A a Z o
-da a a z. Una grafia può coincidere con una parola riservata.
-`carattere_di_riga` è un carattere prima del fine riga e `ritorno` indica
-il passaggio alla riga successiva. Sono ammessi spazi fra le parole,
+Applica il [lessico dei nomi](lessico.md) dopo la normalizzazione NFC.
+Escludi dai nomi le parole riservate. Una grafia nella scansione può
+coincidere con una parola riservata. Sono ammessi spazi fra le parole,
 commenti finali e righe vuote. Dove compare `fine_riga`, inizia su una
-riga nuova la frase successiva.
+riga nuova la frase successiva. Nella grammatica moderna `da` e `a` sono
+parole di contesto. Nella firma `copia(da: Intero, a: Intero da da a 9)`
+il primo `da` dopo `Intero` apre l’intervallo e il secondo indica il primo
+parametro. Scegli nomi come `inizio` e `fine` per distinguere i due usi.
 
 ## File principale e dipendenze
 
@@ -48,7 +57,7 @@ programma       = { direttiva } { costante } { predicato } [ scansione ]
 direttiva       = "usa" nome fine_riga
 dipendenza      = { costante } { predicato } "pubblica" funzione
 dichiarazione   = dichiarazione_tipo | funzione | funzione_con_vista
-costante        = "costante" nome ":" "Intero" "=" [ "+" | "-" ] numero fine_riga
+costante        = "costante" nome ":" "Intero" "=" numero_con_segno fine_riga
 predicato       = "predicato" nome "(" parametro_intero [ "," parametro_intero ] ")" blocco
 parametro_intero = nome ":" "Intero"
 ```
@@ -62,10 +71,21 @@ Costanti e predicati restano locali al proprio file.
 ## Firme e contratti
 
 ```ebnf
-funzione    = "funzione" nome [ variabili ] "(" parametro { "," parametro } ")"
-              "restituisce" tipo contratto blocco
+funzione    = funzione_scalare | funzione_tipata
+funzione_scalare = "funzione" nome "(" ingresso { "," ingresso } ")"
+                   "restituisce" uscita corpo
+ingresso    = parametro_intero [ intervallo ]
+intervallo  = "da" estremo "a" estremo
+estremo     = numero_con_segno | nome_costante | nome_parametro
+nome_parametro = nome
+uscita      = ( "Intero" | "Logico" ) contratto
+            | "Intero" intervallo contratto_con_uscita
+corpo       = blocco | blocco_locale
+funzione_tipata = "funzione" nome [ variabili ] "(" parametro { "," parametro } ")"
+                  "restituisce" tipo contratto blocco
 parametro   = nome ":" tipo
 contratto   = { requisito } [ misura ] garanzia { garanzia } { passo_di_prova }
+contratto_con_uscita = { requisito } [ misura ] { garanzia } { passo_di_prova }
 requisito   = "richiede" blocco
 misura      = "diminuisce" blocco
 garanzia    = "garantisce" blocco
@@ -74,17 +94,60 @@ blocco      = "{" { legame } espressione "}"
 legame      = "sia" nome "=" espressione fine_riga
 ```
 
-La firma pubblica ordinaria specifica tipi concreti. Le variabili di tipo
+Scegli `funzione_scalare` per le firme ordinarie su interi. Per i moduli
+con tipi composti e le funzioni generiche usa `funzione_tipata`.
+La firma pubblica ordinaria specifica tipi concreti. Un valore logico
+pubblico appare in un campo o nel dato di una variante. Le variabili di tipo
 di una funzione privata si risolvono nelle istanze usate. I parametri
 scalari semplici sono interi. Una privata può restituire anche un logico.
 Le [funzioni ricorsive](ricorsione.md) usano la misura per provare la discesa.
 Per [liste e alberi](alberi.md) si può dedurre la discesa dalla struttura.
+La misura è un blocco di valore intero. Nelle visite strutturali
+`lunghezza(dati)` e `nodi(dati)` hanno la forma di una chiamata e indicano
+rispettivamente la lunghezza della lista e il numero di nodi interni
+dell’albero. La misura deve essere non negativa e diminuire strettamente
+a ogni richiamo.
 
 Una clausola `garantisce` è obbligatoria per il contratto ordinario.
 `risultato` è disponibile nelle garanzie e nei passi di prova.
 I [predicati](contratti.md) si espandono anche nelle clausole.
 Le chiamate ordinarie si scrivono nel corpo. I corpi con memoria e le
 funzioni con viste hanno regole aggiuntive riportate più avanti.
+
+## Intervalli dipendenti
+
+```tale
+costante capienza: Intero = 1024
+pubblica funzione indice(lunghezza: Intero da 1 a capienza, posizione: Intero da 1 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+    garantisce { risultato == posizione - 1 }
+{ posizione - 1 }
+```
+
+In `indice(3, 3)` il risultato è 2. In `indice(3, 4)` il secondo ingresso
+supera la lunghezza. Gli estremi sono inclusi. Per ciascun ingresso `x` di
+tipo `Intero da basso a alto` il compilatore aggiunge
+`richiede { x >= basso e x <= alto }`. Controlla questi requisiti nell’ordine
+della firma prima di valutare i requisiti espliciti.
+
+Un estremo numerico occupa un intero con segno a 64 bit. Puoi usare anche
+una costante del file o un parametro intero precedente. Per l’uscita sono
+visibili tutti i parametri interi. Il segno esplicito precede solo le cifre.
+Sono validi `da -1 a +2` e `da 0 a capienza`. Il lettore rifiuta
+`da 0 a -capienza`, `da 0 a lunghezza - 1` e due estremi numerici invertiti,
+anche se provengono da costanti. Quando gli estremi dipendono dai dati,
+la verifica controlla che il dominio abbia almeno un ingresso ammesso.
+
+L’intervallo di uscita introduce la prima garanzia sul valore di `risultato`.
+Solo in questo caso il contratto scalare può passare direttamente ai passi
+di prova o al corpo. Le altre garanzie restano da provare tutte.
+Togliendo la riga `garantisce` dall’esempio, il corpo `{ posizione }`
+rispetterebbe l’intervallo e produrrebbe 3 per l’ultima posizione.
+Con la riga presente la verifica lo respinge. Vedi [Contratti](contratti.md).
+
+Gli intervalli si scrivono nelle firme scalari ordinarie, anche private.
+Predicati, viste, sequenze, campi, funzioni generiche e firme su tipi
+composti usano le loro produzioni senza questo suffisso.
 
 ## Tipi e valori composti
 
@@ -107,6 +170,11 @@ Nella costruzione di una [struttura](tipi.md) scrivi ogni campo una volta.
 Una [variante](varianti.md) porta un dato solo se l’opzione lo dichiara.
 `fino a` indica una capienza da 1 a 127. In questa forma il primo caso è
 senza dato. Per le istanze generiche conserva l’ordine dei parametri di tipo.
+Per esempio, `variante Lista[T] fino a 8 { Fine, Nodo(Passo[T]) }` fissa
+il numero massimo di nodi. Omettendo `fino a 8`, la stessa dichiarazione
+può descrivere una lista percorsa fino a `Fine` nel profilo strutturale.
+Per un albero binario senza capienza, il primo caso può portare un intero
+e il secondo racchiude una struttura con due figli dello stesso tipo.
 
 ## Espressioni e precedenze
 
@@ -118,7 +186,8 @@ relazione     = somma { confronto somma }
 confronto     = "==" | "!=" | "<" | ">" | "<=" | ">="
 somma         = prodotto { ( "+" | "-" ) prodotto }
 prodotto      = atomo { "*" atomo }
-atomo         = primario { "." nome }
+atomo         = primario { proiezione }
+proiezione    = "." nome
 primario      = numero | nome | "risultato" | "vero" | "falso"
               | "(" espressione ")" | "-" atomo | "non" relazione
               | scelta | esame | esame_variante | ripetizione
@@ -135,6 +204,12 @@ un numero. `risultato` segue le regole del blocco in cui compare.
 Il tipo del valore distingue la lettura di un byte da un argomento di
 tipo tra parentesi quadre. Il punto dopo un valore seleziona un campo.
 Dopo il nome di una variante introduce invece un’alternativa.
+
+Il meno unario precede il prodotto. Il segno `+` si usa fra due termini
+o davanti alle cifre di una costante dichiarata o di un estremo.
+Per confrontare usa `==`. Il segno `=` introduce il valore di una costante,
+di un legame o di una scrittura. Scrivi `0 <= x e x <= 9` per delimitare
+un intervallo. Con `0 <= x <= 9` il secondo confronto riceve un logico.
 
 Le ripetizioni nelle regole binarie raggruppano da sinistra. La ricorsione
 a destra di `implica` dà a `a implica b implica c` il significato di
@@ -157,7 +232,8 @@ nome_costante = nome
 
 Su interi `esamina` richiede etichette distinte per valore e un ramo finale
 `altrimenti`. Su varianti copri tutte le alternative, ciascuna con il proprio
-ramo. Il nome fra parentesi è visibile nel blocco di quel ramo.
+ramo. Scrivi `caso Fine { 0 }` per il caso vuoto e `caso Nodo(passo) { passo.testa }`
+per legare il dato. Il nome fra parentesi è visibile nel blocco di quel ramo.
 `ripeti` accetta da 1 a 47 passi, ciascuno da intero a intero. Il valore
 dopo `da` diventa il primo argomento. Il nome dopo `applica` identifica
 la funzione privata da chiamare.
@@ -175,8 +251,8 @@ riga_locale   = legame | risorsa | scrittura
 risorsa       = "sia" nome "=" origine_locale fine_riga
 origine_locale = "spazio" "(" quantita ")" | "sposta" nome
                | prestito | chiamata_con_vista
-prestito      = ( "osserva" | "modifica" ) nome [ intervallo ]
-intervallo    = "[" indice "," indice "]"
+prestito      = ( "osserva" | "modifica" ) nome [ porzione ]
+porzione      = "[" indice "," indice "]"
 lettura       = ( nome | "risultato" ) posizione
 scrittura     = "scrivi" nome posizione "=" espressione fine_riga
 posizione     = "[" indice "]"
@@ -190,7 +266,11 @@ primo indice ed escludono il secondo. Una lettura e una scrittura indicano
 un solo byte. L’indice usa interi, costanti, parametri o nomi che si
 espandono nelle operazioni indicate. Per usare un byte nell’indice leggilo
 prima con `sia`. Il percorso locale ammette `se` per la scelta fra rami.
-Le scritture producono valori da 0 a 255.
+Ogni scrittura deve depositare un valore da 0 a 255. Il compilatore
+controlla al massimo 64 percorsi, comprese le scelte dipendenti dagli indici.
+Un indice variabile richiede limiti diretti sui parametri che lo determinano.
+Se `posizione` vale 1 o 2, `osserva dati[posizione, posizione + 1]`
+presta un solo byte e lo rende leggibile alla posizione zero della vista.
 
 ## Viste nelle firme
 
@@ -213,8 +293,8 @@ Le [firme con viste](viste.md) sono private e hanno almeno un parametro
 `Vista` o `Vista modificabile`. Ogni clausola contiene una sola condizione
 pura. Nelle garanzie su una vista restituita puoi leggere `risultato[0]`
 se il primo byte è disponibile. Una firma con viste può omettere tutte le
-clausole. Il compilatore
-controlla il corpo per ciascun uso e respinge le chiamate cicliche.
+clausole. Il compilatore controlla il corpo per ciascun uso e respinge
+le chiamate cicliche.
 
 Per un parametro intero usa un’espressione scalare senza chiamate.
 Per una vista passa il nome del proprietario, una vista o una chiamata

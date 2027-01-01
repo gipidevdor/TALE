@@ -50,8 +50,9 @@ Un obbligo è una domanda precisa con le sole ipotesi disponibili nel punto
 del programma in cui nasce. Per una funzione intera senza chiamate segui
 questa sequenza.
 
-1. Calcola i requisiti su qualunque ingresso del tipo dichiarato. Anche
-   decidere di scartare un dato deve essere sicuro.
+1. Controlla gli intervalli dei parametri nell’ordine della firma, poi
+   i requisiti espliciti finché quelli precedenti sono veri. Anche decidere
+   di scartare un dato deve essere sicuro.
 2. Cerca un ingresso che soddisfi tutti i requisiti e ricontrollalo. Con
    `x > 0` e `x <= 0` nessun testimone esiste. Il dominio vuoto blocca la prova.
 3. Per gli ingressi ammessi controlla ogni operazione del corpo sul percorso
@@ -60,8 +61,8 @@ questa sequenza.
 4. Dimostra ogni passo `dimostra` sul risultato calcolato. Un passo già
    provato può aiutare quelli successivi. Un lemma falso impedisce di
    proseguire anche quando la garanzia sarebbe vera.
-5. Cerca, per ciascuna garanzia, dati ammessi che la rendano falsa. Tutte le
-   clausole devono valere.
+5. Cerca, per ciascuna garanzia, dati ammessi che la rendano falsa. Il
+   controllo comprende entrambi gli estremi dell’intervallo di ritorno.
 
 Il tipo `Intero` comprende da −2⁶³ a 2⁶³ − 1. In `(x + 1) - 1` l’addizione
 fallisce per il massimo anche se la formula si semplifica in x. Garanzie,
@@ -134,11 +135,13 @@ python3 -B -m tale.nucleo esempi/dispari.tale esempi/dispari.prova
 python3 -B -m tale.nucleo esempi/massimo.tale esempi/massimo.prova
 python3 -B -m tale.nucleo esempi/area.tale esempi/area.prova
 python3 -B -m tale.nucleo esempi/scegli.tale esempi/scegli.prova
+python3 -B -m tale.nucleo esempi/restanti.tale esempi/restanti.prova
 ```
 
 | Profilo | Che cosa puoi ricostruire |
 | --- | --- |
 | `aritmetica 1` | Intervalli, identità di polinomi e quadrati su un parametro intero con estremi costanti. Il nucleo controlla anche le operazioni intermedie. |
+| `intervalli 1` | Limiti dipendenti fra parametri, sicurezza di somme e sottrazioni e inclusione del risultato nell’intervallo promesso. |
 | `ordine 1` | Ordine fra due interi, ramo scelto e garanzie di confronto e appartenenza. |
 | `chiamata 1` | Delega diretta a una privata, inclusione dei domini e limiti del valore restituito. |
 | `chiamata 2` | Chiamate annidate nel profilo ammesso. Ogni ritorno ha un nome distinto e i parametri vengono sostituiti insieme. |
@@ -157,6 +160,50 @@ il massimo a 3037000500 e passa `--controesempio 3037000500`. Il prodotto
 9 223 372 037 000 250 000 supera 9 223 372 036 854 775 807. Il valore
 precedente resta rappresentabile e viene respinto come controesempio.
 Un profilo fuori dalla copertura del nucleo richiede la verifica ordinaria.
+
+## Seguire una prova con estremi dipendenti
+
+In `esempi/restanti.tale` vuoi sapere quanti elementi rimangono da leggere.
+L’intervallo di ritorno fornisce già una [garanzia](contratti.md).
+
+```tale
+pubblica funzione restanti(lunghezza: Intero da 0 a 9223372036854775807,
+                            letti: Intero da 0 a lunghezza)
+    restituisce Intero da 0 a lunghezza
+{
+    lunghezza - letti
+}
+```
+
+Con `printf '0 0\n3 0\n3 3\n10 4\n' | ./talec esempi/restanti.tale` ottieni
+0, 3, 0 e 6. Per ricontrollare la prova senza Z3, esegui il comando del
+nucleo per `restanti` riportato sopra. Apri `esempi/restanti.prova`.
+Il testimone `0 0` dimostra che almeno una coppia è ammessa.
+
+Chiama L la lunghezza, N il numero di elementi letti e M il massimo
+intero. Il nucleo ricava dalla firma quattro quantità non negative,
+nell’ordine L, M − L, N, L − N. L’ultima esprime il vincolo fra i due dati.
+Ogni riga `somma` assegna un peso intero non negativo a ciascuna ipotesi.
+Il nucleo sottrae la somma pesata alla quantità da provare. Deve restare
+una costante maggiore o uguale a zero.
+
+| Obiettivo | Quantità da provare non negativa | Pesi |
+| --- | --- | --- |
+| Minimo a 64 bit | (L − N) + 2⁶³ | `somma 0 0 0 1` |
+| Massimo a 64 bit | M − (L − N) | `somma 0 1 1 0` |
+| Limite inferiore promesso | L − N | `somma 0 0 0 1` |
+| Limite superiore promesso | L − (L − N) | `somma 0 0 1 0` |
+
+Per il massimo sommi M − L e N. Per l’ultimo limite basta N.
+Su una copia della prova sostituisci l’ultima riga con `somma 1 0 0 0`.
+Rimane N − L, che per (3, 0) vale −3. Il nucleo respinge la copia.
+Anche cambiare il testimone in `0 1` basta a far fallire il controllo.
+
+Questo profilo accetta una sola funzione scalare senza ricorsione né chiamate.
+I requisiti confrontano direttamente parametri e numeri e si uniscono con
+`e`. Il corpo usa nomi, numeri, somme e sottrazioni. Il nucleo verifica
+ogni calcolo intermedio, poi i passi e le garanzie. Per [indice](funzioni.md)
+serve la verifica ordinaria perché il corpo delega il calcolo a una privata.
 
 ## Distinguere il piano di macchina
 
