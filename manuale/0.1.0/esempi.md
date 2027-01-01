@@ -2,24 +2,19 @@
 
 # Laboratorio di esempi
 
-Un bambino compie sei anni e passa dalla gratuità alla tariffa di 7 euro.
-Se il programma chiede 8 euro, perché il verificatore potrebbe accettarlo?
-Come puoi fargli riconoscere l’errore? Nei primi due esercizi esamini i cambi di tariffa e
-controlli quali prezzi consente davvero il contratto. Negli altri tre
-calcoli uno sconto di gruppo, travasi dell’acqua e distingui un pagamento
-esatto da uno insufficiente.
+Una coda contiene 17 richieste. Il sistema dovrebbe avviarne 7 in parallelo,
+ma il programma ne avvia 8 e la verifica riesce. Quale informazione manca
+nel contratto?
+
+Nei primi due esercizi ricavi la risposta confrontando due versioni della
+stessa funzione. Poi calcoli quanti byte di un lotto appartengono ai dati,
+scrivi in un blocco di capacità limitata e distingui una lettura completa
+da una richiesta che supera i byte disponibili.
 
 ## Preparare le prove
 
-Nei file degli esercizi usa `Intero` secondo la
-[notazione del compilatore](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
-Nell’esercizio sui biglietti il gruppo conta al massimo trenta persone
-e il prezzo unitario arriva a 12 euro. Il prodotto più grande è quindi
-360. Questo limite ti permette di escludere un errore aritmetico quando
-confronterai due formule per lo sconto.
-
-Apri il terminale nella cartella che contiene `talec`. Crea una cartella
-per le tue copie e verifica il primo sorgente.
+Apri il terminale nella cartella che contiene `talec`. Crea una copia
+della [funzione a gradini](../../esempi/gradino.tale) e verificane il contratto.
 
 ```sh
 mkdir -p build/laboratorio &&
@@ -27,190 +22,184 @@ mkdir -p build/laboratorio &&
     ./talec build/laboratorio/gradino.tale --verifica
 ```
 
-Se la copia esiste già, `cp -i` ti chiede se vuoi sostituirla. Se vuoi
-tenere il lavoro precedente scegli una cartella diversa e adatta i percorsi
-nei comandi successivi.
+Se la copia esiste già, `cp -i` ti chiede se vuoi sostituirla. Per conservare
+il lavoro precedente scegli un’altra cartella e adatta i percorsi dei comandi.
 
-Per gli altri esercizi salva ciascun programma nella stessa cartella con
-il nome indicato. Lavora su una copia alla volta. Il comando con il solo
-sorgente verifica il programma e interpreta le righe che gli invii.
-Con `--verifica` puoi controllare una modifica senza fornire dati.
+Salva i programmi successivi nella stessa cartella con il nome indicato.
+Usa `Intero` secondo la [grafia di talec](specifica.md#valori-e-rappresentazioni-nella-0-1-0).
+Con `--verifica` controlli il programma senza fornire dati. Se ometti
+l’opzione, il comando verifica il programma e interpreta le righe in ingresso.
 
-## Provare i confini di una tariffa
+## Provare le soglie di una coda
 
-La regola per `gradino` ammette età intere da 0 a 120 anni compresi.
-Sotto i sei anni si entra gratis. Dai sei anni compiuti ai diciassette
-il biglietto costa 7 euro. Dai diciotto costa 12 euro.
+In `gradino` il parametro `indice` conta le richieste in attesa. Il sistema
+ammette da 0 a 120 richieste. Con meno di 6 aspetta il prossimo ciclo.
+Da 6 a 17 avvia 7 unità di calcolo. Da 18 in poi ne avvia 12.
+Se ci sono 6 richieste, una delle 7 unità avviate resta libera.
 
-A 5 anni il primo confronto deve scegliere il ramo gratuito. A 6 anni
-deve imboccare l’altro ramo e controllare se il visitatore ha già compiuto
-18 anni. Segui ora la stessa scelta a 17 e a 18. Per verificare anche
-il dominio aggiungi l’età minima e quella massima. Conserva una riga per età.
+Per ciascuna soglia prova il valore precedente, il valore di soglia e il
+successivo. Aggiungi i due estremi del dominio.
 
 ```sh
 printf '0\n5\n6\n7\n17\n18\n19\n120\n' | ./talec build/laboratorio/gradino.tale
 ```
 
-| Età | Prezzo atteso in euro | Che cosa controlli |
+| Richieste in attesa | Unità da avviare | Che cosa controlli |
 | --- | ---: | --- |
-| 0 e 5 | 0 | Primo e ultimo ingresso gratuito |
-| 6 e 7 | 7 | Inizio e prosecuzione della tariffa ridotta |
-| 17 | 7 | Ultimo ingresso a prezzo ridotto |
-| 18 e 19 | 12 | Inizio e prosecuzione del prezzo pieno |
-| 120 | 12 | Ultimo ingresso ammesso |
+| 0 e 5 | 0 | Coda vuota e ultimo caso di attesa |
+| 6 e 7 | 7 | Prima soglia e valore successivo |
+| 17 | 7 | Ultimo caso prima della seconda soglia |
+| 18 e 19 | 12 | Seconda soglia e valore successivo |
+| 120 | 12 | Coda alla capacità massima |
 
 **Prova.** Nella copia cambia il primo confronto del corpo da `indice < 6`
 a `indice <= 6`. Ripeti la verifica.
 
-**Soluzione.** La diagnosi indica `indice = 6`. La funzione dà zero proprio
-quando il contratto richiede un valore positivo. Ripristina `indice < 6`.
-Per vedere invece un errore sui dati invia due età di cui la seconda
-fuori dominio.
+**Soluzione.** La diagnosi indica `indice = 6`. La funzione restituisce zero
+proprio quando il contratto richiede un valore positivo. Ripristina
+`indice < 6`. Ora prova a superare la capacità nella seconda riga.
 
 ```sh
 printf '6\n121\n' | ./talec build/laboratorio/gradino.tale
 ```
 
-La seconda riga viola il requisito. Il comando rifiuta tutto il lotto.
-L’uscita ordinaria resta vuota anche per la prima età.
+La seconda riga viola il requisito. Il comando respinge l’intero lotto
+e lascia vuota l’uscita ordinaria.
 
 ## Scoprire una garanzia debole
 
-Cambia soltanto il prezzo 7 in 8 nel corpo della copia ripristinata.
-Ripeti la verifica e leggi i tre prezzi intorno alla seconda soglia.
+Nel corpo di `gradino` sostituisci `{ 7 }` con `{ 8 }`. Lascia intatte
+le garanzie e ripeti il controllo.
 
 ```sh
 ./talec build/laboratorio/gradino.tale --verifica
 printf '16\n17\n18\n' | ./talec build/laboratorio/gradino.tale
 ```
 
-Il verificatore accetta la modifica e il comando stampa 8, 8 e 12.
-Leggi le garanzie separatamente fissando l’età a 17 anni. La prima
-ammette ogni prezzo intero da 0 a 12. La seconda è soddisfatta già da
-`indice >= 6`, che su questo dato è vera. Nella terza, `indice < 6`
-è falsa, quindi il prezzo deve essere positivo. Restano dodici importi
-diversi, fra i quali 7 e 8.
+Il verificatore accetta la modifica. Leggi i tre risultati in ordine.
+Ottieni 8, 8 e 12. Per capire perché 8 è ammesso, sostituisci 17 a `indice`
+in ogni garanzia.
 
-Ripeti il ragionamento a 18 anni. I tre confronti ammettono ancora gli
-stessi dodici importi. Finché il contratto riconosce le stesse risposte
-a 17 e a 18 anni, puoi sbagliare il giorno in cui scatta il prezzo pieno
-senza violare una promessa.
+| Garanzia | Che cosa resta da provare |
+| --- | --- |
+| `risultato >= 0 e risultato <= 12` | Il risultato è un intero fra 0 e 12. |
+| `indice >= 6 o risultato == 0` | Il primo termine è vero per 17. La clausola ammette qualunque risultato. |
+| `indice < 6 o risultato > 0` | Il primo termine è falso per 17. Serve un risultato positivo. |
 
-**Prova.** Scrivi una proprietà che escluda sia 8 a diciassette anni
-sia 7 a diciotto. Mantieni il corpo alterato per controllare la proprietà.
+Intersecando i tre insiemi ottieni gli interi da 1 a 12. Sostituisci ora
+18 a 17. I due confronti con 6 conservano il loro valore logico, quindi
+il contratto ammette gli stessi dodici risultati sui due lati della soglia.
 
-**Soluzione.** Salva in `tariffa.tale` questa versione con il calcolo
-corretto. Ogni fascia assegna un prezzo esatto. Le tre fasce coprono
-tutto il dominio.
+**Prova.** Come puoi escludere sia 8 con 17 richieste sia 7 con 18?
+Scrivi la proprietà prima di correggere il corpo.
+
+**Soluzione.** Salva in `avvii.tale` la funzione seguente. Ogni ingresso
+ammesso soddisfa esattamente una delle tre condizioni. Ciascuna condizione
+determina un solo risultato.
 
 ```tale
-pubblica funzione tariffa(anni: Intero) restituisce Intero
-    richiede { 0 <= anni e anni <= 120 }
-    garantisce { anni < 6 implica risultato == 0 }
-    garantisce { (6 <= anni e anni < 18) implica risultato == 7 }
-    garantisce { anni >= 18 implica risultato == 12 }
+pubblica funzione avvii(attese: Intero) restituisce Intero
+    richiede { 0 <= attese e attese <= 120 }
+    garantisce { attese < 6 implica risultato == 0 }
+    garantisce { (6 <= attese e attese < 18) implica risultato == 7 }
+    garantisce { attese >= 18 implica risultato == 12 }
 {
-    se anni < 6 {
+    se attese < 6 {
         0
     } altrimenti {
-        se anni < 18 { 7 } altrimenti { 12 }
+        se attese < 18 { 7 } altrimenti { 12 }
     }
 }
 ```
 
 ```sh
-./talec build/laboratorio/tariffa.tale --verifica
-printf '5\n6\n17\n18\n' | ./talec build/laboratorio/tariffa.tale
+./talec build/laboratorio/avvii.tale --verifica
+printf '5\n6\n17\n18\n' | ./talec build/laboratorio/avvii.tale
 ```
 
-Ottieni 0, 7, 7 e 12. Prova a ripristinare il difetto portando a 8
-il prezzo ridotto nel solo corpo. Ogni età fra 6 e 17 ora smentisce
-la seconda garanzia. Ripristina 7 e cambia l’ultimo confronto del corpo
-in `anni <= 18`. Soltanto a 18 anni il calcolo restituisce 7 mentre la
-terza garanzia esige 12.
+Ottieni 0, 7, 7 e 12. Porta di nuovo a 8 il risultato del ramo centrale.
+Questa volta ogni ingresso fra 6 e 17 confuta la seconda garanzia.
+Ripristina 7 e cambia l’ultimo confronto del corpo in `attese <= 18`.
+Il solo ingresso 18 confuta la terza garanzia.
 
-In entrambi i casi hai un [ingresso che smentisce la promessa](contratti.md).
-Per interpretare un esito inconcluso consulta la [guida alla verifica](verifica.md).
+In entrambi i casi hai un [controesempio](contratti.md). Per interpretare
+un esito inconcluso consulta la [guida alla verifica](verifica.md).
 
-## Applicare uno sconto a ogni biglietto
+## Sottrarre l’intestazione di ogni record
 
-Un gruppo acquista biglietti dello stesso prezzo. Ogni biglietto ha
-uno sconto di 2 euro. Con tre biglietti da 7 euro ti aspetti 15 euro.
-Sottraendo lo sconto una sola volta otterresti 19. Per distinguere le formule bastano già due biglietti al prezzo minimo
-di 2 euro. Il prezzo netto è zero, la sottrazione di un unico sconto darebbe
-2 euro.
+Un lotto contiene record della stessa lunghezza. I primi due byte di
+ciascun record contengono l’intestazione. Se ricevi tre record da sette
+byte, quanti byte di dati hai a disposizione? Dai 21 byte del lotto devi
+sottrarre sei byte di intestazioni. Se ne togli solo due ottieni 19 anziché 15.
 
-Salva in `gruppo.tale`. I requisiti consentono fino a trenta persone
-e impediscono un prezzo scontato negativo.
+Salva in `carico.tale`. Il record minimo contiene soltanto l’intestazione.
+Con trenta record di dodici byte il lotto occupa al massimo 360 byte.
+Anche il prodotto intermedio entra quindi in una parola con segno.
 
 ```tale
-pubblica funzione gruppo(persone: Intero, prezzo: Intero) restituisce Intero
-    richiede { 1 <= persone e persone <= 30 }
-    richiede { 2 <= prezzo e prezzo <= 12 }
+pubblica funzione carico(quantità: Intero, lunghezza: Intero) restituisce Intero
+    richiede { 1 <= quantità e quantità <= 30 }
+    richiede { 2 <= lunghezza e lunghezza <= 12 }
     garantisce { risultato >= 0 }
-    garantisce { risultato + 2 * persone == persone * prezzo }
+    garantisce { risultato + 2 * quantità == quantità * lunghezza }
 {
-    persone * (prezzo - 2)
+    quantità * (lunghezza - 2)
 }
 ```
 
 ```sh
-printf '1 7\n3 7\n30 2\n30 12\n' | ./talec build/laboratorio/gruppo.tale
+printf '1 7\n3 7\n30 2\n30 12\n' | ./talec build/laboratorio/carico.tale
 ```
 
-Ottieni 5, 15, 0 e 300. La terza riga verifica il caso limite in cui lo
-sconto copre l’intero prezzo del biglietto. La seconda garanzia ricostruisce il totale a
-prezzo intero sommando tutti gli sconti. La prima da sola accetterebbe
-anche 19 nel secondo caso.
+Ottieni 5, 15, 0 e 300. Alla terza riga tutti i byte appartengono alle
+intestazioni. La seconda garanzia ricostruisce la lunghezza del lotto
+sommando ai dati tutte le intestazioni.
 
-**Prova.** Togli le parentesi nel solo corpo. Quale riga del lotto nasconde
-l’errore? Trova due modi di riscrivere il calcolo corretto.
+**Prova.** Togli le parentesi nel corpo. Quale riga nasconde l’errore?
+Qual è il lotto più piccolo che lo rivela?
 
-**Soluzione.** La prima riga nasconde l’errore. Con un solo biglietto da
-7 euro entrambe le formule danno 5. Nella seconda riga la formula alterata
-calcola `3 * 7 - 2` e dà 19. Il contratto richiede che, sommando 6 al
-risultato, si ottenga 21. Ripristina le parentesi oppure scrivi
-`persone * prezzo - persone * 2` e verifica di nuovo.
+**Soluzione.** Con un solo record le due formule coincidono. Con due record
+da due byte, `2 * 2 - 2` dà 2 mentre `2 * (2 - 2)` dà zero. Ripristina le
+parentesi oppure applica la distributività e scrivi
+`quantità * lunghezza - quantità * 2`. Ripeti la verifica.
 
 ```sh
-./talec build/laboratorio/gruppo.tale --verifica
+./talec build/laboratorio/carico.tale --verifica
 ```
 
-## Riempire un contenitore senza perdere il resto
+## Scrivere fino al limite di un blocco
 
-Un contenitore ha una capacità e un livello corrente. Quando versi
-più acqua dello spazio disponibile devi sapere quanta raccoglierne
-a parte. Usa millilitri per tutti i campi. Salva in `riempi.tale`.
+Un blocco di 500 byte ne contiene già 490. Ne arrivano altri 11. Quanti
+puoi scriverne e quanti devi conservare per il blocco seguente?
+Salva in `accoda.tale`.
 
 ```tale
-struttura Recipiente { capacità: Intero, livello: Intero }
-struttura Versamento { livello: Intero, avanzo: Intero }
+struttura Blocco { capacità: Intero, usati: Intero }
+struttura Scrittura { usati: Intero, residui: Intero }
 
-pubblica funzione riempi(acqua: Recipiente, dose: Intero) restituisce Versamento
-    richiede { 1 <= acqua.capacità e acqua.capacità <= 1000 }
-    richiede { 0 <= acqua.livello e acqua.livello <= acqua.capacità }
-    richiede { 0 <= dose e dose <= 1000 }
-    garantisce { acqua.livello <= risultato.livello e risultato.livello <= acqua.capacità }
-    garantisce { risultato.avanzo >= 0 }
-    garantisce { risultato.livello + risultato.avanzo == acqua.livello + dose }
-    garantisce { risultato.avanzo > 0 implica risultato.livello == acqua.capacità }
+pubblica funzione accoda(blocco: Blocco, arrivi: Intero) restituisce Scrittura
+    richiede { 1 <= blocco.capacità e blocco.capacità <= 1000 }
+    richiede { 0 <= blocco.usati e blocco.usati <= blocco.capacità }
+    richiede { 0 <= arrivi e arrivi <= 1000 }
+    garantisce { blocco.usati <= risultato.usati e risultato.usati <= blocco.capacità }
+    garantisce { risultato.residui >= 0 }
+    garantisce { risultato.usati + risultato.residui == blocco.usati + arrivi }
+    garantisce { risultato.residui > 0 implica risultato.usati == blocco.capacità }
 {
-    sia totale = acqua.livello + dose
-    se totale <= acqua.capacità {
-        Versamento { livello: totale, avanzo: 0 }
+    sia totale = blocco.usati + arrivi
+    se totale <= blocco.capacità {
+        Scrittura { usati: totale, residui: 0 }
     } altrimenti {
-        Versamento { livello: acqua.capacità, avanzo: totale - acqua.capacità }
+        Scrittura { usati: blocco.capacità, residui: totale - blocco.capacità }
     }
 }
 ```
 
-Ogni riga contiene la capacità, il livello e la dose. In uscita trovi
-il nuovo livello seguito dall’avanzo. Prova un millilitro in meno del
-necessario per riempire il contenitore, la dose esatta e un millilitro
-in più.
+Ogni riga indica capacità, byte già presenti e byte in arrivo. In uscita
+leggi l’occupazione finale e il numero di byte rimasti da scrivere.
 
 ```sh
-printf '500 490 9\n500 490 10\n500 490 11\n' | ./talec build/laboratorio/riempi.tale
+printf '500 490 9\n500 490 10\n500 490 11\n' | ./talec build/laboratorio/accoda.tale
 ```
 
 ```text
@@ -219,74 +208,75 @@ printf '500 490 9\n500 490 10\n500 490 11\n' | ./talec build/laboratorio/riempi.
 500 1
 ```
 
-**Prova.** Sostituisci tutto il corpo con
-`Versamento { livello: acqua.livello, avanzo: dose }`. Quale garanzia
-impedisce di mettere da parte tutta l’acqua appena versata?
+**Prova.** Sostituisci il corpo con
+`Scrittura { usati: blocco.usati, residui: arrivi }`. Quale clausola
+impedisce di rinviare la scrittura di tutti i byte?
 
-**Soluzione.** Considera di nuovo `500 490 9`. Il corpo modificato darebbe
-`490 9`. Il livello è ammesso, l’avanzo è positivo e 490 + 9 conserva
-la quantità totale. Ma restano ancora dieci millilitri liberi nel contenitore.
-La quarta garanzia impone che, quando c’è avanzo, il contenitore sia pieno.
-È questa la clausola che esclude il risultato.
+**Soluzione.** Con `500 490 9` il corpo modificato darebbe `490 9`.
+Il conteggio totale resta corretto, ma ci sono ancora dieci posti liberi.
+La quarta garanzia impone di riempire il blocco prima di rinviare anche
+un solo byte.
 
-Ripristina il corpo e cambia soltanto `<=` in `<` nella scelta. Ora, quando
-il totale è esattamente 500, il calcolo passa per il secondo ramo.
-Sottraendo la capienza ottieni 500 − 500, quindi l’avanzo resta zero.
-La prova riesce anche con il cambio di ramo. Per capire l’ordine dei campi
-vedi [Strutture](tipi.md).
+Ripristina il corpo e sostituisci `<=` con `<` nella scelta. Quando il
+totale è esattamente 500, il calcolo passa al secondo ramo. La differenza
+$500-500$ dà ancora zero byte residui. La prova riesce anche cambiando
+ramo. Per interpretare l’ordine dei campi vedi [Strutture](tipi.md).
 
-## Distinguere il resto zero da un rifiuto
+## Distinguere una lettura completa da una incompleta
 
-Una macchina vende biglietti. Quando il denaro basta, restituisce il
-resto. Quando manca denaro, indica quanto versare ancora. Un pagamento
-esatto è un acquisto riuscito. Salva in `cassa.tale`.
+Devi leggere sette byte. Se ne trovi sette, la lettura riesce e lascia
+zero byte disponibili. Se ne trovi sei, ti serve un altro byte per completare
+la lettura. Salva in `leggi.tale`.
 
 ```tale
-variante Pagamento { Resto(Intero), Mancano(Intero) }
+variante Lettura { Completa(Intero), Mancano(Intero) }
 
-pubblica funzione cassa(prezzo: Intero, versato: Intero) restituisce Pagamento
-    richiede { 0 <= prezzo e prezzo <= 12 }
-    richiede { 0 <= versato e versato <= 100 }
+pubblica funzione leggi(richiesti: Intero, disponibili: Intero) restituisce Lettura
+    richiede { 0 <= richiesti e richiesti <= 12 }
+    richiede { 0 <= disponibili e disponibili <= 100 }
     garantisce { esamina risultato {
-        caso Resto(r) { r >= 0 e prezzo + r == versato }
-        caso Mancano(m) { m > 0 e versato + m == prezzo }
+        caso Completa(r) { r >= 0 e richiesti + r == disponibili }
+        caso Mancano(m) { m > 0 e disponibili + m == richiesti }
     } }
 {
-    se versato >= prezzo {
-        Pagamento.Resto(versato - prezzo)
+    se disponibili >= richiesti {
+        Lettura.Completa(disponibili - richiesti)
     } altrimenti {
-        Pagamento.Mancano(prezzo - versato)
+        Lettura.Mancano(richiesti - disponibili)
     }
 }
 ```
 
 ```sh
-printf '7 6\n7 7\n7 10\n0 0\n' | ./talec build/laboratorio/cassa.tale
+printf '7 6\n7 7\n7 10\n0 0\n' | ./talec build/laboratorio/leggi.tale
 ```
 
-| Riga ottenuta | Lettura |
+| Riga ottenuta | Interpretazione |
 | --- | --- |
-| `1 0 1` | Manca un euro. |
-| `0 0 0` | Sette euro pagati esattamente. |
-| `0 3 0` | Tre euro di resto. |
-| `0 0 0` | Ingresso gratuito e nessuna moneta versata. |
+| `1 0 1` | Manca un byte. |
+| `0 0 0` | La lettura consuma tutti e sette i byte. |
+| `0 3 0` | Dopo la lettura restano tre byte. |
+| `0 0 0` | La richiesta di zero byte riesce anche sul blocco vuoto. |
 
 Per interpretare la prima colonna consulta la [codifica delle varianti](varianti.md).
-La seconda e la quarta riga hanno ingressi diversi e producono entrambe
-`0 0 0`. Il caso `Resto(0)` indica un pagamento esatto. Puoi ricavare
-anche la somma versata da quelle tre parole?
+La seconda e la quarta riga restituiscono entrambe `Completa(0)`. Puoi
+risalire da queste tre parole al numero iniziale di byte disponibili?
 
-**Prova.** Cambia nel corpo `versato >= prezzo` in `versato > prezzo`.
-Poi prova ad allentare `m > 0` in `m >= 0` nella garanzia. Esegui dopo
-ciascuna modifica il comando seguente.
+**Prova.** Nel corpo sostituisci `disponibili >= richiesti` con
+`disponibili > richiesti`. Esegui il controllo. Poi cambia anche `m > 0`
+in `m >= 0` nella garanzia e ripetilo.
 
 ```sh
-./talec build/laboratorio/cassa.tale --verifica
+./talec build/laboratorio/leggi.tale --verifica
 ```
 
-**Soluzione.** Con la prima modifica il pagamento esatto produce
-`Mancano(0)`, vietato dalla garanzia. Dopo la seconda modifica la verifica
-riesce. Per `7 7` ottieni ora `1 0 0`. La cifra zero è corretta ma il caso
-selezionato chiede al cliente di versare altro denaro. Ripristina sia
-il confronto nel corpo sia il vincolo stretto sul dato mancante e ripeti
-la prova con `7 7`. Il risultato deve tornare a `0 0 0`.
+**Soluzione.** La prima modifica produce `Mancano(0)` quando i due numeri
+coincidono. La garanzia lo esclude. Con la seconda modifica il verificatore
+accetta il programma e per `7 7` ottieni `1 0 0`. Il chiamante attende altri
+dati benché la lettura sia già completa. Ripristina entrambi i confronti e
+ricontrolla `7 7`. Il risultato deve tornare a `0 0 0`.
+
+Rileggi ora i cinque contratti. In `gradino` mancava il valore esatto,
+in `accoda` contava anche quando potevi lasciare dati in sospeso. In
+`leggi` la prova deve fissare persino l’etichetta del caso. Ogni volta
+la modifica del corpo ti ha mostrato quale informazione serve al chiamante.
