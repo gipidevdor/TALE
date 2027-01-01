@@ -117,7 +117,9 @@ costanti e predicati locali. Elenca tutte le dipendenze una volta sola nel
 principale. Un’altra direttiva in un file importato provoca un errore.
 
 Sono ammessi al massimo 15 file esterni. L’intera unità ha un limite di
-16 funzioni e [65 536 byte](lessico.md). Per l’impronta delle prove conta il testo originale, compresi commenti
+16 funzioni e [65 536 byte](lessico.md).
+
+Per l’impronta delle prove conta il testo originale, compresi commenti
 e fine riga. Senza direttive l’impronta considera soltanto i byte del file
 principale. Con `usa`, la sequenza comincia con `ff 54 41 4c 45 01` in
 esadecimale. Seguono il principale e i file nell’ordine delle direttive.

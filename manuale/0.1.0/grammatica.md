@@ -296,9 +296,11 @@ se il primo byte è disponibile. Una firma con viste può omettere tutte le
 clausole. Il compilatore controlla il corpo per ciascun uso e respinge
 le chiamate cicliche.
 
-Per un parametro intero puoi usare un’espressione scalare con chiamate
-[fra funzioni con viste](viste.md#seguire-la-durata-attraverso-una-chiamata).
-Una chiamata scalare ordinaria è esclusa anche se nascosta da un legame.
+Puoi calcolare un argomento intero anche con una [chiamata con
+viste](viste.md#seguire-la-durata-attraverso-una-chiamata). In questo profilo
+l’espressione scalare, dopo l’espansione, deve essere priva di chiamate
+ordinarie. La stessa regola vale per il valore scritto da `scrivi`.
+
 Per una vista passa il nome del proprietario, una vista o una chiamata
 che restituisce una vista. Per esempio, `leggi(parte(fascia))` presta il
 risultato di `parte` fino al ritorno di `leggi`. Una chiamata che restituisce

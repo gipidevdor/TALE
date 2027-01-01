@@ -2,7 +2,7 @@
 
 # Leggere un programma
 
-Perché si può sottrarre uno da un numero che potrebbe valere zero?
+Come calcoli il precedente di un numero se anche zero è ammesso?
 Parti dal caso in cui la sottrazione darebbe la risposta sbagliata.
 La funzione seguente calcola il precedente dei numeri positivi e lascia
 fermo lo zero.
@@ -39,8 +39,8 @@ tale> numero == 2
 vero
 ```
 
-Prova `precedente(-1)`, poi ripeti `precedente(numero)`. La diagnosi della
-prima chiamata lascia disponibile il legame e la seconda restituisce 1.
+Prova `precedente(-1)`, poi ripeti `precedente(numero)`. Il programma
+respinge il numero negativo e conserva il legame. La seconda chiamata dà 1.
 Per valutare una frase con due letture possibili, prova un dato che le
 distingue. Con `numero` uguale a 2, `2 * numero + 1` vale 5 e
 `2 * (numero + 1)` vale 6. Le [precedenze](espressioni.md) fissano il
@@ -164,7 +164,7 @@ Al segno 1 segue il valore del nodo.
 printf '0 0\n1 0 0 1 7\n2 0 0 1 7 0 1 9\n' | ./talec cardinalità.tale
 ```
 
-I risultati sono 0, 1 e 2. Nell’ultima riga la radice 9 ha a sinistra il
+Ottieni 0, 1 e 2. Nell’ultima riga la radice 9 ha a sinistra il
 nodo 7 e a destra un albero vuoto. Sostituisci il richiamo sul figlio
 destro con un secondo richiamo sul sinistro. Entrambe le visite scendono
 ancora a un figlio diretto. La somma diventa però 1 + 1 + 1, mentre il
@@ -214,5 +214,5 @@ ha misura identica a quella del padre.
 Per scegliere la regola da approfondire parti dal dato che cambia.
 Con una posizione che dipende dall’ingresso consulta le [viste](viste.md).
 Con un numero di righe ignoto alla compilazione segui le
-[sequenze](scansione.md). Per le parole ammesse in ogni posizione
+[sequenze](scansione.md). Per la forma ammessa in ogni posizione
 consulta il [lessico](lessico.md).

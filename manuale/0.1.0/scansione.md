@@ -81,11 +81,11 @@ Le ultime due risposte iniziano con la lunghezza in byte del corpo. Il formato c
 
 ## Risposta con coordinate
 
-Con il campo `coordinate` il comando moderno
+Con il campo `coordinate` il lettore [dei sorgenti](lettore.md)
 invia `262144 + lunghezza` insieme alla vista UTF-8. Il conteggio iniziale
 di quattro byte include l’intero corpo della risposta. Dopo ogni record
-del [profilo a intervalli](#risposta-per-intervalli) seguono due campi senza
-segno di sedici bit, nell'ordine `riga - 1` e `colonna - 1`. I record decimali
+del [profilo a intervalli](scansione.md#risposta-per-intervalli) seguono due campi senza
+segno di sedici bit, nell’ordine `riga - 1` e `colonna - 1`. I record decimali
 con segno adiacente, anche in caso di superamento, hanno una seconda coppia
 per la prima cifra. La risposta termina sempre con `riga`, `colonna` della
 fine esclusiva a partire da uno, su 32 bit ciascuna. Per esempio 65 536 LF
@@ -144,8 +144,8 @@ avanza di uno. La [prova del blocco](obblighi.md#quanto-spazio-può-occupare-la-
 limita i byte emessi e mantiene gli intervalli disgiunti. La vista resta
 disponibile per una richiesta puntuale. Ad esempio, in `a2_b` la posizione 1
 è una cifra interna. Il nucleo la respinge come inizio del nome e sa leggerla
-come costante. Le prove del canale confrontano
-gli esiti in blocco e quelli puntuali.
+come costante. Le [prove del canale](../../prove/test_intervalli.py)
+confrontano le risposte collettive e quelle puntuali.
 
 ## Iterare una transizione
 

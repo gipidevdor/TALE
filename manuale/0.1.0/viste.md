@@ -74,8 +74,8 @@ prima di qualunque confronto tra byte.
 ## Seguire la durata attraverso una chiamata
 
 1. Il chiamante valuta gli argomenti da sinistra a destra. Una chiamata
-   con viste che restituisce un intero può produrre un argomento scalare. Prima dell’ingresso nel
-   corpo si aprono insieme i prestiti dei parametri.
+   con viste che restituisce un intero può produrre un argomento scalare.
+   All’ingresso nel corpo si aprono insieme i prestiti dei parametri.
 2. Durante la chiamata due parametri di lettura possono indicare gli
    stessi byte. Se uno dei due è modificabile, gli intervalli dello stesso
    blocco devono essere disgiunti anche quando il corpo ignora un parametro.
@@ -93,6 +93,24 @@ hanno la stessa origine e la scrittura successiva resta valida.
 Nell’esempio esteso prova invece a scrivere `scrivi dati[2] = 0` subito
 prima di `sia valore = leggi(parte)`. La lettura futura mantiene vivo
 il prestito e blocca quella scrittura.
+
+### In quale ordine cambiano i byte?
+
+Immagina che il primo byte di `dati` valga 2. La funzione privata
+`avanza` legge il byte, vi somma un passo e restituisce il valore che ha letto.
+Il chiamante passa a `unisci` due di questi risultati. Leggi nel [programma di prova](../../prove/test_effetti_viste.py)
+come sono definiti i due corpi.
+
+```tale frammento
+unisci(dati, avanza(dati, 1), avanza(dati, 2))
+```
+
+All’inizio il primo argomento indica il blocco. La chiamata con passo 1
+legge 2 e scrive 3. La seconda legge 3 e scrive 5. All’ingresso di
+`unisci` il parametro di lettura vede 5. Con la formula
+`100 * primo + 10 * secondo + d[0]` ottieni 235. Invertendo le due chiamate,
+gli interi consegnati sono 2 e 4 mentre il byte vale ancora 5. Il risultato
+diventa 245. La prova distingue i due ordini senza esporre indirizzi.
 
 ## Restituire una porzione
 

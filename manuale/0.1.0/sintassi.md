@@ -95,8 +95,7 @@ pubblica funzione fascia(valore: Intero) restituisce Intero
 { massimo(valore, 10) }
 ```
 
-Dalla cartella del compilatore, dopo aver salvato entrambi i file nella
-stessa cartella di `talec`, esegui i due comandi.
+Salva entrambi i file accanto a `talec` ed esegui questi due comandi.
 
 ```sh
 ./talec fascia.tale --verifica
@@ -140,7 +139,7 @@ printf '%s\n' 48 32 57 -9223372036854775808 | ./talec cifre.tale
 ```
 
 I risultati sono 0, −1, 9 e −1. Segui l’ultima riga. Il primo confronto
-è vero e la sottrazione abbreviata da `sia` resta ineseguita. Sposta
+è vero. La sottrazione associata con `sia` al nome `valore` resta ineseguita. Sposta
 `valore` nel primo ramo e il minimo intero scende sotto il limite già
 durante la sottrazione. Anche una correzione successiva lascerebbe
 irrisolto questo obbligo. Per limitare una garanzia alle cifre puoi
@@ -187,7 +186,7 @@ e i prestiti di testo con le [viste sui byte](viste.md).
 | Tratti | `tratto Ordinabile { funzione precede(a: Sé, b: Sé) restituisce Logico }` | Richiedere un’implementazione univoca per ogni tipo usato con il vincolo `T: Ordinabile`. |
 | Tipi dipendenti | `funzione leggi(n: Naturale, i: Indice(n)) restituisce Intero` | Ammettere il valore 2 per `n == 3` ed escluderlo per `n == 2`. |
 | Prestiti | `testo: prestito di Testo` e `testo: prestito esclusivo di Testo` | Ammettere più lettori e impedire una scrittura durante la lettura. |
-| Cicli | `mentre i < n conserva { i >= 0 e i <= n } diminuisce { n - i } { i = i + 1 }` | Verificare l’invariante all'ingresso e dopo ogni passo, e la discesa della misura naturale. |
+| Cicli | `mentre i < n conserva { i >= 0 e i <= n } diminuisce { n - i } { i = i + 1 }` | Verificare l’invariante all’ingresso e dopo ogni passo, e la discesa della misura naturale. |
 | Prove nominate | `lemma passo(n: Intero) dimostra { n < n + 1 }` | Ammettere il riuso solo dopo avere controllato la derivazione sugli interi matematici. |
 | Effetti | `effetti { lettura(ingresso), scrittura(uscita) }` | Segnalare una scrittura su una destinazione diversa anche attraverso una chiamata. |
 | Concorrenza | `sia conteggio = avvia conta(dati)` e `attendi conteggio` | Restituire il valore al chiamante e impedire l’accesso simultaneo allo stesso prestito esclusivo. |
