@@ -142,6 +142,12 @@ precisa come trattare anche gli ingressi rifiutati.
 
 ## Che cosa promette un programma
 
+Il [sistema assiomatico di TALE](teoria.md) propone un significato del
+calcolo indipendente dal modo in cui lo si esegue. Interprete e compilatore
+devono dimostrare separatamente la corrispondenza con quel significato.
+Il profilo elettronico entra quando colleghiamo il modello della macchina
+al dispositivo fisico.
+
 Nelle firme scalari il [tipo di un intero](lingua.md#intervalli-nella-firma)
 può dipendere dai parametri precedenti. In [restanti](../esempi/restanti.tale)
 il numero di elementi letti è al massimo la lunghezza ricevuta.

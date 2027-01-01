@@ -274,7 +274,7 @@ Il compilatore principale è in [Python](tale/). Su macOS arm64 il
 | Per iniziare | Letture |
 | :--- | :--- |
 | Scrivere un programma | [Grammatica](docs/lingua.md) · [Chiamate](docs/sintassi.md) · [Esempi](esempi/) |
-| Capire le scelte del linguaggio | [Progetto](docs/progetto.md) · [Proprietà, prestiti e durate](docs/memoria.md) |
+| Capire le scelte del linguaggio | [Progetto](docs/progetto.md) · [Sistema assiomatico](docs/teoria.md) · [Proprietà, prestiti e durate](docs/memoria.md) |
 | Modificare il compilatore | [Contributi](CONTRIBUTING.md) · [Primo esperimento](docs/sviluppo.md) · [Prove](prove/) |
 
 Su macOS arm64 usa `make prova` per eseguire le [prove](prove/) e

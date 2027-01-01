@@ -656,6 +656,11 @@ scalare e lascia il codice prodotto da Clang nella base di fiducia.
 
 ## Dove si estende la fiducia
 
+Il [sistema assiomatico](teoria.md) distingue gli obblighi di interpretazione
+e compilazione. Il [profilo elettronico](teoria.md#assiomi-elettronici)
+descrive le ipotesi di un circuito sincrono astratto. Il collegamento
+alla semantica ARM64 richiede una prova di raffinamento separata.
+
 Oggi ci si affida al lettore, alla traduzione logica, a Z3, al riscontro e
 agli strumenti che li eseguono. La corrispondenza tra le istruzioni modellate
 e il processore, il caricatore, il nucleo e la firma resta un’ipotesi.
