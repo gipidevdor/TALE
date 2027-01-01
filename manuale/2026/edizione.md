@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 
-# Note alla prima edizione
+# Note all’edizione 2026
 
-Questo testo descrive la forma italiana del linguaggio. La lettura dei vecchi sorgenti è trattata nel [lessico](lessico.md). Per le decisioni ancora aperte si applica il criterio illustrato nell’archivio delle edizioni.
+L’edizione 2026 è il testo di riferimento per la specifica del linguaggio TALE in italiano. La lettura dei vecchi sorgenti è trattata nel [lessico](lessico.md). Per le decisioni ancora aperte si applica il criterio illustrato nell’archivio delle edizioni.
 
 ## Criteri per le revisioni
 
@@ -12,7 +12,7 @@ Per esempio, nel [primo programma](inizio.md) passare da `>` a `>=` cambia il pe
 
 ## Come citare una regola
 
-Indica il numero dell’edizione, il capitolo e il titolo della sezione. Usa l’indirizzo sotto `/01/` e il frammento che compare quando selezioni il titolo. La ricerca è circoscritta all’edizione che stai leggendo.
+Indica l’anno dell’edizione, il capitolo e il titolo della sezione. Usa l’indirizzo sotto `/2026/` e il frammento che compare quando selezioni il titolo. La ricerca è circoscritta all’edizione che stai leggendo.
 
 La [grammatica](grammatica.md) definisce l’ordine delle parole. I capitoli sui tipi e sulle espressioni descrivono il significato dei costrutti. I capitoli sull’esecuzione descrivono l’interfaccia attuale. Un limite operativo, come il numero massimo di righe di un lotto, può cambiare senza introdurre nuove parole nella lingua.
 

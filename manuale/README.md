@@ -24,19 +24,22 @@ Apri [la copertina](http://127.0.0.1:8837/). Il generatore ricrea interamente
 GitHub Pages dopo un aggiornamento del ramo `manuale`. Scegli GitHub Actions
 come origine delle Pages. Il collegamento a GitHub segue `GITHUB_REPOSITORY`.
 
-## Preparare la seconda edizione
+## Preparare un’edizione successiva
 
-1. Copia `manuale/01` in `manuale/02` e cambia il titolo in `02/indice.json`.
-   Lascia i capitoli di 01 nei loro percorsi. Conserva i nomi dei capitoli
+1. Copia `manuale/2026` in `manuale/2027` e cambia il titolo in `2027/indice.json`.
+   Lascia i capitoli del 2026 nei loro percorsi. Conserva i nomi dei capitoli
    corrispondenti e usa collegamenti Markdown relativi fra capitoli.
-2. Scrivi in `02/edizione.md` le differenze, con un programma minimo ammesso,
+2. Scrivi in `2027/edizione.md` le differenze, con un programma minimo ammesso,
    la variazione respinta, la diagnosi attesa e il riferimento alla prova.
    Distingui le regole della lingua dai limiti del compilatore. Indica per
    ogni modifica se un programma precedente cambia valore o richiede una migrazione.
-3. Aggiungi `"02"` in coda a [edizioni.json](edizioni.json). L’ultima voce
+3. Aggiungi `"2027"` in coda a [edizioni.json](edizioni.json). L’ultima voce
    determina il frontespizio alla radice. Ogni edizione ha indice, ricerca
    e collegamenti con il proprio prefisso. Controlla entrambe le copertine,
    l’archivio e la ricerca prima di pubblicare.
+
+Il vecchio prefisso `/01/` conserva i collegamenti alla prima edizione,
+compresi i frammenti di sezione. Per le nuove citazioni usa `/2026/`.
 
 Markdown-it-py legge il testo e le tabelle, Pygments distingue le parole
 di TALE e i comandi di shell, Jinja2 compone i modelli e Beautiful Soup
