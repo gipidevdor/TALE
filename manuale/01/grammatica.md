@@ -1,0 +1,293 @@
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+
+# Grammatica di riferimento
+
+Parti da `programma` per leggere un file e da `espressione` per leggere
+un calcolo. Le parole fra virgolette si scrivono alla lettera. I nomi
+senza virgolette rimandano ad altre regole. Ogni produzione termina
+alla riga che precede la definizione successiva o alla fine del riquadro.
+
+| Notazione EBNF | Lettura |
+| --- | --- |
+| `A B` | Prima A, poi B |
+| `A \| B` | Una delle due forme |
+| `( A \| B ) C` | La scelta è seguita da C in entrambi i casi |
+| `[ A ]` | Zero o una volta |
+| `{ A }` | Zero o più volte |
+| `A { "," A }` | Almeno un elemento, con virgole fra gli elementi |
+
+In `[ tipi ]` le parentesi indicano una parte facoltativa. In
+`"[" tipo "]"` le parentesi fanno parte del sorgente. Così, in
+`Esito[Intero].Valore(0)` trovi un nome di tipo, un elenco di tipi
+concreti, un punto, il nome di un’alternativa e il suo dato fra parentesi.
+
+## Parole e righe
+
+```ebnf
+nome        = lettera { lettera | cifra | "_" }
+numero      = cifra { cifra }
+cifra       = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+grafia      = lettera_ascii { lettera_ascii }
+fine_riga   = [ commento ] ritorno
+commento    = "//" { carattere_di_riga }
+```
+
+`lettera` segue il [lessico dei nomi](lessico.md) dopo la normalizzazione
+NFC. Escludi dai nomi le parole riservate. `lettera_ascii` va da A a Z o
+da a a z. Una grafia può coincidere con una parola riservata.
+`carattere_di_riga` è un carattere prima del fine riga e `ritorno` indica
+il passaggio alla riga successiva. Sono ammessi spazi fra le parole,
+commenti finali e righe vuote. Dove compare `fine_riga`, inizia su una
+riga nuova la frase successiva.
+
+## File principale e dipendenze
+
+```ebnf
+programma       = { direttiva } { costante } { predicato } [ scansione ]
+                  { dichiarazione } "pubblica" ( funzione | mappa ) { dichiarazione }
+direttiva       = "usa" nome fine_riga
+dipendenza      = { costante } { predicato } "pubblica" funzione
+dichiarazione   = dichiarazione_tipo | funzione | funzione_con_vista
+costante        = "costante" nome ":" "Intero" "=" [ "+" | "-" ] numero fine_riga
+predicato       = "predicato" nome "(" parametro_intero [ "," parametro_intero ] ")" blocco
+parametro_intero = nome ":" "Intero"
+```
+
+Scrivi una sola funzione pubblica nel principale. In un file con tipi
+composti puoi alternare dichiarazioni di tipo e funzioni. Metti i predicati
+prima delle dichiarazioni di tipo. Ogni [direttiva](funzioni.md) sceglie
+un file vicino che segue `dipendenza` e dichiara la funzione omonima.
+Costanti e predicati restano locali al proprio file.
+
+## Firme e contratti
+
+```ebnf
+funzione    = "funzione" nome [ variabili ] "(" parametro { "," parametro } ")"
+              "restituisce" tipo contratto blocco
+parametro   = nome ":" tipo
+contratto   = { requisito } [ misura ] garanzia { garanzia } { passo_di_prova }
+requisito   = "richiede" blocco
+misura      = "diminuisce" blocco
+garanzia    = "garantisce" blocco
+passo_di_prova = "dimostra" blocco
+blocco      = "{" { legame } espressione "}"
+legame      = "sia" nome "=" espressione fine_riga
+```
+
+La firma pubblica ordinaria specifica tipi concreti. Le variabili di tipo
+di una funzione privata si risolvono nelle istanze usate. I parametri
+scalari semplici sono interi. Una privata può restituire anche un logico.
+Le [funzioni ricorsive](ricorsione.md) usano la misura per provare la discesa.
+Per [liste e alberi](alberi.md) si può dedurre la discesa dalla struttura.
+
+Una clausola `garantisce` è obbligatoria per il contratto ordinario.
+`risultato` è disponibile nelle garanzie e nei passi di prova.
+I [predicati](contratti.md) si espandono anche nelle clausole.
+Le chiamate ordinarie si scrivono nel corpo. I corpi con memoria e le
+funzioni con viste hanno regole aggiuntive riportate più avanti.
+
+## Tipi e valori composti
+
+```ebnf
+dichiarazione_tipo = struttura | variante
+struttura     = "struttura" nome [ variabili ] "{" membro { "," membro } "}"
+variante      = "variante" nome [ variabili ] [ "fino" "a" numero ]
+                "{" opzione { "," opzione } "}"
+variabili     = "[" nome [ "," nome ] "]"
+tipo          = "Intero" | "Logico" | nome [ tipi ]
+tipi          = "[" tipo [ "," tipo ] "]"
+membro        = nome ":" tipo
+opzione       = nome [ "(" tipo ")" ]
+costruzione   = nome [ tipi ] "{" dato { "," dato } "}"
+dato          = nome ":" espressione
+alternativa   = nome [ tipi ] "." nome [ "(" espressione ")" ]
+```
+
+Nella costruzione di una [struttura](tipi.md) scrivi ogni campo una volta.
+Una [variante](varianti.md) porta un dato solo se l’opzione lo dichiara.
+`fino a` indica una capienza da 1 a 127. In questa forma il primo caso è
+senza dato. Per le istanze generiche conserva l’ordine dei parametri di tipo.
+
+## Espressioni e precedenze
+
+```ebnf
+espressione   = disgiunzione [ "implica" espressione ]
+disgiunzione  = congiunzione { "o" congiunzione }
+congiunzione  = relazione { "e" relazione }
+relazione     = somma { confronto somma }
+confronto     = "==" | "!=" | "<" | ">" | "<=" | ">="
+somma         = prodotto { ( "+" | "-" ) prodotto }
+prodotto      = atomo { "*" atomo }
+atomo         = primario { "." nome }
+primario      = numero | nome | "risultato" | "vero" | "falso"
+              | "(" espressione ")" | "-" atomo | "non" relazione
+              | scelta | esame | esame_variante | ripetizione
+              | costruzione | alternativa | chiamata | uso_predicato
+              | lettura | chiamata_con_vista
+chiamata      = nome [ tipi ] "(" espressione { "," espressione } ")"
+uso_predicato = nome "(" semplice [ "," semplice ] ")"
+semplice      = nome | "risultato" | [ "-" ] numero
+```
+
+Il nome dichiarato distingue un predicato da una funzione. Una formula
+passata come argomento a un predicato deve ridursi a un nome intero o a
+un numero. `risultato` segue le regole del blocco in cui compare.
+Il tipo del valore distingue la lettura di un byte da un argomento di
+tipo tra parentesi quadre. Il punto dopo un valore seleziona un campo.
+Dopo il nome di una variante introduce invece un’alternativa.
+
+Le ripetizioni nelle regole binarie raggruppano da sinistra. La ricorsione
+a destra di `implica` dà a `a implica b implica c` il significato di
+`a implica (b implica c)`. In `non x < 0 e pronto` la negazione comprende
+il confronto. Per i tipi ammessi e i percorsi valutati vedi
+[Espressioni e scelte](espressioni.md).
+
+## Rami e ripetizioni
+
+```ebnf
+scelta        = "se" espressione blocco "altrimenti" ( blocco | scelta )
+esame         = "esamina" espressione "{" caso { caso } "altrimenti" blocco "}"
+caso          = "caso" ( [ "-" ] numero | nome_costante ) blocco
+esame_variante = "esamina" espressione "{" ramo { ramo } "}"
+ramo          = "caso" nome [ "(" nome ")" ] blocco
+ripetizione   = "ripeti" quantita "volte" "da" espressione "applica" nome
+quantita      = numero | nome_costante
+nome_costante = nome
+```
+
+Su interi `esamina` richiede etichette distinte per valore e un ramo finale
+`altrimenti`. Su varianti copri tutte le alternative, ciascuna con il proprio
+ramo. Il nome fra parentesi è visibile nel blocco di quel ramo.
+`ripeti` accetta da 1 a 47 passi, ciascuno da intero a intero. Il valore
+dopo `da` diventa il primo argomento. Il nome dopo `applica` identifica
+la funzione privata da chiamare.
+
+## Spazi e prestiti locali
+
+Nel corpo di una funzione scalare che usa [memoria locale](memoria.md),
+`blocco_locale` prende il posto di `blocco` anche nei rami di `se`.
+Ogni riga iniziale può introdurre un nome o scrivere un byte.
+L’espressione conclusiva produce il valore del blocco.
+
+```ebnf
+blocco_locale = "{" { riga_locale } espressione "}"
+riga_locale   = legame | risorsa | scrittura
+risorsa       = "sia" nome "=" origine_locale fine_riga
+origine_locale = "spazio" "(" quantita ")" | "sposta" nome
+               | prestito | chiamata_con_vista
+prestito      = ( "osserva" | "modifica" ) nome [ intervallo ]
+intervallo    = "[" indice "," indice "]"
+lettura       = ( nome | "risultato" ) posizione
+scrittura     = "scrivi" nome posizione "=" espressione fine_riga
+posizione     = "[" indice "]"
+indice        = termine_indice { ( "+" | "-" ) termine_indice }
+termine_indice = base_indice { "*" base_indice }
+base_indice   = numero | nome | "-" base_indice | "(" indice ")"
+```
+
+`spazio` ammette da 1 a 4096 byte. Gli estremi del prestito includono il
+primo indice ed escludono il secondo. Una lettura e una scrittura indicano
+un solo byte. L’indice usa interi, costanti, parametri o nomi che si
+espandono nelle operazioni indicate. Per usare un byte nell’indice leggilo
+prima con `sia`. Il percorso locale ammette `se` per la scelta fra rami.
+Le scritture producono valori da 0 a 255.
+
+## Viste nelle firme
+
+```ebnf
+funzione_con_vista = "funzione" nome "(" parametro_locale { "," parametro_locale } ")"
+                     "restituisce" tipo_locale
+                     { "richiede" condizione_vista } { "garantisce" condizione_vista }
+                     corpo_locale
+parametro_locale = nome ":" tipo_locale
+tipo_locale      = "Intero" | "Vista" [ "modificabile" ]
+condizione_vista = "{" espressione "}"
+corpo_locale     = blocco_locale | "{" { riga_locale } uscita_vista "}"
+uscita_vista     = nome | prestito | chiamata_con_vista
+chiamata_con_vista = nome "(" argomento_locale { "," argomento_locale } ")"
+argomento_locale = espressione | fonte_vista
+fonte_vista      = nome | chiamata_con_vista
+```
+
+Le [firme con viste](viste.md) sono private e hanno almeno un parametro
+`Vista` o `Vista modificabile`. Ogni clausola contiene una sola condizione
+pura. Nelle garanzie su una vista restituita puoi leggere `risultato[0]`
+se il primo byte è disponibile. Una firma con viste può omettere tutte le
+clausole. Il compilatore
+controlla il corpo per ciascun uso e respinge le chiamate cicliche.
+
+Per un parametro intero usa un’espressione scalare senza chiamate.
+Per una vista passa il nome del proprietario, una vista o una chiamata
+che restituisce una vista. Per esempio, `leggi(parte(fascia))` presta il
+risultato di `parte` fino al ritorno di `leggi`. Una chiamata che restituisce
+un intero può comparire nel calcolo scalare. Una vista restituita si può
+legare con `sia`, inoltrare o restituire a sua volta. La sua origine deve
+risalire a un parametro ancora vivo.
+
+## Sequenze
+
+```ebnf
+mappa      = "funzione" nome "(" sorgente [ "," sorgente ] ")"
+             "restituisce" sequenza
+             "{" "per" "ogni" elenco "in" elenco "calcola" nome elenco "}"
+sorgente   = nome ":" sequenza
+sequenza   = "Sequenza" "di" "Intero"
+elenco     = "(" nome [ "," nome ] ")"
+```
+
+I tre elenchi hanno la stessa lunghezza della lista dei parametri.
+Il primo assegna un nome a ciascun elemento corrente. Il secondo ripete
+i parametri della firma e il terzo i nomi del primo elenco, sempre nello
+stesso ordine. Il contratto appartiene alla funzione privata dopo `calcola`.
+
+## Scansione di byte
+
+```ebnf
+scansione  = "scansione" "{"
+             [ "parole" "{" grafia { "," grafia } "}" ]
+             [ "coordinate" "{" "riga" blocco "colonna" blocco "}" ]
+             "direzione" blocco "inizio" blocco "iniziale" blocco
+             "conserva" blocco "diminuisce" blocco "mentre" blocco
+             [ "accetta" blocco ]
+             "passo" blocco { passo_di_prova }
+             "valore" blocco "stato" blocco "garantisce" blocco "}"
+```
+
+La [scansione](scansione.md) affianca una funzione pubblica con due ingressi
+interi e risultato intero. Tanto `parole` quanto `coordinate` richiedono
+`accetta`. Scrivi da 1 a 63 grafie distinte in `parole`, con al massimo
+254 prefissi distinti non vuoti. Le formule `dimostra` descrivono il
+passaggio al nuovo valore dopo `passo`.
+
+## Lettura dei sorgenti storici
+
+Il lettore storico riconosce un file autonomo che inizia con `La funzione`.
+Ignora la differenza tra maiuscole e minuscole e apre i commenti con
+`;`. Le produzioni seguenti servono a leggere quei file per convertirli
+alla [forma corrente](lessico.md).
+
+```ebnf
+storico    = "la" "funzione" nome "riceve" "un" "intero" nome "."
+             "richiede" "che" frase "."
+             promessa { promessa }
+             "restituisce" frase "." { "dimostra" "che" frase "." }
+promessa   = [ "se" frase "," ] "garantisce" "che" frase "."
+frase      = unione { "o" [ "che" ] unione }
+unione     = confronto_storico { "e" [ "che" ] confronto_storico }
+confronto_storico = addizione { ( "sia" | "è" ) paragone addizione }
+paragone   = "uguale" ( "a" | "al" | "alla" | "allo" )
+           | "diverso" ( "da" | "dal" | "dalla" | "dallo" )
+           | ( "minore" | "maggiore" ) ( "di" | "del" | "della" | "dello" )
+           | "almeno" | "al" "massimo"
+addizione  = moltiplicazione { ( "più" | "meno" ) moltiplicazione }
+moltiplicazione = termine { "per" termine }
+termine    = numero | [ articolo ] ( nome | "risultato" ) | "(" frase ")"
+           | "meno" termine | "non" confronto_storico
+           | "se" frase "allora" frase "altrimenti" frase
+articolo   = "il" | "la" | "lo" | "l’" | "l'"
+```
+
+Nella conversione trasforma `se A, garantisce che B.` in
+`garantisce { A implica B }`. Porta i passi `dimostra` fra le garanzie
+e il corpo. Racchiudi ogni ramo fra graffe e ricontrolla la grafia dei
+nomi, che nella forma corrente distingue le maiuscole.

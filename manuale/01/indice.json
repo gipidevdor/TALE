@@ -1,0 +1,11 @@
+{
+  "titolo": "Prima edizione",
+  "parti": {
+    "Primi passi": ["inizio", "sessione", "esempi"],
+    "La lingua": ["lessico", "espressioni", "funzioni", "contratti"],
+    "I dati": ["tipi", "varianti", "memoria", "viste"],
+    "Calcoli ricorsivi": ["ricorsione", "alberi"],
+    "Esecuzione e verifica": ["scansione", "verifica", "esecuzione", "comando"],
+    "Riferimenti": ["grammatica", "indice", "edizione"]
+  }
+}

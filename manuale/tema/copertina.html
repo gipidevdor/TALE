@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% set copertina = true %}
+{% block corpo %}
+<section class="copertina">
+  <img class="paesaggio" src="{{ radice }}tema/colline.webp" alt="">
+  <div class="frontespizio">
+    <a class="edizione" href="{{ radice }}edizioni/">{{ ed.titolo }}</a>
+    <h1>Manuale <i>di</i> TALE</h1>
+    <p>Programmare in italiano con contratti verificabili</p>
+    <div class="azioni">
+      <a class="leggi" href="{{ casa }}inizio/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/></svg>Inizia a leggere</a>
+      <a href="{{ indice }}">Sfoglia l’indice <span aria-hidden="true">↓</span></a>
+    </div>
+  </div>
+</section>
+<section class="sommario" id="indice">
+  <div class="fregio"></div>
+  <h2>Indice del manuale</h2>
+  <div class="parti">
+  {% for nome, gruppo in ed.capitoli | groupby('parte') | sort(attribute='list.0.numero') %}
+    <section>
+      <h3><span>{{ ['I','II','III','IV','V','VI','VII','VIII'][loop.index0] }}.</span> {{ nome }}</h3>
+      {% for c in gruppo %}
+      <a href="{{ radice }}{{ c.url }}"><small>{{ c.numero }}</small>{{ c.titolo }}</a>
+      {% endfor %}
+    </section>
+  {% endfor %}
+  </div>
+</section>
+{% endblock %}
